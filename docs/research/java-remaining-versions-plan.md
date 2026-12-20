@@ -211,3 +211,7 @@
 - 2026-12-20 19:3x：**26.4 upscale 试验负结果**：只移植 26.4 linear upscale（x→z, c1/c2, y 乘法）后
   26.4 高度仍 287,993/288,000（同 7 列差，target −54 正确）→ 差异不在插值，在 ChunkTerrainBuilder/
   carver/aquifer/material。已回退代码。README 增加「开发线状态（未发布）」同步现状。
+- 2026-12-20 19:1x：**CPU footprint 优化（round 11）**：`java263_eval_chunk_footprint` 只算 center+N+W+NW
+  4 chunk（E/S/SW/SE 在中心之后，仅触 x/z=15，footprint 是 local 0..8）。full-vs-footprint：26.4 1125
+  chunk + 26.2 900 chunk（x/z 0..8）**0 diff**；selftest、11/11 refs 通过。17-candidate exact search
+  0.509→0.229 s，5-run 523.5→262.1 ms（~2.2×）；default-range ids0..3 0.188→0.130 s。

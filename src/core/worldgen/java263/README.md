@@ -301,6 +301,13 @@ CPU micro-optimisations (rounds 1 + 9):
   start gate passes (gate-failing candidates no longer allocate/zero it), and
   `searchSwampHutExactVersion` shares one context across candidates, skips the
   redundant placement-candidate check, and no longer re-allocates per hit.
-- Exact-search 17-candidate probe: **~0.542 → ~0.509 s** single runs and
-  **567 → 523.5 ms** five-run average (~7.6%); oracle heights/selftests
-  unchanged.  The NormalNoise cache is keyed by seed; different seeds rebuild.
+- **Round 11 footprint evaluation:** `predictSwampHut` now calls
+  `java263_eval_chunk_footprint` — only the centre + N + W + NW chunks are
+  built, because E/S/SW/SE neighbours are processed after the centre and can
+  only reach local x=15 / z=15, while every swamp-hut footprint is local
+  x/z 0..8.  Validated full-vs-footprint **0 diffs across 26.4's 1125 chunks
+  and 26.2's 900 chunks (local x/z 0..8)**, 11/11 26.2 HPos refs, selftest.
+- Exact-search 17-candidate probe: **~0.542 → ~0.509 → 0.229 s** single runs
+  and **567 → 523.5 → 262.1 ms** five-run average (2.2× vs round 9; 2.37× vs
+  the original); default-range ids 0..3 ~0.188 → 0.130 s.  The NormalNoise
+  cache is keyed by seed; different seeds rebuild.

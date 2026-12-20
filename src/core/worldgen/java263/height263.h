@@ -34,6 +34,13 @@ void java263_ctx_destroy(java263_ctx *ctx);
 void java263_eval_chunk(java263_ctx *ctx, int chunk_x, int chunk_z,
                         int use_carver, int out256[256]);
 
+/* Same generation-time heights, but only evaluates the four chunks that can
+ * influence a swamp-hut footprint (centre + N + W + NW); columns outside
+ * local x/z 0..8 must not be used.  Exact for footprint columns; ~2x faster
+ * than the full 3x3 evaluation used by the predictor/search. */
+void java263_eval_chunk_footprint(java263_ctx *ctx, int chunk_x, int chunk_z,
+                                  int use_carver, int out256[256]);
+
 /* Integer (Java truncating) mean of generation-time heights over the given
  * inclusive block rectangle, used for HPos. */
 int java263_mean_height(const int heights[256], int x0, int z0, int x1, int z1);

@@ -293,7 +293,7 @@ HutPrediction predictSwampHutTree(std::uint64_t seed, int cx, int cz, int versio
     }
 
     int heights[256];
-    java263_eval_chunk(rawCtx, cx, cz, 1, heights);
+    java263_eval_chunk_footprint(rawCtx, cx, cz, 1, heights);
     p.hpos = java263_mean_height(heights, p.x0, p.z0, p.x1, p.z1);
     p.bb_min_y = p.hpos;
     p.bb_max_y = p.hpos + 6; // SwampHutPiece is 7 blocks tall (y size = 7)

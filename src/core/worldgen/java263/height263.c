@@ -80,11 +80,22 @@ static void build_chunk_pre(java263_ctx *ctx, int cx, int cz, int use_carver,
     crv263_biome_swamp = NULL;
 }
 
-void java263_eval_chunk(java263_ctx *ctx, int cx, int cz, int use_carver,
-                        int out256[256])
+static void eval_chunk_impl(java263_ctx *ctx, int cx, int cz, int use_carver,
+                            int out256[256], int footprint_only)
 {
     int k, x, z;
     for (k = 0; k < 9; k++) {
+        if (footprint_only && k != 0 && k != 1 && k != 3 && k != 4) {
+            /* Footprint columns (local x/z 0..8) can only be reached in one
+             * fluid tick from the centre, N, W or NW chunk.  E/S/SW/SE
+             * neighbours are processed after the centre and only touch local
+             * x=15 / z=15, which no swamp-hut footprint includes.  Leave them
+             * empty so the 3x3 spread loop skips them. */
+            memset(ctx->st[k], 0, JAVA263_CHUNK_VOL);
+            memset(ctx->ws[k], 0, JAVA263_CHUNK_VOL);
+            memset(ctx->mk[k], 0, JAVA263_CHUNK_VOL);
+            continue;
+        }
         int ncx = cx - 1 + (k % 3);
         int ncz = cz - 1 + (k / 3);
         java263_zoom_swamp_mask(ncx, ncz, ctx->bio[k]);
@@ -102,6 +113,18 @@ void java263_eval_chunk(java263_ctx *ctx, int cx, int cz, int use_carver,
             out256[x + z * 16] = h;
         }
     }
+}
+
+void java263_eval_chunk(java263_ctx *ctx, int cx, int cz, int use_carver,
+                        int out256[256])
+{
+    eval_chunk_impl(ctx, cx, cz, use_carver, out256, 0);
+}
+
+void java263_eval_chunk_footprint(java263_ctx *ctx, int cx, int cz, int use_carver,
+                                  int out256[256])
+{
+    eval_chunk_impl(ctx, cx, cz, use_carver, out256, 1);
 }
 
 static int floor_mod16(int v)

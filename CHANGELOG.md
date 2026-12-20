@@ -79,6 +79,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   those diffs come from 26.4 ChunkTerrainBuilder/carver/aquifer/material, not upscale.
   README now has an unreleased-main status section describing 6/7 native routing and residuals.
 
+- **CPU: 4-chunk footprint height evaluation (round 11)**: predictor/search evaluate only
+  centre+N+W+NW chunks (E/S/SW/SE after centre only touch local x/z 15; footprints are
+  local 0..8).  Full-vs-footprint **0 diffs** on 26.4 1125 chunks + 26.2 900 chunks;
+  11/11 refs/selftest.  17-candidate exact search 0.509→0.229 s (5-run 523.5→262.1 ms,
+  ~2.2×), default-range ids 0..3 ~0.188→0.130 s.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向
