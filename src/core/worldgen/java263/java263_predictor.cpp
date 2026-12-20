@@ -342,7 +342,9 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                                              std::int64_t minZ, std::int64_t maxZ,
                                              int maxY, int versionId,
                                              bool certifiedOnly, int minY,
-                                             bool losslessPrecheck) {
+                                             int prefilterMode,
+                                             const std::atomic<bool>* cancelRequested,
+                                             ExactProgressFn onProgress) {
     ExactSearchResult result;
     const int tree = treeForVersionId(versionId);
     if (tree < 0 || minX > maxX || minZ > maxZ) return result;
@@ -354,8 +356,21 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
     const std::int64_t minCz = floorDiv64(minZ, 16), maxCz = floorDiv64(maxZ, 16);
     const std::int64_t minGx = floorDiv64(minCx, 32), maxGx = floorDiv64(maxCx, 32);
     const std::int64_t minGz = floorDiv64(minCz, 32), maxGz = floorDiv64(maxCz, 32);
+    const std::int64_t gxCount = maxGx - minGx + 1;
+    const std::int64_t gzCount = maxGz - minGz + 1;
+    const std::int64_t totalGrid = gxCount * gzCount;
+    std::int64_t processedGrid = 0;
+    result.total = totalGrid;
     for (std::int64_t gx = minGx; gx <= maxGx; gx++) {
+        if (cancelRequested && cancelRequested->load(std::memory_order_relaxed)) {
+            result.cancelled = true;
+            break;
+        }
         for (std::int64_t gz = minGz; gz <= maxGz; gz++) {
+            if (cancelRequested && cancelRequested->load(std::memory_order_relaxed)) {
+                result.cancelled = true;
+                break;
+            }
             const auto c = candidateChunk(seed, gx, gz);
             const int cx = c.first, cz = c.second;
             if (cx < minCx || cx > maxCx || cz < minCz || cz > maxCz) continue;
@@ -367,15 +382,36 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
             // SwampHutStructure precheck (any quartY in the chunk-centre
             // terrain column is swamp) is a necessary condition for the final
             // gate, so a false result can never hide a real hut.
-            if (losslessPrecheck && !gate263_precheck(4 * cx + 2, 4 * cz + 2))
-                continue;
+            if (prefilterMode == 1) {
+                // Exhaustive tier: only lossless SwampHutStructure precheck.
+                if (!gate263_precheck(4 * cx + 2, 4 * cz + 2)) continue;
+            } else if (prefilterMode == 2) {
+                // Native fast tier: cheap lossy native biome sniff at a fixed
+                // swamp-typical quart Y (block 56..59).  This deliberately may
+                // miss candidates; the fast tier is documented as not exhaustive.
+                // Also require the center-column base height (start_y) to be
+                // plausibly low-Y (slack +32) before paying for the exact gate/
+                // heightmap; without this the swamp-only filter passes ~14k
+                // candidates in the default range and is unusably slow.
+                int64_t np[6];
+                gate263_climate(4 * cx + 2, 14, 4 * cz + 2, np);
+                if (!gate263_bool_is_swamp(np)) continue;
+                const int sy = gate263_start_y(cx * 16 + 8, cz * 16 + 8);
+                if (sy > maxY + 32) continue;
+                if (!gate263_gate(sy, 4 * cx + 2, 4 * cz + 2)) continue;
+            }
             HutPrediction p = predictSwampHutTree(seed, cx, cz, versionId, sharedCtx.get(), true);
             if (p.gate_ok) ++result.gatePasses;
             if (p.gate_ok && p.hpos >= minY && p.hpos <= maxY &&
                 (!certifiedOnly || !p.hposRisk()))
                 result.hits.push_back(p);
+            ++processedGrid;
+            if (onProgress && ((processedGrid & 1023) == 0)) onProgress(processedGrid, totalGrid);
         }
+        if (result.cancelled) break;
+        if (onProgress && (gzCount > 1024 || gx == maxGx)) onProgress(processedGrid, totalGrid);
     }
+    result.processed = processedGrid;
     std::sort(result.hits.begin(), result.hits.end(),
               [](const HutPrediction &a, const HutPrediction &b) {
                   if (a.hpos != b.hpos) return a.hpos < b.hpos;

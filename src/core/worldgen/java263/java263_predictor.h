@@ -2,6 +2,8 @@
 #define JAVA263_PREDICTOR_H
 
 #include <cstdint>
+#include <atomic>
+#include <functional>
 #include <vector>
 
 namespace witchfinder {
@@ -127,7 +129,12 @@ struct ExactSearchResult {
     std::vector<HutPrediction> hits;
     std::int64_t candidates = 0;
     std::int64_t gatePasses = 0;
+    std::int64_t processed = 0;
+    std::int64_t total = 0;
+    bool cancelled = false;
 };
+
+using ExactProgressFn = std::function<void(std::int64_t processed, std::int64_t total)>;
 
 ExactSearchResult searchSwampHutExact(std::uint64_t seed,
                                       std::int64_t minX, std::int64_t maxX,
@@ -140,7 +147,9 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                                              int maxY, int versionId,
                                              bool certifiedOnly = false,
                                              int minY = -64,
-                                             bool losslessPrecheck = false);
+                                             int prefilterMode = 0,
+                                             const std::atomic<bool>* cancelRequested = nullptr,
+                                             ExactProgressFn onProgress = {});
 
 } // namespace java263
 } // namespace witchfinder

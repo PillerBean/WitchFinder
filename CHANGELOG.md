@@ -169,6 +169,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `invalidMaxResults`, `invalidSearchMode`); en/zh_TW translations + .ts rebuilt. UI static 95, i18n 25,
   core 2506, selftest PASS. Native fast discovery / removal of LowY+cubiomes still pending.
 
+- **Exact enumeration progress/cancel + native fast prefilter experiments (goal round 2)**: searchSwampHutExactVersion now accepts a cancel flag and progress callback; runJava263ExactSearch forwards throttled progress and handles cancellation/partial hits (needed for large exhaustive scans).  Native fast prefilter benchmark: qy14 climate sniff alone passes ~14k/1.05M; qy14+chunk-center baseheight rejects most but loses 2/11 public refs; a footprint-center baseheight proxy (actual orientation/BB) keeps 11/11 refs and passes only 1/1.05M candidate (target); default scan ~26s single-thread.  Wiring of that fast filter is next; current fast tier remains on legacy routing for now.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

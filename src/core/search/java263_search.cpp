@@ -68,11 +68,33 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
         return outcome;
     }
 
-    const auto result = java263::searchSwampHutExactVersion(
-        static_cast<std::uint64_t>(config.seed), bounds.minX, bounds.maxX,
-        bounds.minZ, bounds.maxZ, config.lowYThreshold, config.versionId,
-        /*certifiedOnly=*/false, config.lowYMin,
-        /*losslessPrecheck=*/config.javaSearchMode == 1);
+    java263::ExactSearchResult result;
+    auto lastReport = Clock::now();
+    try {
+        result = java263::searchSwampHutExactVersion(
+            static_cast<std::uint64_t>(config.seed), bounds.minX, bounds.maxX,
+            bounds.minZ, bounds.maxZ, config.lowYThreshold, config.versionId,
+            /*certifiedOnly=*/false, config.lowYMin,
+            /*prefilterMode=*/config.javaSearchMode == 1 ? 1 : 0,
+            cancelRequested,
+            [&](std::int64_t done, std::int64_t totalGrid) {
+                outcome.progress.processedRegions = done;
+                outcome.progress.totalRegions = totalGrid;
+                const auto now = Clock::now();
+                if (onProgress && (done == totalGrid ||
+                                   std::chrono::duration_cast<std::chrono::milliseconds>(
+                                       now - lastReport).count() >= 100)) {
+                    lastReport = now;
+                    SearchProgress p = outcome.progress;
+                    p.hits = static_cast<int>(result.hits.size());
+                    onProgress(p);
+                }
+            });
+    } catch (...) {
+        outcome.error = SearchError::InternalError;
+        outcome.elapsedSeconds = std::chrono::duration<double>(Clock::now() - started).count();
+        return outcome;
+    }
 
     outcome.hits.reserve(result.hits.size());
     for (const auto& p : result.hits) {
@@ -88,14 +110,15 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
                   return a.z < b.z;
               });
 
-    outcome.progress.processedRegions = total;
+    outcome.progress.processedRegions = result.cancelled ? std::min(result.processed, total) : total;
     const int totalHits = static_cast<int>(outcome.hits.size());
     outcome.progress.hits = totalHits;
     if (config.maxResults > 0 &&
         outcome.hits.size() > static_cast<std::size_t>(config.maxResults))
         outcome.hits.resize(static_cast<std::size_t>(config.maxResults));
-    outcome.progress.completed = true;
-    outcome.progress.cancelled = false;
+    outcome.cancelled = result.cancelled;
+    outcome.progress.cancelled = result.cancelled;
+    outcome.progress.completed = !result.cancelled;
     outcome.elapsedSeconds = std::chrono::duration<double>(Clock::now() - started).count();
 
     try {
