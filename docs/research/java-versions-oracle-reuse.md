@@ -74,3 +74,15 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
 - `_scratch/java_versions/compare_surface_biomes.py`、`compare_trees_to_actual.py`、`pred_gate_np.csv`
 - `_scratch/java_versions/26.2/biome262/{make_exact_tree262.py,biome_tree_262_exact.h}`
 - scratch C：`biome_lookup_262.c/.h`、`gate_np_scan.cpp`（与 tracked 版同逻辑，临时代码）
+
+
+## Tracked implementation (round 1)
+
+- `src/core/worldgen/java263/biome_tree_262_exact.h`、`biome_lookup_262.c/.h` 已入库；
+  `gate263_set_tree_version(GATE263_TREE_262)` 切换 gate/precheck/biome lookup，默认仍 26.3。
+- `tests/java263_probe.cpp --selftest` 新增：26.2 RTree shape/validate、26.2/26.3 的 dappled↔plains 差异、
+  26.2 树下的 target gate/start_y/HPos/BB。全量 core tests 2481 PASS。
+- CPU：`nz263_init` 同 seed 复用 NormalNoise 缓存；17-candidate exact search 约 0.542→0.534 s（5 次平均
+  567→532 ms，~6%）；target 256 列 oracle hash 不变。
+- 待办：26.2 early-risk profile、far 1 列高度差、runSearch/UI 接入；然后 1.21.6–26.1.2 → 1.21.5 →
+  1.21.4 → 1.21–1.21.3 → 26.4 的 RTree/gate 与 Oracle；1.21.x 混淆 jar 的 RTree dump/remap 工具。

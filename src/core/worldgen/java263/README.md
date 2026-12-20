@@ -169,3 +169,38 @@ uncertain ones.
   per-thread contexts.
 * `height263` is for the fixed range/minY of the overworld (−64, 384). It is
   not a custom-world height port.
+
+## Remaining Java versions: shared terrain + per-version RTree profile
+
+Oracle work (2026-12-20, `docs/research/java-versions-oracle-reuse.md`) shows
+the 26.3 native terrain heightmap is almost version-invariant across
+1.21.5 / 26.2 / 26.4 (1 / 1 / 7 differing columns out of 288,000 tested in
+tick-freeze terrain-only worlds).  Version differences are mainly the
+**RTree/gate** and early-structure profiles, so we reuse this terrain engine
+instead of rewriting legacy noise/density stacks.
+
+Implemented in this module for **26.2**:
+
+- `biome_tree_262_exact.h` / `biome_lookup_262.c`: real 26.2 6-ary RTree
+  dumped from `client-26.2.jar` (9113 nodes / 7594 leaves / 143 params).
+  cubiomes `btree262.h` is stale (7557 leaves) and is **not** used.
+- `gate263_set_tree_version(GATE263_TREE_262)` selects the 26.2 tree for
+  gate/precheck/biome lookups; `gate263_init(seed)` keeps the selection.
+  Default is `GATE263_TREE_263` (19-ary 26.3 tree, unchanged).
+- On 1125 sampled chunk centres the 26.3 climate sampler + the 26.2 tree
+  matched both 26.2 and 1.21.5 NBT biomes 1125/1125; the 26.3 tree gives 78
+  dappled↔plains mismatches.  With the 26.2 tree the target (938,−174)
+  gate/start_y/HPos/BB still match the 26.2 tick-freeze Oracle.
+- Still pending for 26.2: early-risk profile (abandoned_camp is 26.3-only,
+mineshaft/trial etc. need per-version validation), the one far-region height
+column difference, and `runSearch`/UI routing.  Until those are closed,
+treat `gate263_set_tree_version(GATE263_TREE_262)` as a validated **gate/HPos
+building block**, not as a released 26.2 exact tier.
+
+CPU micro-optimisation: `nz263_init` now keeps the NormalNoise/Perlin cache
+when re-initialised with the same seed.  Search creates a context per
+candidate and evaluates chunks per gate pass, so this avoids rebuilding all
+Perlin permutation tables repeatedly.  Exact-search 17-candidate probe:
+~0.542 s → ~0.534 s single runs / 567 → 532 ms five-run average (~6%);
+the oracle heights and all selftests are unchanged.  The cache is keyed by
+seed; different seeds still rebuild it.

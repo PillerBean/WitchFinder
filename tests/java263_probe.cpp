@@ -24,6 +24,8 @@ extern "C" {
 #include "height263.h"
 #include "java263_zoom.h"
 #include "gate263.h"
+#include "biome_lookup_263.h"
+#include "biome_lookup_262.h"
 #include "early/java263_early.h"
 }
 
@@ -141,6 +143,36 @@ int selfTest() {
         check(r.candidates == 17, "exact search candidate enumeration count");
         std::printf("search small square: candidates=%lld gates=%lld hits=%zu\n",
                     (long long)r.candidates, (long long)r.gatePasses, r.hits.size());
+    }
+    {
+        // 26.2 real 6-ary RTree: 9113 nodes / 7594 leaves; cubiomes btree262 is stale.
+        check(biome262_validate_tree() == 0, "26.2 exact RTree validates (9113 nodes / 7594 leaves)");
+        check(biome262_tree_order() == 6 && biome262_tree_node_count() == 9113 &&
+              biome262_tree_leaf_count() == 7594, "26.2 RTree shape");
+        check(gate263_tree_version() == GATE263_TREE_263, "default gate tree is 26.3");
+        gate263_set_tree_version(GATE263_TREE_262);
+        check(gate263_tree_version() == GATE263_TREE_262, "gate tree switched to 26.2");
+        gate263_init(kSeed);
+        // Oracle chunk (2000,-1994): 26.2 actual biome plains; 26.3 real tree maps the
+        // same quantized target to dappled_forest.  This is the 78/1125 mismatch class.
+        {
+            int64_t np[6];
+            gate263_climate(8002, 15, -7974, np);
+            check(biome263_lookup(np) == 188, "26.3 RTree: (2000,-1994) -> dappled_forest");
+            check(biome262_lookup(np) == 1, "26.2 RTree: (2000,-1994) -> plains");
+            check(gate263_biome_at(8002, 15, -7974) == 1, "active gate tree uses 26.2 RTree");
+        }
+        {
+            HutPrediction p = predictSwampHut(kSeed, 938, -174);
+            check(p.placement_candidate && p.gate_ok, "26.2 target gate passes with real 26.2 RTree");
+            check(p.start_y == -55 && p.hpos == -54, "26.2 target start_y/HPos == -55/-54");
+            check(p.wide_x && p.orientation_index == 1 &&
+                  p.x0 == 15008 && p.z0 == -2784 && p.x1 == 15016 && p.z1 == -2778,
+                  "26.2 target BB/orientation");
+        }
+        gate263_set_tree_version(GATE263_TREE_263);
+        check(gate263_tree_version() == GATE263_TREE_263, "gate tree restored to 26.3");
+        gate263_init(kSeed);
     }
     if (failures == 0) {
         std::printf("PASS java263_probe_selftest\n");

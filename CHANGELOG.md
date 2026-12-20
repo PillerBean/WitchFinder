@@ -5,6 +5,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added / Changed (Java remaining versions work, 2026-12-20)
+
+- **26.2 exact RTree + gate tree profile** (`src/core/worldgen/java263/`):
+  real 26.2 6-ary `Climate.RTree` dump (9113 nodes / 7594 leaves / 143 params) replacing
+  the stale cubiomes `btree262.h` (7557 leaves); `biome_lookup_262.c/.h` +
+  `biome_tree_262_exact.h`; `gate263_set_tree_version(GATE263_TREE_262)` / `gate263_tree_version()`;
+  probe selftest now validates both trees, the dappled↔plains tree difference and 26.2
+  target gate/HPos/BB.  On 1125 sampled chunk centres, 26.3 climate + 26.2 tree matched
+  26.2 and 1.21.5 NBT biomes 1125/1125 (26.3 tree: 78 mismatches).
+- **Oracle reuse evidence** (`docs/research/java-versions-oracle-reuse.md`): tick-freeze
+  terrain-only worlds for 26.2 / 1.21.5 / 26.4 show 26.3 native terrain heights differ in
+  only 1 / 1 / 7 of 288,000 columns → shared terrain engine + per-version RTree/gate/early
+  profiles, not a legacy noise/density rewrite.
+- **CPU micro-optimisation**: `nz263_init` reuses the NormalNoise cache for repeated
+  same-seed init (per-candidate context/chunk init); exact-search 17-candidate probe
+  ~0.542→0.534 s single / 567→532 ms 5-run average (~6%), oracle heights unchanged.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

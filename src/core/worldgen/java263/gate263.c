@@ -2,10 +2,24 @@
  * Lookup layer only; sampling uses the port/src float32 sampleValue getters. */
 #include "gate263.h"
 #include "biome_lookup_263.h"
+#include "biome_lookup_262.h"
 #include "density263.h"
 #include "aquifer263.h"
 
 static uint64_t g_gate263_seed;
+static int g_gate263_tree_version = GATE263_TREE_263;
+static int (*g_gate263_lookup)(const int64_t np[6]) = biome263_lookup;
+
+void gate263_set_tree_version(int version)
+{
+    g_gate263_tree_version = (version == GATE263_TREE_262) ? GATE263_TREE_262 : GATE263_TREE_263;
+    g_gate263_lookup = (g_gate263_tree_version == GATE263_TREE_262) ? biome262_lookup : biome263_lookup;
+}
+
+int gate263_tree_version(void)
+{
+    return g_gate263_tree_version;
+}
 
 uint64_t gate263_world_seed(void)
 {
@@ -48,14 +62,14 @@ void gate263_climate(int qx, int qy, int qz, int64_t np[6])
 
 int gate263_bool_is_swamp(const int64_t np[6])
 {
-    return biome263_lookup(np) == BIOME263_BIOME_SWAMP;
+    return g_gate263_lookup(np) == BIOME263_BIOME_SWAMP;
 }
 
 int gate263_biome_at(int qx, int qy, int qz)
 {
     int64_t np[6];
     gate263_climate(qx, qy, qz, np);
-    return biome263_lookup(np);
+    return g_gate263_lookup(np);
 }
 
 /* Structure.couldValidBiomeExistInTerrainColumn:
@@ -70,7 +84,7 @@ int gate263_precheck(int qx, int qz)
     for (qy = -17; qy <= 80; qy++) {
         int64_t np[6];
         gate263_climate(qx, qy, qz, np);
-        if (biome263_lookup(np) == BIOME263_BIOME_SWAMP) return 1;
+        if (g_gate263_lookup(np) == BIOME263_BIOME_SWAMP) return 1;
     }
     return 0;
 }

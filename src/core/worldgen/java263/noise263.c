@@ -196,14 +196,24 @@ static NZNoise g_nz[NZ_MAX_NOISES];
 static const char *g_nz_names[NZ_MAX_NOISES];
 static int g_nz_count = 0;
 static xoroshiro_t g_pos_factory; /* XoroshiroPositionalRandomFactory state (lo, hi) */
+static uint64_t g_nz_seed = 0;
+static int g_nz_seed_valid = 0;
 
 void nz263_init(uint64_t seed) {
+    /* NormalNoise objects only depend on the seed and are read-only after
+     * creation.  Search paths create/destroy a context per candidate and also
+     * call d263_init per chunk; resetting this cache on every same-seed init
+     * rebuilt all Perlin permutation tables repeatedly.  Keep the cache for
+     * repeated initialisation with the same seed. */
+    if (g_nz_seed_valid && g_nz_seed == seed) return;
     xoroshiro_t root;
     lysh_xr_init(&root, seed);
     g_pos_factory.lo = lysh_xr_next_long(&root);
     g_pos_factory.hi = lysh_xr_next_long(&root);
     memset(g_nz, 0, sizeof(g_nz));
     g_nz_count = 0;
+    g_nz_seed = seed;
+    g_nz_seed_valid = 1;
 }
 
 void nz263_get_root_factory(uint64_t *lo, uint64_t *hi) { *lo = g_pos_factory.lo; *hi = g_pos_factory.hi; }

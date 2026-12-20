@@ -31,6 +31,16 @@ extern "C" {
 #define GATE263_CORPUS_SEED ((uint64_t)(-143551518615525778LL))
 #define GATE263_BIOME_SWAMP 6
 
+/* Exact RTree used by gate/precheck/biome lookups.  The 26.3 climate sampler
+ * plus a version's own real RTree is byte-exact for the tested 26.2/1.21.5
+ * points (0/1125 mismatches vs NBT biomes); see docs/research/
+ * java-versions-oracle-reuse.md.  Selection is process-global (the C port is
+ * single-threaded by design); default is 26.3.  gate263_init keeps it. */
+#define GATE263_TREE_263 0
+#define GATE263_TREE_262 1
+void gate263_set_tree_version(int version);
+int gate263_tree_version(void);
+
 /* d263_init(seed) + aq263_init(seed). */
 void gate263_init(uint64_t seed);
 uint64_t gate263_world_seed(void);
