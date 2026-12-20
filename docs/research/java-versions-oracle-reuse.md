@@ -214,3 +214,20 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
 - 因此 26.4 7 个残余高度列**不是** upscale 舍入；确认来自 `ChunkTerrainBuilder` / carver /
   aquifer / material。该 upscale 变体现已保留在 26.4 tree profile 下（26.3 默认路径不变）。
 - selftest PASS；core 2481 PASS；26.4 target HPos −54 不变。
+
+
+## Round 15: 26.4 upscale 跨区（pair3）逐位验证 + 7 列差诊断
+
+- 第二块 26.4 密度参考（pair3，chunk −3326,−2235，`chunk_pair3_bits`）：
+  我们的 26.4 upscale variant **98,304/98,304 bits 完全一致**（与 target 合计 196,608 bits 0 diff）
+  → 26.4 `UpscaleFunction` 在跨区 chunk 也逐位正确。
+- 7 个高度差列的 26.3 C carver mask 位（`mask_probe`，seed 同上）：
+  - mask=0（C 不 carve，C 为 solid，26.4 为 air / 低 1）：939,−172 y63；−325,318 y55；
+    2008,−1988 y69；2013,−1992 y63。
+  - mask=1（C carve，C 为 air，26.4 为 solid / 高 1）：939,−170 y63；−202,−134 y68；2008,−1988 y65。
+  - 4 个 mask=0 都是 26.4 更低；3 个 mask=1 都是 26.4 更高。
+- 26.4 全 overworld biome 的 carver 集合仍为 `(cave, cave_extra_underground, canyon)`（57 个）；
+  不是 biome carver 列表差异。结合 upscale 已逐位吻合，剩余原因进一步锁定在
+  26.4 `ChunkTerrainBuilder.fillColumn` 的 carve/aquifer/material 交互（carved 时
+  `aquifer.computeSubstance(...,0.0)` 的结果、material rule、solidAboveDepth 状态机）。
+- 旧 era 唯一列（far 2010,−1993 col43）用 26.4 upscale 仍为 68，排除插值原因。

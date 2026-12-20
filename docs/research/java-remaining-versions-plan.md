@@ -224,3 +224,6 @@
 - 2026-12-20 19:4x：**UI 精度文案/i18n 统一（round 14）**：7 组全部标「原生精确档」；qml_bridge 用
   javaNativeExactSupported、hint/log 改为 native；Settings/Help/LowY/About/MoreOptions/Validate
   全部 7 组说明、旧 26.4 近似标为历史；en/zh_TW 翻译 + .ts 重建。UI static 95、i18n 25、core 2481、selftest PASS。
+- 2026-12-20 19:5x：**26.4 upscale pair3 验证 + 7 列差诊断（round 15）**：pair3 chunk 也 98,304/98,304
+  bits 一致（合计 196,608）；7 列中 4 个 C mask=0（26.4 更低）、3 个 mask=1（26.4 更高）；biome carver
+  集合未变 → 锁定 ChunkTerrainBuilder.fillColumn 的 carve/aquifer/material。旧 era 列用 26.4 upscale 仍 68。

@@ -318,7 +318,7 @@ CPU micro-optimisations (rounds 1 + 9):
 - **26.4 UpscaleFunction port (round 13):** `fill_chunk_corners264` / the
   `d263_set_upscale_264` variant implement 26.4's linear upscale (x→z,
   `(1−a)v0+a v1`, y multiplication).  Against the real 26.4 density reference
-  at chunk 938,−174 after the 26.4 layout permutation: **98,304/98,304 bits
-  identical**.  The variant is kept for the 26.4 tree profile; the 7 residual
+  at chunk 938,−174 AND pair3 chunk −3326,−2235 after the 26.4 layout
+  permutation: **98,304/98,304 bits identical each** (196,608/196,608 total).  The variant is kept for the 26.4 tree profile; the 7 residual
   height columns are therefore not upscale rounding — they come from 26.4
   ChunkTerrainBuilder/carver/aquifer/material.

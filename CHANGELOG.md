@@ -104,6 +104,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   treat the old 26.4 approximation as superseded history.  zh_TW/en translations and
   .ts rebuilt; UI static 95 PASS, i18n 25 PASS, core 2481 PASS.
 
+- **26.4 upscale cross-region validation + residual diagnostic (round 15)**: pair3 chunk
+  −3326,−2235 also matches the 26.4 reference 98,304/98,304 bits (target + pair3 =
+  196,608/196,608).  7 residual height columns: 4 land where the 26.3 C carver mask is 0
+  (26.4 lower by 1) and 3 where mask=1 (26.4 higher by 1); overworld biome carver lists
+  are unchanged (cave, cave_extra_underground, canyon), so the cause is the 26.4
+  ChunkTerrainBuilder.fillColumn carve/aquifer/material interaction.  Old-era column
+  remains 68 even with 26.4 upscale (not interpolation).
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向
