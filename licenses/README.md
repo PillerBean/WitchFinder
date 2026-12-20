@@ -27,6 +27,8 @@ Also see:
   code is included from those sources).
 - `../docs/research/v0.3.1-precision-and-map-fixes.md` — v0.3.1 research note
   (LowYSwampHut provenance / support; MCPE-102197 96-block formula; map zoom).
+- `../docs/research/v0.3.2-map-zoom-tiles.md` — v0.3.2 map note (local view,
+  fixed 0.5–8 px/block, world-aligned tiles + 64-tile LRU, no in-map text).
 
 The binary portable package includes this directory so the MIT / LGPL texts
 travel with the Qt libraries, the two cubiomes ports and the LowYSwampHut C core.

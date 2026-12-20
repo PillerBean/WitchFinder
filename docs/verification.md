@@ -1,12 +1,33 @@
-# 验证记录（WitchFinder v0.3.1）
+# 验证记录（WitchFinder v0.3.2）
 
-> 适用版本：**WitchFinder v0.3.1 预览版**（已合并到 `main`、打 `v0.3.1` 标签、未上传 GitHub Release 资产；2026-12-17 晚）。
-> **v0.3.1 QA 见 `docs/qa-report.md` 第四部分（§39–§53）**；第三部分（v0.3.0，§23–§38）与 §1–§22 保留为历史。
-> 本文是 v0.3.1 的验证口径与证据摘要；最终 UI / i18n / 打包 / benchmark 数字以 QA 第四部分为准。
+> 适用版本：**WitchFinder v0.3.2 预览版**（仅地图交互 / 采样缓存修复；2026-12-20）。**v0.3.2 做静态 / 定向地图 env 预检 / i18n / zip 复核**
+> （`docs/qa-report.md` **§54**）；**core 2479 PASS 由 Lead 在 0.3.2 上复跑一次（4.2 s）**；**未重跑** probe / benchmark / 全量 52 场景。
+> **§1–§11 的 2026-12-17 数字是 v0.3.1 基线 / 历史**，不是 v0.3.2 重测结果；
+> v0.3.1 QA 见 §39–§53；第三部分（v0.3.0，§23–§38）与 §1–§22 保留为历史。
+>
+> **v0.3.2 验证范围（摘要）**：地图固定 0.5–8 px/block、默认 1.0 局部视图；`居中` / `focusHits` @1.0 / `focusCoverage` 约 128 格球壳；
+> 平移始终可用（世界边境）；resize 保留比例；世界对齐 48 格瓦片 + 64-tile LRU（`legendAll` 聚合）；120 ms 去抖 / 旧图保留；
+> 框内全文字移除（空态仅图标）；新 2 i18n key / 旧地图 key 清理；13 张图重拍。搜索 / 精度 / 96 / 版本组 / 结果**未改**（仅版本号 0.3.2 + 测试版本断言）。
+> 详细见 §0、QA §54 与 ADR 0009。
 > v0.3.1 仍是**近似模式**：默认 **26.4 仍为近似档**；26.3 虽走精确引擎但沿用 btree262，属近似；精确档不是官方游戏内实测；
 > Bedrock 覆盖是水平球壳几何模型（大簇启发式、96 仅 3 组 D≥6 已建模、混合组子集未建模）。
 
-## 1. 结论摘要（v0.3.1）
+## 0. v0.3.2 验证（仅地图；不重跑全量）
+
+| 项 | v0.3.2 结果 |
+|---|---|
+| 核心 / probe / benchmark / 全量 52 场景 | **core 2479 PASS**（Lead 复跑一次，4.2 s）；**probe / benchmark / 全量 52 场景未重跑**（旧 134 / 60 / 368 为 v0.3.1 基线） |
+| UI 静态 | **95 checks PASS**（`v032-ui-static-final.log`；新增 0.5–8、`居中`、tile/cache 64、`legendAll`、无框内文字等；旧 fit / 读数 / 框内文字断言移除） |
+| 定向地图验证 | **QA 定向 env 预检：8 场景 / 59 checks 全 PASS**（53–60；`v032-map-targeted.log`，11:53:34 build；最终 exe 未重复）；UI 代理交互定向（8 次启动 + reset）：min **0.5** / max **8**（按钮暗 + no-op）、AFK≈0.69–0.72 完整球壳、**平移往返地图区 0 像素差**、1000×650、EN `Center` 复位一致、stderr 空；重入整窗 hash 仅信息（294/372 px ≈0.03% 渲染时序；地图区 53=0 px / 54=10 px 脉冲） |
+| i18n | **633 条** × 3（v0.3.1 642；新增 `居中` + 居中 tooltip 2 key、移除旧地图文字 key）；QML **727** calls / C++ **59** calls；missing 0 / unused 0；`.qm` en **133,757** / zh_CN **89,213** / zh_TW **89,289** B；打包前 24/25（仅 dist 旧 642-key `.qm`）→ **重打包后 25/25**（QA §54） |
+| 地图 | 源码审阅 + 定向验证：`viewScale` 0.5–8（默认 1.0）；`resetView` / `focusHits` @1.0 / `focusCoverage`；`panByPixels` 恒定可用；`handleResize` 不改 scale/center；world tile 48 cells / 64 LRU / 120 ms；框内无文字；图例框外。**无 CUA 真实输入级**（聚焦 / 滚轮 / 拖动 / 居中） |
+| 截图 / 打包 | 13 张同名重拍（11:57–11:59，1280×860；局部视图 / 无框内文字；main 26.4 / java-exact 26.3 / english EN 26.3 / 96 1.18）；最终 zip / hash / 解压 2 场景见 QA §54 与发布附件（不写进 README / CHANGELOG） |
+| 结论 | 静态 95 / 定向 env 8 场景 59 checks / i18n 633 通过；core 2479 PASS（Lead 复跑）；残余见 QA §54；v0.3.1 的无阻断 / 建议发布结论只适用于 v0.3.1（§1）。 |
+
+> v0.3.2 候选 exe：**11:54:06 / 4,803,584 B / SHA-256 `F2692F6CF5143EFDFFD54F4265ADDB80FDBB4B7289377E02A75D877284B115C3`**（含 4 处 Help/LowY/Settings/About 版本号更新）；
+> 截图 / 定向验证 / zip 以 Lead 最终通知与 QA §54 为准。
+
+## 1. 结论摘要（v0.3.1 基线；2026-12-17）
 
 | 验证项 | 结果（2026-12-17 晚；最终见 QA §39–§53） |
 |---|---|
@@ -73,20 +94,26 @@
 - **默认不变**：26.60 / D=4 不走 96 → 8,110 huts、覆盖 1、AFK (−262144,142678)；现代 D=8 基线不变。受影响组 D≥6 覆盖可能下降（预期，更准）；
   96 仍无 BDS oracle / 真实游戏实测；`1.20–1.20.41` 子集 / D=5 / 1.16.100 前 / legacy / 大簇 / Y / 洞穴 / 真实刷怪未建模。
 
-## 4. 地图 / 缩放 / D 行 / UI（v0.3.1）
+## 4. 地图 / 缩放 / D 行 / UI（v0.3.2 地图重写；其余为 v0.3.1 基线）
 
-- **源码口径**（`MapPanel.qml`）：`plotX=0, plotY=4, plotW=width, plotH=height−8`；`aspect=plotW/plotH`；`pxPerBlock=plotH/curSpanZ`；
-  `spanX=spanZ*aspect`；`fitSpanZ=max(searchSpanZ, searchSpanX/aspect)`；`fitScale=plotH/fitSpanZ`；`minScale=min(0.5,fitScale)`；
-  `maxScale=max(8.0,fitScale)`；`zoomBy` 使用绝对 `pxPerBlock` 限并在接近 fit 时吸附到 `resetView()`；`panByPixels` 在 `atFit` 直接返回；
-  `clampView` ±29,999,984；`focusRect` / `focusHits` / `focusCoverage` 不超出 fit；`atMinScale` 时 `−` 变暗 / 点击无操作；读数 `zoomLabel = fitSpanZ/curSpanZ`；
-  地图网格 48–128（约 3 px 一格）；刻度图内胶囊；种子条居中；`paintPlot` 圆角裁剪；搜索框 / 网格 / 球壳 / 标记全部按矩形与统一 `pxPerBlock`。
+- **v0.3.2 源码口径**（`MapPanel.qml`，最终快照）：`viewScale` 默认 **1.0**、`minViewScale=0.5`、`maxViewScale=8.0`；`viewCenterX/Z`；
+  `plotX=0, plotY=4, plotW=width, plotH=height−8`；`aspect`；`curSpanZ=plotH/viewScale`、`curSpanX=curSpanZ*aspect`；`pxPerBlock=viewScale`；**无 fitScale / fitSpanZ / atFit**。
+  `resetView()`（「居中」）：scale 1.0；Java 选中（否则首个）命中；Bedrock 有方案时 AFK；否则搜索中心；`focusHits()` 同上 @1.0；
+  `focusCoverage()` → `clamp(plotH/max(2×outer×1.7, 420), 0.5, 8)`、居中 AFK；`zoomBy`（滚轮 ×1.25 / 按钮 ×1.45，绝对限）；`panByPixels` 始终可用；
+  `clampView` ±29,999,984；`handleResize` 只 clamp + 重采样，**不改 viewScale / center**；`atMinScale/atMaxScale` → 按钮 opacity 0.62 / 点击无操作 / Tooltip 仍在。
+- **v0.3.2 瓦片 / 缓存**：`tileCells=48`、`cellBlocksFor(scale)`（`cell*scale ≥ 3.5`；0.5→8、1→4、2→2、4/8→1）；world tile 对齐 `floor(view/tileBlocks)`；
+  `tileCache` / `tileLru`（>64 淘汰）/ `tileFailed`；`biomeCacheCount` / `biomeFetches` / `biomeCacheHits`；`biomeTimer.interval=120`（去抖、旧图保留）；
+  `legendAll` 汇总为 `biomeLegend` 前 8；seed / platform / version 变更 `resetBiome` 清空。`biome_map` 增 `legendAll`（全量群系）并 `QmlBridge::biomeGrid` 输出。
+- **v0.3.2 框内无文字**：删除种子条 / X·Z 刻度 / 缩放读数 / 底部信息 / 无命中 pill / `AFK` / `#N` / 空态文字（仅中央图标）；顶栏（标题 / 版本 / 色点 / 居中）、
+  图例（框外）、图标按钮（聚焦 / `+` / `−`，Tooltip）、搜索框 / 网格 / 原点 / 球壳 / 标记 / 扫描线 / 四角括号保留。
+- **v0.3.2 验证**：UI 静态 95 / 定向 env 预检 8 场景 59 checks / 定向截图（`tests/test_map_v032.ps1`、QA §54）；不重跑 52 场景；**无 CUA 真实输入级**
+  （滚轮 / 按钮 / 拖动 / 居中 / 滑块）；13 张同名截图目检；窗口 resize 保留比例仅定向 / 源码验证。
 - **D 行**：`SearchPage` 左侧「模拟距离 D」/ 右侧「= N」；4..12 九刻度用 `simTickX()` 对齐 Slider 柄心（4 左端、8 居中、12 右端）；当前值高亮；
   legacy「旧版忽略 D」保留；不再显示「范围 4–12」或重复 D。
 - **UI 精确档**：`javaExact` / `javaPrecisionHint` / `versionOptions[].exact`；徽标、提示框、低 Y 卡、表头、徽标、详情、空态、地图胶囊（`javaExact` 属性）、
   `/tp`、开始日志、Help / LOWY / MoreOptions / Settings / About 条件化；26.3 例外提示；「精确」≠ 官方实测。
-- **验证方式**：UI 代理手写交互脚本（滚轮 / 按钮 / 适配 / 拖动 / 命中点击 / D 刻度 / 精确档 / 96 场景截图）+ env `WITCHFINDER_*` 钩子 + 源码审阅；
-  **CUA 不可用 → 无真实系统鼠标键盘 / 剪贴板 OS 读取的自动化回归**；QA §39–§53 最终 UI smoke / 目检 / 截图；Lead 重拍 13 张最终截图（11 同名 +
-`screenshot-java-exact.png` + `screenshot-bedrock-96.png`）。`docs/qa-report.md` §39–§53 记录最终数字；QA 结论：无阻断缺陷、**建议发布 v0.3.1**。
+- **验证方式**：v0.3.2 定向地图脚本 + env `WITCHFINDER_*` 钩子 + 截图 + 源码审阅；**CUA 不可用 → 无真实系统鼠标键盘 / 剪贴板 OS 读取的自动化回归**；
+  v0.3.1 基线（§39–§53）为 52 场景 smoke / 344.1 s / 368 checks，**v0.3.2 未重跑**；v0.3.2 结果见 QA §54（95 / 59 / 633）；13 图同名重拍。
 
 ## 5. 范围 / 版本 / 既有回归（v0.3.0 基线保留）
 

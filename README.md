@@ -1,7 +1,15 @@
 # WitchFinder · 低 Y 女巫小屋查找器
 
-面向 Minecraft **Java 版与基岩版**的离线桌面工具。**v0.3.1（预览版）**在 v0.3.0 的多版本 / 范围 / 地图 / Bedrock 覆盖基础上，
-修复地图交互（矩形填满、合理缩放、模拟距离行与刻度），并升级两条搜索线的精度：
+面向 Minecraft **Java 版与基岩版**的离线桌面工具。**v0.3.2（预览版）**在 v0.3.1 的精确档 / 96 格 / 版本 / 范围基础上，**仅重做地图交互与采样**：
+
+- **固定 0.5–8.0 px/block 绝对缩放 + 默认 1.0 局部视图**（不再 fit 搜索范围、不再保证完整范围可见）；平移始终可用（世界边境内），窗口 resize 保留比例；
+- 顶部「**居中**」取代「适配」：居中选中 / 首个命中或 Bedrock AFK（@1.0；无结果回搜索中心 @1.0）；聚焦命中 @1.0；聚焦覆盖居中 AFK 并显示约 128 格球壳；
+- **世界对齐 48 格瓦片 + 64-tile LRU 缓存**（采样 cell：0.5→8、1→4、2→2、4/8→1；约 14.7 万采样格）：同 scale 平移不再重采样同一世界格、群系边界稳定；
+  缺图去抖 120 ms，旧图保留至新图就绪；图例由可见瓦片 `legendAll` 聚合 top8（仍在框外下方）；
+- **地图框内文字全部删除**（种子条、坐标刻度、缩放读数、底部信息条、`AFK` / `#N` 标签、无命中 pill、空态文字；空态仅图标）；保留图标按钮 + Tooltip、
+  地图卡顶栏、图例与搜索框 / 网格 / 原点 / 球壳 / 标记 / 扫描线 / 四角括号；**13 张同名截图已按新界面重拍**。
+
+以下 v0.3.1 的搜索精度升级在 v0.3.2 **保持不变**：
 
 - **Java 精确档（部分版本）**：**26.3、26.2、1.21.6–26.1.2、1.21.5** 自动使用 MIT **LowYSwampHutFinderBase 2.0.3**
   （精确 footprint 63 列平均高度 + 含水层 / 雕刻层 + 真实沼泽群系门；11 个参考点 **11/11**；默认种子 `(15008, −54, −2784)`）；
@@ -12,13 +20,13 @@
 - **Java 1.21+ 全部正式版**按群系 / 噪声算法分 **7 组**（默认 **26.4**）；**Bedrock 0.14.0–26.71** 分 **17 组**（默认 **26.60–26.71**）；
 - 搜索范围为**中心 (X, Z) + 正方形半边长半径 R**（Java 上限 30,000,000、Bedrock 2,097,152；裁剪到 ±29,999,984；
   默认中心 0/0、半径 262,144 → **1,050,625** 个区域）；
-- 地图按 y=63 采样真实群系 + 图例 + 搜索框 / 命中 / 覆盖球壳 / AFK 中心；**v0.3.1 地图铺满地图卡内容矩形**（世界比例不拉伸），
-  采用 fit 感知 **0.5–8 px/block** 缩放限（参考 SlimeFinder），「适配」显示完整有效范围，最多放大到 8 px/block；
+- 地图按 y=63 采样真实群系 + 图例 + 搜索框 / 命中 / 覆盖球壳 / AFK 中心；v0.3.2 地图铺满地图卡（世界比例不拉伸）、**局部视图**、**0.5–8 px/block**、
+  默认 1.0、世界对齐瓦片 + LRU 缓存（详见[群系上色地图](#群系上色地图)）；
 - Bedrock 求解**单方案最大覆盖**：建议 AFK 中心、覆盖小屋、范围内扫到的沼泽小屋总数与球壳参数。
 
 > **精度与口径（务必先读）**
 > - **默认 Java 版本 26.4 仍是近似档**：cubiomes 等效地形噪声下按朝向 footprint（7×9 / 9×7，63 列）的平均地表高度；
->   11 点 **8/11**、#11 **−9**；默认种子 Y **−55**。同理 1.21.4、1.21–1.21.3 也仍是近似档——**不要以为 v0.3.1 全部精确**。
+>   11 点 **8/11**、#11 **−9**；默认种子 Y **−55**。同理 1.21.4、1.21–1.21.3 也仍是近似档——**不要以为 v0.3.2 全部精确**。
 > - **Java 精确档**（26.3 / 26.2 / 1.21.6–26.1.2 / 1.21.5；仅普通世界）来自第三方 **LowYSwampHutFinderBase 2.0.3（MIT）**：
 >   精确 footprint 平均高度 + 含水层 / 灌水 + 雕刻层 + 真实 swamp 群系门；11 个参考点 **11/11**；默认种子 Y **−54**。
 >   **26.3 没有上游独立分支，沿用 26.2–26.3 参数树，属近似**；精确档**不是官方游戏内实测 / 真实结构生成**，不保证生成，仍建议进游戏确认。
@@ -31,34 +39,47 @@
 > - 版本状态是 **2026-12-17 时点**数据：Java 最新正式版是 **26.4**（26.4.1 仅 RC/snapshot，未列入），
 >   Bedrock 最新是 **26.71**（**26.66 不存在**；Bedrock 也没有 1.3、1.15）。发布后请以 Mojang manifest / Wiki 复核。
 
-![WitchFinder v0.3.1 Java 26.4 群系上色地图与低 Y 命中](docs/images/screenshot-main.png)
+![WitchFinder v0.3.2 Java 26.4 局部群系地图与低 Y 命中（框内无文字）](docs/images/screenshot-main.png)
 
-上图为 v0.3.1 实际界面（简体中文、浅色主题）：**Java 26.4（默认，仍是近似档）**、默认范围（中心 0/0、半径 262,144 格）下，顶部显示「近似估算」与「26.4 暂无第三方精确引擎」提示框；
-种子 `-143551518615525778` 命中 1 条——估算 Y `-55`、坐标 `(15008, -2784)`、`/tp 15008 -55 -2784`；
-地图已铺满矩形地图卡（真实群系上色、搜索框、命中点、图例、刻度）。精确档界面另见 `screenshot-java-exact.png` / [Java 精度档](#java-精度档精确档与近似档)。
+上图为 v0.3.2 实际界面（简体中文、浅色主题）：**Java 26.4（默认，仍是近似档）**、默认范围（中心 0/0、半径 262,144 格）下，顶部显示「近似估算」与「26.4 暂无第三方精确引擎」提示框；
+种子 `-143551518615525778` 命中 1 条——估算 Y `-55`、坐标 `(15008, -2784)`、`/tp 15008 -55 -2784`。地图为 **1.0 px/block 局部视图**：
+框内只有群系、搜索框、网格、命中点与选中环（无种子条 / 刻度 / 读数 / 底部文字）；图例在框外下方，顶栏保留标题 / 版本 / 色点 / 居中。
+精确档界面另见 `screenshot-java-exact.png` / [Java 精度档](#java-精度档精确档与近似档)。
 
 ## 当前版本速览
 
-| 项目 | v0.3.1 |
+| 项目 | v0.3.2 |
 |---|---|
 | 项目名 | **WitchFinder**（低 Y 女巫小屋查找器；英文副题 Low-Y Witch Hut Finder） |
 | 仓库 / 分支 | <https://github.com/PillerBean/WitchFinder> · `main` |
-| 版本 | **v0.3.1 预览版**（已合并到 `main`、打 `v0.3.1` 标签、未上传 GitHub Release 资产） |
+| 版本 | **v0.3.2 预览版**（仅地图交互 / 缓存修复；已合并到 `main`、打 `v0.3.2` 标签、未上传 GitHub Release 资产） |
 | 游戏版本 | **Java**：1.21–26.4 的 18 个正式版 → 7 组（默认 `26.4`）；**Bedrock**：0.14.0–26.71 的正式版 → 17 组（默认 `26.60–26.71`） |
 | 搜索范围 | 中心 X / Z 可调 + 半径 R（正方形半边长，单位格）。默认中心 (0, 0)、R = 262,144 → 方块 [−262,144, 262,144]²、区域 X/Z −512…512、**1,050,625 个区域**；Java 上限 30,000,000、Bedrock 2,097,152，裁剪到世界边境 ±29,999,984 |
 | Java 条件 | 普通世界；仅保留 **Y ≤ −40**（精确档：精确 Y；近似档：估算 Y）；按 `(Y, X, Z)` 升序；全部逻辑核心（自动线程）；精确档 26.3/26.2/1.21.6–26.1.2/1.21.5，其余近似 |
 | Bedrock 模型 | 水平投影刷怪球壳：内半径 **24**；**D=4 → 24–44**；**D>4 → 24–128 且玩家/小屋区块 taxicab ≤ D−1**；legacy（1.14 及更早，近似）→ 24–54 忽略 D；**默认 D=4**（范围 4–12）。**1.16–1.17.41 / 1.18 / 1.19 且 D≥6** 另加 96 格限制（chunk NW 中心 +7 欧氏 ≤96）；1.20–1.21.44 混合组的 1.20–1.20.41 子集仍未建模 |
 | 界面 | Qt 6 QML（Qt Quick / QuickControls2）：深紫侧栏、紫色女巫主题、**浅色默认** + 深色；搜索工作台 / 种子列表（预览）/ 设置；活动栏、地图、弹层 |
-| 真实可用 | Java 7 组单种子低 Y 搜索（其中 4 组**第三方精确档**，26.3 属近似；3 组近似）；Bedrock 17 组单种子覆盖搜索（3 组 D≥6 已建模 96 格限制）；可调中心 / 半径（含世界边境裁剪）；真实群系上色地图 + 图例 + 矩形铺满 / fit 感知缩放；主题 / 语言切换；点击复制 `/tp`（Java 带 Y；Bedrock 用 `~`）；AFK 中心复制；QSettings 持久化；活动栏与终端基础命令；检查更新（仅 GitHub Releases） |
+| 真实可用 | Java 7 组单种子低 Y 搜索（其中 4 组**第三方精确档**，26.3 属近似；3 组近似）；Bedrock 17 组单种子覆盖搜索（3 组 D≥6 已建模 96 格限制）；可调中心 / 半径（含世界边境裁剪）；真实群系上色地图 + 图例 + **固定 0.5–8 px/block 局部视图 / 世界对齐瓦片 + 64-tile LRU / 居中 / 平移**；主题 / 语言切换；点击复制 `/tp`（Java 带 Y；Bedrock 用 `~`）；AFK 中心复制；QSettings 持久化；活动栏与终端基础命令；检查更新（仅 GitHub Releases） |
 | 占位 / 预览 | 种子列表批量筛选（导入/导出/开始筛选）；Java 农场规划；真实生成验证（官方 oracle）；更多版本 / 世界类型 / 线程 / 最大结果数 / 范围预设；反馈面板、日志文件；GPU/OpenCL 加速 |
-| 语言 | 简体中文 / 繁體中文 / English；**642 条源文案 × 3**（中文源为 key）；外部 `.qm`；运行时整窗切换 |
+| 语言 | 简体中文 / 繁體中文 / English；**633 条源文案 × 3**（中文源为 key）；外部 `.qm`；运行时整窗切换 |
 | 平台 | Windows 10/11 x64；MSVC C++20 + CMake + Qt 6.11.2 `msvc2022_64` |
 | 主语言 | **C++20**（Java cubiomes 端口已改 `.cpp`；新代码全部 C++）；Bedrock 上游 C 隔离在 `WitchFinderBedrock.dll`；v0.3.1 新增 **LowYSwampHut C 静态库**（`third_party/lowyswamphut`，`linguist-vendored`） |
 | 许可 | 原创代码 **PolyForm Noncommercial 1.0.0**；cubiomes（MIT，Java 端口）；**cubiomes-bedrock（MIT，独立 DLL）**；**LowYSwampHutFinderBase 2.0.3（MIT，Java 精确档静态库）**；UI 与群系调色板改编自同作者 SlimeFinder（PN 1.0.0）；Qt 6（LGPLv3/GPLv3/商业） |
 
-**状态：** v0.3.1 是**预览版**（已合并到 `main`、打 `v0.3.1` 标签、未上传 GitHub Release 资产）；v0.3.0 / v0.2.0 / v0.1.0 历史保留。v0.3.1 的回归 / 覆盖 / i18n / UI / 打包 / 性能结果见
-[docs/qa-report.md](docs/qa-report.md) 的 **第四部分（v0.3.1，§39–§53）**；第三部分（v0.3.0，§23–§38）与更早历史保留。
-**QA 结论：无阻断缺陷，建议发布 v0.3.1**；残余风险见 QA §39–§53 与「已知限制」。
+**状态：** v0.3.2 是**预览版**（仅地图交互 / 缓存修复；已合并到 `main`、打 `v0.3.2` 标签、未上传 GitHub Release 资产）；v0.3.1 / v0.3.0 / v0.2.0 / v0.1.0 历史保留。
+v0.3.2 做静态 / 定向地图 / zip 复核（[docs/qa-report.md](docs/qa-report.md) **§54**）；core 2479 PASS（Lead 复跑一次，4.2 s）；**probe / benchmark / 全量 52 场景未重跑**；
+v0.3.1 的回归 / 覆盖 / i18n / UI / 打包 / 性能见 **§39–§53**，第三部分（§23–§38）与更早历史保留。v0.3.2 结果：UI 静态 **95 checks PASS**；QA 定向 env 预检 **8 场景 59 checks 全 PASS**；i18n **633**（重打包后 25/25）；
+残余风险见 QA §54 与「已知限制」。
+
+## v0.3.2 新变化（相对 v0.3.1，仅地图）
+
+- **固定绝对缩放**：`0.5–8.0 px/block`（默认 **1.0**）；不再 fit 搜索范围 / 不再保证完整范围可见；`+` / `−` / 滚轮 / 聚焦共用限，到 0.5 / 8 按钮变暗禁用；
+  平移始终可用（世界边境 ±29,999,984 内）；窗口 resize 保留比例。
+- **居中 / 聚焦**：顶栏「适配」→ **「居中」**（选中 / 首个命中或 AFK @1.0；无结果回搜索中心 @1.0）；`focusHits` 居中命中 @1.0；
+  `focusCoverage` 居中 AFK 并适配约 128 格球壳（0.5–8 内）；搜索框 / 原点 / 球壳 / 标记只在局部视野内绘制。
+- **世界对齐瓦片 + LRU**：48 采样格 / tile（scale→cell：0.5→8、1→4、2→2、4/8→1）；最多 **64 tiles**（约 14.7 万采样格）；同 scale 平移稳定不重采样；
+  seed / 平台 / 版本变化清空；可见瓦片 `legendAll` 聚合 top8 图例（框外）；平移去抖 120 ms，旧图保留至新图就绪。
+- **框内无文字**：删种子条 / 读数 / X·Z 刻度 / 底部信息 / 无命中 pill / 空态文字（仅图标）/ `AFK` / `#N`；保留图标按钮 + Tooltip、顶栏、图例、搜索框 / 网格 / 原点 / 球壳 / 标记 / 扫描线 / 四角括号。
+- 版本 `0.3.2`；i18n 新增 `居中` 与居中 Tooltip 2 key、移除旧地图文字 key；13 张同名截图重拍；QA §54（静态 / 定向 / zip，非全量）。
 
 ## v0.3.1 新变化（相对 v0.3.0）
 
@@ -77,11 +98,8 @@
   欧氏距离 **≤96**（含端点）。`1.20–1.21.44` 混合组保持现代模型，其中 **1.20–1.20.41 子集仍未建模**；D=4/5、legacy、现代 26.x 不受影响；
   默认 26.60 / D=4 结果不变。求解器同时改了覆盖谓词、精确列扫描域（环 ∪ 96 圆盘）、单小屋扫描、候选生成（96 环 / 交集 / taxicab 吸附）、
   聚类 cell **208**（origin 对最大轴距 207）与 upper bound；`exactScanWorkBudget` **128,000,000**。受影响组覆盖数可能下降（更准，不再高估）。
-- **地图铺满矩形 + fit 感知缩放**：地图不再居中画方形，而是填满地图卡内容矩形（左右 12 px 边距）；`pxPerBlock = plotH / curSpanZ`、
-  `spanX = spanZ × aspect`，世界比例不拉伸（圆仍正圆）；「适配」保证完整有效搜索范围可见（宽屏时 X 多显示上下文）。缩放参考同作者
-  SlimeFinder `MapPreviewWidget` 的绝对 **0.5–8.0 px/block**：`fitScale = plotH/fitSpanZ`、`minScale = min(0.5, fitScale)`、
-  `maxScale = max(8.0, fitScale)`；大范围最远即适配、小范围可缩到 0.5 px/block；最多放大到 8 px/block；滚轮 / 按钮 / 聚焦共用限；
-  `−` 在最小缩放变暗禁用；缩放读数相对 fit（<1× 表示比适配更远）；`atFit` 时不能拖动。地图网格 48–96 → **48–128**。
+- **地图初版（v0.3.1；v0.3.2 已重做）**：矩形铺满、fit 感知 0.5–8 px/block、「适配」完整范围、缩放读数、框内刻度 / 种子条、48–128 网格等描述
+  **仅适用于 v0.3.1**；v0.3.2 改为固定 0.5–8 + 默认 1.0 局部视图 + 居中 + 世界对齐瓦片 / 64-tile LRU + 框内无文字（见上）。
 - **模拟距离行 / 刻度**：去掉重复的「D」与截断的「范围 4–12」；左「模拟距离 D」、右「= N」；4..12 九个刻度的 x 位置按滑块柄心显式对齐
   （4 左端、8 居中、12 右端），当前值高亮加粗；legacy「旧版忽略 D」徽标保留。
 - **版本 / 截图 / QA**：`0.3.1`（CMake / `kAppVersion` / `package.ps1` / tests）；最终 13 张截图（11 张同名重拍 + `screenshot-java-exact.png`
@@ -104,7 +122,7 @@
   - 按所选版本组与模拟距离 D 求单方案：覆盖数最大、建议 AFK 中心、覆盖小屋列表（按 `(x,z)` 升序；界面显示距 AFK 中心）、`totalHuts`（范围内扫到的沼泽小屋总数）与球壳参数；
   - 默认 D=4；范围 4–12；legacy 仅 1.14 及更早（24–54 近似、忽略 D）；1.16–1.17.41 起使用现代 D 模型（1.16 早期近似；96 格：v0.3.1 对 1.16–1.17.41 / 1.18 / 1.19 D≥6 建模，混合组 1.20–1.20.41 子集未建模）；
   - 结果表为 Bedrock 专用列（`覆盖小屋坐标 (X / Z)` / `距 AFK` / `/tp`）；`/tp x ~ z` 用 `~` 保持当前高度；AFK 中心可一键复制。
-- **真实群系上色地图**：按当前种子、平台、版本，对**当前可视范围**以 y=63 水平切片采样真实群系（v0.3.1 为 48–128 网格、矩形 plot、fit 感知缩放；去抖 + 签名缓存；调色板来自同作者 SlimeFinder）；地图下方显示前 8 种群系图例；无种子或群系不可用时保留紫色底图。Bedrock 额外绘制 AFK 中心、覆盖球壳与覆盖小屋；Java 绘制命中点；「适配 / 聚焦命中 / 聚焦覆盖方案」可用。
+- **真实群系上色地图（v0.3.2 局部视图）**：按当前种子 / 平台 / 版本以 y=63 采样世界对齐 48 格瓦片（64-tile LRU 缓存；**默认 1.0 px/block**、固定 0.5–8 限）；地图下方由图例聚合可见瓦片 `legendAll` 前 8 种；框内**无文字**（无种子条 / 刻度 / 读数 / 信息条）；「居中 / 聚焦命中 / 聚焦覆盖方案」、`+` `−`、滚轮与始终可用的平移。无种子 / 群系不可用 → 图标空态 / 紫色底图（Bedrock 额外绘制 AFK、球壳、覆盖小屋；Java 绘制命中点）。
 - **近似档热路径优化**：`estimateFrameY` 只采样 footprint 所需的 4×4 噪声单元（不再生成 4 个完整 chunk），并加入 `earlyStopAbove` 早退；**与旧实现逐位一致**（命中精确、非命中仅需证明 > 阈值）。近似档默认范围 12 线程中位 **1.574 s**（v0.3.1 QA；best 1.455 s；no-hit 中位 1.530 s；v0.3.0 为 1.499 s；v0.2 4.834 s，约 **3.2×**）；精确档见上（median 0.155 s / 约 10×）。
 - **i18n**：v0.3.0 源文案 468 → **597 条**（中文源 key），三语各 597；v0.3.1 再新增精确档 / 96 格 / 地图提示等文案（**642** 条，最终以 `i18n/*.ts` / QA §39–§53 为准）；管线不变（`scripts/i18n_extract.py`、`translations.json`、外部 `.qm`、运行时 `retranslate`）。
 - **C++ 为主 + Bedrock DLL 隔离**：Java cubiomes 端口由 `.c` 改为 `.cpp` 按 C++20 编译；新增核心均为 C++；Bedrock 上游 C（38 个文件，原样 vendored）编译为独立 **`WitchFinderBedrock.dll`**，只导出 8 个 `wf_bedrock_*` 函数；v0.3.1 再把 LowYSwampHut C（41 个上游源文件）vendored 为静态库（不进 DLL）；`reference/**`、`cubiomes_bedrock_port/**` 与 `third_party/lowyswamphut/**` 标 `linguist-vendored`，GitHub 语言统计预计为 **C++ 为主**（发布后核对）。
@@ -123,7 +141,7 @@
 | Bedrock 覆盖单种子搜索 | 17 个 Bedrock 版本组；结构位置 / 群系门 → 扫到小屋 → 求解单方案最大覆盖；AFK 中心、覆盖小屋、`totalHuts`、球壳参数；`/tp x ~ z` 与 AFK 复制；1.16–1.17.41 / 1.18 / 1.19 在 D≥6 已精确建模 96 格限制 |
 | 搜索范围 | 中心 X / Z 与半径 R 可编辑；世界边境裁剪（±29,999,984）；上限 Java 30,000,000 / Bedrock 2,097,152；实时范围摘要、区域数；非法范围阻止开始 |
 | 版本选择 / 精度提示 | 平台切换时版本列表与默认值自动切换（Java 默认 26.4；Bedrock 默认 26.60–26.71）；0.14–0.16 标注「近似」；Java 切换后显示「第三方精确档」或「近似估算」提示，26.3 精确档注明 btree262 ≈ 近似 |
-| 真实群系上色地图 | 按种子 / 平台 / 版本 / 可视范围以 y=63 采样真实群系色（48–128 网格）；**矩形铺满地图卡**、世界比例不拉伸；**fit 感知 0.5–8 px/block 缩放**；图例；搜索框 / 区域网格 / 命中点 / 覆盖球壳 / 覆盖小屋 / AFK 中心；平移、适配、聚焦 |
+| 真实群系上色地图 | 按种子 / 平台 / 版本 / 可视范围以 y=63 采样真实群系色（**世界对齐 48 格瓦片、64-tile LRU、约 14.7 万采样格**）；**固定 0.5–8 px/block**、默认 **1.0** 局部视图、**矩形铺满 / 比例不拉伸**；**框内无文字**（仅几何 / 标记 / 图标按钮 + Tooltip）；**居中 / 聚焦 / +− / 滚轮 / 始终可平移**；图例在框外下方（可见瓦片聚合 top8）；搜索框 / 网格 / 命中点 / 覆盖球壳 / 覆盖小屋 / AFK 中心 |
 | 主题 / 界面语言 | 浅色（默认）/ 深色；简中 / 繁中 / English；即时生效；QSettings 持久化 |
 | 剪贴板 / 访问 | 点击 Java 结果行或「复制 /tp」→ `/tp X Y Z`（精确档为精确 Y、近似档为估算 Y）；Bedrock 结果行 → `/tp X ~ Z`；AFK 中心 → `/tp X ~ Z`；toast 提示 |
 | QSettings 持久化 | 主题、语言、平台、版本（Java / Bedrock 各自记住）、中心 X/Z、两平台各自半径、Bedrock 模拟距离、GPU 预览开关 |
@@ -173,7 +191,7 @@
 
 ### 方式 A：运行便携包
 
-若已有 `dist\WitchFinder\` 目录或 `dist\WitchFinder-v0.3.1-win64.zip`：
+若已有 `dist\WitchFinder\` 目录或 `dist\WitchFinder-v0.3.2-win64.zip`：
 
 1. 解压 / 打开**整个目录**，双击 `WitchFinder.exe`（无需安装、无需 JDK / Python）。
 2. 保持目录完整：同级的 Qt DLL / QML 插件、**`WitchFinderBedrock.dll`**（Bedrock 世界生成）、**`WitchFinder\`**（QML 模块元数据）、
@@ -193,8 +211,9 @@
    见 `screenshot-bedrock-96.png` / QA §39–§53。
 5. 试试范围：把中心 X 改为 `29999900`、半径 `1000`（Java）→ 自动裁剪到 X[29,998,900, 29,999,984]、12 个区域并显示裁剪提示；
    把中心设为 `29999984`、半径 `1000` 也可看裁剪；把半径填成超过平台上限的值（Java `30000001`）会阻止开始。
-6. 其它：点击结果行复制 `/tp`；地图滚轮 / `+` `−` / 放大后拖动 / 「适配」/「聚焦命中 / 聚焦覆盖方案」；缩放读数相对「适配」（<1× 表示比适配更远）；
-   点击「适配」恢复完整搜索范围；右上角终端图标或 `Ctrl+\`` 打开活动栏 →
+6. 其它：点击结果行复制 `/tp`；地图默认 **1.0 px/block 局部视图**（框内无文字）——滚轮 / `+` `−` 在 **0.5–8** 间缩放（到端点按钮变暗禁用）、
+   按住拖动始终可平移（世界边境内）、顶栏「**居中**」居中选中 / 首个命中或 AFK（无结果回搜索中心 @1.0）、聚焦按钮居中命中 / 覆盖（覆盖含约 128 格球壳）；
+   窗口 resize 保持比例；右上角终端图标或 `Ctrl+\`` 打开活动栏 →
    命令终端输入 `help`；侧栏切换主题；设置页切换语言。
 
 > `dist/` 是本地打包产物（`gitignore`）。没有现成包时按[从源码构建](#从源码构建)生成；打包命令见[打包便携目录](#打包便携目录)。
@@ -274,10 +293,10 @@ v0.3.1 的 Java 低 Y 有**两条自动选择的精度档**——**默认 26.4 �
 
 ### 精确档（26.3 / 26.2 / 1.21.6–26.1.2 / 1.21.5）
 
-![Java 26.3 第三方精确档：默认种子命中 (15008, −54, −2784)，顶部「第三方精确档」徽标、精度提示（含 26.3 参数树近似注记）与「精确 Y」结果表](docs/images/screenshot-java-exact.png)
+![Java 26.3 第三方精确档：默认种子命中 (15008, −54, −2784)，顶部「第三方精确档」徽标、精度提示（含 26.3 参数树近似注记）与「精确 Y」结果表；地图为 1.0 局部视图、框内无文字](docs/images/screenshot-java-exact.png)
 
 上图为 Java **26.3 第三方精确档**（known seed、默认范围）：结果表为「小屋精确坐标 (X / 精确 Y / Z)」「精确」徽标，Y 为 **−54**（提示注明 26.3 沿用 26.2–26.3 参数树、属近似）；
-顶部/低 Y 卡显示「第三方精确档」；版本下方有精度提示（含 26.3 例外说明）。
+顶部/低 Y 卡显示「第三方精确档」；版本下方有精度提示（含 26.3 例外说明）；地图为 **1.0 px/block 局部视图**（命中居中、框内无文字、图例在框外）。
 
 - **算法**：阶段 1 完整候选检查（气候门 + 洞穴梯子 + 大陆性 + **含水层 floodedness**）；阶段 2 **精确 footprint 平均高度**
   （63 列、按真实朝向 7×9 / 9×7；`MOTION_BLOCKING_NO_LEAVES` 语义、整数截断）+ **雕刻层**（Cave + Canyon；FEATURES 重扫）+ 灌水判定 +
@@ -372,11 +391,12 @@ Bedrock 没有低 Y 目标：v0.3.1 做的是「**在刷怪球壳 + 版本对应
   （本实现按 D>4 → 128 + taxicab ≤ D−1；`Mob spawning` 页写 D≥6）；Y 高差、洞穴 / 地表名额、亮度、真实刷怪与农场产出；
   +8 锚点 vs NW 角（按 `getStructurePos` 计）；±1 格边界取整；大簇启发式；无 BDS oracle / 真实 AFK 实测。
 
-![Bedrock 1.18 组 D=8（seed 12345、中心 0/0、半径 30,000）：D≥6 显示「chunk 中心(+7) 距玩家 ≤96 格限制已建模」，覆盖按 96 条件求解](docs/images/screenshot-bedrock-96.png)
+![Bedrock 1.18 组 D=8（seed 12345、中心 0/0、半径 30,000）：D≥6 显示「chunk 中心(+7) 距玩家 ≤96 格限制已建模」，覆盖按 96 条件求解；局部视图、AFK 居中、框内无文字](docs/images/screenshot-bedrock-96.png)
 
 上图为 **Bedrock 1.18 组**（`1.18` 属受影响三组之一）、seed `12345`、中心 0/0、半径 30,000、D=8：球壳提示显示
 「chunk 中心(+7) 距玩家 ≤96 格限制已建模」；范围内扫到 **149** 座小屋，覆盖 **1** 座；AFK 中心 `(−17,129, 12,087)`，覆盖小屋 `(−17,032, 12,088)`
 （界面「距 AFK」**97** 格；按规则的小屋 chunk NW 中心 `(+7)` 与 AFK 恰为 **96** 边界、含端点）。
+地图为**局部视图**（AFK 居中、球壳入镜、框内无文字、图例在框外）。
 
 **默认范围示例（v0.3.0 QA §29–§30；v0.3.1 QA §39–§53 复测值）**：
 
@@ -422,33 +442,30 @@ Bedrock 没有低 Y 目标：v0.3.1 做的是「**在刷怪球壳 + 版本对应
 
 ## 群系上色地图
 
-- **矩形铺满（v0.3.1）**：地图不再画在卡片中央的方形里，而是**填满地图卡内容矩形**（左右各 12 px 边距；内部 plot 上下留 4 px）；
-  `aspect = plotW / plotH`；`pxPerBlock = plotH / curSpanZ`；`spanX = spanZ × aspect`，**两个轴共用同一 px/block** → 世界比例不拉伸，
-  覆盖球壳 / 圆环仍是正圆。适配时 `fitSpanZ = max(searchSpanZ, searchSpanX / aspect)`，保证**完整有效搜索范围**可见；
-  宽屏时沿 X 多显示一些上下文。搜索框、区域网格、球壳、标记、`biomeGrid` 采样、刻度与浮层都按同一矩形坐标映射。
-- **fit 感知缩放（参考 SlimeFinder）**：绝对缩放限 **0.5–8.0 px/block**（同作者 SlimeFinder `MapPreviewWidget` 的参考值）。
-  `fitScale = plotH / fitSpanZ`；`minScale = min(0.5, fitScale)`；`maxScale = max(8.0, fitScale)`；`pxPerBlock` 始终在 `[minScale, maxScale]`。
-  大范围（fitScale < 0.5）最远就是「适配」；小范围可继续缩到 0.5 px/block（此时读数 <1×，比适配更远）；最多放大到 8 px/block。
-  滚轮（每步 ×1.25）、`+` / `−`（每步 ×1.45）与「聚焦」共用同一限；`−` 在最小缩放时变暗 / 禁用（点击无操作，tooltip 提示「适配」）；
-  缩放读数相对 fit `fitSpanZ / curSpanZ`（≥1× 放大，<1× 比适配更远）；「适配」仍回到完整有效范围。
-- **平移 / 聚焦**：`atFit` 时不能拖动（保持完整范围居中）；放大后可拖动；平移 / 聚焦都钳制在世界边境 ±29,999,984 内；
-  **「聚焦命中」**（Java）/ **「聚焦覆盖方案」**（Bedrock）不超出 fit（若目标范围已能完整显示则回到适配）；点击命中点 / 覆盖小屋
-  只选中对应结果行（不复制）。
-- **真实群系色**：对当前种子、平台、版本，在**当前地图可视范围**内按 y=63 水平切片采样；矩形网格 **48–128 列 × 48–128 行**
-  （约每 3 px 一格；`biomeGrid` 后端上限 256）；去抖 + 按签名缓存（seed/platform/version/范围/网格大小）；缩放 / 平移后按新视野重采样。
-- **图例**：地图下方按出现格数降序列出前 8 种群系名与色块（`Swamp` / `plains` / `forest` … 英文 canonical 名；调色板来自同作者
-  SlimeFinder 的群系色，`biome_palette.cpp`）；地图卡高度不足时图例隐藏。
-- **叠加层**：有效搜索范围框、区域网格、坐标刻度（绘在图内深色小胶囊上，X 在底部、Z 在左侧；种子条居中置顶；缩放读数右上）
-  和中心 / 原点标记；Java 命中点与选中高亮；Bedrock AFK 中心、覆盖球壳（内 / 外半径环）、覆盖小屋与选中高亮；搜索框随有效范围 / 中心变化；
-  扫描 / 覆盖进度带。v0.3.1 的图例随群系采样更新（英文 canonical 名不随界面语言翻译）。
-- **回退**：无种子 → 紫色底图 +「请先填写世界种子，再显示地图」；群系不可用（如 Bedrock DLL 缺失）/ 无有效范围 → 紫色底图；不影响搜索逻辑本身。
+- **局部视图（v0.3.2）**：地图仍**铺满地图卡内容矩形**（左右 12 px 边距；plot 上下留 4 px）；两轴共用 `viewScale`（`pxPerBlock`），
+  `curSpanZ = plotH / viewScale`、`curSpanX = curSpanZ × aspect` → 世界比例不拉伸、圆仍正圆。**固定绝对缩放 0.5–8.0 px/block**（参考 SlimeFinder 限值），
+  **默认 1.0**；**不再按搜索范围 fit / 不再保证完整范围可见**。平移 / 聚焦受世界边境 ±29,999,984 钳制；窗口 resize 保留 px/block 与中心比例。
+- **控件**：滚轮（每步 ×1.25）、`+` / `−`（每步 ×1.45）、聚焦共用 0.5–8 限；到 0.5 或 8 时相应按钮**变暗 / 禁用**。
+  **平移始终可用**（任何缩放级别；地图卡内按住拖动）；点击命中 / 覆盖小屋**只选中**对应结果行（不复制），行选中时地图高亮。
+- **居中 / 聚焦**：顶栏「**居中**」取代「适配」→ 居中**选中 / 首个命中**（Bedrock 为 AFK 中心）@ **1.0**；无结果时居中**搜索中心** @1.0。
+  **「聚焦命中」**（Java）→ 居中命中 @1.0；**「聚焦覆盖方案」**（Bedrock）→ 居中 AFK 并让约 128 格球壳落入视野（0.5–8 内）；按钮带 Tooltip。
+- **世界对齐瓦片 + 有界 LRU**：群系采样按世界对齐的 **48 采样格 / tile** 加载（cell 大小随 scale：0.5→8、1→4、2→2、4/8→1 格）；
+  **LRU 上限 64 tiles ≈ 14.7 万采样格**；同 scale 平移不重采样同一世界格（群系边界稳定），移回已加载区域直接用缓存；seed / 平台 / 版本变化清空；
+  平移去抖 **120 ms**、旧图保留至新图就绪；`biomeGrid` 返回 `legendAll` 供可见瓦片聚合。
+- **图例**：框外下方，按**可见瓦片** `legendAll` 聚合出现格数降序前 8 种（`Swamp` / `plains` / `forest` … 英文 canonical 名；调色板来自同作者
+  SlimeFinder 的群系色，`biome_palette.cpp`）；地图卡高度不足时隐藏。瓦片边缘统计与整幅 / 整搜索范围计数不可直接比较。
+- **叠加层**：有效搜索范围框、区域网格、原点标记、扫描 / 覆盖进度带、四角括号；Java 命中点与选中高亮；Bedrock AFK 中心、覆盖球壳（内 / 外半径环）、
+  覆盖小屋与选中高亮；只在落入局部视野时绘制。**框内所有文字已删除**：无种子条、无 X/Z 刻度、无缩放读数、无底部信息条、无 `AFK` / `#N` 标签、
+  无无命中 pill；无种子 / 无结果的空态**只有中央图标，没有文字**。保留：地图卡顶栏（标题 / 版本 / 色点 / 居中）、图例（框外）、图标按钮（缩放 / 聚焦，带 Tooltip）、
+  搜索框 / 网格 / 原点 / 球壳 / 标记 / 扫描线 / 四角括号。
+- **回退**：无种子 → 紫色底图 + 图标（无文字）；群系不可用（如 Bedrock DLL 缺失）/ 无有效范围 → 紫色底图；不影响搜索逻辑本身。
 - **近似提醒**：0.14–0.16 上色用 `MC_1_0` proxy（版本下拉标「近似」）；26.60–26.65 的 ice caves 在 26.70 才转正、26.40 的 dappled forest
   为实验性等，组内上色是近似；**y=63 切片与 Bedrock 1.18+ 群系门（y≈316）可不同**——地图颜色不是 gate / 生成保证。裸岩 / 洞穴等
   三维群系在 y=63 切片不体现；不能把地图颜色当作「此处必生成小屋」。
 
 ## 语言、主题、设置与持久化
 
-- **语言**：简体中文 / 繁體中文 / English；**642 条源文案 × 3**（v0.3.0 为 597；v0.3.1 新增精确档 / 96 提示等；中文源为 key）；`i18n/*.ts` → `lrelease` → 外部 `i18n/*.qm`（不嵌入 exe）；
+- **语言**：简体中文 / 繁體中文 / English；**633 条源文案 × 3**（v0.3.0 为 597；v0.3.1 为 642；v0.3.2 地图文案调整后见 QA §54；中文源为 key）；`i18n/*.ts` → `lrelease` → 外部 `i18n/*.qm`（不嵌入 exe）；
   首次按系统语言（`zh_TW/HK/MO`→繁中、其它 `zh*`→简中、其余→en），之后 `QSettings ui/language`；设置页 / 终端 `language` 切换后
   经 `QQmlEngine::retranslate()` 整窗重译；失败保留当前语言并提示。
 - **主题**：浅色默认 / 深色（侧栏始终深紫）；`ui/theme` 持久化；地图随主题调整底色但不改群系色语义。
@@ -513,19 +530,22 @@ cmake --build build --config Release --parallel
 ### 测试
 
 ```powershell
-# 方式一：CTest（v0.3.1：2 个测试）
+# 方式一：CTest（v0.3.2：2 个测试；本轮未重跑 CTest；Lead 在 0.3.2 上复跑 core 2479 PASS）
 ctest --test-dir build -C Release --output-on-failure
 # 方式二：直接运行
 .\build\bin\Release\witchfinder_tests.exe
 .\build\bin\Release\witchfinder_coverage_probe.exe
 ```
 
-- `witchfinder_tests`（无 Qt）：v0.3 测试全保留（1743）→ v0.3.1 **2479 checks**（+736：精确档映射 / 11 点 / 4 组默认范围 / 26.4 fallback / 线程 / 取消 /
+- **v0.3.2 测试范围**：版本号 bump（`kAppVersion` / CMake / tests 版本断言）+ 新地图静态 / 定向验证 + zip 复核；**core 2479 PASS（Lead 复跑一次，4.2 s）**；
+  **probe / benchmark / 全量 52 场景未重跑**。以下 v0.3.1 数字（134 / 73 / 368 / 60）为**历史基线**，不是 v0.3.2 重测结果；
+  v0.3.2 QA §54：UI 静态 **95**、定向 env 预检 **8 场景 59 checks**、i18n **633**（打包后 25/25）。
+- `witchfinder_tests`（无 Qt；v0.3.1 基线）：v0.3 测试全保留（1743）→ v0.3.1 **2479 checks**（+736：精确档映射 / 11 点 / 4 组默认范围 / 26.4 fallback / 线程 / 取消 /
   回调异常 / 非法配置等）；Java 7 组 / 早退 / 范围与边境 / Bedrock 17 组与 gate 向量 / 球壳模型 / 覆盖 / SearchJob。
 - CTest 2/2：`witchfinder_core_tests` 4.19 s + `witchfinder_bedrock_coverage_probe` **134 checks** 5.73 s = **9.93 s**（core 2479 checks 4.24 s）；见 QA §39–§53。
-- 探针 / 基准：v0.3.1 UI 静态 **73 checks**、UI env smoke **52 场景 / 368 checks 全 PASS**、benchmark **60 checks**（14.9 s）；见 QA §39–§53；
+- 探针 / 基准（v0.3.1 基线）：UI 静态 **73 checks**、UI env smoke **52 场景 / 368 checks 全 PASS**、benchmark **60 checks**（14.9 s）；见 QA §39–§53；
   v0.3.0 基线为 42 场景 / 298 checks、静态 51、benchmark 45 checks。
-- `tests/test_i18n.ps1`：**642 条 × 3** 的 key 集合 / 占位符 / 外部 `.qm` / exe 不内嵌 / probe；v0.3.1 结果见 QA §39–§53。
+- `tests/test_i18n.ps1`：**633 条 × 3** 的 key 集合 / 占位符 / 外部 `.qm` / exe 不内嵌 / probe；v0.3.1 基线 642 条见 QA §39–§53；v0.3.2 结果见 QA §54。
 - **CI**：`scripts/github-actions-ci.yml.example` 仍未启用（token 缺 `workflow` scope）；配置会构建 LowYSwampHut 静态库、Bedrock DLL 与两个 CTest，
   不含 Qt GUI / QML / 打包。以本地验证为准。
 
@@ -534,7 +554,7 @@ ctest --test-dir build -C Release --output-on-failure
 ```powershell
 python scripts\i18n_extract.py --inventory   # 提取 QML / qml_bridge 源文案、列出缺失、更新 translations.json
 # 在 scripts\i18n\translations.json 补齐 en / zh_TW（占位符一致）
-python scripts\i18n_extract.py --build       # 生成 i18n/zh_CN.ts、zh_TW.ts、en.ts（v0.3.1 共 642 条）
+python scripts\i18n_extract.py --build       # 生成 i18n/zh_CN.ts、zh_TW.ts、en.ts（v0.3.2 共 633 条）
 ```
 
 随后重新构建，`lrelease` 生成并复制 `.qm`。`.qm` 不嵌入 exe；`i18n/` 不随 QML 模块打包。
@@ -545,17 +565,17 @@ python scripts\i18n_extract.py --build       # 生成 i18n/zh_CN.ts、zh_TW.ts�
 powershell -ExecutionPolicy Bypass -File scripts\package.ps1
 ```
 
-- 输出 `dist\WitchFinder\` 与 `dist\WitchFinder-v0.3.1-win64.zip`。脚本复制 exe、**`WitchFinderBedrock.dll`**、`WitchFinder\` QML 元数据、
+- 输出 `dist\WitchFinder\` 与 `dist\WitchFinder-v0.3.2-win64.zip`。脚本复制 exe、**`WitchFinderBedrock.dll`**、`WitchFinder\` QML 元数据、
   external `i18n\*.qm`、windeployqt（Qt DLL / QML 插件）、VC 运行库、`licenses\`（含 `lowyswamphut-MIT.txt`、`cubiomes-bedrock-MIT.txt`）、
   README/LICENSE/CHANGELOG/THIRD_PARTY_NOTICES/docs\USAGE.md、`docs\images\`（13 张截图）；不含 LowYSwampHut 源码树（静态库已链入 exe）。
-- 打包结果 / 校验值 / 独立解压验证以 QA 报告 §39–§53 与发布附件为准（本 README 不硬编码 zip hash）。
+- 打包结果 / 校验值 / 独立解压验证以 QA 报告 **§54**（v0.3.2）与发布附件为准（本 README 不硬编码 zip hash）；v0.3.1 历史见 §39–§53。
 - 改动文档后请重跑打包，使 `dist` 中文档与仓库一致。
 
 ## 目录结构
 
 ```text
 WitchFinder/
-├─ CMakeLists.txt              # v0.3.1：+LowYSwampHut 静态库；Java 端口 .cpp、Bedrock DLL、core/app/tests/GUI
+├─ CMakeLists.txt              # v0.3.2：版本 bump；LowYSwampHut 静态库、Java 端口 .cpp、Bedrock DLL、core/app/tests/GUI
 ├─ cmake/
 │  ├─ Bedrock.cmake            # WitchFinderBedrock.dll（C11 共享库，仅导出 wf_bedrock_*）
 │  ├─ LowYSwampHut.cmake       # WitchFinderLowYSwampHut（C11 静态库；LowYSwampHut 2.0.3；仅链入 core）
@@ -564,7 +584,7 @@ WitchFinder/
 │  ├─ build.ps1 / package.ps1  # 构建 + 测试；打包（含 Bedrock DLL / QML 元数据 / i18n / 许可 / docs\images）
 │  ├─ i18n_extract.py          # QML + qml_bridge 源文案 → translations.json → 3 个 .ts
 │  └─ github-actions-ci.yml.example  # 尚未启用的 CI 配置（core + tests）
-├─ i18n/                       # zh_CN.ts / zh_TW.ts / en.ts（各 642 条，外部 .qm）
+├─ i18n/                       # zh_CN.ts / zh_TW.ts / en.ts（各 633 条，外部 .qm）
 ├─ src/
 │  ├─ main.cpp                 # QGuiApplication、QML 引擎、23 个 QA/截图 env 钩子、AMD 退出规避
 │  ├─ ui/                      # qml_bridge.*、resource_monitor.*、i18n.*、qml/**（页面 / 组件 / 图标）
@@ -578,7 +598,7 @@ WitchFinder/
 │     │  ├─ bedrock_adapter.* / cubiomes_bedrock_api.*  # Bedrock：DLL 适配层 / 公共 C ABI（8 个 wf_bedrock_*）
 │     │  ├─ cubiomes_port/     # Java cubiomes 端口（v0.3 改为 .cpp 按 C++20 编译）
 │     │  ├─ cubiomes_bedrock_port/  # cubiomes-bedrock 上游 C（38 文件原样 vendored；linguist-vendored）
-│     │  ├─ biome_map.* / biome_palette.*  # y=63 群系网格采样；调色板 / 名称（SlimeFinder 调色板来源）
+│     │  ├─ biome_map.* / biome_palette.*  # y=63 群系网格采样（v0.3.2 legendAll 全量群系）；调色板 / 名称（SlimeFinder 调色板来源）
 │     │  └─ ...
 │     └─ search/
 │        ├─ search_engine.*    # 分段任务、Java / Bedrock 扫描、Bedrock 覆盖阶段、取消、排序
@@ -599,9 +619,10 @@ WitchFinder/
 
 ## 验证数据（摘要）
 
-> 完整结果、命令、原始数据与残余风险见 [docs/qa-report.md](docs/qa-report.md) **第四部分（v0.3.1，§39–§53）**、
-> 第三部分（v0.3.0，§23–§38）与 [docs/verification.md](docs/verification.md)。以下为 2026-12-17 晚本机
-> （Ryzen 5 5600 / 12 线程、Windows 11、MSVC 19.51 / Qt 6.11.2）QA 摘要；数字与 QA §39–§53 一致。
+> 完整结果、命令、原始数据与残余风险见 [docs/qa-report.md](docs/qa-report.md) **§54（v0.3.2，仅地图静态 / 定向 / zip）**、
+> **第四部分（v0.3.1，§39–§53）**、第三部分（v0.3.0，§23–§38）与 [docs/verification.md](docs/verification.md)。
+> **v0.3.2 未重跑** probe / benchmark / 全量 52 场景（core 2479 PASS 由 Lead 在 0.3.2 上复跑一次）；以下 2026-12-17 数字是 **v0.3.1 基线**（Ryzen 5 5600 / 12 线程、Windows 11、MSVC 19.51 / Qt 6.11.2）。
+> v0.3.2 增量：UI 静态 **95 checks PASS**；QA 定向 env 预检 **8 场景 59 checks PASS**；i18n 633（打包后 25/25）；核心 2479 PASS（Lead 复跑）；详见 QA §54。
 
 - **核心 / CTest（v0.3.1）**：`witchfinder_tests` **2479 checks**（+736；原 1743 全保留；精确档 + 96 等）、exit 0；CTest **2/2**：
   `witchfinder_core_tests` 4.19 s + `witchfinder_bedrock_coverage_probe` **134 checks** 5.73 s = **9.93 s**（core 4.24 s、probe 5.73 s）；见 QA §39–§53。
@@ -641,8 +662,10 @@ WitchFinder/
   26.70 / 26.71 无更新 enum、26.40 dappled forest 实验性；1.7–1.13 个别群系小差异。**版本状态时间敏感**（26.4 / 26.71 刚发布；26.4.1、27.0 后续可能出现）。
 - **y=63 地图 vs y≈316 gate**：地图上色用 y=63 水平切片；1.18+ Bedrock 群系门采样约 block y=316 的三维群系；两者可不同；
   gate 是 cubiomes-bedrock 口径，不是 BDS 实测；地图颜色不保证生成 / 群系门通过。
-- **地图缩放为视觉近似**：矩形铺满后 fit 以 Z 为基准、X 多显示上下文；绝对缩放限 0.5–8 px/block；刻度 / 种子条 / 浮层可能遮挡局部群系色；
-  不改变数据 / 覆盖 / Y 结果。
+- **地图为局部视图 / 采样近似（v0.3.2）**：固定 **0.5–8 px/block**、默认 **1.0**，**不再保证完整搜索范围可见**；框内无文字（无坐标 / 缩放读数、种子条、刻度、
+  信息条），需用 `居中` / 聚焦 / 拖动 / 缩放查看；看不见全局范围不代表范围被裁剪。世界对齐 48 格瓦片 + **64-tile LRU**（约 14.7 万采样格）：
+  首次到新区域 / 缩放需采样，LRU 淘汰后重访会重算；纯 QML 同步 `biomeGrid` 分块 + 120 ms 去抖；图例来自**可见瓦片** top8，与整范围计数不可比；
+  瓦片边缘 cell 计数、y=63 近似 / 组内 proxy、地图颜色 ≠ gate 等照旧；不改变搜索 / 覆盖 / Y 结果。
 
 **功能 / 界面**
 
@@ -663,7 +686,7 @@ WitchFinder/
 - 依赖完整便携目录：`WitchFinderBedrock.dll` + `WitchFinder\` + `i18n\` + Qt QML 运行库；缺 `WitchFinderBedrock.dll` 时 Bedrock 搜索失败（Java 仍可用），
   缺 `WitchFinder\` 时 QML 无法加载；缺 `.qm` 时回退中文源 key 或提示语言加载失败。
 
-## 后续路线（不在 v0.3.1）
+## 后续路线（不在 v0.3.2）
 
 - **Java 精确档继续扩展**：**26.4（默认）**、1.21.4、1.21–1.21.3（等 LowYSwampHut 上游或后续自研；26.4 需 ice caves / MC-262252 距离修复）；
   26.3 独立参数树（目前沿用 26.2–26.3 btree262）；1.18.2 / 1.19.2 carver 配置；其它世界类型（Large Biomes / Single Biome）。
@@ -672,7 +695,8 @@ WitchFinder/
   按 1.16.100 分界的更细 spawn era；D=5 实测；大簇更优 / 可证明求解；真实 Y / 洞穴 / 地表刷怪建模。
 - **接入占位**：批量种子列表与导入导出、农场评分 / 覆盖率 / AFK 安全点、真实生成验证、日志 / 反馈、范围预设 / 线程 / 最大结果数。
 - **性能 / 工程**：Bedrock 覆盖求解优化（96 域 / cell 208 / 128M 预算）、GPU/OpenCL 评估（准确性里程碑后）、真实鼠标键盘自动化回归、
-  i18n 母语审校、26.4.1 / 27.0 版本表跟踪、CI 启用（workflow scope）、版本元数据 / 超时 / 终端提示 / 恢复默认文案 / 地图细节等小项清理。
+  i18n 母语审校、26.4.1 / 27.0 版本表跟踪、CI 启用（workflow scope）、版本元数据 / 超时 / 终端提示 / 恢复默认文案 / 地图细节等小项清理；
+  地图可选后续：键盘可达性 / 真实 CUA 输入级测试、tile 预取 / 异步、详情 tooltip。
 
 ## 致谢与许可
 
@@ -693,8 +717,8 @@ WitchFinder/
   （与上游 LICENSE 同 SHA-256）；来源 / 构建见 `third_party/lowyswamphut/VENDORED.md` 与 [ADR 0008](docs/adr/0008-v031-exact-tier-and-pre12050-limit.md)。
 - **SlimeFinder UI / 调色板适配**：QML 页面骨架、主题 / 组件约定、通用组件 / 图标与**群系调色板**改编自同一作者 **SlimeFinder**
   （PillerBean，PolyForm Noncommercial 1.0.0）。只复用 UI 布局 / 视觉代码、通用控件与调色板；不包含 SlimeFinder 的搜索、史莱姆区块 / 图案、
-  缓存、GPU 或基岩版应用逻辑。Bedrock 世界生成来自上述独立 MIT 库（非 SlimeFinder 应用逻辑）；v0.3.1 地图的 0.5–8 px/block 缩放限参考
-  SlimeFinder `MapPreviewWidget`（矩形铺满 / fit 感知 / 覆盖代码为 WitchFinder 自有）。详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+  缓存、GPU 或基岩版应用逻辑。Bedrock 世界生成来自上述独立 MIT 库（非 SlimeFinder 应用逻辑）；地图的绝对 **0.5–8 px/block** 缩放限参考
+  SlimeFinder `MapPreviewWidget`（v0.3.2 的局部视图 / 世界对齐瓦片 / LRU / 框内无文字为 WitchFinder 自有；覆盖代码亦自有）。详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 - **Qt 6.11.2**：Quick / QuickControls2 / QuickLayouts / Svg / Network / Gui / Core / Linguist；LGPLv3 / GPLv3 / 商业许可；便携包动态分发 Qt 库 / QML 模块 / 插件；
   见 `licenses/Qt-LGPLv3.txt`（含 `GPLv3.txt` 引用）。
 - **参考数据**：11 个低 Y 参考点来自 `M33Galaxy/LowYSwampHut` README §4.2（外部事实向量；v0.3.1 精确档的 11/11 来自同一表）；
@@ -743,12 +767,13 @@ legacy 仅保留 1.14 及更早；该组群系门仍是旧口径。v0.3.1 起该
 Java：点结果行或「复制 /tp」→ `/tp <X> <Y> <Z>`（精确档为第三方精确 Y、近似档为估算 Y）。Bedrock 不估算 Y，结果行复制 `/tp <X> ~ <Z>`；AFK 中心复制 `/tp <中心X> ~ <中心Z>`。
 点击地图标记只选中不复制。地图 / 结果联动：选中行高亮，首次出现结果自动聚焦命中 / 覆盖方案。
 
-**地图是怎么画的？为什么变宽了？缩放怎么看？**
-v0.3.1 地图**填满地图卡内容矩形**（不再居中画方形；世界比例不拉伸，圆仍正圆；宽屏时 X 多显示上下文），按当前种子 / 平台 / 版本在可视范围按
-y=63 采样真实群系色（**48–128 网格**；去抖 / 缓存），叠加搜索框、网格、命中点 / 覆盖球壳与 AFK 中心；图例显示前 8 种群系。缩放限参考 SlimeFinder：
-绝对 **0.5–8 px/block**、fit 感知（`minScale=min(0.5,fitScale)`、`maxScale=max(8,fitScale)`）；大范围最远=适配，小范围可缩到 0.5 px/block；
-读数相对适配（<1× = 比适配更远），`−` 在最小缩放变暗禁用；「适配」恢复完整范围。无种子 / 群系不可用时保留紫色底图。
-0.14–0.16 为 1.0 proxy 近似；26.60–26.65 / 26.40 等组内也有近似。
+**地图是怎么画的？为什么现在是局部视图？怎么缩放 / 居中？**
+v0.3.2 改为**固定 0.5–8 px/block**、默认 **1.0 px/block 局部视图**（地图仍铺满地图卡、世界比例不拉伸、圆仍正圆，但**不再按搜索范围 fit、不再显示完整范围**）。
+按当前种子 / 平台 / 版本以 y=63 采样**世界对齐 48 格瓦片**（采样 cell：0.5→8、1→4、2→2、4/8→1；**64-tile LRU**，约 14.7 万采样格；同 scale 平移稳定、移回已加载区用缓存；
+seed / 平台 / 版本变化清空；平移去抖 120 ms、旧图保留至新图就绪）。图例在框外下方、由可见瓦片 `legendAll` 聚合 top8；**框内没有任何文字**（无种子条 / X·Z 刻度 /
+缩放读数 / 底部信息 / 无命中 pill / `AFK` / `#N`；空态仅图标）。`+` / `−` / 滚轮 / 聚焦共用 0.5–8 限（到端点变暗禁用）；**平移始终可用**；
+顶栏「**居中**」居中选中 / 首个命中或 AFK @1.0（无结果回搜索中心 @1.0）；「聚焦命中」@1.0；「聚焦覆盖方案」居中 AFK 并让约 128 格球壳入镜。窗口 resize 保留比例。
+0.14–0.16 为 1.0 proxy 近似；26.60–26.65 / 26.40 等组内也有近似；y=63 与 Bedrock gate 仍可不同。
 
 **「检查更新」「GPU」「日志」现在怎样？** 与 v0.2 相同：检查更新仅 GitHub Releases、仅用户点击、当前无 Release → `noRelease`、不自动下载 / 安装、无显式超时；
 GPU 开关只是预览状态，搜索始终 CPU；日志 / 反馈占位，不写日志、不收集遥测。结果 / 历史不持久化；`QSettings` 保存主题、语言、平台、版本、
@@ -759,12 +784,12 @@ GPU 开关只是预览状态，搜索始终 CPU；日志 / 反馈占位，不写
 
 ## 文档索引
 
-- [docs/USAGE.md](docs/USAGE.md) — v0.3.1 完整图文教程（版本 / 精确档 / 96 格 / 范围 / Bedrock 覆盖 / 地图与缩放 / 设置 / 终端 / 排错）。
-- [docs/requirements.md](docs/requirements.md) — v0.3.1 需求、范围、精度口径与验收状态。
-- [docs/architecture.md](docs/architecture.md) — 版本注册表、双精度档、96 模型、范围推导、世界生成、覆盖求解、地图几何 / 缩放、QML 桥、i18n、构建与测试。
-- [docs/verification.md](docs/verification.md) — 验证口径与 QA 摘要（精确档 11/11、96 brute-force、版本组、范围、覆盖、性能、i18n、UI）。
-- [docs/qa-report.md](docs/qa-report.md) — QA 实测报告：v0.1 §1–§11、v0.2 §12–§22、v0.3.0 §23–§38、**v0.3.1 §39–§53**。
-- [docs/research/](docs/research/) — 版本 / 球壳研究 + **v0.3.1 精确档 / 96 格 / 地图修复研究**（合同草稿为内部历史文件）。
-- [docs/adr/](docs/adr/) — ADR 0001–0004（v0.1/v0.2 历史，v0.3.x 延续说明）、0005–0007（v0.3；v0.3.1 修订）、**0008**（v0.3.1 精确档 + 96 模型）。
-- [CHANGELOG.md](CHANGELOG.md) — v0.3.1 / v0.3.0 / v0.2.0 / v0.1.0 变更历史。
+- [docs/USAGE.md](docs/USAGE.md) — v0.3.2 完整图文教程（版本 / 精确档 / 96 格 / 范围 / Bedrock 覆盖 / **地图局部视图 / 瓦片缓存 / 居中** / 设置 / 终端 / 排错）。
+- [docs/requirements.md](docs/requirements.md) — v0.3.2 需求、范围、精度口径与验收状态（含 §54 地图增量）。
+- [docs/architecture.md](docs/architecture.md) — 版本注册表、双精度档、96 模型、范围推导、世界生成、覆盖求解、v0.3.2 地图局部视图 / 瓦片 LRU、QML 桥、i18n、构建与测试。
+- [docs/verification.md](docs/verification.md) — 验证口径与 QA 摘要（v0.3.1 基线 + v0.3.2 地图定向 / 静态 / zip；精确档 11/11、96 brute-force 等历史）。
+- [docs/qa-report.md](docs/qa-report.md) — QA 实测报告：v0.1 §1–§11、v0.2 §12–§22、v0.3.0 §23–§38、v0.3.1 §39–§53、**v0.3.2 §54**。
+- [docs/research/](docs/research/) — 版本 / 球壳研究 + v0.3.1 精确档 / 96 格研究 + **v0.3.2 地图瓦片 / 缓存短注**（合同草稿为内部历史文件）。
+- [docs/adr/](docs/adr/) — ADR 0001–0004（v0.1/v0.2 历史，v0.3.x 延续说明）、0005–0007（v0.3；v0.3.1 修订）、0008（v0.3.1 精确档 + 96 模型）、**0009**（v0.3.2 地图局部视图 / 瓦片 LRU / 框内无文字）。
+- [CHANGELOG.md](CHANGELOG.md) — v0.3.2 / v0.3.1 / v0.3.0 / v0.2.0 / v0.1.0 变更历史。
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) / [LICENSE](LICENSE) / [licenses/README.md](licenses/README.md)。

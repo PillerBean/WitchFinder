@@ -106,9 +106,11 @@ the independent MIT-licensed cubiomes-bedrock library described above; it is
 vendored from SlimeFinder's `third_party` snapshot, but is not SlimeFinder
 application logic.) The WitchFinder pages, purple theme, map, coverage solver
 and placeholders are separate and are governed by this repository's `LICENSE`.
-The v0.3.1 map's absolute zoom limits (0.5–8.0 px/block) reference SlimeFinder's
-`MapPreviewWidget`; the rectangular plot, fit-aware limits and map overlay code
-are WitchFinder's own implementation and contain no SlimeFinder runtime code.
+The map's absolute zoom limits (0.5–8.0 px/block; used since v0.3.1 and fixed
+as local-view bounds in v0.3.2) reference SlimeFinder's `MapPreviewWidget`; the
+rectangular plot, v0.3.2 local-view / world-aligned tile cache / removal of
+in-map text and the map overlay code are WitchFinder's own implementation and
+contain no SlimeFinder runtime code.
 
 ## Other
 
