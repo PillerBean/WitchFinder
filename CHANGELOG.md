@@ -129,6 +129,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   So the residual is confirmed to be a carving-mask boundary difference (carver mask generation/port), not
   upscale/aquifer/material.
 
+- **26.4 density verified at 939,−172 too; 26.3 block check (round 19)**: third 26.4 density reference chunk
+  matches 98,304/98,304 bits (294,912 total).  26.3 oracle blocks at 939,−172/170 equal C heights
+  (grass@63 / water top62) while 26.4 differs → not a C-vs-26.3 port error; carver JSON hashes, carver
+  source, RNG and biome carver lists are identical.  Next: dump the actual 26.4 carving mask.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

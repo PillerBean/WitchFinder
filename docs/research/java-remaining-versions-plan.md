@@ -236,3 +236,6 @@
 - 2026-12-20 20:2x：**Aquifer 探针排除 aquifer（round 18）**：Java 26.4 与 C 在 7 点 `computeSubstance(0.0)`
   全部 AIR；3 个 mask=1 点 26.4 仍实心 → 26.4 mask 必为 0；反推 26.4 mask 与 C mask 在 7 点相反 →
   差异确认在 carving mask 生成边界（carver 端口 ellipsoid / start 判定），非 upscale/aquifer/material。
+- 2026-12-20 20:3x：**939,−172 density 逐位一致 + 26.3 实际方块=C（round 19）**：第 3 个 26.4 density chunk
+  98,304/98,304；26.3 实际方块与 C 一致（grass@63 / water top62），26.4 不同；carver JSON/源码/RNG/biome
+  carver 列表全相同 → density/aquifer 排除完毕，只能直接 dump 26.4 实际 mask。

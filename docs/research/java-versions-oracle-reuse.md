@@ -280,3 +280,21 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
   已排除 upscale（196,608 bits 逐位一致）、aquifer（7/7 AIR 一致）、material。
 - 源码/RNG 对比仍显示 carver 数学与 `setLargeFeatureSeed` 仅 context 类型变化；下一步需直接 dump 26.4 实际 mask
   （或核对 C carver mask 在该 7 点是否与真实 26.4 mask 一致），重点查 carver 端口 ellipsoid 边界 / 源 chunk 起始判定。
+
+
+## Round 19: density 在 939,−172 也逐位一致；C 与 26.3 实际方块一致 → 26.4 mask 生成仍有未解释差异
+
+- 用 `DensityProbe939`（把 DensityProbe 的 chunk volume 改为 15024,−64,−2752）导出 26.4 真实
+  chunk 939,−172 的 final_density：与我们的 26.4 upscale variant 比较
+  **98,304 / 98,304 bits 完全一致**（第 3 个 chunk；累计 294,912 bits 0 diff）。
+  → 939,−172/170（target 邻区）两列差不是 density/upscale 问题。
+- 直接解码 26.3 oracle `world_terrain_frozen` 的方块（非 heightmap）：
+  - 939,−172 col63：**26.3 = grass@63（top solid 63，height 64）** = C；
+  - 939,−170 col185：**26.3 = water 60..62（top non-air 62，height 63）** = C；
+  - 而 26.4 Oracle 分别是 top solid 62（低 1）与 grass@63（高 1）→ 26.4 确实与 26.3 不同，
+    不是 C 对 26.3 的端口错误。
+- `carver/cave.json`、`canyon.json`、`cave_extra_underground.json` 26.3 vs 26.4 **SHA256 完全相同**；
+  carver 源代码（去 import 后）、`setLargeFeatureSeed`、generateCarvingMask 循环、overworld biome
+  carver 列表（57 个均 cave,extra,canyon）全部一致。
+- 现状：density（3 chunk 逐位）与 aquifer(d=0.0，7/7 AIR) 已排除；26.4 实际方块与 26.3 不同 → 必须
+  直接 dump 26.4 实际 carving mask（或核对其 source-biome/carver 调用）才能解释；下一步做 Java mask 探针。
