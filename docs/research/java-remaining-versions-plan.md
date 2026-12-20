@@ -249,3 +249,6 @@
   `trunc(a*C+0.5)`（负数镜像）；C 在 26.4 tree profile 启用 `crv263_set_mth_264(1)` → 7 个 carver mask
   边界 bit 翻转，**26.4 五区 1125 chunk 高度 288,000/288,000 列 0 diff**。selftest/core 2481 PASS。
   残余高度差只剩旧 era 1/288,000。
+- 2026-12-20 21:1x：**旧 era 唯一列定位（round 23）**：修正 local(11,z=2)；C mask y64..71=0；pre-carve
+  y64..67 solid / 68..70 air → height68，而 26.2 actual y68 grass（height69）；26.4 Mth 用于 old tree 仍68
+  → old era 1 列是 pre-carve density/aquifer 边界差，非 carver/Mth/upscale。26.4 已 288,000/288,000 exact。

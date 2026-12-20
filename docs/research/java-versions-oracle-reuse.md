@@ -343,3 +343,16 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
   （例：939,−172 local(15,63,3) 由 source 939,−174 cave 设置；Java MaskProbe 直接验证）。
 - **26.4 五区 1125 chunk 高度：288,000 / 288,000 列 0 diff**（修复前 287,993/288,000）。
   selftest PASS、core 2481 PASS；26.3 与旧 era 路径不变。残余高度差仅剩旧 era 1/288,000。
+
+
+## Round 23: 旧 era 唯一列 = pre-carve density/aquifer，不是 carver/Mth（修正此前 local z 笔误）
+
+- 修正：far 2010,−1993 col43 的 local 坐标是 **x=11, z=2**（col index 43 = x + z*16），
+  此前 Round 15/17 的 mask 探针误用了 z=10（那是另一列）。重新在 (11,*,2) 检查：
+  - C carver mask 在 y64..71 **全 0** → 该列不经过 carving；
+  - C 26.2 tree 的 pre-carve 状态（d263_final_chunk + aq263_compute_substance）：y64..67 solid、**y68..70 air**
+    → C top solid 67（height 68）；
+  - 26.2 oracle 实际：y68 grass、y69 air（height 69）→ old 比 C 多 1 个 solid（y68）。
+  - 26.4 Mth.sin/cos 用在 old tree 仍得 68（不改变）；旧 era 不是 Mth 舍入。
+- ⇒ 旧 era 1 列差来自 **26.2 的 pre-carve density / aquifer 边界**（26.3 在此点算出 air，26.2 solid），
+  与 carver/Mth/upscale 无关；范围仅此 1 / 288,000 列。

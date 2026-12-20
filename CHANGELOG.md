@@ -151,6 +151,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   heightmap to **288,000 / 288,000 columns 0 diff**.  Only residual terrain column now: old era
   1 / 288,000.  selftest + core 2481 PASS.
 
+- **Old-era residual column localised to pre-carve density/aquifer (round 23)**: corrected local coord is
+  (x=11,z=2) (earlier mask probe used z=10); C carver mask is 0 for y64..71, and C pre-carve state is
+  solid y64..67 / air y68..70 → height 68, while 26.2 Oracle has grass@68 (height 69).  26.4 Mth on old
+  tree still gives 68.  So the lone old-era column is a pre-carve density/aquifer boundary difference,
+  not carver/Mth/upscale.  (26.4 is fully exact 288,000/288,000.)
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向
