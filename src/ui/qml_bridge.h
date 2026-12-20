@@ -39,6 +39,9 @@ class QmlBridge : public QObject {
     Q_PROPERTY(QString javaPrecisionHint READ javaPrecisionHint NOTIFY rangeChanged)
     Q_PROPERTY(int mode READ mode WRITE setMode NOTIFY modeChanged)  // 0 low-Y/coverage, 1 farm planning preview (Java)
     Q_PROPERTY(int threshold READ threshold CONSTANT)
+    Q_PROPERTY(QString lowYMin READ lowYMin WRITE setLowYMin NOTIFY rangeChanged)
+    Q_PROPERTY(QString maxResults READ maxResults WRITE setMaxResults NOTIFY rangeChanged)
+    Q_PROPERTY(int javaSearchMode READ javaSearchMode WRITE setJavaSearchMode NOTIFY javaSearchModeChanged)
     Q_PROPERTY(QString centerX READ centerX WRITE setCenterX NOTIFY rangeChanged)
     Q_PROPERTY(QString centerZ READ centerZ WRITE setCenterZ NOTIFY rangeChanged)
     Q_PROPERTY(QString radius READ radius WRITE setRadius NOTIFY rangeChanged)
@@ -129,6 +132,12 @@ public:
     int mode() const { return mode_; }
     void setMode(int value);
     int threshold() const;
+    QString lowYMin() const { return lowYMin_; }
+    QString maxResults() const { return maxResults_; }
+    void setLowYMin(const QString& value);
+    void setMaxResults(const QString& value);
+    int javaSearchMode() const { return javaSearchMode_; }
+    void setJavaSearchMode(int value);
     QString centerX() const { return centerX_; }
     QString centerZ() const { return centerZ_; }
     QString radius() const { return radius_; }
@@ -228,6 +237,7 @@ signals:
     void platformChanged();
     void versionChanged();
     void modeChanged();
+    void javaSearchModeChanged();
     void rangeChanged();
     void bedrockSimDistanceChanged();
     void darkChanged();
@@ -274,6 +284,9 @@ private:
     QString centerX_ = QStringLiteral("0");
     QString centerZ_ = QStringLiteral("0");
     QString radius_ = QStringLiteral("262144");
+    QString lowYMin_ = QStringLiteral("-64");
+    QString maxResults_ = QStringLiteral("500");
+    int javaSearchMode_ = 0;
     int bedrockSimDistance_ = kDefaultBedrockSimDistance;
 
     QVariantList hits_;

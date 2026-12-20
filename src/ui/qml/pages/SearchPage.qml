@@ -206,6 +206,8 @@ Item {
     function isRangeError(r) {
         return r === "invalidCenter" || r === "centerOutOfRange" || r === "invalidRadius"
                 || r === "radiusTooLarge" || r === "emptyScope"
+                || r === "invalidLowYMin" || r === "lowYRange"
+                || r === "invalidMaxResults" || r === "invalidSearchMode"
     }
 
     function rangeIssueText() {
@@ -216,6 +218,10 @@ Item {
         if (r === "invalidRadius") return qsTranslate("WitchFinder", "半径无效：请输入非负整数（单位：格）。")
         if (r === "radiusTooLarge") return qsTranslate("WitchFinder", "半径超出当前平台上限：") + page.fmtInt(backend.radiusMax) + qsTranslate("WitchFinder", " 格。")
         if (r === "emptyScope") return qsTranslate("WitchFinder", "有效搜索范围为空：请检查中心与半径。")
+        if (r === "invalidLowYMin") return qsTranslate("WitchFinder", "Y 下限无效：请输入 −64 到 320 之间的整数。")
+        if (r === "lowYRange") return qsTranslate("WitchFinder", "Y 下限不能大于 Y 上限（−40）。")
+        if (r === "invalidMaxResults") return qsTranslate("WitchFinder", "最大结果数无效：请输入 0（不限）到 1,000,000 之间的整数。")
+        if (r === "invalidSearchMode") return qsTranslate("WitchFinder", "搜索档位无效，请重新选择。")
         return ""
     }
 
@@ -227,6 +233,16 @@ Item {
     function radiusInvalid() {
         const r = backend.startBlockReason
         return r === "invalidRadius" || r === "radiusTooLarge" || r === "emptyScope"
+    }
+
+    function yMinInvalid() {
+        const r = backend.startBlockReason
+        return r === "invalidLowYMin" || r === "lowYRange"
+    }
+
+    function maxResultsInvalid() {
+        const r = backend.startBlockReason
+        return r === "invalidMaxResults" || r === "invalidSearchMode"
     }
 
     function errorText() {
@@ -255,6 +271,10 @@ Item {
         if (r === "invalidRadius") return qsTranslate("WitchFinder", "半径无效") + " · " + qsTranslate("WitchFinder", "请输入非负整数（格）")
         if (r === "radiusTooLarge") return qsTranslate("WitchFinder", "半径超出上限") + " · " + qsTranslate("WitchFinder", "当前上限 ") + page.fmtInt(backend.radiusMax) + qsTranslate("WitchFinder", " 格")
         if (r === "emptyScope") return qsTranslate("WitchFinder", "有效范围为空") + " · " + qsTranslate("WitchFinder", "请检查中心与半径")
+        if (r === "invalidLowYMin") return qsTranslate("WitchFinder", "Y 下限无效") + " · " + qsTranslate("WitchFinder", "请输入 −64..320 的整数")
+        if (r === "lowYRange") return qsTranslate("WitchFinder", "Y 范围无效") + " · " + qsTranslate("WitchFinder", "下限不能大于上限 −40")
+        if (r === "invalidMaxResults") return qsTranslate("WitchFinder", "最大结果数无效") + " · " + qsTranslate("WitchFinder", "请输入 0..1,000,000 的整数")
+        if (r === "invalidSearchMode") return qsTranslate("WitchFinder", "搜索档位无效") + " · " + qsTranslate("WitchFinder", "请重新选择")
         if (r === "invalidVersion") return qsTranslate("WitchFinder", "版本无效") + " · " + qsTranslate("WitchFinder", "请重新选择版本")
         if (r === "farmMode") return qsTranslate("WitchFinder", "农场规划暂未接入") + " · " + qsTranslate("WitchFinder", "点击「低 Y 查找」可返回")
         if (backend.phase === "completed") {
@@ -1276,6 +1296,58 @@ Item {
                                         text: qsTranslate("WitchFinder", "越低越稀有")
                                         tone: "amber"
                                     }
+                                }
+                            }
+
+                            SegmentedControl {
+                                Layout.fillWidth: true
+                                options: [qsTranslate("WitchFinder", "原生精准档"), qsTranslate("WitchFinder", "完全穷举档")]
+                                currentIndex: backend.javaSearchMode
+                                enabled: !backend.running
+                                onActivated: function(index) { backend.javaSearchMode = index }
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: backend.javaSearchMode === 1
+                                      ? qsTranslate("WitchFinder", "完全穷举档：逐个 placement candidate 做无损修枝后精确计算，不保证速度快；大范围请先确认耗时。")
+                                      : qsTranslate("WitchFinder", "原生精准档：native 快速候选发现 + 精确重算；速度快，但候选发现不保证穷尽。")
+                                color: Theme.muted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 9
+                                wrapMode: Text.Wrap
+                                lineHeight: 1.35
+                            }
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 8
+
+                                Field {
+                                    id: yMinField
+                                    Layout.fillWidth: true
+                                    label: qsTranslate("WitchFinder", "Y 下限")
+                                    placeholder: "−64"
+                                    unit: "Y"
+                                    mono: true
+                                    inputHeight: 34
+                                    invalid: page.yMinInvalid()
+                                    enabled: !backend.running
+                                    text: backend.lowYMin
+                                    onTextChanged: if (text !== backend.lowYMin) backend.lowYMin = text
+                                }
+                                Field {
+                                    id: maxResultsField
+                                    Layout.fillWidth: true
+                                    label: qsTranslate("WitchFinder", "最大结果数")
+                                    placeholder: "500"
+                                    unit: qsTranslate("WitchFinder", "条")
+                                    mono: true
+                                    inputHeight: 34
+                                    invalid: page.maxResultsInvalid()
+                                    enabled: !backend.running
+                                    text: backend.maxResults
+                                    onTextChanged: if (text !== backend.maxResults) backend.maxResults = text
                                 }
                             }
 

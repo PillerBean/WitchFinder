@@ -163,6 +163,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   applies inclusive Y range, and caps displayed hits after sorting (progress.hits keeps total).
   Core tests extend to 2506 checks; UI/native fast discovery/removal of LowY+cubiomes pending.
 
+- **UI wiring for Java tiers/Y range/max results (goal round 1)**: SearchPage adds native-fast / full-exhaustive
+  SegmentedControl, Y-min field (`-64` default, inclusive), max-results field (`500`, `0=unlimited`, applied
+  after sorting); QmlBridge properties/settings persistence/validation (`invalidLowYMin`, `lowYRange`,
+  `invalidMaxResults`, `invalidSearchMode`); en/zh_TW translations + .ts rebuilt. UI static 95, i18n 25,
+  core 2506, selftest PASS. Native fast discovery / removal of LowY+cubiomes still pending.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

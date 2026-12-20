@@ -1039,6 +1039,22 @@
     "en": "Effective search range is empty: check center and radius.",
     "zh_TW": "有效搜尋範圍為空：請檢查中心與半徑。"
   },
+  "Y 下限无效：请输入 −64 到 320 之间的整数。": {
+    "en": "Invalid Y minimum: enter an integer from −64 to 320.",
+    "zh_TW": "Y 下限無效：請輸入 −64 到 320 之間的整數。"
+  },
+  "Y 下限不能大于 Y 上限（−40）。": {
+    "en": "Y minimum cannot be greater than the Y maximum (−40).",
+    "zh_TW": "Y 下限不能大於 Y 上限（−40）。"
+  },
+  "最大结果数无效：请输入 0（不限）到 1,000,000 之间的整数。": {
+    "en": "Invalid maximum results: enter an integer from 0 (unlimited) to 1,000,000.",
+    "zh_TW": "最大結果數無效：請輸入 0（不限）到 1,000,000 之間的整數。"
+  },
+  "搜索档位无效，请重新选择。": {
+    "en": "Invalid search tier; please choose again.",
+    "zh_TW": "搜尋檔位無效，請重新選擇。"
+  },
   "种子无效：请输入 −2^63 到 2^63−1 之间的整数。": {
     "en": "Invalid seed: enter an integer between −2^63 and 2^63−1.",
     "zh_TW": "種子無效：請輸入 −2^63 到 2^63−1 之間的整數。"
@@ -1122,6 +1138,38 @@
   "请检查中心与半径": {
     "en": "Check center and radius",
     "zh_TW": "請檢查中心與半徑"
+  },
+  "Y 下限无效": {
+    "en": "Invalid Y minimum",
+    "zh_TW": "Y 下限無效"
+  },
+  "请输入 −64..320 的整数": {
+    "en": "Enter an integer −64..320",
+    "zh_TW": "請輸入 −64..320 的整數"
+  },
+  "Y 范围无效": {
+    "en": "Invalid Y range",
+    "zh_TW": "Y 範圍無效"
+  },
+  "下限不能大于上限 −40": {
+    "en": "Minimum cannot exceed maximum −40",
+    "zh_TW": "下限不能大於上限 −40"
+  },
+  "最大结果数无效": {
+    "en": "Invalid maximum results",
+    "zh_TW": "最大結果數無效"
+  },
+  "请输入 0..1,000,000 的整数": {
+    "en": "Enter an integer 0..1,000,000",
+    "zh_TW": "請輸入 0..1,000,000 的整數"
+  },
+  "搜索档位无效": {
+    "en": "Invalid search tier",
+    "zh_TW": "搜尋檔位無效"
+  },
+  "请重新选择": {
+    "en": "Please choose again",
+    "zh_TW": "請重新選擇"
   },
   "版本无效": {
     "en": "Invalid version",
@@ -1538,6 +1586,30 @@
   "越低越稀有": {
     "en": "The lower, the rarer",
     "zh_TW": "越低越稀有"
+  },
+  "原生精准档": {
+    "en": "Native exact tier",
+    "zh_TW": "原生精準檔"
+  },
+  "完全穷举档": {
+    "en": "Full exhaustive tier",
+    "zh_TW": "完全窮舉檔"
+  },
+  "完全穷举档：逐个 placement candidate 做无损修枝后精确计算，不保证速度快；大范围请先确认耗时。": {
+    "en": "Full exhaustive tier: every placement candidate is losslessly pruned then evaluated exactly; it is not fast — confirm the cost for large ranges.",
+    "zh_TW": "完全窮舉檔：逐個 placement candidate 做無損修枝後精確計算，不保證速度快；大範圍請先確認耗時。"
+  },
+  "原生精准档：native 快速候选发现 + 精确重算；速度快，但候选发现不保证穷尽。": {
+    "en": "Native exact tier: native fast candidate discovery + exact re-evaluation; fast, but candidate discovery is not guaranteed exhaustive.",
+    "zh_TW": "原生精準檔：native 快速候選發現 + 精確重算；速度快，但候選發現不保證窮盡。"
+  },
+  "Y 下限": {
+    "en": "Y min",
+    "zh_TW": "Y 下限"
+  },
+  "条": {
+    "en": "hits",
+    "zh_TW": "條"
   },
   "沼泽群系门": {
     "en": "Swamp biome gate",

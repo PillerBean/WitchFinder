@@ -218,6 +218,9 @@ void QmlBridge::loadScope() {
     bedrockSimDistance_ = std::clamp(
         settings.value(QStringLiteral("search/bedrockSimDistance"), kDefaultBedrockSimDistance).toInt(),
         kMinBedrockSimDistance, kMaxBedrockSimDistance);
+    lowYMin_ = settings.value(QStringLiteral("search/lowYMin"), QStringLiteral("-64")).toString();
+    maxResults_ = settings.value(QStringLiteral("search/maxResults"), QStringLiteral("500")).toString();
+    javaSearchMode_ = std::clamp(settings.value(QStringLiteral("search/javaSearchMode"), 0).toInt(), 0, 1);
 
     // Repair corrupt/out-of-range saved scope instead of blocking startup.
     qint64 cx = 0, cz = 0, rad = 0;
@@ -229,6 +232,11 @@ void QmlBridge::loadScope() {
         centerZ_ = QStringLiteral("0");
         radius_ = QString::number(kDefaultRadius);
     }
+    qint64 ymin = 0, maxres = 0;
+    if (!parseHumanInt(lowYMin_, ymin) || ymin < -64 || ymin > 320)
+        lowYMin_ = QStringLiteral("-64");
+    if (!parseHumanInt(maxResults_, maxres) || maxres < 0 || maxres > 1000000)
+        maxResults_ = QStringLiteral("500");
 }
 
 void QmlBridge::persistScope() {
@@ -240,6 +248,9 @@ void QmlBridge::persistScope() {
                                      : QStringLiteral("search/radiusBedrock"),
                       radius_);
     settings.setValue(QStringLiteral("search/bedrockSimDistance"), bedrockSimDistance_);
+    settings.setValue(QStringLiteral("search/lowYMin"), lowYMin_);
+    settings.setValue(QStringLiteral("search/maxResults"), maxResults_);
+    settings.setValue(QStringLiteral("search/javaSearchMode"), javaSearchMode_);
     settings.setValue(QStringLiteral("ui/versionJava"), versionIdJava_);
     settings.setValue(QStringLiteral("ui/versionBedrock"), versionIdBedrock_);
 }
@@ -510,6 +521,38 @@ void QmlBridge::setRadius(const QString& value) {
     emit stateChanged();
 }
 
+void QmlBridge::setLowYMin(const QString& value) {
+    if (running_ || cancelling_) return;
+    if (lowYMin_ == value) return;
+    lowYMin_ = value;
+    resetSession();
+    persistScope();
+    emit rangeChanged();
+    emit stateChanged();
+}
+
+void QmlBridge::setMaxResults(const QString& value) {
+    if (running_ || cancelling_) return;
+    if (maxResults_ == value) return;
+    maxResults_ = value;
+    resetSession();
+    persistScope();
+    emit rangeChanged();
+    emit stateChanged();
+}
+
+void QmlBridge::setJavaSearchMode(int value) {
+    if (running_ || cancelling_) return;
+    if (platform_ == 1) value = 0;
+    value = std::clamp(value, 0, 1);
+    if (javaSearchMode_ == value) return;
+    javaSearchMode_ = value;
+    resetSession();
+    persistScope();
+    emit javaSearchModeChanged();
+    emit stateChanged();
+}
+
 void QmlBridge::setBedrockSimDistance(int value) {
     if (running_ || cancelling_) return;
     value = std::clamp(value, kMinBedrockSimDistance, kMaxBedrockSimDistance);
@@ -582,6 +625,16 @@ QString QmlBridge::startBlockReason() const {
     c.radius = rad;
     if (!effectiveSearchBounds(c).valid()) return QStringLiteral("emptyScope");
     if (platform == Platform::Java && mode_ == 1) return QStringLiteral("farmMode");
+    if (platform == Platform::Java) {
+        qint64 ymin = 0, maxres = 0;
+        if (!parseHumanInt(lowYMin_, ymin) || ymin < -64 || ymin > 320)
+            return QStringLiteral("invalidLowYMin");
+        if (ymin > defaultSearchConfig().lowYThreshold) return QStringLiteral("lowYRange");
+        if (!parseHumanInt(maxResults_, maxres) || maxres < 0 || maxres > 1000000)
+            return QStringLiteral("invalidMaxResults");
+        if (javaSearchMode_ != 0 && javaSearchMode_ != 1)
+            return QStringLiteral("invalidSearchMode");
+    }
     return QString();
 }
 
@@ -604,6 +657,12 @@ SearchConfig QmlBridge::buildConfig(bool* ok) const {
     c.radius = rad;
     c.bedrockSimDistance = bedrockSimDistance_;
     c.lowYThreshold = defaultSearchConfig().lowYThreshold;
+    if (c.platform == Platform::Java) {
+        qint64 ymin = 0, maxres = 0;
+        if (parseHumanInt(lowYMin_, ymin)) c.lowYMin = static_cast<int>(ymin);
+        if (parseHumanInt(maxResults_, maxres)) c.maxResults = static_cast<int>(maxres);
+        c.javaSearchMode = javaSearchMode_;
+    }
     std::string reason;
     if (!validateSearchConfig(c, &reason)) return c;
     const VersionInfo* info = findVersion(c.versionId);

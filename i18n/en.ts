@@ -1048,6 +1048,22 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Effective search range is empty: check center and radius.</translation>
     </message>
     <message>
+      <source>Y 下限无效：请输入 −64 到 320 之间的整数。</source>
+      <translation>Invalid Y minimum: enter an integer from −64 to 320.</translation>
+    </message>
+    <message>
+      <source>Y 下限不能大于 Y 上限（−40）。</source>
+      <translation>Y minimum cannot be greater than the Y maximum (−40).</translation>
+    </message>
+    <message>
+      <source>最大结果数无效：请输入 0（不限）到 1,000,000 之间的整数。</source>
+      <translation>Invalid maximum results: enter an integer from 0 (unlimited) to 1,000,000.</translation>
+    </message>
+    <message>
+      <source>搜索档位无效，请重新选择。</source>
+      <translation>Invalid search tier; please choose again.</translation>
+    </message>
+    <message>
       <source>种子无效：请输入 −2^63 到 2^63−1 之间的整数。</source>
       <translation>Invalid seed: enter an integer between −2^63 and 2^63−1.</translation>
     </message>
@@ -1130,6 +1146,38 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>请检查中心与半径</source>
       <translation>Check center and radius</translation>
+    </message>
+    <message>
+      <source>Y 下限无效</source>
+      <translation>Invalid Y minimum</translation>
+    </message>
+    <message>
+      <source>请输入 −64..320 的整数</source>
+      <translation>Enter an integer −64..320</translation>
+    </message>
+    <message>
+      <source>Y 范围无效</source>
+      <translation>Invalid Y range</translation>
+    </message>
+    <message>
+      <source>下限不能大于上限 −40</source>
+      <translation>Minimum cannot exceed maximum −40</translation>
+    </message>
+    <message>
+      <source>最大结果数无效</source>
+      <translation>Invalid maximum results</translation>
+    </message>
+    <message>
+      <source>请输入 0..1,000,000 的整数</source>
+      <translation>Enter an integer 0..1,000,000</translation>
+    </message>
+    <message>
+      <source>搜索档位无效</source>
+      <translation>Invalid search tier</translation>
+    </message>
+    <message>
+      <source>请重新选择</source>
+      <translation>Please choose again</translation>
     </message>
     <message>
       <source>版本无效</source>
@@ -1546,6 +1594,30 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>越低越稀有</source>
       <translation>The lower, the rarer</translation>
+    </message>
+    <message>
+      <source>原生精准档</source>
+      <translation>Native exact tier</translation>
+    </message>
+    <message>
+      <source>完全穷举档</source>
+      <translation>Full exhaustive tier</translation>
+    </message>
+    <message>
+      <source>完全穷举档：逐个 placement candidate 做无损修枝后精确计算，不保证速度快；大范围请先确认耗时。</source>
+      <translation>Full exhaustive tier: every placement candidate is losslessly pruned then evaluated exactly; it is not fast — confirm the cost for large ranges.</translation>
+    </message>
+    <message>
+      <source>原生精准档：native 快速候选发现 + 精确重算；速度快，但候选发现不保证穷尽。</source>
+      <translation>Native exact tier: native fast candidate discovery + exact re-evaluation; fast, but candidate discovery is not guaranteed exhaustive.</translation>
+    </message>
+    <message>
+      <source>Y 下限</source>
+      <translation>Y min</translation>
+    </message>
+    <message>
+      <source>条</source>
+      <translation>hits</translation>
     </message>
     <message>
       <source>沼泽群系门</source>

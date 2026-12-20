@@ -1048,6 +1048,22 @@
       <translation>有效搜尋範圍為空：請檢查中心與半徑。</translation>
     </message>
     <message>
+      <source>Y 下限无效：请输入 −64 到 320 之间的整数。</source>
+      <translation>Y 下限無效：請輸入 −64 到 320 之間的整數。</translation>
+    </message>
+    <message>
+      <source>Y 下限不能大于 Y 上限（−40）。</source>
+      <translation>Y 下限不能大於 Y 上限（−40）。</translation>
+    </message>
+    <message>
+      <source>最大结果数无效：请输入 0（不限）到 1,000,000 之间的整数。</source>
+      <translation>最大結果數無效：請輸入 0（不限）到 1,000,000 之間的整數。</translation>
+    </message>
+    <message>
+      <source>搜索档位无效，请重新选择。</source>
+      <translation>搜尋檔位無效，請重新選擇。</translation>
+    </message>
+    <message>
       <source>种子无效：请输入 −2^63 到 2^63−1 之间的整数。</source>
       <translation>種子無效：請輸入 −2^63 到 2^63−1 之間的整數。</translation>
     </message>
@@ -1130,6 +1146,38 @@
     <message>
       <source>请检查中心与半径</source>
       <translation>請檢查中心與半徑</translation>
+    </message>
+    <message>
+      <source>Y 下限无效</source>
+      <translation>Y 下限無效</translation>
+    </message>
+    <message>
+      <source>请输入 −64..320 的整数</source>
+      <translation>請輸入 −64..320 的整數</translation>
+    </message>
+    <message>
+      <source>Y 范围无效</source>
+      <translation>Y 範圍無效</translation>
+    </message>
+    <message>
+      <source>下限不能大于上限 −40</source>
+      <translation>下限不能大於上限 −40</translation>
+    </message>
+    <message>
+      <source>最大结果数无效</source>
+      <translation>最大結果數無效</translation>
+    </message>
+    <message>
+      <source>请输入 0..1,000,000 的整数</source>
+      <translation>請輸入 0..1,000,000 的整數</translation>
+    </message>
+    <message>
+      <source>搜索档位无效</source>
+      <translation>搜尋檔位無效</translation>
+    </message>
+    <message>
+      <source>请重新选择</source>
+      <translation>請重新選擇</translation>
     </message>
     <message>
       <source>版本无效</source>
@@ -1546,6 +1594,30 @@
     <message>
       <source>越低越稀有</source>
       <translation>越低越稀有</translation>
+    </message>
+    <message>
+      <source>原生精准档</source>
+      <translation>原生精準檔</translation>
+    </message>
+    <message>
+      <source>完全穷举档</source>
+      <translation>完全窮舉檔</translation>
+    </message>
+    <message>
+      <source>完全穷举档：逐个 placement candidate 做无损修枝后精确计算，不保证速度快；大范围请先确认耗时。</source>
+      <translation>完全窮舉檔：逐個 placement candidate 做無損修枝後精確計算，不保證速度快；大範圍請先確認耗時。</translation>
+    </message>
+    <message>
+      <source>原生精准档：native 快速候选发现 + 精确重算；速度快，但候选发现不保证穷尽。</source>
+      <translation>原生精準檔：native 快速候選發現 + 精確重算；速度快，但候選發現不保證窮盡。</translation>
+    </message>
+    <message>
+      <source>Y 下限</source>
+      <translation>Y 下限</translation>
+    </message>
+    <message>
+      <source>条</source>
+      <translation>條</translation>
     </message>
     <message>
       <source>沼泽群系门</source>
