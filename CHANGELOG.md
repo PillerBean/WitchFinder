@@ -44,6 +44,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   native prediction matches **145/145 BBs**; actual 26.2 swamp_hut BB `[15008,−54,−2784,15016,−48,−2778]`
   / HPos −54 matches.  Non-26.3 still marked `kRiskEarlyUnvalidated` until
   trial/ruined/other early validation completes.
+- **26.2 + 1.21.5 early risk validated**: 26.2 full-world actual starts include trial
+  chambers ×2, ruined_portal_ocean, snowy village, mineshaft ×4, swamp_hut; 1.21.5
+  has the same starts/coords.  Each actual start is flagged at its own chunk by the
+  versioned early profile (trial / ruined / other-beard / mineshaft bits); 26.2 and
+  1.21.5 targets have flags 0 and `certifiedOnly` keeps them.  Old-era trial envelope
+  widened to ±8; camp remains 26.3/26.4-only.  `kRiskEarlyUnvalidated` now applies
+  only to 1.21.6–26.1.2, 1.21.4, 1.21–1.21.3, 26.4.
 
 ## [0.4.0] - 2026-12-20
 

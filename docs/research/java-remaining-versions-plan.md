@@ -189,3 +189,8 @@
   native version MC_26_2 预测 145/145 相同；actual 26.2 swamp_hut target BB/HPos 与 native 一致；
   26.2 MineshaftPieces 归一化重构后与 26.3 源相同 → 可共享 mineshaft 几何。camp 仅 26.3/26.4；旧 era ruined 3×3
   包络；非 26.3 仍带 unvalidated。下一步：trial/ruined/other 全结构 full-world 大样本验证后清标志；search/UI。
+- 2026-12-20 18:4x：**26.2 + 1.21.5 full-world early 验证通过**：实际 trial×2/ruined_portal_ocean/
+  village_snowy/mineshaft×4/swamp_hut 在其 start chunk 均被版本化 early flags 命中；两个版本实际 starts
+  集合与坐标相同；camp 禁用；旧 era trial 包络扩至 ±8；清除 26.2(id1)/1.21.5(id3) 的 unvalidated；其余
+  id2/4/5/6 保留。selftest 覆盖 actual trial/ruined/village/mineshaft 标志与 certifiedOnly target。
+  下一步：id2/4/5 full-world early 验证，26.4 early，旧 era 1 列/26.4 7 列，search/UI 接入。

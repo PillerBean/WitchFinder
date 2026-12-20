@@ -151,3 +151,24 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
   actual mineshaft chunk/footprint 标志、target 无实际 early 标志、26.2 145/145 离线 BB 对拍记录。
 - 待办：trial/ruined/other 的 26.2/1.21.x/26.4 full-world 大样本验证（完成后清 unvalidated）；26.4 旧全
   7 列高度、旧 era 1 列；runSearch/UI。
+
+
+## Round 5: 26.2 + 1.21.5 full-world early 验证
+
+- 26.2 full-world 追加 trial/village 区域（935,−157 等 4 个 225-chunk 区），实际 starts：
+  `trial_chambers` ×2（935,−157 / 286,−84）、`ruined_portal_ocean`（−460,491）、
+  `ocean_ruin_cold`（−460,491）、`igloo`（277,−88）、`village_snowy`（281,−90）、
+  `mineshaft` ×4（944,−173 / −205,−134 / −467,501 / −467,504）、`swamp_hut`（938,−174）。
+- 以 `evaluateEarlyRiskVersion(version=1)` 在每个 actual start chunk 自测：
+  trial 0x142（bit2）、ruined_portal_ocean 0x144（bit4；非 swamp 也覆盖，保守）、
+  village_snowy 0x140（bit64）、mineshaft 0x1d8/0x198（bit8/16/128）、swamp_hut target 0x0；
+  camp bit 始终 0；无 unvalidated。
+- **1.21.5 full-world** 同样生成 target + 同 4 区；实际 starts 集合与坐标与 26.2 **完全相同**；
+  version=3 的标志位一致（trial 0x142 / ruined 0x144 / village 0x140 / mineshaft 0x1d8/0x198 /
+  target 0x0）。→ 1.21.5 early profile 也验证通过。
+- 代码：旧 era trial 包络 ±4/5 → **±8**（保守）；`kRiskEarlyUnvalidated` 现只用于
+  version 2/4/5/6（1.21.6–26.1.2、1.21.4、1.21–1.21.3、26.4）。26.2 与 1.21.5 的 target 在
+  `certifiedOnly` 下保留，HPos −54 / risk 0。
+- 待办：1.21.6–26.1.2 / 1.21.4 / 1.21–1.21.3 的 full-world early 验证（再清 3 个 id）；
+  26.4 early（camp 存在、mineshaft 新、trial/ruined 改版）需单独 full-world 验证；旧 era 1 列/26.4 7 列；
+  runSearch/UI。

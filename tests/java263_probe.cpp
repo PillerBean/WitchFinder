@@ -43,6 +43,9 @@ using witchfinder::java263::evaluateEarlyRiskVersion;
 using witchfinder::java263::kRiskCamp;
 using witchfinder::java263::kRiskMineshaftChunk;
 using witchfinder::java263::kRiskMineshaftFootprint;
+using witchfinder::java263::kRiskTrialChambers;
+using witchfinder::java263::kRiskRuinedPortal;
+using witchfinder::java263::kRiskOtherBeardCoarse;
 
 namespace {
 
@@ -262,7 +265,8 @@ int selfTest() {
             check(p.wide_x && p.orientation_index == 1 &&
                   p.x0 == 15008 && p.z0 == -2784 && p.x1 == 15016 && p.z1 == -2778,
                   "versioned target BB/orientation");
-            if (vid == 0) check(p.earlyRiskFlags == 0 && !p.hposRisk(), "26.3 target risk clean");
+            if (vid == 0 || vid == 1 || vid == 3)
+                check(p.earlyRiskFlags == 0 && !p.hposRisk(), "26.3/26.2/1.21.5 target risk clean");
             else check((p.earlyRiskFlags & kRiskEarlyUnvalidated) != 0 && p.hposRisk(),
                        "non-26.3 target marked early-unvalidated (not certified)");
         }
@@ -273,8 +277,8 @@ int selfTest() {
             const auto e262 = evaluateEarlyRiskVersion(kSeed, -3326, -2235, 67, true, 1);
             check((e263 & kRiskCamp) != 0, "26.3 pair3 early risk has camp bit");
             check((e262 & kRiskCamp) == 0, "26.2 early risk disables abandoned_camp");
-            check((e262 & kRiskEarlyUnvalidated) != 0,
-                  "26.2 early risk carries unvalidated marker");
+            check((e262 & kRiskEarlyUnvalidated) == 0,
+                  "26.2 early profile validated (no unvalidated marker)");
             // 26.2 full-world oracle: actual mineshaft starts at chunk 944,-173
             // with 145 pieces; the versioned native generator reproduces all
             // 145 BBs exactly (validated offline).  Its early flags must include
@@ -283,18 +287,47 @@ int selfTest() {
             check((em & kRiskMineshaftChunk) != 0, "26.2 actual mineshaft chunk flagged");
             check((em & kRiskMineshaftFootprint) != 0, "26.2 actual mineshaft footprint flagged");
             const auto et = evaluateEarlyRiskVersion(kSeed, 938, -174, -54, true, 1);
-            check((et & ~kRiskEarlyUnvalidated) == 0,
-                  "26.2 target has no actual early features (only unvalidated marker)");
+            check(et == 0, "26.2 target has no actual early features");
+            // 26.2 full-world actual early structures: trial x2, ocean ruined
+            // portal, snowy village.  Each placement envelope must flag its own
+            // start chunk (over-approximation is allowed; misses are not).
+            for (auto &tc : {std::pair<int,int>{935, -157}, std::pair<int,int>{286, -84}}) {
+                const auto f = evaluateEarlyRiskVersion(kSeed, tc.first, tc.second, 999, true, 1);
+                check((f & kRiskTrialChambers) != 0, "26.2 actual trial_chambers start flagged");
+                check((f & kRiskEarlyUnvalidated) == 0, "26.2 trial flag has no unvalidated marker");
+            }
+            check((evaluateEarlyRiskVersion(kSeed, -460, 491, 999, true, 1) & kRiskRuinedPortal) != 0,
+                  "26.2 actual ruined_portal start flagged");
+            check((evaluateEarlyRiskVersion(kSeed, 281, -90, 999, true, 1) & kRiskOtherBeardCoarse) != 0,
+                  "26.2 actual village start flagged (coarse other-beard)");
+            // 1.21.5 full-world Oracle has the same actual structure starts as
+            // 26.2 in the sampled regions (trial x2, ruined_portal_ocean, village,
+            // mineshaft x4, swamp_hut).  Trial/village must be flagged under v=3.
+            {
+                const auto f = evaluateEarlyRiskVersion(kSeed, 935, -157, 999, true, 3);
+                check((f & kRiskTrialChambers) != 0 && (f & kRiskEarlyUnvalidated) == 0,
+                      "1.21.5 actual trial start flagged without unvalidated marker");
+                check((evaluateEarlyRiskVersion(kSeed, 281, -90, 999, true, 3) & kRiskOtherBeardCoarse) != 0,
+                      "1.21.5 actual village start flagged");
+            }
         }
-        for (int vid : {1, 4, 6}) {
+        for (int vid : {1, 3, 4, 6}) {
             auto r = searchSwampHutExactVersion(
                 kSeed, 15008 - 1000, 15008 + 1000, -2784 - 1000, -2784 + 1000, -40, vid);
             check(r.hits.size() == 1 && r.hits[0].hpos == -54 && r.hits[0].x0 == 15008 &&
                   r.hits[0].z0 == -2784, "versioned exact search finds target hit");
-            check(r.hits.size() == 1 && r.hits[0].hposRisk(), "versioned hit is not certified yet");
+            if (vid == 1 || vid == 3) {
+                check(r.hits.size() == 1 && !r.hits[0].hposRisk(),
+                      "26.2/1.21.5 target hit is certified clean after early validation");
+            } else {
+                check(r.hits.size() == 1 && r.hits[0].hposRisk(), "versioned hit is not certified yet");
+            }
             auto rc = searchSwampHutExactVersion(
                 kSeed, 15008 - 1000, 15008 + 1000, -2784 - 1000, -2784 + 1000, -40, vid, true);
-            check(rc.hits.empty(), "certifiedOnly excludes unvalidated early-risk versions");
+            if (vid == 1 || vid == 3)
+                check(rc.hits.size() == 1, "26.2/1.21.5 certifiedOnly keeps target");
+            else
+                check(rc.hits.empty(), "certifiedOnly excludes unvalidated early-risk versions");
         }
         auto r263 = witchfinder::java263::searchSwampHutExact(
             kSeed, 15008 - 1000, 15008 + 1000, -2784 - 1000, -2784 + 1000, -40, true);

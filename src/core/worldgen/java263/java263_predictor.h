@@ -30,7 +30,8 @@ enum : std::uint32_t {
                                            maxY >= a baseline footprint column top
                                            (sound per-column reach test) */
     /* The version's RTree/gate is validated, but its early-structure profile
-     * is not yet validated (26.2 / 1.21.x / 26.4 at v0.4.x work time).
+     * is not yet validated (1.21.6-26.1.2 / 1.21.4 / 1.21-1.21.3 / 26.4 at
+     * v0.4.x work time; 26.2 and 1.21.5 early profiles are validated).
      * For a flagged candidate the HPos is only a baseline terrain HPos and
      * must not be called certified exact. */
     kRiskEarlyUnvalidated = 1u << 8,
@@ -89,9 +90,9 @@ std::uint32_t evaluateEarlyRisk(std::uint64_t seed, int cx, int cz,
                                 int hp, bool haveHp);
 
 /* Version-aware early risk: camp only 26.3/26.4; mineshaft uses the version's
- * MC_* branch; old-era ruined portal envelope is widened.  Non-26.3 results
- * also include kRiskEarlyUnvalidated until the full-world Oracle validation
- * is complete. */
+ * MC_* branch; old-era ruined portal envelope is widened and trial envelope
+ * widened to +/-8.  26.2 and 1.21.5 are full-world Oracle validated; the
+ * remaining non-26.3 groups still include kRiskEarlyUnvalidated. */
 std::uint32_t evaluateEarlyRiskVersion(std::uint64_t seed, int cx, int cz,
                                        int hp, bool haveHp, int versionId);
 
@@ -109,9 +110,9 @@ bool versionProfileSupported(int versionId);
 /* Version-aware prediction.  Gate/RTree uses the version's exact tree and
  * placement/gate/orientation/HPos/BB/spawn come from the shared terrain
  * engine.  For versionId != 0 the early profile is not yet validated, so a
- * gate-passing prediction carries kRiskEarlyUnvalidated (hposRisk()==true);
- * certifiedOnly search therefore returns no non-26.3 hits until the early
- * profile lands. */
+ * gate-passing prediction for 1.21.6-26.1.2 / 1.21.4 / 1.21-1.21.3 / 26.4
+ * carries kRiskEarlyUnvalidated (hposRisk()==true); certifiedOnly therefore
+ * returns no hit for those groups until their early profiles are validated. */
 HutPrediction predictSwampHutVersion(std::uint64_t seed, int cx, int cz,
                                      int versionId);
 

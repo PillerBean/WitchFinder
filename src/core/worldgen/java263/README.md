@@ -241,11 +241,10 @@ Implemented for **1.21.x groups** (cubiomes legacy 6-ary trees):
   compute placement/gate/orientation/HPos/BB/spawn from the shared terrain
   engine, and restore the previous tree afterwards.  `predictSwampHut` /
   `searchSwampHutExact` remain 26.3 defaults.
-- Early-risk is **not** version-validated yet for 26.2 / 1.21.x / 26.4.  A
-  gate-passing non-26.3 prediction carries the new `kRiskEarlyUnvalidated`
-  bit (1<<8), included in `hposRisk()`, so `certifiedOnly` returns no
-  non-26.3 hits until per-version early profiles land.  This is deliberate:
-  it avoids falsely certifying a baseline HPos as exact.
+- Early-risk is now validated for 26.2 and 1.21.5 (see next section); the
+  remaining groups 1.21.6–26.1.2, 1.21.4, 1.21–1.21.3 and 26.4 still carry
+  `kRiskEarlyUnvalidated` (1<<8, included in `hposRisk()`), so `certifiedOnly`
+  returns no hit for those groups until their early profiles are validated.
 - `runSearch`/UI wiring is still pending; no user-visible routing changed.
 
 ## Version-aware early risk (round 4)
@@ -267,9 +266,19 @@ Implemented for **1.21.x groups** (cubiomes legacy 6-ary trees):
 - `evaluateEarlyRiskVersion` / `predictSwampHutVersion` now compute versioned
   flags: camp only for 26.3/26.4; old-era ruined-portal origin envelope widened
   from 2×2 to 3×3 chunks; mineshaft uses the versioned MC branch; trial/other
-  envelopes unchanged.  Non-26.3 results still carry `kRiskEarlyUnvalidated`
-  (hposRisk true / not certified) until trial/ruined/other are validated across
-  versions.
+  envelopes unchanged for 26.3 (non-26.3 trial envelope widened to ±8).
+- **26.2 and 1.21.5 early profiles are now validated and no longer carry
+  `kRiskEarlyUnvalidated`:**
+  - 26.2 full-world target (225 chunks) + trial/village regions: actual starts
+    `trial_chambers` ×2 (935,−157 / 286,−84), `ruined_portal_ocean` (−460,491),
+    `village_snowy` (281,−90), `mineshaft` ×4, `swamp_hut` (938,−174).  Each
+    actual start is flagged at its own chunk with the expected bit; target
+    early flags are 0; camp stays clear.
+  - 1.21.5 full-world Oracle has the same actual starts at the same coordinates;
+    version 3 flags match the same bits and target is 0.
+  - `certifiedOnly` now keeps the 26.2 / 1.21.5 target (HPos −54, risk clean).
+  - Remaining `kRiskEarlyUnvalidated`: 1.21.6–26.1.2 (id 2), 1.21.4 (id 4),
+    1.21–1.21.3 (id 5), 26.4 (id 6).
 
 CPU micro-optimisation: `nz263_init` now keeps the NormalNoise/Perlin cache
 when re-initialised with the same seed.  Search creates a context per

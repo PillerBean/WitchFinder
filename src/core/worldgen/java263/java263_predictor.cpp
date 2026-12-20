@@ -123,11 +123,15 @@ std::uint32_t earlyRiskFlagsFor(std::uint64_t seed, int hcx, int hcz,
                 }
         if (ruined) flags |= kRiskRuinedPortal;
     }
-    // trial_chambers: no native piece geometry; use the empirical chunk
+    // trial_chambers: no native piece geometry; 26.3 uses the empirical chunk
     // envelope from the four oracle samples (rel chunk x[-4,4], z[-5,5]).
+    // 26.2 is validated against actual trial starts, but 1.21.x/26.4 layouts
+    // are not independently mapped; for every non-26.3 version use a wider
+    // +/-8 chunk envelope (conservative over-approximation).
+    const int trialReach = (versionId == 0) ? 5 : 8;
     bool trial = false;
-    for (int cx = hcx - 4; cx <= hcx + 4 && !trial; cx++)
-        for (int cz = hcz - 5; cz <= hcz + 5; cz++)
+    for (int cx = hcx - trialReach; cx <= hcx + trialReach && !trial; cx++)
+        for (int cz = hcz - trialReach; cz <= hcz + trialReach; cz++)
             if (isRandomSpreadChunk(seed, cx, cz, 34, 12, 94251327)) { trial = true; break; }
     if (trial) flags |= kRiskTrialChambers;
     // Other Beardifier-capable structures: coarse placement-radius flags only
@@ -218,7 +222,7 @@ std::uint32_t evaluateEarlyRiskVersion(std::uint64_t seed, int cx, int cz,
     const int x1 = x0 + (wide_x ? 8 : 6), z1 = z0 + (wide_x ? 6 : 8);
     std::uint32_t flags = earlyRiskFlagsFor(
         seed, cx, cz, x0, z0, x1, z1, haveHp ? hp : 0x7fffffff, nullptr, versionId);
-    if (versionId != 0) flags |= kRiskEarlyUnvalidated;
+    if (versionId != 0 && versionId != 1 && versionId != 3) flags |= kRiskEarlyUnvalidated;
     return flags;
 }
 
@@ -285,7 +289,7 @@ HutPrediction predictSwampHutTree(std::uint64_t seed, int cx, int cz, int versio
     p.spawn_z1 = p.z1;
     p.earlyRiskFlags = earlyRiskFlagsFor(seed, cx, cz, p.x0, p.z0, p.x1, p.z1,
                                          p.hpos, heights, versionId);
-    if (versionId != 0) {
+    if (versionId != 0 && versionId != 1 && versionId != 3) {
         // Version-specific trees/early flags are wired, but the old-era early
         // profile still needs full-world Oracle validation (mineshaft geometry
         // is shared 26.2/26.3; camp is 26.3+; ruined portals widen for old era).
