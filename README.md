@@ -53,7 +53,8 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake
   LowY/cubiomes 候选发现：原生精准档 = native qy14 climate 嗅探 + 实际 footprint 中心 baseheight
   （lossy，草稿标签“候选发现不保证穷尽”）；完全穷举档 = 逐 placement candidate + 仅 lossless precheck。
   全部 7 组 target HPos −54；7 组 × 11 公开参考点 trueY **77/77**。默认范围单线程 ~17.6 s（旧 LowY 0.13 s）；
-  进度/取消已接；完全穷举档的范围守卫/ETA 仍待补。
+  进度/取消已接；完全穷举档有 ETA、>60s 需打开确认开关、>200 万区域守卫阻止；默认范围需确认（约 15–20 分钟）。
+- **fast vs exhaustive Oracle 对照（goal round 6）**：target r=4096（289 区域）1/1、origin r=10239 highY（1600 区域）33/33、target r=10239（1681 区域）1/1；fast 与完全穷举命中集合逐项一致（含 risk），exhaustive 分别 0.61/2.43/2.16 s。完全穷举档新增 ETA（按 0.9 ms/候选估算）、>60 s 确认开关、>2,000,000 区域守卫。
 - **LowY 引擎已彻底移除（goal round 5）**：删除 `third_party/lowyswamphut/`、`cmake/LowYSwampHut.cmake`、
   `lowyswamphut_engine.{h,cpp}`、`refineJava263LowyHits` 及其构建目标/测试；core tests 2684 PASS。
 - **高度图跨版本实证**：26.2 / 1.21.3 / 1.21.4 / 1.21.5 / 26.1.2 的 5 区 1125 chunk 高度 287,999/288,000

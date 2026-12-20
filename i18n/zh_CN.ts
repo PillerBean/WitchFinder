@@ -428,12 +428,16 @@
       <translation>支持全部 7 个 Java 组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 仍有 1 列残余（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。</translation>
     </message>
     <message>
-      <source>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，26.3 与 26.4 原生精确档均为 Y −54；26.3 耗时约 0.13 s，26.4 大范围（cubiomes 候选发现 + native refine）约 1.5 s。</source>
-      <translation>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，26.3 与 26.4 原生精确档均为 Y −54；26.3 耗时约 0.13 s，26.4 大范围（cubiomes 候选发现 + native refine）约 1.5 s。</translation>
+      <source>两档（仅 Java）：原生精准档（默认）用 native qy14 climate 嗅探 + 实际 footprint 中心 baseheight 预筛，再精确重算；速度快但候选发现不保证穷尽。完全穷举档逐个 placement candidate、仅用无损 precheck，不漏候选但慢：默认范围约 15–20 分钟，需打开确认开关；预计超过约 30 分钟的范围被守卫阻止。</source>
+      <translation>两档（仅 Java）：原生精准档（默认）用 native qy14 climate 嗅探 + 实际 footprint 中心 baseheight 预筛，再精确重算；速度快但候选发现不保证穷尽。完全穷举档逐个 placement candidate、仅用无损 precheck，不漏候选但慢：默认范围约 15–20 分钟，需打开确认开关；预计超过约 30 分钟的范围被守卫阻止。</translation>
     </message>
     <message>
-      <source>精确档由本地原生引擎离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。</source>
-      <translation>精确档由本地原生引擎离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。</translation>
+      <source>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，原生精准档为 Y −54，约 17.6 s 单线程；进度与提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 仅保留群系地图与 RTree 数据表用途。</source>
+      <translation>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，原生精准档为 Y −54，约 17.6 s 单线程；进度与提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 仅保留群系地图与 RTree 数据表用途。</translation>
+    </message>
+    <message>
+      <source>原生精确档由本地引擎离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。</source>
+      <translation>原生精确档由本地引擎离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。</translation>
     </message>
     <message>
       <source>结果可信度</source>
@@ -536,20 +540,20 @@
       <translation>按实际朝向取 footprint：南 / 北 → 7×9，东 / 西 → 9×7（X×Z，共 63 列）。</translation>
     </message>
     <message>
-      <source>对 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，得到「精确 Y」；再通过真实沼泽群系门，只保留精确 Y ≤ −40 的候选。</source>
-      <translation>对 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，得到「精确 Y」；再通过真实沼泽群系门，只保留精确 Y ≤ −40 的候选。</translation>
+      <source>对 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，得到「精确 Y」（HPos）；再通过真实沼泽群系门，并按闭区间 [Y下限, Y上限] 过滤（默认 [−64, −40]）。</source>
+      <translation>对 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，得到「精确 Y」（HPos）；再通过真实沼泽群系门，并按闭区间 [Y下限, Y上限] 过滤（默认 [−64, −40]）。</translation>
     </message>
     <message>
-      <source>结果按精确 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。</source>
-      <translation>结果按精确 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。</translation>
+      <source>结果按精确 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。最大结果数仅截断排序后的显示列表（0=不限）：先全量搜索 → 排序 → 截断显示，进度/总数保留全量命中数，界面显示「显示 N / 共 M」。</source>
+      <translation>结果按精确 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。最大结果数仅截断排序后的显示列表（0=不限）：先全量搜索 → 排序 → 截断显示，进度/总数保留全量命中数，界面显示「显示 N / 共 M」。</translation>
     </message>
     <message>
       <source>不包含什么 / 规划中（精确档）</source>
       <translation>不包含什么 / 规划中（精确档）</translation>
     </message>
     <message>
-      <source>精确档不是官方游戏内实测，也不运行真实结构 piece 生成、碰撞、玩家站立脚底 Y 或真实刷怪；不保证候选在游戏内一定生成，也不保证找到所有可能的小屋。请把它当作候选筛选工具，并进游戏确认。</source>
-      <translation>精确档不是官方游戏内实测，也不运行真实结构 piece 生成、碰撞、玩家站立脚底 Y 或真实刷怪；不保证候选在游戏内一定生成，也不保证找到所有可能的小屋。请把它当作候选筛选工具，并进游戏确认。</translation>
+      <source>原生精确档不是官方游戏内实测，也不运行真实结构 piece 生成、碰撞、玩家站立脚底 Y 或真实刷怪；不保证候选在游戏内一定生成。原生精准档为 lossy 候选发现，不保证穷尽；如需完整枚举请用完全穷举档（慢，仍受确认/范围守卫约束）。两档都保留 early/Beardifier risk 与旧 era 1 列边界，请进游戏确认。</source>
+      <translation>原生精确档不是官方游戏内实测，也不运行真实结构 piece 生成、碰撞、玩家站立脚底 Y 或真实刷怪；不保证候选在游戏内一定生成。原生精准档为 lossy 候选发现，不保证穷尽；如需完整枚举请用完全穷举档（慢，仍受确认/范围守卫约束）。两档都保留 early/Beardifier risk 与旧 era 1 列边界，请进游戏确认。</translation>
     </message>
     <message>
       <source>真实生成验证（官方 oracle）仍规划中；结果表中的「验证」列在精确档显示「精确」（原生精确档），不代表已进游戏验证。</source>
@@ -1064,6 +1068,14 @@
       <translation>搜索档位无效，请重新选择。</translation>
     </message>
     <message>
+      <source>完全穷举档大范围搜索：请先打开“我已知晓预计耗时”确认开关。</source>
+      <translation>完全穷举档大范围搜索：请先打开“我已知晓预计耗时”确认开关。</translation>
+    </message>
+    <message>
+      <source>完全穷举档范围过大（预计超过约 30 分钟）：请缩小范围或改用原生精准档。</source>
+      <translation>完全穷举档范围过大（预计超过约 30 分钟）：请缩小范围或改用原生精准档。</translation>
+    </message>
+    <message>
       <source>种子无效：请输入 −2^63 到 2^63−1 之间的整数。</source>
       <translation>种子无效：请输入 −2^63 到 2^63−1 之间的整数。</translation>
     </message>
@@ -1178,6 +1190,22 @@
     <message>
       <source>请重新选择</source>
       <translation>请重新选择</translation>
+    </message>
+    <message>
+      <source>完全穷举档待确认</source>
+      <translation>完全穷举档待确认</translation>
+    </message>
+    <message>
+      <source>请先确认预计耗时</source>
+      <translation>请先确认预计耗时</translation>
+    </message>
+    <message>
+      <source>完全穷举档范围过大</source>
+      <translation>完全穷举档范围过大</translation>
+    </message>
+    <message>
+      <source>请缩小范围或改用原生精准档</source>
+      <translation>请缩小范围或改用原生精准档</translation>
     </message>
     <message>
       <source>版本无效</source>
@@ -1618,6 +1646,14 @@
     <message>
       <source>原生精准档：native 快速候选发现 + 精确重算；速度快，但候选发现不保证穷尽。</source>
       <translation>原生精准档：native 快速候选发现 + 精确重算；速度快，但候选发现不保证穷尽。</translation>
+    </message>
+    <message>
+      <source>完全穷举档预计耗时约 %1（单线程估算；默认范围约 15–20 分钟，仅供小范围使用）。</source>
+      <translation>完全穷举档预计耗时约 %1（单线程估算；默认范围约 15–20 分钟，仅供小范围使用）。</translation>
+    </message>
+    <message>
+      <source>范围较大：请确认已知晓预计耗时；完全穷举档可能运行数分钟至数十分钟。</source>
+      <translation>范围较大：请确认已知晓预计耗时；完全穷举档可能运行数分钟至数十分钟。</translation>
     </message>
     <message>
       <source>Y 下限</source>

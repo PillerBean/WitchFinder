@@ -110,8 +110,9 @@ AppModal {
         lines: [
             qsTranslate("WitchFinder", "精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。"),
             qsTranslate("WitchFinder", "支持全部 7 个 Java 组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 仍有 1 列残余（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。"),
-            qsTranslate("WitchFinder", "默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，26.3 与 26.4 原生精确档均为 Y −54；26.3 耗时约 0.13 s，26.4 大范围（cubiomes 候选发现 + native refine）约 1.5 s。"),
-            qsTranslate("WitchFinder", "精确档由本地原生引擎离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。")
+            qsTranslate("WitchFinder", "两档（仅 Java）：原生精准档（默认）用 native qy14 climate 嗅探 + 实际 footprint 中心 baseheight 预筛，再精确重算；速度快但候选发现不保证穷尽。完全穷举档逐个 placement candidate、仅用无损 precheck，不漏候选但慢：默认范围约 15–20 分钟，需打开确认开关；预计超过约 30 分钟的范围被守卫阻止。"),
+            qsTranslate("WitchFinder", "默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，原生精准档为 Y −54，约 17.6 s 单线程；进度与提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 仅保留群系地图与 RTree 数据表用途。"),
+            qsTranslate("WitchFinder", "原生精确档由本地引擎离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。")
         ]
     }
 
@@ -120,8 +121,8 @@ AppModal {
         heading: qsTranslate("WitchFinder", "当前公式（精确档）")
         lines: [
             qsTranslate("WitchFinder", "按实际朝向取 footprint：南 / 北 → 7×9，东 / 西 → 9×7（X×Z，共 63 列）。"),
-            qsTranslate("WitchFinder", "对 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，得到「精确 Y」；再通过真实沼泽群系门，只保留精确 Y ≤ −40 的候选。"),
-            qsTranslate("WitchFinder", "结果按精确 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。")
+            qsTranslate("WitchFinder", "对 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，得到「精确 Y」（HPos）；再通过真实沼泽群系门，并按闭区间 [Y下限, Y上限] 过滤（默认 [−64, −40]）。"),
+            qsTranslate("WitchFinder", "结果按精确 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。最大结果数仅截断排序后的显示列表（0=不限）：先全量搜索 → 排序 → 截断显示，进度/总数保留全量命中数，界面显示「显示 N / 共 M」。")
         ]
     }
 
@@ -129,7 +130,7 @@ AppModal {
         visible: !backend.isBedrock && backend.javaExact
         heading: qsTranslate("WitchFinder", "不包含什么 / 规划中（精确档）")
         lines: [
-            qsTranslate("WitchFinder", "精确档不是官方游戏内实测，也不运行真实结构 piece 生成、碰撞、玩家站立脚底 Y 或真实刷怪；不保证候选在游戏内一定生成，也不保证找到所有可能的小屋。请把它当作候选筛选工具，并进游戏确认。"),
+            qsTranslate("WitchFinder", "原生精确档不是官方游戏内实测，也不运行真实结构 piece 生成、碰撞、玩家站立脚底 Y 或真实刷怪；不保证候选在游戏内一定生成。原生精准档为 lossy 候选发现，不保证穷尽；如需完整枚举请用完全穷举档（慢，仍受确认/范围守卫约束）。两档都保留 early/Beardifier risk 与旧 era 1 列边界，请进游戏确认。"),
             qsTranslate("WitchFinder", "真实生成验证（官方 oracle）仍规划中；结果表中的「验证」列在精确档显示「精确」（原生精确档），不代表已进游戏验证。"),
             qsTranslate("WitchFinder", "可建农场评分、覆盖率与 AFK 挂机点：规划中，结果表中的「农场」列目前显示为「—」。")
         ]

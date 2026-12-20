@@ -1165,6 +1165,47 @@ void testJavaRangeModesAndLimits() {
     }
 }
 
+// Fast (lossy native discovery) vs full exhaustive (lossless precheck) oracle
+// on feasible ranges: exhaustive must not miss anything; on these ranges fast
+// currently finds exactly the same sets.
+void testFastVsExhaustiveOracle() {
+    struct Range { int cx; int cz; int radius; int threshold; std::size_t expected; };
+    const Range ranges[] = {
+        {15008, -2784, 4096, -40, 1},
+        {0, 0, 10239, 320, 33},
+        {15008, -2784, 10239, -40, 1},
+    };
+    for (const Range& r : ranges) {
+        SearchConfig fast = defaultSearchConfig();
+        fast.seed = kKnownSeed;
+        fast.centerX = r.cx;
+        fast.centerZ = r.cz;
+        fast.radius = r.radius;
+        fast.lowYThreshold = r.threshold;
+        fast.threads = 1;
+        fast.javaSearchMode = 0;
+        SearchConfig exhaustive = fast;
+        exhaustive.javaSearchMode = 1;
+        const SearchOutcome f = runSearch(fast);
+        const SearchOutcome e = runSearch(exhaustive);
+        EXPECT(f.error == SearchError::None && f.progress.completed);
+        EXPECT(e.error == SearchError::None && e.progress.completed);
+        EXPECT_EQ(e.hits.size(), r.expected);
+        EXPECT_EQ(f.hits.size(), e.hits.size());
+        bool identical = f.hits.size() == e.hits.size();
+        for (std::size_t i = 0; identical && i < f.hits.size(); ++i) {
+            identical = f.hits[i].approxY == e.hits[i].approxY &&
+                        f.hits[i].x == e.hits[i].x && f.hits[i].z == e.hits[i].z &&
+                        f.hits[i].earlyRiskFlags == e.hits[i].earlyRiskFlags &&
+                        f.hits[i].hposRisk == e.hits[i].hposRisk;
+        }
+        EXPECT(identical);
+        std::printf("fast vs exhaustive oracle: centre(%d,%d) r=%d thr=%d -> fast=%zu exhaustive=%zu identical=%d\n",
+                    r.cx, r.cz, r.radius, r.threshold, f.hits.size(), e.hits.size(),
+                    identical ? 1 : 0);
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Bedrock spawn-shell model rules
 // ---------------------------------------------------------------------------
@@ -2836,6 +2877,7 @@ int main(int argc, char** argv) {
     testSearchSmallRange();
     testThreadConsistencyAndSorting();
     testJavaRangeModesAndLimits();
+    testFastVsExhaustiveOracle();
     testBedrockSpawnModel();
     testBedrockAdapterVectors();
     testBedrockWindowVectors();

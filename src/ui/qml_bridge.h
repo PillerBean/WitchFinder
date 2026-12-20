@@ -42,6 +42,9 @@ class QmlBridge : public QObject {
     Q_PROPERTY(QString lowYMin READ lowYMin WRITE setLowYMin NOTIFY rangeChanged)
     Q_PROPERTY(QString maxResults READ maxResults WRITE setMaxResults NOTIFY rangeChanged)
     Q_PROPERTY(int javaSearchMode READ javaSearchMode WRITE setJavaSearchMode NOTIFY javaSearchModeChanged)
+    Q_PROPERTY(double exhaustiveEtaSeconds READ exhaustiveEtaSeconds NOTIFY rangeChanged)
+    Q_PROPERTY(bool exhaustiveNeedsAck READ exhaustiveNeedsAck NOTIFY rangeChanged)
+    Q_PROPERTY(bool exhaustiveAck READ exhaustiveAck WRITE setExhaustiveAck NOTIFY exhaustiveAckChanged)
     Q_PROPERTY(QString centerX READ centerX WRITE setCenterX NOTIFY rangeChanged)
     Q_PROPERTY(QString centerZ READ centerZ WRITE setCenterZ NOTIFY rangeChanged)
     Q_PROPERTY(QString radius READ radius WRITE setRadius NOTIFY rangeChanged)
@@ -138,6 +141,10 @@ public:
     void setMaxResults(const QString& value);
     int javaSearchMode() const { return javaSearchMode_; }
     void setJavaSearchMode(int value);
+    double exhaustiveEtaSeconds() const;
+    bool exhaustiveNeedsAck() const;
+    bool exhaustiveAck() const { return exhaustiveAck_; }
+    void setExhaustiveAck(bool value);
     QString centerX() const { return centerX_; }
     QString centerZ() const { return centerZ_; }
     QString radius() const { return radius_; }
@@ -238,6 +245,7 @@ signals:
     void versionChanged();
     void modeChanged();
     void javaSearchModeChanged();
+    void exhaustiveAckChanged();
     void rangeChanged();
     void bedrockSimDistanceChanged();
     void darkChanged();
@@ -287,6 +295,8 @@ private:
     QString lowYMin_ = QStringLiteral("-64");
     QString maxResults_ = QStringLiteral("500");
     int javaSearchMode_ = 0;
+    bool exhaustiveAck_ = false;
+    void clearExhaustiveAck();
     int bedrockSimDistance_ = kDefaultBedrockSimDistance;
 
     QVariantList hits_;

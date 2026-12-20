@@ -208,6 +208,7 @@ Item {
                 || r === "radiusTooLarge" || r === "emptyScope"
                 || r === "invalidLowYMin" || r === "lowYRange"
                 || r === "invalidMaxResults" || r === "invalidSearchMode"
+                || r === "exhaustiveAckRequired" || r === "exhaustiveTooLarge"
     }
 
     function rangeIssueText() {
@@ -222,6 +223,8 @@ Item {
         if (r === "lowYRange") return qsTranslate("WitchFinder", "Y 下限不能大于 Y 上限（−40）。")
         if (r === "invalidMaxResults") return qsTranslate("WitchFinder", "最大结果数无效：请输入 0（不限）到 1,000,000 之间的整数。")
         if (r === "invalidSearchMode") return qsTranslate("WitchFinder", "搜索档位无效，请重新选择。")
+        if (r === "exhaustiveAckRequired") return qsTranslate("WitchFinder", "完全穷举档大范围搜索：请先打开“我已知晓预计耗时”确认开关。")
+        if (r === "exhaustiveTooLarge") return qsTranslate("WitchFinder", "完全穷举档范围过大（预计超过约 30 分钟）：请缩小范围或改用原生精准档。")
         return ""
     }
 
@@ -275,6 +278,8 @@ Item {
         if (r === "lowYRange") return qsTranslate("WitchFinder", "Y 范围无效") + " · " + qsTranslate("WitchFinder", "下限不能大于上限 −40")
         if (r === "invalidMaxResults") return qsTranslate("WitchFinder", "最大结果数无效") + " · " + qsTranslate("WitchFinder", "请输入 0..1,000,000 的整数")
         if (r === "invalidSearchMode") return qsTranslate("WitchFinder", "搜索档位无效") + " · " + qsTranslate("WitchFinder", "请重新选择")
+        if (r === "exhaustiveAckRequired") return qsTranslate("WitchFinder", "完全穷举档待确认") + " · " + qsTranslate("WitchFinder", "请先确认预计耗时")
+        if (r === "exhaustiveTooLarge") return qsTranslate("WitchFinder", "完全穷举档范围过大") + " · " + qsTranslate("WitchFinder", "请缩小范围或改用原生精准档")
         if (r === "invalidVersion") return qsTranslate("WitchFinder", "版本无效") + " · " + qsTranslate("WitchFinder", "请重新选择版本")
         if (r === "farmMode") return qsTranslate("WitchFinder", "农场规划暂未接入") + " · " + qsTranslate("WitchFinder", "点击「低 Y 查找」可返回")
         if (backend.phase === "completed") {
@@ -1322,6 +1327,52 @@ Item {
                                 font.pixelSize: 9
                                 wrapMode: Text.Wrap
                                 lineHeight: 1.35
+                            }
+
+                            Text {
+                                visible: backend.javaSearchMode === 1
+                                Layout.fillWidth: true
+                                text: qsTranslate("WitchFinder", "完全穷举档预计耗时约 %1（单线程估算；默认范围约 15–20 分钟，仅供小范围使用）。").arg(page.fmtElapsed(backend.exhaustiveEtaSeconds))
+                                color: Theme.amber
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 9
+                                wrapMode: Text.Wrap
+                                lineHeight: 1.35
+                            }
+
+                            Rectangle {
+                                visible: backend.javaSearchMode === 1 && backend.exhaustiveNeedsAck
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: exhaustiveAckRow.implicitHeight + 16
+                                radius: 8
+                                color: Theme.amberSoft
+                                border.width: 1
+                                border.color: Theme.alpha(Theme.amber, 0.42)
+
+                                RowLayout {
+                                    id: exhaustiveAckRow
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 10
+                                    anchors.rightMargin: 8
+                                    anchors.topMargin: 8
+                                    anchors.bottomMargin: 8
+                                    spacing: 8
+
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: qsTranslate("WitchFinder", "范围较大：请确认已知晓预计耗时；完全穷举档可能运行数分钟至数十分钟。")
+                                        color: Theme.amber
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 9
+                                        wrapMode: Text.Wrap
+                                        lineHeight: 1.35
+                                    }
+                                    AppSwitch {
+                                        checked: backend.exhaustiveAck
+                                        enabled: !backend.running
+                                        onToggled: backend.exhaustiveAck = nextChecked
+                                    }
+                                }
                             }
 
                             RowLayout {

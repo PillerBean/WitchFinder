@@ -286,6 +286,7 @@ void QmlBridge::setVersionId(int value) {
     if (!info || info->platform != (platform_ == 1 ? Platform::Bedrock : Platform::Java)) return;
     if (versionId_ == value) return;
     versionId_ = value;
+    clearExhaustiveAck();
     if (platform_ == 0) versionIdJava_ = value;
     else versionIdBedrock_ = value;
     resetSession();
@@ -465,6 +466,7 @@ void QmlBridge::setPlatform(int value) {
                       .toString();
     }
     platform_ = value;
+    clearExhaustiveAck();
     versionId_ = platform_ == 0 ? versionIdJava_ : versionIdBedrock_;
     if (platform_ == 1 && mode_ != 0) {
         mode_ = 0;
@@ -485,6 +487,7 @@ void QmlBridge::setMode(int value) {
     value = std::clamp(value, 0, 1);
     if (mode_ == value) return;
     mode_ = value;
+    clearExhaustiveAck();
     resetSession();
     emit modeChanged();
     emit stateChanged();
@@ -494,6 +497,7 @@ void QmlBridge::setCenterX(const QString& value) {
     if (running_ || cancelling_) return;
     if (centerX_ == value) return;
     centerX_ = value;
+    clearExhaustiveAck();
     resetSession();
     persistScope();
     emit rangeChanged();
@@ -504,6 +508,7 @@ void QmlBridge::setCenterZ(const QString& value) {
     if (running_ || cancelling_) return;
     if (centerZ_ == value) return;
     centerZ_ = value;
+    clearExhaustiveAck();
     resetSession();
     persistScope();
     emit rangeChanged();
@@ -514,6 +519,7 @@ void QmlBridge::setRadius(const QString& value) {
     if (running_ || cancelling_) return;
     if (radius_ == value) return;
     radius_ = value;
+    clearExhaustiveAck();
     resetSession();
     persistScope();
     emit rangeChanged();
@@ -524,6 +530,7 @@ void QmlBridge::setLowYMin(const QString& value) {
     if (running_ || cancelling_) return;
     if (lowYMin_ == value) return;
     lowYMin_ = value;
+    clearExhaustiveAck();
     resetSession();
     persistScope();
     emit rangeChanged();
@@ -534,6 +541,7 @@ void QmlBridge::setMaxResults(const QString& value) {
     if (running_ || cancelling_) return;
     if (maxResults_ == value) return;
     maxResults_ = value;
+    clearExhaustiveAck();
     resetSession();
     persistScope();
     emit rangeChanged();
@@ -546,9 +554,38 @@ void QmlBridge::setJavaSearchMode(int value) {
     value = std::clamp(value, 0, 1);
     if (javaSearchMode_ == value) return;
     javaSearchMode_ = value;
+    clearExhaustiveAck();
     resetSession();
     persistScope();
     emit javaSearchModeChanged();
+    emit rangeChanged();
+    emit stateChanged();
+}
+
+double QmlBridge::exhaustiveEtaSeconds() const {
+    if (platform_ != 0 || javaSearchMode_ != 1) return 0.0;
+    // Empirical order: lossless gate263_precheck ≈ 0.81 ms/candidate plus
+    // exact gate/HPos for precheck survivors ≈ 0.1 ms amortised.  This is an
+    // estimate for the UI only (single-threaded C engine).
+    return static_cast<double>(regionCount()) * 0.0009;
+}
+
+bool QmlBridge::exhaustiveNeedsAck() const {
+    return platform_ == 0 && javaSearchMode_ == 1 && exhaustiveEtaSeconds() > 60.0;
+}
+
+void QmlBridge::clearExhaustiveAck() {
+    if (!exhaustiveAck_) return;
+    exhaustiveAck_ = false;
+    emit exhaustiveAckChanged();
+    emit stateChanged();
+}
+
+void QmlBridge::setExhaustiveAck(bool value) {
+    if (running_ || cancelling_) return;
+    if (exhaustiveAck_ == value) return;
+    exhaustiveAck_ = value;
+    emit exhaustiveAckChanged();
     emit stateChanged();
 }
 
@@ -633,6 +670,11 @@ QString QmlBridge::startBlockReason() const {
             return QStringLiteral("invalidMaxResults");
         if (javaSearchMode_ != 0 && javaSearchMode_ != 1)
             return QStringLiteral("invalidSearchMode");
+        if (javaSearchMode_ == 1) {
+            if (regionCount() > 2000000LL) return QStringLiteral("exhaustiveTooLarge");
+            if (exhaustiveNeedsAck() && !exhaustiveAck_)
+                return QStringLiteral("exhaustiveAckRequired");
+        }
     }
     return QString();
 }

@@ -187,6 +187,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `显示 N / 共 M`; start log includes tier, Y range and max-results; en/zh_TW i18n rebuilt.
   core tests **2684 PASS**, UI static 95, i18n 25, selftest PASS.
 
+- **Exhaustive tier ETA / guard / confirmation + fast-vs-exhaustive oracle (goal round 6)**: QmlBridge exposes
+  `exhaustiveEtaSeconds` (0.9 ms/candidate estimate), `exhaustiveNeedsAck` (>60 s) and `exhaustiveAck`;
+  SearchPage shows the ETA and an AppSwitch confirmation; exhaustive start is blocked by
+  `exhaustiveAckRequired` until confirmed and by `exhaustiveTooLarge` above 2,000,000 regions (~30 min).
+  Help/LowY info sections updated for two tiers, inclusive Y range, maxResults display-only truncation,
+  LowY removal and performance.  Oracle comparison fast vs exhaustive: ranges (289→1/1, 1600→33/33,
+  1681→1/1) identical incl. risk flags; exhaustive 0.61/2.43/2.16 s.  core tests **2699 PASS**;
+  UI static 97, i18n 25, selftest PASS.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向
