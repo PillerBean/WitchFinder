@@ -108,3 +108,41 @@
   因此把顺序调整为 **先易后难**：26.2 → 1.21.6–26.1.2 → 1.21.5 → 1.21.4 → 1.21–1.21.3 → 26.4。
   26.2 与 26.3 的差异初查：biome 66 vs 67（26.3 多 dappled_forest）；旧 SurfaceRules / MaterialSystem 不存在；
   旧 noise_settings 内联 JSON；`NoiseColumn` 类 hash 同 26.3；新类 DensityFunctionCompiler 等不存在。
+- 2026-12-20 17:xx：**26.2 旧噪声栈实测**（`_scratch/java_versions/26.2/port_harness/java/NoiseProbe262.java`）：
+  - 26.2 `NormalNoise.getValue` 是旧 double 实现（内部 `PerlinNoise`）；26.3 `NormalNoise` 已重写为
+    `Parameters(baseAmplitude/octaveCount/normalize...) + OctaveInfo + normalizationFactor`、`get` 返回 float。
+    两者噪声 JSON 参数等价，但同一 seed/坐标的 18 个噪声在全部 8 个采样点均不位等（double→float 后仍差几 ULP，
+    max ≈ 1e-6）。
+  - 结论：**不能复用 26.3 的 `noise263` 算 26.2**；需要单独的 legacy noise 栈（旧 NormalNoise/PerlinNoise），
+    并把旧 era（26.2 与 1.21.x）做成一套 `legacy` profile 引擎（共享旧 SurfaceRules/密度/计算顺序，按版本换
+    biome tree、参数与 carve/surface 差异）；26.3/26.4 则属新引擎（26.4 还要 ChunkTerrainBuilder/Upscale 重写）。
+  - 26.2 当前 cubiomes `btree262` 是 6 叉近似（且旧 LowY 2.0.3 的 26.2 参数表来自 cubiomes、采样链 oracle 用的是
+    26.1.2，其 README §176–187 自述）——所以 26.2 需要真实 26.2 RTree dump + 独立 gate/terrain 对拍，不能直接
+    把旧 LowY 26.2 当作 native exact 的验证替代。
+- 2026-12-20 17:2x：**26.2 RTree 实证**（`_scratch/java_versions/26.2/biome262/`）：
+  - 真实 26.2 `Climate.RTree` 是 **6 叉**（`CHILDREN_PER_NODE=6`）；dump：**9113 nodes / 7594 leaves /
+    1519 subtrees / depth 5**，child counts `{6:1518, 4:1}`，entries **7594**、55 biomes（无 dappled_forest）。
+  - **cubiomes `btree262.h` 不是这棵树**：同为 9113 nodes 但只有 **7557 leaves**、child counts 有 0/2/3/5 异常。
+    已从实时 dump 生成并回读校验 26.2 精确 6 叉表 `biome_tree_262_exact.h`（216,591 chars，143 param pairs；
+    节点放置/DFS 回读 0 mismatch）。26.3 则是 19 叉、8018 nodes/7594 leaves；两版不能共享同一 RTree 布局。
+- 2026-12-20 17:3x：两个并行分析完成（完整报告在 scratch）：
+  - **26.4**：`_scratch/java_versions/26.4/DIFF.md` + `refs/`。新增/重写的是
+    **密度上采样与逐列地形**：`interpolated` → `UpscaleFunction`（逐轴 cell/`valueStep`，x 后 z；`DensityVolume`
+    layout y+(z+x*sizeZ)*sizeY）、`NoiseChunk` 整块 16×384×16 block 密度体积 → `ChunkTerrainBuilder.fillColumn`
+    （material + 当场 carve + aquifer 一步成型）；`NOISE_BIOMES` 新阶段；BelowZeroRetrogen→RetroGen。
+    **可复用**：18 噪声 `get` 144/144、`addToVolume` 1×384×1 6912/6912 位相同（16×64×16 slab 仅 x↔z 置换）；
+    RTree 用 `btree264.h` 已精确（50k uniform + 20k boundary 0 mismatch）；gate/baseHeight 343/343 未变、
+    353 个 26.3 候选 gate 预测 353/353 一致；swamp hut/placement/structure_set/carver/noise JSON 几乎未变。
+    **风险**：`final_density` chunk 25,538/98,304 位不同（max 1.79e-7），26.3 terrain/HPos 精确性在 26.4 不成立；
+    需先量 HPos 63 列高度图，再按 DensityVolume/Upscale → ChunkTerrainBuilder → carver/aquifer → Oracle 实施。
+    粗估 8–15 人日（26.3 内核的 1.5–2×）。
+  - **1.21.x / 26.1.x**：`_scratch/java_versions/DIFF-121x.md`。划分：**legacy-double = 1.21–26.2**
+    （g2–g5 + 26.2 共用一套参数化 native 引擎；g2–g5 无独立新机制，只换表/开关）；**new era = 26.3+**。
+    26.2 是 legacy 时代最后/最复杂成员（旧 SurfaceRules/内联 router/double；final_density 插值顺序、sulfur、
+    7 noise_settings/5 DF 改动）。g2–g5：1.21–1.21.11 是混淆 jar（需 remap 探针；26.1 起未混淆），
+    1.21.9 起 preliminary surface 表达变化（必须用 1.21.8/1.21.9 探针对拍，必要时拆子 profile）；
+    1.21.5→1.21.6 世界生成几乎相同；1.21.4 只换 btree21wd+pale garden；1.21–1.21.3 用 btree20；
+    swamp hut/placement 1.21–26.4 恒定（abandoned_camp 是 26.3 独有）。旧 LowY 可作 legacy 基座/对照，
+    但不作为 native exact 的验证替代。
+  - 更新后的实施顺序：**26.2 legacy 引擎（主投资）→ 1.21.6–26.1.2 → 1.21.5 → 1.21.4 → 1.21–1.21.3
+    → 26.4 另线**。CPU 优化在各阶段顺手做并记录基线。
