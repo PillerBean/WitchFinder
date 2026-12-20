@@ -86,3 +86,18 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
   567→532 ms，~6%）；target 256 列 oracle hash 不变。
 - 待办：26.2 early-risk profile、far 1 列高度差、runSearch/UI 接入；然后 1.21.6–26.1.2 → 1.21.5 →
   1.21.4 → 1.21–1.21.3 → 26.4 的 RTree/gate 与 Oracle；1.21.x 混淆 jar 的 RTree dump/remap 工具。
+
+
+## 26.4 gate/RTree（round 2）
+
+- 从 26.4 实时 dump 生成 `biome_tree_264_exact.h`：19-ary、**8019 nodes / 7595 leaves / 107 params**；
+  57 个 overworld 群系含 `ice_caves=189`。
+- 26.4 Java `Climate.Parameter.distance`：`above = target - max + 1L`（MC-262252；26.3 无 +1）。
+  `biome264_lookup` 按此实现。
+- **Gate 对拍**：用 26.4 真 `GateProbe` 对 1125 个 chunk 中心求真实 target/pre/valid；26.4 target 与
+  26.3 C np 1125/1125 相同；C 26.4 tree +1 的 swamp 预测与 Java valid **1125/1125 一致**
+  （170 pos / 955 neg）。已加入 `gate263_set_tree_version(GATE263_TREE_264)` 与 selftest。
+- **NBT 注意**：26.4 chunk NBT 的 biome 容器变成 **16³ per-block**（3 色 = 2 bit ×4096 → 128 longs；
+  26.2/1.21.5 是 4³ quart =64 entries）。用旧 yzx quart 解码 26.4 NBT 会得到 36~161 个假 mismatch；
+  不能用 NBT 解码判 gate。26.4 的 `getNoiseBiome`/GateProbe 才是 gate 真值；HPos 要按 26.4 block 高度图另行对拍。
+- 待办：26.4 terrain/HPos profile（当前 7/288,000 列差）、early risk、search 接入。

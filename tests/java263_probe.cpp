@@ -26,6 +26,7 @@ extern "C" {
 #include "gate263.h"
 #include "biome_lookup_263.h"
 #include "biome_lookup_262.h"
+#include "biome_lookup_264.h"
 #include "early/java263_early.h"
 }
 
@@ -172,6 +173,33 @@ int selfTest() {
         }
         gate263_set_tree_version(GATE263_TREE_263);
         check(gate263_tree_version() == GATE263_TREE_263, "gate tree restored to 26.3");
+        gate263_init(kSeed);
+    }
+    {
+        // 26.4 real 19-ary RTree + MC-262252 (+1 above).  1125 sampled gates
+        // matched Java 26.4 GateProbe valid 1125/1125 (170 pos / 955 neg).
+        check(biome264_validate_tree() == 0, "26.4 exact RTree validates (8019 nodes / 7595 leaves)");
+        check(biome264_tree_order() == 19 && biome264_tree_node_count() == 8019 &&
+              biome264_tree_leaf_count() == 7595 && biome264_tree_param_count() == 107,
+              "26.4 RTree shape / params");
+        gate263_set_tree_version(GATE263_TREE_264);
+        check(gate263_tree_version() == GATE263_TREE_264, "gate tree switched to 26.4");
+        gate263_init(kSeed);
+        {
+            int sy = gate263_start_y(15016, -2840); // chunk 938,-178 centre
+            check(sy == 62, "26.4 (938,-178) start_y == 62");
+            check(gate263_gate(sy, 938 * 4 + 2, -178 * 4 + 2) == 0,
+                  "26.4 gate rejects (938,-178) (Java valid=false)");
+        }
+        {
+            HutPrediction p = predictSwampHut(kSeed, 938, -174);
+            check(p.placement_candidate && p.gate_ok, "26.4 target gate passes");
+            check(p.start_y == -55 && p.hpos == -54, "26.4 target start_y/HPos == -55/-54");
+            check(p.wide_x && p.orientation_index == 1 &&
+                  p.x0 == 15008 && p.z0 == -2784 && p.x1 == 15016 && p.z1 == -2778,
+                  "26.4 target BB/orientation");
+        }
+        gate263_set_tree_version(GATE263_TREE_263);
         gate263_init(kSeed);
     }
     if (failures == 0) {

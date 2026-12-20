@@ -38,6 +38,7 @@ extern "C" {
  * single-threaded by design); default is 26.3.  gate263_init keeps it. */
 #define GATE263_TREE_263 0
 #define GATE263_TREE_262 1
+#define GATE263_TREE_264 2
 void gate263_set_tree_version(int version);
 int gate263_tree_version(void);
 

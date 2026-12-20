@@ -168,3 +168,7 @@
   - **架构修正**：不做 legacy noise/density 重写；`java263` terrain 作为共享引擎；新增 per-version
     RTree/gate（6-ary/19-ary、MC-262252 +1 for 26.4）、HPos/early 版本 profile；逐列修 1/7 个高度差异。
     下一轮从 26.2 profile 代码化开始（`biome_tree_262_exact.h` -> tracked、`biome262_lookup`/gate 参数化）。
+- 2026-12-20 18:2x：**26.4 gate/RTree 已落地并验证**：真实 26.4 19-ary 树（8019/7595/107）+ MC-262252
+  `+1`；C 26.4 树对 1125 个 Java GateProbe valid **1125/1125** 一致（26.4 target 与 26.3 C np 也 1125/1125 相同）；
+  `GATE263_TREE_264` + selftest 已入库。26.4 NBT biome 容器是 16³ per-block（不是 quart 4³），不能拿旧 quart
+  解码判 gate。下一步：26.4 7 列高度差/HPos profile + early；1.21.6–26.1.2 / 1.21.5 / 1.21.4 / 1.21–1.21.3 树与 oracle。

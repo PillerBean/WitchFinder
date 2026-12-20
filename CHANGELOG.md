@@ -21,6 +21,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **CPU micro-optimisation**: `nz263_init` reuses the NormalNoise cache for repeated
   same-seed init (per-candidate context/chunk init); exact-search 17-candidate probe
   ~0.542→0.534 s single / 567→532 ms 5-run average (~6%), oracle heights unchanged.
+- **26.4 exact RTree + gate profile** (`GATE263_TREE_264`): real 26.4 19-ary tree dump
+  (8019 nodes / 7595 leaves / 107 params; ice_caves=189), MC-262252 `+1` distance,
+  `biome_lookup_264.c/.h`; 1125 sampled gates match real 26.4 Java GateProbe
+  **1125/1125** (170 pos); 26.4 target gate/start_y/HPos/BB selftest added.
+  (26.4 terrain/HPos profile still pending: 7/288,000 height columns differ.)
 
 ## [0.4.0] - 2026-12-20
 

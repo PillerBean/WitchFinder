@@ -197,6 +197,24 @@ column difference, and `runSearch`/UI routing.  Until those are closed,
 treat `gate263_set_tree_version(GATE263_TREE_262)` as a validated **gate/HPos
 building block**, not as a released 26.2 exact tier.
 
+Implemented for **26.4**:
+
+- `biome_tree_264_exact.h` + `biome_lookup_264.c/.h`: real 26.4 19-ary RTree from
+  `client-26.4.jar` dump (**8019 nodes / 7595 leaves / 107 params**; 57 overworld
+  biomes incl. `ice_caves=189`).  `biome264_lookup` implements **MC-262252**:
+  `above = target - max + 1` (26.4 only; no +1 for older trees).
+- `gate263_set_tree_version(GATE263_TREE_264)` selects this tree; default
+  remains 26.3.  On 1125 sampled chunk centres (same 5 Oracle regions) the
+  C climate sampler + 26.4 tree matched the **real 26.4 Java GateProbe**
+  `valid` flag **1125/1125** (170 positive / 955 negative); 26.3 climate
+  targets equal 26.4 Java targets on all 1125 points.
+- 26.4 terrain heightmap vs 26.3 C: 287,993/288,000 columns equal (7 diff,
+  max 5) → still needs its own terrain profile for exact HPos/height; the
+  gate/RTree is ready.  **N.B. 26.4 chunk NBT biomes are per-block 16³
+  PalettedContainers (128 longs for 2-bit palette), not quart 4³**; dump
+  readers must use the block container when comparing NBT biomes.  Gate
+  validation above uses real Java `MultiNoiseBiomeSource`, not NBT decoding.
+
 CPU micro-optimisation: `nz263_init` now keeps the NormalNoise/Perlin cache
 when re-initialised with the same seed.  Search creates a context per
 candidate and evaluates chunks per gate pass, so this avoids rebuilding all
