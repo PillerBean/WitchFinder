@@ -106,7 +106,10 @@ the exact 26.3 cubiomes piece generator (`early/mineshaft263.c`, normal
 mineshaft only) plus `moveBelowSeaLevel(63, -64, random, 10)` replay:
 **29/29 oracle mineshaft starts match the full piece BB multiset**, and the
 225-chunk box gives `mineshaft_chunk 59` / `mineshaft_footprint 47`, exactly
-the early263 numbers.  Known samples also reproduce early263 flags exactly:
+the early263 numbers.  A full 225-chunk flag-by-flag comparison against
+`early263/risk_gate.py` also matched every non-HP bit (camp 0, trial 0, ruined
+0, mineshaft chunk 59, mineshaft footprint 47, other_beard_coarse 84).
+Known samples also reproduce early263 flags exactly:
 target `(938,-174)` 0x0, pair3 0x1 (camp), pair2 0x58 (mineshaft chunk+
 footprint + coarse village), third pair / partial 0x0.
 

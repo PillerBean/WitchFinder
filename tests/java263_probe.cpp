@@ -116,6 +116,12 @@ int selfTest() {
             check((p.earlyRiskFlags & 64u) != 0, "pair2 flagged for coarse other beard");
             check((p.earlyRiskFlags & 32u) == 0, "pair2 mineshaft is not above HPos");
         }
+        if (c.cx == -7358 && c.cz == 7978)
+            check(p.earlyRiskFlags == 0 && !p.hposRisk(), "third pair is early-risk clean");
+        if (c.cx == 107 && c.cz == 260)
+            check(p.earlyRiskFlags == 0 && !p.hposRisk(), "partial hut is early-risk clean");
+        if ((c.cx == -3326 && c.cz == -2235) || (c.cx == -5307 && c.cz == 5079))
+            check(p.hposRisk(), "camp/village-neighbour oracle cases are flagged for certification");
         std::printf("case %d,%d: hpos=%d orient=%d\n", c.cx, c.cz, p.hpos, p.orientation_index);
     }
     {
