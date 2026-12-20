@@ -177,3 +177,7 @@
   `btree20`(1.21.3 225/225) 与 NBT 群系匹配。cubiomes legacy 表实际 6-ary/9112 nodes/**7593** leaves/139 params
   （先前 7568 是 walk 计数错误）。新增 `GATE263_TREE_215/21WD/20` + lookup + selftest；**7 组 gate 树现已齐**。
   下一步：扩展 Oracle 区域、early-risk 版本 profile、1/7 列高度差、runSearch/UI 接入。
+- 2026-12-20 18:4x：**1.21.4/1.21.3/26.1.2 扩展 Oracle + legacy 树大样本验证**：五区 1125 chunk 高度
+  1.21.3–26.2 全部相同（287,999/288,000，唯一差异 far 2010,−1993 col43: 旧 era69 vs 26.3C68）；legacy 表
+  btree21wd/btree20/btree215 在 1125 点 NBT 群系均 0 mismatch。旧 era 6 组高度可共享一个 legacy 地形修正；
+  early risk/搜索接入/旧 era 1 列+26.4 7 列仍待做。

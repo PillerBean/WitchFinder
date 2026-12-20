@@ -118,3 +118,17 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
 - 待办：1.21.4/3/26.1.2 的 pair3/far/dappled 扩展 Oracle；early-risk 版本 profile；
   26.2/26.4 的 1/7 列高度差；`runSearch`/UI 接入；1.21.x 混淆 jar 的 RTree 独立 dump（目前用
   cubiomes legacy 表 + Oracle 验证，未直接 dump 混淆 jar）。
+
+
+## Round 3: 1.21.x 扩展 Oracle（1125 chunk / 5 区）
+
+- 为 1.21.4 / 1.21.3 / 26.1.2 追加 pair3 / pair2 / far / dappled 四区（target 已有）：
+  每版 **230,399/230,400 列一致**（唯一差异仍是 far 2010,−1993 列 43：旧 era 69 / 26.3 C 68），
+  五区 FNV16 与 26.2/1.21.5 完全相同（pair3 `9c22279b...`、pair2 `8fb7351e...`、far `5b42e6ec...`、
+  dappled `886548c9...`）。
+- ⇒ **1.21.3–26.2 全部 6 个旧版本组在 5 区 1125 chunk / 288,000 列高度图完全一致**，仅 1 列与 26.3 C 不同；
+  26.3/26.4 在该列采用较新值（26.4 的 7 列差在别处）。
+- 扩展区 btree 验证（1125 点，26.3 C np vs 实际 NBT quart 群系）：
+  1.21.4 `btree21wd` **1125/1125**、1.21.3 `btree20` **1125/1125**、26.1.2 `btree215` **1125/1125**；
+  1.21.5 `btree215` 1125/1125（前轮）。cubiomes legacy 表已在大样本上验证（不再是仅 target 225）。
+- 待办：旧 era 那 1 列高度差（单一旧地形 profile 可覆盖 6 组）、26.4 的 7 列、early risk、search/UI 接入。
