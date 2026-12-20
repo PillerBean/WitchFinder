@@ -123,6 +123,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (context type/sentinel only); upscale is bit-exact; so the next check is the C carver mask
   port vs actual 26.4 mask at those boundary voxels.
 
+- **26.4 aquifer ruled out for the 7 residual columns (round 18)**: Java 26.4 `Aquifer.computeSubstance(...,0.0)`
+  at all 7 points returns AIR; C `aq263_compute_substance(...,0.0)` also AIR at all 7.  Yet 3 points are solid
+  in 26.4 → 26.4 mask must be 0 there (C mask=1), and 4 C-mask=0 points must be carved in 26.4 → mask=1.
+  So the residual is confirmed to be a carving-mask boundary difference (carver mask generation/port), not
+  upscale/aquifer/material.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

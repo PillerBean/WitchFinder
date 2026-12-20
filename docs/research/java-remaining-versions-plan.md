@@ -233,3 +233,6 @@
 - 2026-12-20 20:1x：**7 列定位到 carver mask run 边界（round 17）**：7/7 差异点都在 C mask run 端点/洞；
   26.4 在这些点多/少 carve 1 格。carver/aquifer 源码语义等价、biome carver 集一致、upscale 逐位一致 →
   下一步用 26.4 Java 探针比实际 mask / 核查 C carver 端口边界。
+- 2026-12-20 20:2x：**Aquifer 探针排除 aquifer（round 18）**：Java 26.4 与 C 在 7 点 `computeSubstance(0.0)`
+  全部 AIR；3 个 mask=1 点 26.4 仍实心 → 26.4 mask 必为 0；反推 26.4 mask 与 C mask 在 7 点相反 →
+  差异确认在 carving mask 生成边界（carver 端口 ellipsoid / start 判定），非 upscale/aquifer/material。

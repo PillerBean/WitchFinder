@@ -264,3 +264,19 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
   overworld biome carver 列表一致（cave, extra, canyon）；upscale 已在 target+pair3 逐位一致。
   ⇒ 需进一步用 26.4 Java 探针对比实际 mask（或检查 C carver mask 端口在 26.3 oracle 远区是否原本就与 26.4 差），
   当前不能仅凭源码等价断言 mask 完全一致；C carver 端口在 run 边界/hole 的 ellipsoid 判定是下一步重点。
+
+
+## Round 18: 26.4 Aquifer 探针排除 aquifer —— 差异确认在 carving mask 生成
+
+- 修正/编译 26.4 Java `AqDiff` 探针（沿用 AqProbe 的 26.4 API：`new RandomState(..., VerticalAnchor.Context(-64,384,63))`），
+  对 7 个残余点为各自 chunk 重建 `DensityVolume(16,384,16,minX,-64,minZ)` + overworld aquifer，调用
+  `computeSubstance(x,y,z,0.0)`（26.4 fillColumn 在 carved solid 上使用的正是 d=0.0）：
+  **7/7 全部返回 AIR**。
+- C 的 `aq263_compute_substance(x,y,z,0.0)`（`aq_c` 工具）在同样 7 点也 **7/7 = AIR (0)** → 两边一致。
+- 但实际 26.4 方块在 3 个 mask=1 点是**实心**（939,−170 y63、−202,−134 y68、2008,−1988 y65）；
+  若 26.4 mask=1 且 d=0 → AIR，应被 carve 掉 → 与实心矛盾。**因此 26.4 在这 3 点的 mask 必为 0（C mask=1）**；
+  反之 4 个 C mask=0 而 26.4 为 air 的点，26.4 mask 必为 1（d=0 也 AIR，吻合）。
+- 结论：7 列差异 = **26.4 carving mask 在 run 边界/洞处与 C mask 不同**（各点刚好是 C mask run 端点/洞），
+  已排除 upscale（196,608 bits 逐位一致）、aquifer（7/7 AIR 一致）、material。
+- 源码/RNG 对比仍显示 carver 数学与 `setLargeFeatureSeed` 仅 context 类型变化；下一步需直接 dump 26.4 实际 mask
+  （或核对 C carver mask 在该 7 点是否与真实 26.4 mask 一致），重点查 carver 端口 ellipsoid 边界 / 源 chunk 起始判定。
