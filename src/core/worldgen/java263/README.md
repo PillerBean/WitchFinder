@@ -117,6 +117,10 @@ With the per-column height test, pair2's pieces stay below every footprint
 column top (`kRiskMineshaftReachesTop` clear) while its footprint+coarse-village
 bits remain; the `above_hp` heuristic (32) is also clear, matching early263.
 
+On the small-range `runSearch` path, `SearchHit.earlyRiskFlags` and
+`SearchHit.hposRisk` are filled from the native predictor (the QML bridge also
+exposes `earlyRiskFlags`/`hposRisk` per hit); old LowY/cubiomes hits carry 0.
+
 Limits: trial_chambers and camp/ruined-portal geometry remain envelopes rather
 than exact jigsaw piece tests; other-Beardifier flags are coarse placement
 radii; strongholds are not gated.  These flags are **not** an exact HPos

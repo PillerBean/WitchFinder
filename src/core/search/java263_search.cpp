@@ -71,8 +71,12 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
         bounds.minZ, bounds.maxZ, config.lowYThreshold, /*certifiedOnly=*/false);
 
     outcome.hits.reserve(result.hits.size());
-    for (const auto& p : result.hits)
-        outcome.hits.push_back(SearchHit{p.hpos, p.x0, p.z0});
+    for (const auto& p : result.hits) {
+        SearchHit hit{p.hpos, p.x0, p.z0};
+        hit.earlyRiskFlags = p.earlyRiskFlags;
+        hit.hposRisk = p.hposRisk();
+        outcome.hits.push_back(hit);
+    }
     std::sort(outcome.hits.begin(), outcome.hits.end(),
               [](const SearchHit& a, const SearchHit& b) {
                   if (a.approxY != b.approxY) return a.approxY < b.approxY;

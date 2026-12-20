@@ -64,6 +64,12 @@ struct SearchHit {
     int approxY = 0;
     int x = 0;
     int z = 0;
+    /// Java 26.3 native exact path only: conservative early-structure risk
+    /// bits from java263::HutPrediction::earlyRiskFlags (0 otherwise).
+    std::uint32_t earlyRiskFlags = 0;
+    /// True when a flagged early structure/Beardifier could change this hit's
+    /// HPos (java263::HutPrediction::hposRisk()).
+    bool hposRisk = false;
 };
 
 struct BedrockHut {

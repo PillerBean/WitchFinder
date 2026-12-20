@@ -850,6 +850,8 @@ void QmlBridge::pollJob() {
             item.insert(QStringLiteral("approxY"), h.approxY);
             item.insert(QStringLiteral("x"), h.x);
             item.insert(QStringLiteral("z"), h.z);
+            item.insert(QStringLiteral("earlyRiskFlags"), static_cast<uint>(h.earlyRiskFlags));
+            item.insert(QStringLiteral("hposRisk"), h.hposRisk);
             item.insert(QStringLiteral("tp"), QString::fromStdString(tpCommand(h)));
             const double dist = std::hypot(static_cast<double>(h.x) - outcome.config.centerX,
                                            static_cast<double>(h.z) - outcome.config.centerZ);

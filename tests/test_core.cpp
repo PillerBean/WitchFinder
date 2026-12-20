@@ -2638,6 +2638,10 @@ void testV031Bedrock96AndJavaFallback() {
             EXPECT_EQ(o.hits[0].x, 15008);
             EXPECT_EQ(o.hits[0].z, -2784);
             EXPECT_EQ(o.hits[0].approxY, id <= 3 ? -54 : -55);
+            if (id == 0) {  // native 26.3 exact small-range path: target is certified clean
+                EXPECT_EQ(o.hits[0].earlyRiskFlags, 0u);
+                EXPECT(!o.hits[0].hposRisk);
+            }
         }
         EXPECT((lowyExactSupported(id) ? 1 : 0) == (id <= 3 ? 1 : 0));
     }
