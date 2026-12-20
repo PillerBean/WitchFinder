@@ -18,7 +18,7 @@ not the source of the rules.
 | Density functions | 22 functions get; final_density volumes 0/98304 bits | `density_test_round4.txt` |
 | start gate | 353/353 real candidates: climate target, RTree winner, gate, precheck | `gate_selftest.log` |
 | getBaseHeight (column aquifer) | 343/343 | `baseheight_targets.tsv` |
-| terrain generation heightmap | **225/225 chunks × 256 columns, 0 diff** vs tick-frozen oracle; carver-on and carver-off | `batch_validate225_zoom.txt` |
+| terrain generation heightmap | **675/675 chunks × 256 columns, 0 diff** across three tick-frozen regions (target 938,−174; pair3 −3326,−2235; pair2 −5307,5079); carver-on all three, carver-off on the target region | `batch_validate225_zoom.txt`, native region checks |
 | HPos / BB / orientation | 6/6 full-hut oracle cases; integrated probe self-test | `witchfinder_java263_probe --selftest` |
 
 The native module reproduces the whole generation-time terrain chain:
