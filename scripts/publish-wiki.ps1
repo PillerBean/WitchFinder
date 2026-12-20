@@ -35,8 +35,12 @@ if (Test-Path -LiteralPath $CloneDir) {
 }
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $CloneDir) | Out-Null
 
+$oldErrorAction = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
 $cloneOutput = & git clone $Remote $CloneDir 2>&1
-if ($LASTEXITCODE -ne 0) {
+$cloneCode = $LASTEXITCODE
+$ErrorActionPreference = $oldErrorAction
+if ($cloneCode -ne 0) {
     $cloneOutput | ForEach-Object { Write-Host $_ }
     Write-Host ""
     Write-Host "Wiki repository is not initialized yet (GitHub creates it only on the first web save)."
