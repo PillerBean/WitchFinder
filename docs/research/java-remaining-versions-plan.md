@@ -208,3 +208,6 @@
 - 2026-12-20 19:2x：**CPU 优化（round 9）**：ctx 延迟到 gate 通过后分配（3.3MB）、exact search 复用单一
   ctx、跳过重复 candidate 判定；17-candidate exact search 0.542→0.509 s / 567→523.5 ms 5-run（相对原始 ~7.6%，
   叠加 round1 noise cache）。core 2481 PASS；selftest PASS。仍待：26.4 路由/UI 精度文案、旧 era 1 列/26.4 7 列。
+- 2026-12-20 19:3x：**26.4 upscale 试验负结果**：只移植 26.4 linear upscale（x→z, c1/c2, y 乘法）后
+  26.4 高度仍 287,993/288,000（同 7 列差，target −54 正确）→ 差异不在插值，在 ChunkTerrainBuilder/
+  carver/aquifer/material。已回退代码。README 增加「开发线状态（未发布）」同步现状。

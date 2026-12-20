@@ -192,3 +192,14 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
   1.21.x/26.4 实际 trial/village/camp/mineshaft 标志与 all-version certified target。
 - 边界不变：early 风险是保守**风险门控**，不是精确 HPos 修正；camp/trial/ruined/other 用包络/粗半径，
   stronghold 未 gate，Beardifier 未逐列写回。旧 era 1 列 / 26.4 7 列高度差仍未解。
+
+
+## Round 10: 26.4 upscale 试验（负结果，已回退）
+
+- 实现 26.4 `UpscaleFunction` 线性插值变体（x 先 z 后、`(1−a)v0+a·v1`、y 用乘法而非增量；应用于
+  `final_density` chunk 的 main 与 noodle 五组 corner fill），只在 26.4 tree profile 下启用。
+- 对 26.4 五区 1125 chunk 高度：**287,993/288,000 不变，7 个差异列完全相同**（target HPos −54 仍正确）。
+- 结论：这 7 列不是 `UpscaleFunction` 插值舍入造成的；更可能来自 26.4 `ChunkTerrainBuilder`
+  逐列 material/carve/aquifer 或 26.4 表面规则。单改 upscale 无收益，代码已回退，保留 26.3 插值行为。
+- 下一步若继续 26.4 exact：按 agent DIFF §2.2/§3 完整移植 `ChunkTerrainBuilder.fillColumn`
+  （solidAboveDepth/nextCeilingY/carvedTopBlock、表面扩展、carve 当场应用）并逐列对拍；工作量较大。

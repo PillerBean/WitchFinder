@@ -73,6 +73,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   17-candidate probe ~0.542→0.509 s single / 567→523.5 ms 5-run avg (~7.6% vs original;
   combined with round-1 NormalNoise cache).  Oracle heights/selftests unchanged.
 
+- **26.4 upscale experiment (negative, reverted)**: implementing the 26.4 linear
+  UpscaleFunction interpolation order (x→z, c1/c2, y multiply) for final_density did not
+  change the 7 residual 26.4 height columns (still 287,993/288,000; target −54 correct) →
+  those diffs come from 26.4 ChunkTerrainBuilder/carver/aquifer/material, not upscale.
+  README now has an unreleased-main status section describing 6/7 native routing and residuals.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

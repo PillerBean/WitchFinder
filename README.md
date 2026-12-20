@@ -37,6 +37,23 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake
 > - Bedrock 模型、96 格限制与 17 个版本组沿用 v0.3.x（3 组旧版本 D≥6 已建模 96 格；1.20–1.20.41 子集未建模）。
 > - 本项目是**离线筛选工具**，不是官方生成验证；`/tp` 仅为文本命令。
 
+## 开发线状态（`main`，尚未打包 / 发布）
+
+> 下面这些是 v0.4.0 之后的未发布改动；**当前下载的 v0.4.0 不含**。发布前以 `CHANGELOG.md` 的
+> `[Unreleased]` 为准。
+
+- **RTree/gate + early risk 已覆盖全部 7 个 Java 组**：26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、
+  1.21–1.21.3、26.4；逐版本真实 RTree（26.2/1.21.x 6 叉，26.3/26.4 19 叉）与 full-world early starts
+  对拍（camp/trial/ruined/mineshaft/village 等；26.4 含 abandoned_camp_forest）。
+- **搜索路由已接 6/7 组**：ids 0..5 小范围走 native exact 枚举、大范围走旧 phase-1/近似候选发现 +
+  版本化 native refine（target HPos −54）；**26.4 (id6) 仍是 cubiomes 近似路径（−55）**。
+- **高度图跨版本实证**：26.2 / 1.21.3 / 1.21.4 / 1.21.5 / 26.1.2 的 5 区 1125 chunk 高度 287,999/288,000
+  与 26.3 C 相同（唯一差 1 列，旧 era 69 / 26.3 68）；26.4 为 287,993/288,000（7 列差，最大 5 格）。
+- **剩余边界**：旧 era 1 列与 26.4 7 列（`ChunkTerrainBuilder` / 表面 / 洞穴差异；26.4 仅 upscale
+  试验不改变这 7 列，已回退）尚未解决；26.4 搜索路由、UI 精度文案 / i18n 与下一次 Release 待做。
+  详细证据：[java-versions-oracle-reuse.md](docs/research/java-versions-oracle-reuse.md)、
+  [java-remaining-versions-plan.md](docs/research/java-remaining-versions-plan.md)。
+
 ![WitchFinder 主界面（v0.3.2 界面截图；v0.4.0 仅版本号与 26.3 精度口径变化）](docs/images/screenshot-main.png)
 
 ## 快速开始
