@@ -26,6 +26,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `biome_lookup_264.c/.h`; 1125 sampled gates match real 26.4 Java GateProbe
   **1125/1125** (170 pos); 26.4 target gate/start_y/HPos/BB selftest added.
   (26.4 terrain/HPos profile still pending: 7/288,000 height columns differ.)
+- **1.21.x legacy RTree/gate profiles**: `GATE263_TREE_215` (1.21.5 + 1.21.6–26.1.2),
+  `GATE263_TREE_21WD` (1.21.4), `GATE263_TREE_20` (1.21–1.21.3) using cubiomes
+  6-ary tables (9112 nodes / 7593 leaves / 139 params).  Validated against tick-freeze
+  NBT biomes: 1.21.5 1125/1125, 1.21.4 225/225, 1.21.3 225/225, 26.1.2 225/225;
+  target gate/start_y/HPos/BB passes for all.  Target heights 57600/57600 equal to
+  26.3 C for 1.21.4 / 1.21.3 / 26.1.2.  Search wiring/early risk still pending.
 
 ## [0.4.0] - 2026-12-20
 

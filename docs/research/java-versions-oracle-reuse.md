@@ -101,3 +101,20 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
   26.2/1.21.5 是 4³ quart =64 entries）。用旧 yzx quart 解码 26.4 NBT 会得到 36~161 个假 mismatch；
   不能用 NBT 解码判 gate。26.4 的 `getNoiseBiome`/GateProbe 才是 gate 真值；HPos 要按 26.4 block 高度图另行对拍。
 - 待办：26.4 terrain/HPos profile（当前 7/288,000 列差）、early risk、search 接入。
+
+
+## 1.21.4 / 1.21.3 / 26.1.2 Oracle + legacy RTree（round 2）
+
+- 生成 1.21.4 / 1.21.3 / 26.1.2 的 target 225-chunk terrain-only tick-freeze Oracle；
+  与 26.3 C 对拍：三版均 **57,600/57,600 列 0 diff**，FNV16 同为 `db702826c94fa62f`（与 26.2/1.21.5 相同）。
+- NBT quart 群系对照（target 225 chunk 中心，26.3 C np）：
+  * 1.21.4 + `btree21wd` 225/225；1.21.3 + `btree20` 225/225；26.1.2 + `btree215` 225/225；
+  * 1.21.5 + `btree215` 之前已 1125/1125。
+- 注意 cubiomes legacy 头实际是 **6-ary / 9112 nodes / 7593 high-byte leaves / 139 params**
+  （`parse_tree.walk` 只数到 7568，是遍历计数问题；直接数 high byte=0xFF 得 7593；
+   `validate_tree` 用 7593 后通过）。btree20/21wd/215 均通过已测 Oracle；`btree262` 不行（旧表）。
+- 已落地：`GATE263_TREE_215`、`GATE263_TREE_21WD`、`GATE263_TREE_20`、对应 lookup/selftest；
+  至此 **7 个 Java 组都有精确 RTree/gate profile**（26.3 默认；26.2/26.4/215/21wd/20）。
+- 待办：1.21.4/3/26.1.2 的 pair3/far/dappled 扩展 Oracle；early-risk 版本 profile；
+  26.2/26.4 的 1/7 列高度差；`runSearch`/UI 接入；1.21.x 混淆 jar 的 RTree 独立 dump（目前用
+  cubiomes legacy 表 + Oracle 验证，未直接 dump 混淆 jar）。

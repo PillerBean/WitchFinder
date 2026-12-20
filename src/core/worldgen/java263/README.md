@@ -215,6 +215,23 @@ Implemented for **26.4**:
   readers must use the block container when comparing NBT biomes.  Gate
   validation above uses real Java `MultiNoiseBiomeSource`, not NBT decoding.
 
+Implemented for **1.21.x groups** (cubiomes legacy 6-ary trees):
+
+- `biome_lookup_215.*` (`GATE263_TREE_215`): 1.21.5 and 1.21.6–26.1.2;
+  `biome_lookup_21wd.*` (`GATE263_TREE_21WD`): 1.21.4;
+  `biome_lookup_20.*` (`GATE263_TREE_20`): 1.21–1.21.3.
+  Tables are the existing cubiomes `btree215/21wd/20.h` (6-ary, 9112 nodes,
+  7593 high-byte leaves, 139 params); lookup distance has **no** MC-262252 +1.
+- Validation: 1.21.5 target-5-regions NBT biomes 1125/1125 with `btree215`;
+  target 225-chunk regions: 1.21.4 `btree21wd` 225/225, 1.21.3 `btree20`
+  225/225, 26.1.2 `btree215` 225/225.  Target 938,−174 placement/gate/
+  start_y −55/HPos −54/BB passes under all three trees (selftest).
+- Target region terrain heights (225 chunks × 256 columns) are 0-diff for
+  1.21.4 / 1.21.3 / 26.1.2 vs 26.3 C; all share FNV16 `db702826c94fa62f`.
+- Still pending: broader oracle regions for 1.21.4/3/26.1.2, early-risk
+  profiles, the 1/7 rare height columns, and `runSearch` wiring.  RTree/gate
+  selector is ready for all 7 Java groups now.
+
 CPU micro-optimisation: `nz263_init` now keeps the NormalNoise/Perlin cache
 when re-initialised with the same seed.  Search creates a context per
 candidate and evaluates chunks per gate pass, so this avoids rebuilding all

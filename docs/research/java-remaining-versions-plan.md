@@ -172,3 +172,8 @@
   `+1`；C 26.4 树对 1125 个 Java GateProbe valid **1125/1125** 一致（26.4 target 与 26.3 C np 也 1125/1125 相同）；
   `GATE263_TREE_264` + selftest 已入库。26.4 NBT biome 容器是 16³ per-block（不是 quart 4³），不能拿旧 quart
   解码判 gate。下一步：26.4 7 列高度差/HPos profile + early；1.21.6–26.1.2 / 1.21.5 / 1.21.4 / 1.21–1.21.3 树与 oracle。
+- 2026-12-20 18:3x：**1.21.4 / 1.21.3 / 26.1.2 Oracle + legacy RTree 已落地**：三版 target 225 chunk 高度
+  57,600/57,600 列 0 diff；`btree215`(1.21.5 1125/1125; 26.1.2 225/225)、`btree21wd`(1.21.4 225/225)、
+  `btree20`(1.21.3 225/225) 与 NBT 群系匹配。cubiomes legacy 表实际 6-ary/9112 nodes/**7593** leaves/139 params
+  （先前 7568 是 walk 计数错误）。新增 `GATE263_TREE_215/21WD/20` + lookup + selftest；**7 组 gate 树现已齐**。
+  下一步：扩展 Oracle 区域、early-risk 版本 profile、1/7 列高度差、runSearch/UI 接入。

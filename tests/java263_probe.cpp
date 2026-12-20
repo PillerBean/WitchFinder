@@ -27,6 +27,9 @@ extern "C" {
 #include "biome_lookup_263.h"
 #include "biome_lookup_262.h"
 #include "biome_lookup_264.h"
+#include "biome_lookup_215.h"
+#include "biome_lookup_21wd.h"
+#include "biome_lookup_20.h"
 #include "early/java263_early.h"
 }
 
@@ -198,6 +201,38 @@ int selfTest() {
             check(p.wide_x && p.orientation_index == 1 &&
                   p.x0 == 15008 && p.z0 == -2784 && p.x1 == 15016 && p.z1 == -2778,
                   "26.4 target BB/orientation");
+        }
+        gate263_set_tree_version(GATE263_TREE_263);
+        gate263_init(kSeed);
+    }
+    {
+        // Legacy 1.21.x RTrees (cubiomes real 6-ary tables).  Verified against
+        // tick-freeze NBT: 1.21.5 btree215 1125/1125, 1.21.4 btree21wd and
+        // 1.21.3 btree20 225/225 (target region); 26.1.2 btree215 225/225.
+        struct Legacy { int version; const char *name; int (*validate)(void);
+                        int (*order)(void); int (*nodes)(void); int (*leaves)(void); };
+        const Legacy legacy[] = {
+            {GATE263_TREE_215, "1.21.5/26.1", biome215_validate_tree, biome215_tree_order,
+             biome215_tree_node_count, biome215_tree_leaf_count},
+            {GATE263_TREE_21WD, "1.21.4", biome21wd_validate_tree, biome21wd_tree_order,
+             biome21wd_tree_node_count, biome21wd_tree_leaf_count},
+            {GATE263_TREE_20, "1.21-1.21.3", biome20_validate_tree, biome20_tree_order,
+             biome20_tree_node_count, biome20_tree_leaf_count},
+        };
+        for (const Legacy &l : legacy) {
+            check(l.validate() == 0, "legacy RTree validates");
+            check(l.order() == 6 && l.nodes() == 9112 && l.leaves() == 7593,
+                  "legacy RTree shape (6-ary / 9112 nodes / 7593 leaves)");
+            gate263_set_tree_version(l.version);
+            check(gate263_tree_version() == l.version, "gate tree switched to legacy version");
+            gate263_init(kSeed);
+            HutPrediction p = predictSwampHut(kSeed, 938, -174);
+            check(p.placement_candidate && p.gate_ok, "legacy target gate passes");
+            check(p.start_y == -55 && p.hpos == -54, "legacy target start_y/HPos == -55/-54");
+            check(p.wide_x && p.orientation_index == 1 &&
+                  p.x0 == 15008 && p.z0 == -2784 && p.x1 == 15016 && p.z1 == -2778,
+                  "legacy target BB/orientation");
+            (void)l.name;
         }
         gate263_set_tree_version(GATE263_TREE_263);
         gate263_init(kSeed);
