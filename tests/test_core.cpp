@@ -1085,6 +1085,88 @@ void testThreadConsistencyAndSorting() {
 }
 
 // ---------------------------------------------------------------------------
+// Java search modes / Y range / display cap (two-tier + range fields)
+// ---------------------------------------------------------------------------
+void testJavaRangeModesAndLimits() {
+    // validation of the new Java-only fields
+    {
+        SearchConfig c = defaultSearchConfig();
+        c.lowYMin = 0;
+        c.lowYThreshold = -40;
+        EXPECT(!validateSearchConfig(c));
+        c = defaultSearchConfig();
+        c.maxResults = -1;
+        EXPECT(!validateSearchConfig(c));
+        c = defaultSearchConfig();
+        c.javaSearchMode = 2;
+        EXPECT(!validateSearchConfig(c));
+    }
+
+    SearchConfig base = defaultSearchConfig();
+    base.seed = kKnownSeed;
+    base.centerX = 15008;
+    base.centerZ = -2784;
+    base.radius = 0;
+    base.threads = 1;
+    const SearchOutcome normal = runSearch(base);
+    EXPECT(normal.error == SearchError::None);
+    EXPECT_EQ(normal.hits.size(), 1);
+    if (!normal.hits.empty()) EXPECT_EQ(normal.hits[0].approxY, -54);
+
+    // Y lower bound: target HPos is -54
+    {
+        SearchConfig c = base;
+        c.lowYMin = -53;
+        const SearchOutcome o = runSearch(c);
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.progress.completed);
+        EXPECT(o.hits.empty());
+        c.lowYMin = -54;
+        const SearchOutcome o2 = runSearch(c);
+        EXPECT_EQ(o2.hits.size(), 1);
+        if (!o2.hits.empty()) EXPECT_EQ(o2.hits[0].approxY, -54);
+    }
+
+    // Exhaustive mode: single region runs through the lossless precheck path.
+    {
+        SearchConfig c = base;
+        c.javaSearchMode = 1;
+        const SearchOutcome o = runSearch(c);
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.progress.completed);
+        EXPECT_EQ(o.progress.processedRegions, 1);
+        EXPECT_EQ(o.hits.size(), 1);
+        if (!o.hits.empty()) {
+            EXPECT_EQ(o.hits[0].approxY, -54);
+            EXPECT_EQ(o.hits[0].x, 15008);
+            EXPECT_EQ(o.hits[0].z, -2784);
+        }
+    }
+
+    // maxResults is a display cap after sorting; progress.hits keeps the total.
+    {
+        SearchConfig c = defaultSearchConfig();
+        c.seed = kKnownSeed;
+        c.centerX = 0;
+        c.centerZ = 0;
+        c.radius = 10239;
+        c.lowYThreshold = 320;
+        c.threads = 1;
+        c.maxResults = 5;
+        const SearchOutcome o = runSearch(c);
+        EXPECT(o.error == SearchError::None);
+        EXPECT(o.progress.completed);
+        EXPECT_EQ(o.progress.hits, 33);
+        EXPECT_EQ(o.hits.size(), 5);
+        if (!o.hits.empty()) {
+            EXPECT_EQ(o.hits.front().approxY, 63);
+            EXPECT_EQ(o.hits.front().x, -8560);
+            EXPECT_EQ(o.hits.front().z, 6416);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Bedrock spawn-shell model rules
 // ---------------------------------------------------------------------------
 void testBedrockSpawnModel() {
@@ -2773,6 +2855,7 @@ int main(int argc, char** argv) {
     testCenterRadiusBoundaries();
     testSearchSmallRange();
     testThreadConsistencyAndSorting();
+    testJavaRangeModesAndLimits();
     testBedrockSpawnModel();
     testBedrockAdapterVectors();
     testBedrockWindowVectors();

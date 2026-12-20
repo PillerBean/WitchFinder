@@ -117,6 +117,18 @@ bool validateSearchConfig(const SearchConfig& config, std::string* reason) {
     if (config.lowYThreshold < -64 || config.lowYThreshold > 320) {
         return fail("lowYThreshold out of range");
     }
+    if (config.lowYMin < -64 || config.lowYMin > 320) {
+        return fail("lowYMin out of range");
+    }
+    if (config.lowYMin > config.lowYThreshold) {
+        return fail("lowYMin must be <= lowYThreshold");
+    }
+    if (config.maxResults < 0 || config.maxResults > 1000000) {
+        return fail("maxResults out of range");
+    }
+    if (config.javaSearchMode != 0 && config.javaSearchMode != 1) {
+        return fail("javaSearchMode must be 0 or 1");
+    }
     if (config.threads < 0) return fail("threads must be >= 0 (0 means auto)");
     if (config.bedrockSimDistance < kMinBedrockSimDistance ||
         config.bedrockSimDistance > kMaxBedrockSimDistance) {

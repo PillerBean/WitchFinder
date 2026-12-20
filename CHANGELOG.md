@@ -157,6 +157,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   tree still gives 68.  So the lone old-era column is a pre-carve density/aquifer boundary difference,
   not carver/Mth/upscale.  (26.4 is fully exact 288,000/288,000.)
 
+- **Search core groundwork for Java two-tier / Y range / max results (in progress)**: SearchConfig adds
+  `javaSearchMode` (0 fast, 1 exhaustive), `lowYMin`, `maxResults`; exhaustive mode enumerates all
+  placement candidates using only the lossless SwampHutStructure precheck (`gate263_precheck`),
+  applies inclusive Y range, and caps displayed hits after sorting (progress.hits keeps total).
+  Core tests extend to 2506 checks; UI/native fast discovery/removal of LowY+cubiomes pending.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

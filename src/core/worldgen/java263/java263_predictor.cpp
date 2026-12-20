@@ -341,7 +341,8 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                                              std::int64_t minX, std::int64_t maxX,
                                              std::int64_t minZ, std::int64_t maxZ,
                                              int maxY, int versionId,
-                                             bool certifiedOnly) {
+                                             bool certifiedOnly, int minY,
+                                             bool losslessPrecheck) {
     ExactSearchResult result;
     const int tree = treeForVersionId(versionId);
     if (tree < 0 || minX > maxX || minZ > maxZ) return result;
@@ -361,10 +362,17 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
             const std::int64_t ox = static_cast<std::int64_t>(cx) * 16;
             const std::int64_t oz = static_cast<std::int64_t>(cz) * 16;
             if (ox < minX || ox > maxX || oz < minZ || oz > maxZ) continue;
-            HutPrediction p = predictSwampHutTree(seed, cx, cz, versionId, sharedCtx.get(), true);
             ++result.candidates;
+            // Exhaustive mode may only use lossless pruning.  The real
+            // SwampHutStructure precheck (any quartY in the chunk-centre
+            // terrain column is swamp) is a necessary condition for the final
+            // gate, so a false result can never hide a real hut.
+            if (losslessPrecheck && !gate263_precheck(4 * cx + 2, 4 * cz + 2))
+                continue;
+            HutPrediction p = predictSwampHutTree(seed, cx, cz, versionId, sharedCtx.get(), true);
             if (p.gate_ok) ++result.gatePasses;
-            if (p.gate_ok && p.hpos <= maxY && (!certifiedOnly || !p.hposRisk()))
+            if (p.gate_ok && p.hpos >= minY && p.hpos <= maxY &&
+                (!certifiedOnly || !p.hposRisk()))
                 result.hits.push_back(p);
         }
     }

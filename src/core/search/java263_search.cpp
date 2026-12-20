@@ -71,7 +71,8 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
     const auto result = java263::searchSwampHutExactVersion(
         static_cast<std::uint64_t>(config.seed), bounds.minX, bounds.maxX,
         bounds.minZ, bounds.maxZ, config.lowYThreshold, config.versionId,
-        /*certifiedOnly=*/false);
+        /*certifiedOnly=*/false, config.lowYMin,
+        /*losslessPrecheck=*/config.javaSearchMode == 1);
 
     outcome.hits.reserve(result.hits.size());
     for (const auto& p : result.hits) {
@@ -88,7 +89,11 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
               });
 
     outcome.progress.processedRegions = total;
-    outcome.progress.hits = static_cast<int>(outcome.hits.size());
+    const int totalHits = static_cast<int>(outcome.hits.size());
+    outcome.progress.hits = totalHits;
+    if (config.maxResults > 0 &&
+        outcome.hits.size() > static_cast<std::size_t>(config.maxResults))
+        outcome.hits.resize(static_cast<std::size_t>(config.maxResults));
     outcome.progress.completed = true;
     outcome.progress.cancelled = false;
     outcome.elapsedSeconds = std::chrono::duration<double>(Clock::now() - started).count();
@@ -118,7 +123,7 @@ SearchOutcome refineJava263LowyHits(const SearchConfig& config,
             static_cast<std::uint64_t>(config.seed), h.x >> 4, h.z >> 4,
             config.versionId);
         if (!p.placement_candidate || !p.gate_ok || p.x0 != h.x || p.z0 != h.z ||
-            p.hpos > config.lowYThreshold) {
+            p.hpos < config.lowYMin || p.hpos > config.lowYThreshold) {
             continue;
         }
         SearchHit nh{p.hpos, p.x0, p.z0};
@@ -131,8 +136,11 @@ SearchOutcome refineJava263LowyHits(const SearchConfig& config,
         if (a.x != b.x) return a.x < b.x;
         return a.z < b.z;
     });
+    outcome.progress.hits = static_cast<int>(kept.size());
+    if (config.maxResults > 0 &&
+        kept.size() > static_cast<std::size_t>(config.maxResults))
+        kept.resize(static_cast<std::size_t>(config.maxResults));
     outcome.hits = std::move(kept);
-    outcome.progress.hits = static_cast<int>(outcome.hits.size());
     return outcome;
 }
 

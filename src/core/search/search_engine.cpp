@@ -97,6 +97,11 @@ SearchOutcome runSearch(const SearchConfig& config,
     // served by the vendored MIT LowYSwampHut 2.0.3 engine, which computes the
     // exact footprint average height + aquifer/carver/true-biome gates.  All
     // other groups (and Bedrock) keep the cubiomes-based path below.
+    if (config.platform == Platform::Java && config.javaSearchMode == 1) {
+        // 完全穷举档: every placement candidate is tested natively; the only
+        // pruning is the lossless SwampHutStructure precheck.
+        return runJava263ExactSearch(config, cancelRequested, onProgress);
+    }
     if (config.platform == Platform::Java && lowyExactSupported(config.versionId)) {
         // Native exact tier for all LowY-supported groups (26.3 / 26.2 /
         // 1.21.6-26.1.2 / 1.21.5).  Small squares enumerate every candidate

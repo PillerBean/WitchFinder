@@ -138,7 +138,9 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                                              std::int64_t minX, std::int64_t maxX,
                                              std::int64_t minZ, std::int64_t maxZ,
                                              int maxY, int versionId,
-                                             bool certifiedOnly = false);
+                                             bool certifiedOnly = false,
+                                             int minY = -64,
+                                             bool losslessPrecheck = false);
 
 } // namespace java263
 } // namespace witchfinder

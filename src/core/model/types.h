@@ -42,6 +42,9 @@ struct SearchConfig {
     std::int64_t centerZ = 0;
     std::int64_t radius = kDefaultRadius;
     int lowYThreshold = -40;           ///< Java only
+    int lowYMin = -64;                 ///< Java only; inclusive lower Y bound
+    int maxResults = 500;              ///< Java only; 0 = unlimited display cap (after sorting)
+    int javaSearchMode = 0;            ///< Java only: 0 = native fast, 1 = exhaustive (lossless pruning)
     int threads = 0;                   ///< 0 => hardware concurrency
     int bedrockSimDistance = kDefaultBedrockSimDistance;
 };
