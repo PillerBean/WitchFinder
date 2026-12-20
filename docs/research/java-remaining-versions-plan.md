@@ -239,3 +239,6 @@
 - 2026-12-20 20:3x：**939,−172 density 逐位一致 + 26.3 实际方块=C（round 19）**：第 3 个 26.4 density chunk
   98,304/98,304；26.3 实际方块与 C 一致（grass@63 / water top62），26.4 不同；carver JSON/源码/RNG/biome
   carver 列表全相同 → density/aquifer 排除完毕，只能直接 dump 26.4 实际 mask。
+- 2026-12-20 20:4x：**直接 26.4 mask 探针（round 20）**：真实 carver JSON 重建 26.4 mask；7 点 Java mask
+  1001101 = C 0110010 的精确互补；完整 chunk 938 target 0 diff（1610 bits），939,−172 仅 diff 1 bit
+  local(15,63,3)（正是残差列）。→ 7 列高度差 = 26.4 mask 与 C mask 的个别边界 bit 差异；下一步定位该 bit 来源。

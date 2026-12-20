@@ -134,6 +134,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (grass@63 / water top62) while 26.4 differs → not a C-vs-26.3 port error; carver JSON hashes, carver
   source, RNG and biome carver lists are identical.  Next: dump the actual 26.4 carving mask.
 
+- **Direct 26.4 mask probe matches the residual pattern (round 20)**: rebuilding the 26.4 carver mask
+  from the real carver JSONs (cave/extra/canyon, context −64/384/63) gives 7-bit mask 1001101 = exact
+  complement of C mask 0110010 at the residual points; only carver order 012 works.  Full mask compare:
+  target 938,−174 C=1610/Java=1610 bits, 0 diffs; chunk 939,−172 C=254 vs Java=255 bits, the single
+  differing bit is local (15,63,3) — exactly the first residual height column.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

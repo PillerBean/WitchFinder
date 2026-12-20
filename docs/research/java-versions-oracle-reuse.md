@@ -298,3 +298,21 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
   carver 列表（57 个均 cave,extra,canyon）全部一致。
 - 现状：density（3 chunk 逐位）与 aquifer(d=0.0，7/7 AIR) 已排除；26.4 实际方块与 26.3 不同 → 必须
   直接 dump 26.4 实际 carving mask（或核对其 source-biome/carver 调用）才能解释；下一步做 Java mask 探针。
+
+
+## Round 20: 26.4 mask 直接对拍成功 —— 939,−172 仅差 1 bit（正是差异点）
+
+- 写 `MaskProbe264`：直接用 26.4 client jar 的 `cave/cave_extra_underground/canyon` JSON
+  经 `MAP_CODEC` 构造 `CaveWorldCarver`/`CanyonWorldCarver`，`CarvingMask(-63,312)`，
+  `VerticalAnchor.Context(-64,384,63)`，对 289 个 source chunk（dx,dz −8..8）按 index 0,1,2 +
+  `setLargeFeatureSeed(seed+ci, sx, sz)` + `isStartChunk` + `carve` 重建 mask。
+- 7 个差异点的 Java 26.4 mask = **1001101**；C mask = **0110010**（7/7 恰好互补）。
+  6 种 carver 顺序里只有 `012`（cave, extra, canyon）能产生该 7 位串。
+- 进一步导出完整 chunk mask 对拍：
+  - chunk **938,−174（target）**：C 1610 bits，Java 1610 bits，**diff 0**。
+  - chunk **939,−172**：C 254 bits，Java 255 bits，**diff 恰为 1 bit：local (15,63,3)** — 正是
+    我们 7 个高度差列中的第一个（C mask=0，Java/26.4 mask=1）。
+- 这证明 26.4 的 mask 与 C/26.3 的 mask 只在个别边界 bit 上不同，且直接解释了 26.4 的 ±1 高度差
+  （mask=1 即 carve 掉该 top solid → 26.4 更低；7 点同理）。
+- 由于 carver 源码/JSON/Context/RNG 目前看均相同，下一步应定位这 1 bit 来自哪个 source chunk/carver
+  （逐 source 累加 mask 或比较 C 的 starting-chunk 判定），确认 26.3→26.4 的细微行为差异后即可修正 C。
