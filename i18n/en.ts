@@ -1204,6 +1204,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Search complete · no coverage plan found · time %1</translation>
     </message>
     <message>
+      <source>搜索完成 · 显示前 %1 / 共 %2 条 · 用时 %3</source>
+      <translation>Search complete · showing first %1 of %2 hits · %3</translation>
+    </message>
+    <message>
       <source>搜索完成 · 命中 %1 条 · 用时 %2</source>
       <translation>Search complete · hits %1 · time %2</translation>
     </message>
@@ -1262,6 +1266,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>0 座</source>
       <translation>0 huts</translation>
+    </message>
+    <message>
+      <source>显示 %1 / 共 %2 个</source>
+      <translation>Showing %1 of %2</translation>
     </message>
     <message>
       <source> 个</source>
@@ -2462,8 +2470,12 @@ Type help to see commands; ↑↓ history, Tab completion.
       <translation>Note: 0.14–0.16 is an early version group; biomes and generation use the 1.0 upstream approximation.</translation>
     </message>
     <message>
-      <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 原生精确档 · 精确 Y ≤ %6</source>
-      <translation>Search started: seed %1 · Minecraft Java %2 · normal world · center (%3, %4) · radius %5 blocks · native exact tier · exact Y ≤ %6</translation>
+      <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 原生精确档 · 精确 Y ≤ %6 · Y ≥ %7 · %8 · 最多显示 %9 条</source>
+      <translation>Search started: seed %1 · Minecraft Java %2 · normal world · center (%3, %4) · radius %5 blocks · native exact tier · exact Y ≤ %6 · Y ≥ %7 · %8 · max display %9 hits</translation>
+    </message>
+    <message>
+      <source>不限</source>
+      <translation>Unlimited</translation>
     </message>
     <message>
       <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 估算 Y ≤ %6</source>

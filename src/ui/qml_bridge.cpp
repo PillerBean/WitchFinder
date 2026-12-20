@@ -756,14 +756,21 @@ void QmlBridge::start() {
         }
     } else {
         if (javaNativeExactSupported(config.versionId)) {
+            const QString modeText = config.javaSearchMode == 1 ? I18n::t("完全穷举档")
+                                                                 : I18n::t("原生精准档");
+            const QString maxText = config.maxResults > 0 ? QString::number(config.maxResults)
+                                                           : I18n::t("不限");
             appendProgressLog(
-                I18n::t("开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 原生精确档 · 精确 Y ≤ %6")
+                I18n::t("开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 原生精确档 · 精确 Y ≤ %6 · Y ≥ %7 · %8 · 最多显示 %9 条")
                     .arg(QString::number(static_cast<long long>(config.seed)))
                     .arg(versionLabel())
                     .arg(formatCount(config.centerX))
                     .arg(formatCount(config.centerZ))
                     .arg(formatCount(config.radius))
-                    .arg(config.lowYThreshold));
+                    .arg(config.lowYThreshold)
+                    .arg(config.lowYMin)
+                    .arg(modeText)
+                    .arg(maxText));
         } else {
             appendProgressLog(
                 I18n::t("开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 估算 Y ≤ %6")

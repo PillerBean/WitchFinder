@@ -1204,6 +1204,10 @@
       <translation>搜索完成 · 未找到可覆盖方案 · 用时 %1</translation>
     </message>
     <message>
+      <source>搜索完成 · 显示前 %1 / 共 %2 条 · 用时 %3</source>
+      <translation>搜索完成 · 显示前 %1 / 共 %2 条 · 用时 %3</translation>
+    </message>
+    <message>
       <source>搜索完成 · 命中 %1 条 · 用时 %2</source>
       <translation>搜索完成 · 命中 %1 条 · 用时 %2</translation>
     </message>
@@ -1262,6 +1266,10 @@
     <message>
       <source>0 座</source>
       <translation>0 座</translation>
+    </message>
+    <message>
+      <source>显示 %1 / 共 %2 个</source>
+      <translation>显示 %1 / 共 %2 个</translation>
     </message>
     <message>
       <source> 个</source>
@@ -2462,8 +2470,12 @@
       <translation>注意：0.14–0.16 为早期版本组，群系与生成按 1.0 上游近似。</translation>
     </message>
     <message>
-      <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 原生精确档 · 精确 Y ≤ %6</source>
-      <translation>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 原生精确档 · 精确 Y ≤ %6</translation>
+      <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 原生精确档 · 精确 Y ≤ %6 · Y ≥ %7 · %8 · 最多显示 %9 条</source>
+      <translation>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 原生精确档 · 精确 Y ≤ %6 · Y ≥ %7 · %8 · 最多显示 %9 条</translation>
+    </message>
+    <message>
+      <source>不限</source>
+      <translation>不限</translation>
     </message>
     <message>
       <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 估算 Y ≤ %6</source>

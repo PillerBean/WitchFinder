@@ -1195,6 +1195,10 @@
     "en": "Search complete · no coverage plan found · time %1",
     "zh_TW": "搜尋完成 · 未找到可覆蓋方案 · 用時 %1"
   },
+  "搜索完成 · 显示前 %1 / 共 %2 条 · 用时 %3": {
+    "en": "Search complete · showing first %1 of %2 hits · %3",
+    "zh_TW": "搜尋完成 · 顯示前 %1 / 共 %2 條 · 用時 %3"
+  },
   "搜索完成 · 命中 %1 条 · 用时 %2": {
     "en": "Search complete · hits %1 · time %2",
     "zh_TW": "搜尋完成 · 命中 %1 條 · 用時 %2"
@@ -1254,6 +1258,10 @@
   "0 座": {
     "en": "0 huts",
     "zh_TW": "0 座"
+  },
+  "显示 %1 / 共 %2 个": {
+    "en": "Showing %1 of %2",
+    "zh_TW": "顯示 %1 / 共 %2 個"
   },
   " 个": {
     "en": " item(s)",
@@ -2443,9 +2451,13 @@
     "en": "Note: 0.14–0.16 is an early version group; biomes and generation use the 1.0 upstream approximation.",
     "zh_TW": "注意：0.14–0.16 為早期版本群組，群系與生成按 1.0 上游近似。"
   },
-  "开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 原生精确档 · 精确 Y ≤ %6": {
-    "en": "Search started: seed %1 · Minecraft Java %2 · normal world · center (%3, %4) · radius %5 blocks · native exact tier · exact Y ≤ %6",
-    "zh_TW": "開始搜尋：種子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半徑 %5 格 · 原生精確檔 · 精確 Y ≤ %6"
+  "开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 原生精确档 · 精确 Y ≤ %6 · Y ≥ %7 · %8 · 最多显示 %9 条": {
+    "en": "Search started: seed %1 · Minecraft Java %2 · normal world · center (%3, %4) · radius %5 blocks · native exact tier · exact Y ≤ %6 · Y ≥ %7 · %8 · max display %9 hits",
+    "zh_TW": "開始搜尋：種子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半徑 %5 格 · 原生精確檔 · 精確 Y ≤ %6 · Y ≥ %7 · %8 · 最多顯示 %9 條"
+  },
+  "不限": {
+    "en": "Unlimited",
+    "zh_TW": "不限"
   },
   "开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 估算 Y ≤ %6": {
     "en": "Start search: seed %1 · Minecraft Java %2 · Normal world · center (%3, %4) · radius %5 blocks · estimated Y ≤ %6",

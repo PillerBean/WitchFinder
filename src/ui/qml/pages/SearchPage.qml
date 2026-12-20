@@ -282,6 +282,8 @@ Item {
                 if (page.covValid) return qsTranslate("WitchFinder", "搜索完成 · 覆盖 %1 座小屋 · 用时 %2").arg(page.coveredCount).arg(page.fmtElapsed(backend.elapsedSeconds))
                 return qsTranslate("WitchFinder", "搜索完成 · 未找到可覆盖方案 · 用时 %1").arg(page.fmtElapsed(backend.elapsedSeconds))
             }
+            if (page.hitCount < backend.liveHits)
+                return qsTranslate("WitchFinder", "搜索完成 · 显示前 %1 / 共 %2 条 · 用时 %3").arg(page.hitCount).arg(backend.liveHits).arg(page.fmtElapsed(backend.elapsedSeconds))
             return qsTranslate("WitchFinder", "搜索完成 · 命中 %1 条 · 用时 %2").arg(page.hitCount).arg(page.fmtElapsed(backend.elapsedSeconds))
         }
         if (backend.phase === "cancelled") {
@@ -339,6 +341,9 @@ Item {
                 return qsTranslate("WitchFinder", "小屋 %1 座").arg(backend.liveHits)
             }
             return qsTranslate("WitchFinder", "0 座")
+        }
+        if (!backend.running && page.hitCount < backend.liveHits) {
+            return qsTranslate("WitchFinder", "显示 %1 / 共 %2 个").arg(page.hitCount).arg(backend.liveHits)
         }
         return (backend.running ? backend.liveHits : page.hitCount) + qsTranslate("WitchFinder", " 个")
     }
