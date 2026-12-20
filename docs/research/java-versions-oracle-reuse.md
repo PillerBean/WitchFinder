@@ -231,3 +231,16 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
   26.4 `ChunkTerrainBuilder.fillColumn` 的 carve/aquifer/material 交互（carved 时
   `aquifer.computeSubstance(...,0.0)` 的结果、material rule、solidAboveDepth 状态机）。
 - 旧 era 唯一列（far 2010,−1993 col43）用 26.4 upscale 仍为 68，排除插值原因。
+
+
+## Round 16: 7 组 × 11 公开参考点 HPos 全匹配 + 全版本 target BB/spawn
+
+- `predictSwampHutVersion` 对公开 11 点（种子 −143551518615525778）逐版本核对 **trueY**：
+  - 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 **全部 11/11**（合计 **77/77**）。
+  - 26.4 旧 cubiomes 近似档只 8/11（−55/−52 误差），native 后为 trueY 11/11。
+- 6 个 full-world Oracle（1.21.3/1.21.4/1.21.5/26.1.2/26.2/26.4）的 target chunk 938,−174
+  实际 `swamp_hut` 均只有 1 个 children，BB 全为
+  `[15008,−54,−2784,15016,−48,−2778]`，HPos 全为 **−54**（26.3 target oracle 早前已验证同值）；
+  spawn box = piece bbox（26.3 研究结论）。
+- 即 7 组的 gate / HPos（公开参考 + target）/ BB / spawn 均有实际 Oracle 或公开真值交叉验证；
+  残余仅在少数高度列（旧 era 1/288k、26.4 7/288k）。

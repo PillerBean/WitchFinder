@@ -227,3 +227,6 @@
 - 2026-12-20 19:5x：**26.4 upscale pair3 验证 + 7 列差诊断（round 15）**：pair3 chunk 也 98,304/98,304
   bits 一致（合计 196,608）；7 列中 4 个 C mask=0（26.4 更低）、3 个 mask=1（26.4 更高）；biome carver
   集合未变 → 锁定 ChunkTerrainBuilder.fillColumn 的 carve/aquifer/material。旧 era 列用 26.4 upscale 仍 68。
+- 2026-12-20 20:0x：**全版本 HPos/BB 交叉验证（round 16）**：`predictSwampHutVersion` 对 11 公开参考点
+  trueY，7 组全部 11/11（77/77）；6 个 full-world target swamp_hut 实际 BB 全为
+  `[15008,−54,−2784,15016,−48,−2778]`、HPos −54。残余仍只有高度列（旧 era 1 / 26.4 7）。

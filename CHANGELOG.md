@@ -112,6 +112,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   ChunkTerrainBuilder.fillColumn carve/aquifer/material interaction.  Old-era column
   remains 68 even with 26.4 upscale (not interpolation).
 
+- **Cross-version HPos/BB Oracle evidence (round 16)**: all 7 Java groups match the 11
+  public reference points at trueY **11/11** each (77/77 total; 26.4 native fixes its old
+  8/11 approximation).  All six full-world Oracles (1.21.3/1.21.4/1.21.5/26.1.2/26.2/26.4)
+  show the identical target swamp_hut BB `[15008,−54,−2784,15016,−48,−2778]` / HPos −54.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向
