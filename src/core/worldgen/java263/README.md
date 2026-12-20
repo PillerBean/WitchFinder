@@ -322,3 +322,19 @@ CPU micro-optimisations (rounds 1 + 9):
   permutation: **98,304/98,304 bits identical each** (196,608/196,608 total).  The variant is kept for the 26.4 tree profile; the 7 residual
   height columns are therefore not upscale rounding — they come from 26.4
   ChunkTerrainBuilder/carver/aquifer/material.
+
+
+## Round 22: 26.4 Mth.sin/cos rounding fix → 26.4 heightmap 288,000/288,000 exact
+
+- Discovered via `javap` that 26.4 `Mth.sin(double)` / `Mth.cos(double)` changed table-index
+  rounding: **`trunc(a*10430.378350470453 + 0.5)`** for a>=0, with negative angles mirrored via
+  `-sin(|a|)` (cos even).  26.3 (and C's old `crv_mc_sin/cos`) used plain `trunc(a*C)`.
+- C now has `crv263_set_mth_264(1)` for the 26.4 tree profile (enabled in
+  `java263_eval_chunk`/`eval_chunk_footprint` via `gate263_tree_version()==GATE263_TREE_264`);
+  26.3/26.2/1.21.x keep the 26.3 formula.
+- This was the sole cause of the 7 residual 26.4 height columns: the +0.5 rounding flips a
+  handful of carver-mask boundary voxels (939,−172 local (15,63,3) was set by source 939,−174
+  cave; Java MaskProbe confirmed the mask bit difference).
+- Result: 26.4 five-region heightmap **288,000 / 288,000 columns 0 diff** (previously 287,993).
+  selftest PASS; core tests 2481 PASS; 26.3/old-era paths unchanged.
+  Residual height difference now only old era: 1 / 288,000 (far 2010,−1993 col43).

@@ -14,8 +14,28 @@ static inline int imax(int a, int b) { return a > b ? a : b; }
 static inline int imin(int a, int b) { return a < b ? a : b; }
 static inline int jfloor(double d) { return (int)floor(d); }
 
-float crv_mc_sin(double a) { return LYSH_MC_SIN[(int)((int64_t)(a * 10430.378350470453) & 65535LL)]; }
-float crv_mc_cos(double a) { return LYSH_MC_SIN[(int)((int64_t)(a * 10430.378350470453 + 16384.0) & 65535LL)]; }
+static int g_crv_mth264 = 0;
+void crv263_set_mth_264(int enabled) { g_crv_mth264 = enabled ? 1 : 0; }
+
+/* 26.3 Mth.sin/cos: truncate(a*C); 26.4 changed to trunc(a*C + 0.5) for
+ * a>=0 and -sin(|a|)/cos(|a|) for a<0 (javap-verified). */
+float crv_mc_sin(double a) {
+    if (!g_crv_mth264)
+        return LYSH_MC_SIN[(int)((int64_t)(a * 10430.378350470453) & 65535LL)];
+    int idx;
+    if (a >= 0.0) {
+        idx = (int)((int64_t)(a * 10430.378350470453 + 0.5) & 65535LL);
+        return LYSH_MC_SIN[idx];
+    }
+    idx = (int)((int64_t)((-a) * 10430.378350470453 + 0.5) & 65535LL);
+    return -LYSH_MC_SIN[idx];
+}
+float crv_mc_cos(double a) {
+    if (!g_crv_mth264)
+        return LYSH_MC_SIN[(int)((int64_t)(a * 10430.378350470453 + 16384.0) & 65535LL)];
+    double v = (a >= 0.0 ? a : -a) * 10430.378350470453 + 16384.0 + 0.5;
+    return LYSH_MC_SIN[(int)((int64_t)v & 65535LL)];
+}
 
 static inline float lcg_next_float(lysh_lcg *r) { return (float)lysh_lcg_next_bits(r, 24) * 5.9604645e-8f; }
 static inline float uniform_float(lysh_lcg *r, float lo, float hi) { return lcg_next_float(r) * (hi - lo) + lo; }

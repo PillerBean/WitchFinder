@@ -245,3 +245,7 @@
 - 2026-12-20 20:5x：**差异 bit 来源定位（round 21）**：Java trace 显示 939,−172 的 (15,63,3) 由
   source 939,−174 cave(ci=0) 设置；C RNG 同 source f=0.09787≤0.15 也 start → 非 start/RNG；差在 cave
   carve 的 ellipsoid 边界（该 voxel）。下一步逐 voxel 对比 C vs Java。
+- 2026-12-20 21:0x：**26.4 高度全闭环（round 22）**：`javap` 发现 26.4 `Mth.sin/cos` 改为
+  `trunc(a*C+0.5)`（负数镜像）；C 在 26.4 tree profile 启用 `crv263_set_mth_264(1)` → 7 个 carver mask
+  边界 bit 翻转，**26.4 五区 1125 chunk 高度 288,000/288,000 列 0 diff**。selftest/core 2481 PASS。
+  残余高度差只剩旧 era 1/288,000。

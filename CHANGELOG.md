@@ -145,6 +145,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   939,−174.  C RNG gives the same start decision (f=0.09787 <= 0.15), so the difference is inside the
   cave carve boundary at that voxel (ellipsoid/float), not start selection.
 
+- **26.4 terrain exact: Mth.sin/cos +0.5 rounding fix (round 22)**: 26.4 changed `Mth.sin/cos`
+  table-index rounding (`trunc(a*10430.378350470453 + 0.5)`, negative via -sin/even cos); C carver now
+  uses it for the 26.4 tree profile.  This flips the 7 boundary mask bits and brings 26.4 five-region
+  heightmap to **288,000 / 288,000 columns 0 diff**.  Only residual terrain column now: old era
+  1 / 288,000.  selftest + core 2481 PASS.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

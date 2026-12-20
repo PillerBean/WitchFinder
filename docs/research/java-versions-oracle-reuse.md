@@ -329,3 +329,17 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
   ⇒ 下一步应对比 **C cave carver 对 source 939,−174 的逐 voxel 判定** vs Java（特别是 (15,63,3) 的
   ellipsoid/float 边界），确认是 C 端口边界误差还是 26.3→26.4 的输入/舍入差异。
 - 另：`aq_c` 工具直接调用 d=0 时未先建 density volume，C 26.3 aq0 值仅供参考；26.4 Java AqDiff 的 AIR 结论仍成立。
+
+
+## Round 22: 26.4 Mth.sin/cos rounding — 7 列全部修复，26.4 高度 288,000/288,000 exact
+
+- `javap` 发现 26.4 `Mth.sin(double)`/`Mth.cos(double)` 改成：
+  - a>=0：`SIN[(long)(a*10430.378350470453 + 0.5) & 65535]`
+  - a<0：sin 返回 `-SIN[trunc((-a)*C + 0.5)]`；cos 返回 `SIN[trunc((-a)*C + 16384 + 0.5)]`
+  - 26.3（旧 C `crv_mc_sin/cos`）是直接 `trunc(a*C)`，没有 +0.5。
+- C 新增 `crv263_set_mth_264(1)`，在 `java263_eval_chunk` / footprint eval 中按
+  `gate263_tree_version()==GATE263_TREE_264` 启用；26.3/26.2/1.21.x 保持 26.3 公式。
+- 该 +0.5 正是 7 个残余高度列的根因：它使 carver mask 少数边界 voxel 翻转
+  （例：939,−172 local(15,63,3) 由 source 939,−174 cave 设置；Java MaskProbe 直接验证）。
+- **26.4 五区 1125 chunk 高度：288,000 / 288,000 列 0 diff**（修复前 287,993/288,000）。
+  selftest PASS、core 2481 PASS；26.3 与旧 era 路径不变。残余高度差仅剩旧 era 1/288,000。

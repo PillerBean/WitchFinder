@@ -84,6 +84,7 @@ static void eval_chunk_impl(java263_ctx *ctx, int cx, int cz, int use_carver,
                             int out256[256], int footprint_only)
 {
     int k, x, z;
+    crv263_set_mth_264(gate263_tree_version() == GATE263_TREE_264);
     for (k = 0; k < 9; k++) {
         if (footprint_only && k != 0 && k != 1 && k != 3 && k != 4) {
             /* Footprint columns (local x/z 0..8) can only be reached in one
