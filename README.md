@@ -100,6 +100,8 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
   （Java / Bedrock 各版本），目标**字节码级精确 + 全图可用**。v0.4.0 的 Java 26.3 native exact 是第一步。
 - 近期：early structure / Beardifier 的精确 jigsaw piece 几何与逐列 HPos 写回；GPU tiered-erosion 预筛；
   26.4 / 1.21.4 / 1.21–1.21.3 的自研 exact；stronghold gate；无 phase1 的完整 exact 全图。
+- **剩余 Java 版本**：统一流程/顺序见 [docs/research/java-remaining-versions-plan.md](docs/research/java-remaining-versions-plan.md)
+  （26.2 → 1.21.6–26.1.2 → 1.21.5 → 1.21.4 → 1.21–1.21.3 → 26.4；26.4 是大型 worldgen 重写，放最后）。
 - C 端口当前单线程全局状态；GPU 未实现；26.3 CPU 1 分钟目标评估见研究文档 §12。
 - Bedrock：BDS oracle 对拍、混合组 96 子集、D=5、覆盖求解进一步优化（沿用 v0.3.x 路线）。
 
