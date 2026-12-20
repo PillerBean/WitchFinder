@@ -23,7 +23,6 @@
 #include <thread>
 
 #include "core/search/bedrock_mechanics.h"
-#include "core/search/lowyswamphut_engine.h"
 #include "core/worldgen/biome_map.h"
 #include "core/worldgen/version_registry.h"
 #include "ui/i18n.h"

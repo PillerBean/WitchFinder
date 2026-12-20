@@ -12,7 +12,7 @@ AppModal {
     cardHeight: 640
     primaryText: qsTranslate("WitchFinder", "打开 GitHub 仓库")
     primaryIcon: "external"
-    footerHint: "PolyForm Noncommercial 1.0.0 · cubiomes MIT · LowYSwampHut 2.0.3 MIT · UI adapted from SlimeFinder"
+    footerHint: "PolyForm Noncommercial 1.0.0 · cubiomes MIT · UI adapted from SlimeFinder"
     onPrimaryClicked: backend.openUrl("https://github.com/PillerBean/WitchFinder")
 
     RowLayout {
@@ -87,7 +87,7 @@ AppModal {
                     return [
                         { k: qsTranslate("WitchFinder", "版本"), v: "WitchFinder v" + Qt.application.version + qsTranslate("WitchFinder", "（预览版）") },
                         { k: qsTranslate("WitchFinder", "项目许可"), v: "PolyForm Noncommercial 1.0.0" },
-                        { k: qsTranslate("WitchFinder", "算法参考"), v: qsTranslate("WitchFinder", "cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）；WitchFinder 原生精确引擎（自研；旧 phase-1 候选发现参考 LowYSwampHutFinderBase 2.0.3，MIT）") },
+                        { k: qsTranslate("WitchFinder", "算法参考"), v: qsTranslate("WitchFinder", "cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）；WitchFinder 原生精确引擎（自研；Java 两档全部 native；LowYSwampHut 引擎已移除）") },
                         { k: qsTranslate("WitchFinder", "版本与地图"), v: qsTranslate("WitchFinder", "Java / Bedrock 多版本组（Java 7 组均为原生精确档）；群系地图按 y=63 真实群系采样（0.14–0.16 为近似）") },
                         { k: qsTranslate("WitchFinder", "界面来源"), v: qsTranslate("WitchFinder", "改编自同一作者的 SlimeFinder QML 界面（紫色女巫主题）") },
                         { k: qsTranslate("WitchFinder", "项目仓库"), v: "github.com/PillerBean/WitchFinder" }
@@ -118,7 +118,7 @@ AppModal {
 
     Text {
         Layout.fillWidth: true
-        text: qsTranslate("WitchFinder", "致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；LowYSwampHutFinderBase 2.0.3（MIT，旧 phase-1 候选发现参考）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。")
+        text: qsTranslate("WitchFinder", "致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；SlimeFinder 界面与图标（同一作者）。原 LowYSwampHutFinderBase 2.0.3（MIT）引擎已移除，仅保留历史致谢。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。")
         color: Theme.faint
         font.family: Theme.fontFamily
         font.pixelSize: 9

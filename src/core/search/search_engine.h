@@ -9,16 +9,17 @@ namespace witchfinder {
 
 using SearchProgressCallback = std::function<void(const SearchProgress&)>;
 
-/// Synchronous search entry point. Enumerates all structure regions in the
-/// configured bounds, keeps candidate origins inside the effective search
-/// square, and returns results sorted by (Y, x, z). Supported Java version
-/// groups are served by the MIT LowYSwampHut exact tier
-/// (core/search/lowyswamphut_engine.h); Java 26.3 additionally routes small
-/// search squares (<=256 regions) through the native Java 26.3 exact port
-/// (core/worldgen/java263/, see java263_search.h). SearchHit::approxY then
-/// carries the exact footprint average height. All other groups -- including
-/// 1.21.4, 1.21-1.21.3, 26.4 and every Bedrock group -- keep the cubiomes-
-/// based approximation.
+/// Synchronous search entry point. Enumerates structure regions in the
+/// configured bounds and returns hits sorted by (Y, x, z).
+///
+/// Java low-Y search is native-only for all 7 groups and all ranges:
+///   - javaSearchMode=0 (native fast): lossy native candidate discovery
+///     (qy14 swamp sniff + footprint-centre baseheight), then exact predictor.
+///   - javaSearchMode=1 (full exhaustive): every placement candidate, only
+///     lossless SwampHutStructure precheck.
+/// SearchHit::approxY is the exact native HPos.  Java biome maps and RTree
+/// lookup tables still come from the vendored cubiomes port; Bedrock coverage
+/// uses its own independent model/DLL.  No LowYSwampHut engine remains.
 ///
 /// The optional cancel flag is polled between work units. The optional progress
 /// callback is invoked serially (never concurrently with itself): roughly every

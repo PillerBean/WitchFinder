@@ -169,7 +169,6 @@ $mapText = Read-Text (Join-Path $qmlDir "components\MapPanel.qml")
 $mechanicsText = Read-Text (Join-Path $RepoRoot "src\core\search\bedrock_mechanics.cpp")
 $mechanicsHText = Read-Text (Join-Path $RepoRoot "src\core\search\bedrock_mechanics.h")
 $engineText = Read-Text (Join-Path $RepoRoot "src\core\search\search_engine.cpp")
-$lowyText = Read-Text (Join-Path $RepoRoot "src\core\search\lowyswamphut_engine.h")
 $biomeHeaderText = Read-Text (Join-Path $RepoRoot "src\core\worldgen\biome_map.h")
 Check (([regex]::IsMatch($seedsText, $kwPreview)) -and ([regex]::IsMatch($seedsText, $kwNotWired))) "SeedsPage marks batch filtering as preview / not wired"
 Check (([regex]::IsMatch($searchText, $kwPlanned)) -and ([regex]::IsMatch($searchText, $kwNotConnected))) "SearchPage marks unimplemented gates/options as planned / not connected"
@@ -247,8 +246,8 @@ Check ($bridgeText -match '\u7cbe\u786e\u6863\uff1aWitchFinder \u539f\u751f\u7cb
 Check ($bridgeText -match '\u539f\u751f\u7cbe\u786e\u6863 \u00b7 \u7cbe\u786e Y \u2264') "Java exact search log says native exact tier / exact Y"
 Check (($searchText -match 'page\.currentVersionOption\.exact === true') -and ($searchText -match 'backend\.javaPrecisionHint') -and ($qmlText -match '\u539f\u751f\u7cbe\u786e\u6863') -and ($qmlText -match '\u7cbe\u786e Y')) "SearchPage consumes versionOptions.exact / javaPrecisionHint and renders native-exact copy"
 Check ($searchText -match '\u6ca1\u6709\u627e\u5230\u7cbe\u786e Y \u2264 %1 \u7684\u5019\u9009') "exact-tier empty state uses exact-Y copy (not estimated-Y)"
-Check ($lowyText -match 'bool lowyExactSupported\(int versionId\)' -and $lowyText -match 'V26_2_26_3' -and $lowyText -match 'V1_19_TO_26_1') "exact-tier header documents the two LowYSwampHut mapping groups"
-Check ($engineText -match 'config\.platform == Platform::Java' -and $engineText -match 'runJava263ExactSearch\(config, cancelRequested, onProgress\)' -and $engineText -notmatch 'runLowyExactSearch\(config, cancelRequested, onProgress\)') "runSearch dispatches every Java group to native search (no LowY/cubiomes low-Y search branch)"
+Check ($searchText -match 'backend\.lowYMin' -and $searchText -match 'backend\.maxResults' -and $searchText -match 'backend\.javaSearchMode') "SearchPage exposes Y-min, max-results and Java two-tier controls"
+Check ($engineText -match 'config\.platform == Platform::Java' -and $engineText -match 'runJava263ExactSearch\(config, cancelRequested, onProgress\)' -and $engineText -notmatch 'runLowyExactSearch\(config, cancelRequested, onProgress\)' -and $engineText -notmatch 'lowyExactSupported') "runSearch dispatches every Java group to native search (no LowY/cubiomes low-Y search branch)"
 Check ($mapText -match 'readonly property real plotX: 0\.0' -and $mapText -match 'readonly property real plotY: 4\.0' -and $mapText -match 'readonly property real plotW: Math\.max\(1, root\.width\)' -and $mapText -match 'readonly property real plotH: Math\.max\(1, root\.height - 8\)') "MapPanel uses the rectangular plot rect (plotX=0, plotY=4, plotW=width, plotH=height-8)"
 Check ($mapText -match 'return root\.plotX \+ root\.plotW / 2 \+ \(wx - root\.curCX\) \* root\.pxPerBlock' -and $mapText -match 'return root\.plotY \+ root\.plotH / 2 \+ \(wz - root\.curCZ\) \* root\.pxPerBlock') "worldToX/worldToY map through the rectangular plot rect and pxPerBlock"
 Check (($searchText -match '\u6a21\u62df\u8ddd\u79bb D') -and ($searchText -match 'text: "= " \+ backend\.bedrockSimDistance') -and ($searchText -notmatch '\u8303\u56f4 4\u201312|\u8303\u56f4 4-12')) "D row has one clean simulation-distance label (duplicate D / range 4-12 removed)"

@@ -36,7 +36,7 @@ Item {
     }
     readonly property bool versionApproximate: page.currentVersionOption.approximate === true
     readonly property bool versionLegacySpawn: page.currentVersionOption.legacySpawn === true
-    // Java third-party exact tier (LowYSwampHutFinderBase 2.0.3) for supported
+    // Java native exact tier (all 7 groups) for supported
     // version groups; 26.4 / 1.21.4 / 1.21–1.21.3 stay on the cubiomes estimate.
     readonly property bool javaExact: !page.isBedrock && page.currentVersionOption.exact === true
 

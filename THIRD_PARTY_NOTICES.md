@@ -5,10 +5,9 @@ embed application code from, any existing witch-hut finder. Its QML interface
 layout, shared visual components/icons and biome colour palette are adapted from
 the same author's SlimeFinder project (see "SlimeFinder UI adaptation" below).
 World generation uses two independent MIT-licensed cubiomes ports (Java
-approximation and Bedrock) plus, since v0.3.1, the MIT-licensed
-LowYSwampHutFinderBase 2.0.3 C core for the Java exact precision tier; the
-vendored C sources are built as an isolated Bedrock DLL / a static library
-and are excluded from language statistics.
+biome map/RTree tables and Bedrock).  The former LowYSwampHutFinderBase 2.0.3
+Java exact-tier engine was removed in goal round 5; its historical attribution
+remains in CHANGELOG and licenses/lowyswamphut-MIT.txt.
 
 ## cubiomes — Java port (MIT)
 
@@ -62,33 +61,15 @@ upstream CMake list omits it) and file manifest are in
 `src/core/worldgen/cubiomes_bedrock_port/VENDORED.md`. `tests/bedrock_coverage_probe.cpp`
 and the QA tests are project code, not upstream.
 
-## LowYSwampHutFinderBase — Java exact precision tier 2.0.3 (MIT, vendored C, static library)
+## LowYSwampHutFinderBase — historical (removed in goal round 5)
 
-Since **v0.3.1**, the Java low-Y **exact** precision tier for four Java version
-groups (26.3, 26.2, 1.21.6–26.1.2, 1.21.5) is served by the MIT-licensed C core
-from **LowYSwampHutFinderBase 2.0.3**. The cubiomes port above remains the
-fallback / approximation for 26.4 (default), 1.21.4, 1.21–1.21.3 and all
-Bedrock groups.
-
-| | |
-|---|---|
-| Upstream core | [M33Galaxy/LowYSwampHutFinderBase](https://github.com/M33Galaxy/LowYSwampHutFinderBase) — **LowYSwampHutFinderBase 2.0.3**; upstream product [M33Galaxy/LowYSwampHut](https://github.com/M33Galaxy/LowYSwampHut) |
-| Fixed commit | `89df28b501c5adc7e9d62cbb2d593acee7caf427` |
-| License | **MIT** — Copyright (c) 2026 **M33Galaxy, SunnySlopes**; text: `third_party/lowyswamphut/LICENSE` (identical to `licenses/lowyswamphut-MIT.txt`, SHA-256 `3F822B14…19F8B`) |
-| Vendored location | `third_party/lowyswamphut/` — 44 files: 17 `.c` + 24 `.h`/data tables + upstream `README.md` + `LICENSE` + local `VENDORED.md`; `src/` = 41 files; upstream `src/`, README and LICENSE are **byte-identical** to the archive; **no local algorithm changes**. `main.c` / `jni_bridge.c` are not vendored. |
-| Build | `cmake/LowYSwampHut.cmake` → static **C11** library **`WitchFinderLowYSwampHut`** (17 translation units; MSVC `/W0 /fp:precise /source-charset:utf-8`; other compilers `-O2 -w -ffp-contract=off`). Linked **only** into `witchfinder_core`; not into `WitchFinderBedrock.dll`. |
-| Project code outside the vendored tree | `src/core/search/lowyswamphut_engine.{h,cpp}` (adapter / scan-session loop), `cmake/LowYSwampHut.cmake`, `third_party/lowyswamphut/VENDORED.md`, `tests/test_core.cpp` (exact-tier regression) |
-| Upstream version caveats | v0.3.1 maps only 4 groups: ids 0/1 (26.3 / 26.2) → `V26_2_26_3` (`biome_tree_262.h`); ids 2/3 (1.21.6–26.1.2 / 1.21.5) → `V1_19_TO_26_1` (`biome_tree_215.h`). **26.3 has no dedicated upstream branch and reuses the 26.2–26.3 tree → documented as approximate.** **26.4 is not modelled** by 2.0.3 and stays on cubiomes. The upstream 1.18.2 branch is not mapped. Exact tier is for the Normal world only. |
-| Nature of the "exact" tier | Exact footprint average height (63 columns, carver + aquifer/floodedness + true swamp biome gate), not an official game oracle. Upstream validation: 11/11 public reference points (Y and direction), layered comparisons; no official headless-server/game verification. Still verify in-game. |
-
-Licensing / language statistics: `third_party/lowyswamphut/** -text linguist-vendored`
-in `.gitattributes` keeps the vendored bytes (including CRLF) and excludes
-them from GitHub language statistics; the **MIT notice and attribution remain
-required** and are reproduced in `licenses/lowyswamphut-MIT.txt` and here. The
-upstream `README.md` (technical documentation, with its own validation and
-limitation statements) travels in the vendored tree and is also copied into
-the portable package. Research: `docs/research/v0.3.1-precision-and-map-fixes.md`;
-decision: `docs/adr/0008-v031-exact-tier-and-pre12050-limit.md`.
+The MIT-licensed **LowYSwampHutFinderBase 2.0.3** C core (M33Galaxy, SunnySlopes;
+commit `89df28b501c5adc7e9d62cbb2d593acee7caf427`) was vendored for the Java
+exact tier from v0.3.1 until goal round 5.  It is **no longer linked, built or
+distributed with WitchFinder**; the Java low-Y search now uses only the project's
+native Java 26.3/26.2/1.21.x/26.4 port.  Historical attribution/license text is
+kept at `licenses/lowyswamphut-MIT.txt`; old research notes in `docs/research/`
+and `CHANGELOG.md` describe the former tier.
 
 ## Qt 6
 

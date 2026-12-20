@@ -61,9 +61,8 @@ struct BlockBounds {
 };
 
 struct SearchHit {
-    /// Footprint average height (Java low-Y mode).  Exact (`avg_y`) when the
-    /// group is served by the LowYSwampHut tier (see lowyswamphut_engine.h),
-    /// otherwise the cubiomes equivalent-terrain estimate.
+    /// Java low-Y mode: native exact footprint average height (HPos) for every
+    /// Java group.  Bedrock coverage uses its own estimate/model.
     int approxY = 0;
     int x = 0;
     int z = 0;

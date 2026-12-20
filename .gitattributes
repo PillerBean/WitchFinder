@@ -9,7 +9,5 @@
 # language statistics or licence surface for our code:
 reference/** linguist-vendored
 src/core/worldgen/cubiomes_bedrock_port/** linguist-vendored
-# Vendored MIT LowYSwampHutFinderBase 2.0.3 C core (third_party/lowyswamphut).
 # Upstream's own .gitattributes uses `* -text`; keep every vendored file
 # byte-for-byte (some copied files contain CR/CRLF), and out of language stats.
-third_party/lowyswamphut/** -text linguist-vendored

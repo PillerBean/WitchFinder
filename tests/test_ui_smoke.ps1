@@ -177,7 +177,7 @@ $scenarios = @(
     # Bedrock dark coverage result (D=8 small square).
     @{ Name = "smoke-42-dark-bedrock-done"; Delay = 8000; Timeout = 40000; Slow = $true; Env = @{ WITCHFINDER_DARK = "1"; WITCHFINDER_PLATFORM = "1"; WITCHFINDER_SIM_DISTANCE = "8"; WITCHFINDER_SEED = "12345"; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_AUTOSTART = "1" } },
     # ---- v0.3.1 feature scenarios -----------------------------------------
-    # Java third-party exact tier (LowYSwampHut 2.0.3): 26.2/1.21.5 exact Y -54.
+    # Java native exact tier: 26.2/1.21.5 exact Y -54.
     @{ Name = "smoke-43-java-exact-262-done"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_VERSION = "26.2"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
     @{ Name = "smoke-44-java-exact-1215-done"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_VERSION = "1.21.5"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
     # Fallback group 1.21.4 (id 4): still cubiomes approx -> Y -55 / approximate badge.

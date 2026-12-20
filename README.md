@@ -28,12 +28,16 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake
 
 > **精度边界（务必先读）**
 >
-> - 26.3 **大范围默认不是 blind exact**：依赖旧 phase1 发现候选（其假阴性不会补回）；无 phase1 的 exact 全图约
->   1.5–2.5 core-year/种子。只有 `regionCount≤256` 的小范围才是完整 exact。
+> - **Java 低 Y 搜索现为 native-only 两档（all 7 groups / all ranges）**：
+>   - **原生精准档（默认，lossy 候选发现）**：native qy14 climate 嗅探 + 实际 footprint 中心 baseheight
+>     预筛，再跑 native exact gate/HPos。快，但**候选发现不保证穷尽**（可能漏候选）；默认范围单线程约 17.6 s。
+>   - **完全穷举档（无损，慢）**：枚举全部 placement candidate，仅用 lossless `gate263_precheck` 修枝。
+>     **不会漏候选**，但默认范围需分钟级；全图不可实际完成。
+> - 两档共享同一 native exact 预测器；HPos 为精确 footprint 平均值（含 carver/aquifer/true-biome gate + 版本 RTree）。
+>   已移除 LowYSwampHut 2.0.3 引擎；cubiomes 仅保留 Java 群系地图与 RTree 数据表用途。
 > - **Beardifier / camp / trial 等未逐列写回 HPos**：它们是保守 risk flag（`hposRisk()` / `--certified-only`），
->   flagged 候选不应称为 certified exact；stronghold 未 gate。6 个完整 HPos 样本（含 camp/village 近邻）实测未翻整数边界。
-> - **默认 Java 26.4 仍是 cubiomes 近似档**；1.21.4、1.21–1.21.3 同。26.2 / 1.21.6–26.1.2 / 1.21.5 仍走第三方
->   LowYSwampHut 2.0.3 精确档。26.3 的 exact 口径不等同于其它版本，也不能替代进游戏实际生成确认。
+>   flagged 候选不应称为 certified exact；stronghold 未 gate。仍须进游戏确认。
+> - **旧 era 1 列边界**：旧 era 高度 287,999/288,000（唯一列 far x=2010,z=−1993 col43）；26.4 已 288,000/288,000 exact。
 > - Bedrock 模型、96 格限制与 17 个版本组沿用 v0.3.x（3 组旧版本 D≥6 已建模 96 格；1.20–1.20.41 子集未建模）。
 > - 本项目是**离线筛选工具**，不是官方生成验证；`/tp` 仅为文本命令。
 
@@ -50,6 +54,8 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake
   （lossy，草稿标签“候选发现不保证穷尽”）；完全穷举档 = 逐 placement candidate + 仅 lossless precheck。
   全部 7 组 target HPos −54；7 组 × 11 公开参考点 trueY **77/77**。默认范围单线程 ~17.6 s（旧 LowY 0.13 s）；
   进度/取消已接；完全穷举档的范围守卫/ETA 仍待补。
+- **LowY 引擎已彻底移除（goal round 5）**：删除 `third_party/lowyswamphut/`、`cmake/LowYSwampHut.cmake`、
+  `lowyswamphut_engine.{h,cpp}`、`refineJava263LowyHits` 及其构建目标/测试；core tests 2684 PASS。
 - **高度图跨版本实证**：26.2 / 1.21.3 / 1.21.4 / 1.21.5 / 26.1.2 的 5 区 1125 chunk 高度 287,999/288,000
   与 26.3 C 相同（唯一差 1 列，旧 era 69 / 26.3 68）；26.4 为 **288,000/288,000 0 diff**（26.4 `Mth.sin/cos` +0.5 舍入修复）。
 - **剩余边界**：仅旧 era 仍差 **1 / 288,000** 列高度（26.4 已 288,000/288,000 exact；`Mth.sin/cos` +0.5、density upscale 3 chunk 逐位、carver mask 对拍全部闭环）；**UI 精度文案 / i18n 已统一为「原生精确档」**（7 组）；下一次 Release 待做。
@@ -115,7 +121,7 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 
 ## 已知边界 / 后续方向
 
-- **总方向**：逐步减少并最终取代对其它查找器项目（LowYSwampHutFinderBase、cubiomes 等）的依赖，走**全版本自研逆向**
+- **总方向**：逐步减少并最终取代对其它查找器项目（cubiomes 等）的依赖（LowYSwampHut 引擎已于 round 5 移除），走**全版本自研逆向**
   （Java / Bedrock 各版本），目标**字节码级精确 + 全图可用**。v0.4.0 的 Java 26.3 native exact 是第一步。
 - 近期：early structure / Beardifier 的精确 jigsaw piece 几何与逐列 HPos 写回；GPU tiered-erosion 预筛；
   26.4 / 1.21.4 / 1.21–1.21.3 的自研 exact；stronghold gate；无 phase1 的完整 exact 全图。
@@ -128,5 +134,5 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 
 原创代码 **PolyForm Noncommercial License 1.0.0**（[LICENSE](LICENSE)），Copyright 2026 PillerBean (Guodong)。
 第三方：cubiomes（MIT，Java 端口与 `reference/cubiomes` 头文件）、cubiomes-bedrock（MIT，独立 DLL）、
-LowYSwampHutFinderBase 2.0.3（MIT，26.2/1.21.x 精确档）、Qt 6（LGPLv3/GPLv3/商业）、SlimeFinder（UI/调色板改编）。
+Qt 6（LGPLv3/GPLv3/商业）、SlimeFinder（UI/调色板改编）。
 完整声明：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)、[licenses/](licenses/)。

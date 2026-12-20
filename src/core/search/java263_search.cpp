@@ -134,42 +134,4 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
     return outcome;
 }
 
-SearchOutcome refineJava263LowyHits(const SearchConfig& config,
-                                    SearchOutcome outcome) {
-    if (config.platform != Platform::Java ||
-        !java263::versionProfileSupported(config.versionId) ||
-        outcome.error != SearchError::None || outcome.cancelled) {
-        return outcome;
-    }
-    std::vector<SearchHit> kept;
-    kept.reserve(outcome.hits.size());
-    for (const SearchHit& h : outcome.hits) {
-        // Swamp-hut origin x/z is the chunk min corner; a non-aligned hit
-        // cannot come from the structure origin formula.
-        if ((h.x & 15) != 0 || (h.z & 15) != 0) continue;
-        const auto p = java263::predictSwampHutVersion(
-            static_cast<std::uint64_t>(config.seed), h.x >> 4, h.z >> 4,
-            config.versionId);
-        if (!p.placement_candidate || !p.gate_ok || p.x0 != h.x || p.z0 != h.z ||
-            p.hpos < config.lowYMin || p.hpos > config.lowYThreshold) {
-            continue;
-        }
-        SearchHit nh{p.hpos, p.x0, p.z0};
-        nh.earlyRiskFlags = p.earlyRiskFlags;
-        nh.hposRisk = p.hposRisk();
-        kept.push_back(nh);
-    }
-    std::sort(kept.begin(), kept.end(), [](const SearchHit& a, const SearchHit& b) {
-        if (a.approxY != b.approxY) return a.approxY < b.approxY;
-        if (a.x != b.x) return a.x < b.x;
-        return a.z < b.z;
-    });
-    outcome.progress.hits = static_cast<int>(kept.size());
-    if (config.maxResults > 0 &&
-        kept.size() > static_cast<std::size_t>(config.maxResults))
-        kept.resize(static_cast<std::size_t>(config.maxResults));
-    outcome.hits = std::move(kept);
-    return outcome;
-}
-
 } // namespace witchfinder

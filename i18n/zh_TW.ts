@@ -148,8 +148,8 @@
       <translation>演算法參考</translation>
     </message>
     <message>
-      <source>cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）；WitchFinder 原生精确引擎（自研；旧 phase-1 候选发现参考 LowYSwampHutFinderBase 2.0.3，MIT）</source>
-      <translation>cubiomes 與 cubiomes-bedrock（MIT，獨立移植；不包含 Mojang 程式碼）；WitchFinder 原生精確引擎（自研；舊 phase-1 候選發現參考 LowYSwampHutFinderBase 2.0.3，MIT）</translation>
+      <source>cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）；WitchFinder 原生精确引擎（自研；Java 两档全部 native；LowYSwampHut 引擎已移除）</source>
+      <translation>cubiomes 與 cubiomes-bedrock（MIT，獨立移植；不包含 Mojang 程式碼）；WitchFinder 原生精確引擎（自研；Java 兩檔全部 native；LowYSwampHut 引擎已移除）</translation>
     </message>
     <message>
       <source>版本与地图</source>
@@ -172,8 +172,8 @@
       <translation>專案儲存庫</translation>
     </message>
     <message>
-      <source>致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；LowYSwampHutFinderBase 2.0.3（MIT，旧 phase-1 候选发现参考）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。</source>
-      <translation>致謝：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；LowYSwampHutFinderBase 2.0.3（MIT，舊 phase-1 候選發現參考）；SlimeFinder 介面與圖示（同一作者）。本工具與 Mojang / Microsoft 無關；Minecraft 是 Mojang Studios 的商標。檢查更新僅存取 GitHub Releases，其餘功能離線執行。</translation>
+      <source>致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；SlimeFinder 界面与图标（同一作者）。原 LowYSwampHutFinderBase 2.0.3（MIT）引擎已移除，仅保留历史致谢。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。</source>
+      <translation>致謝：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；SlimeFinder 介面與圖示（同一作者）。原 LowYSwampHutFinderBase 2.0.3（MIT）引擎已移除，僅保留歷史致謝。本工具與 Mojang / Microsoft 無關；Minecraft 是 Mojang Studios 的商標。檢查更新僅存取 GitHub Releases，其餘功能離線執行。</translation>
     </message>
     <message>
       <source>进度</source>
@@ -2470,12 +2470,12 @@
       <translation>注意：0.14–0.16 為早期版本群組，群系與生成按 1.0 上游近似。</translation>
     </message>
     <message>
-      <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 原生精确档 · 精确 Y ≤ %6 · Y ≥ %7 · %8 · 最多显示 %9 条</source>
-      <translation>開始搜尋：種子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半徑 %5 格 · 原生精確檔 · 精確 Y ≤ %6 · Y ≥ %7 · %8 · 最多顯示 %9 條</translation>
-    </message>
-    <message>
       <source>不限</source>
       <translation>不限</translation>
+    </message>
+    <message>
+      <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 原生精确档 · 精确 Y ≤ %6 · Y ≥ %7 · %8 · 最多显示 %9 条</source>
+      <translation>開始搜尋：種子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半徑 %5 格 · 原生精確檔 · 精確 Y ≤ %6 · Y ≥ %7 · %8 · 最多顯示 %9 條</translation>
     </message>
     <message>
       <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 估算 Y ≤ %6</source>

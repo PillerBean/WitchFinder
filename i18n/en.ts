@@ -148,8 +148,8 @@
       <translation>Algorithm reference</translation>
     </message>
     <message>
-      <source>cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）；WitchFinder 原生精确引擎（自研；旧 phase-1 候选发现参考 LowYSwampHutFinderBase 2.0.3，MIT）</source>
-      <translation>cubiomes and cubiomes-bedrock (MIT, independent ports; no Mojang code); WitchFinder native exact engine (in-house; old phase-1 candidate discovery references LowYSwampHutFinderBase 2.0.3, MIT)</translation>
+      <source>cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）；WitchFinder 原生精确引擎（自研；Java 两档全部 native；LowYSwampHut 引擎已移除）</source>
+      <translation>cubiomes and cubiomes-bedrock (MIT, independent ports; no Mojang code); WitchFinder native exact engine (in-house; both Java tiers are native; the LowYSwampHut engine has been removed)</translation>
     </message>
     <message>
       <source>版本与地图</source>
@@ -172,8 +172,8 @@
       <translation>Project repository</translation>
     </message>
     <message>
-      <source>致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；LowYSwampHutFinderBase 2.0.3（MIT，旧 phase-1 候选发现参考）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。</source>
-      <translation>Credits: cubiomes / cubiomes-bedrock (Cubitect and upstream authors, MIT); LowYSwampHutFinderBase 2.0.3 (MIT, old phase-1 candidate-discovery reference); SlimeFinder UI and icons (same author). This tool is not affiliated with Mojang / Microsoft; Minecraft is a trademark of Mojang Studios. Update checks contact GitHub Releases only; all other features run offline.</translation>
+      <source>致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；SlimeFinder 界面与图标（同一作者）。原 LowYSwampHutFinderBase 2.0.3（MIT）引擎已移除，仅保留历史致谢。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。</source>
+      <translation>Credits: cubiomes / cubiomes-bedrock (Cubitect and upstream authors, MIT); SlimeFinder UI and icons (same author). The former LowYSwampHutFinderBase 2.0.3 (MIT) engine has been removed and is retained only as historical credit. This tool is not affiliated with Mojang / Microsoft; Minecraft is a trademark of Mojang Studios. Update checks contact GitHub Releases only; all other features run offline.</translation>
     </message>
     <message>
       <source>进度</source>
@@ -2470,12 +2470,12 @@ Type help to see commands; ↑↓ history, Tab completion.
       <translation>Note: 0.14–0.16 is an early version group; biomes and generation use the 1.0 upstream approximation.</translation>
     </message>
     <message>
-      <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 原生精确档 · 精确 Y ≤ %6 · Y ≥ %7 · %8 · 最多显示 %9 条</source>
-      <translation>Search started: seed %1 · Minecraft Java %2 · normal world · center (%3, %4) · radius %5 blocks · native exact tier · exact Y ≤ %6 · Y ≥ %7 · %8 · max display %9 hits</translation>
-    </message>
-    <message>
       <source>不限</source>
       <translation>Unlimited</translation>
+    </message>
+    <message>
+      <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 原生精确档 · 精确 Y ≤ %6 · Y ≥ %7 · %8 · 最多显示 %9 条</source>
+      <translation>Search started: seed %1 · Minecraft Java %2 · normal world · center (%3, %4) · radius %5 blocks · native exact tier · exact Y ≤ %6 · Y ≥ %7 · %8 · max display %9 hits</translation>
     </message>
     <message>
       <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 估算 Y ≤ %6</source>

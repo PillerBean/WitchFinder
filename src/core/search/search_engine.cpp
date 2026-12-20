@@ -14,7 +14,6 @@
 #include "core/search/bedrock_coverage.h"
 #include "core/search/bedrock_mechanics.h"
 #include "core/search/java263_search.h"
-#include "core/search/lowyswamphut_engine.h"
 #include "core/worldgen/version_registry.h"
 #include "core/worldgen/world_gen_adapter.h"
 

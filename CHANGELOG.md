@@ -179,6 +179,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   single-thread (was ~0.13 s with LowY); cancellation sawProgress=1, cancel latency 0.000 s; core tests
   **2706 PASS** (135 s), selftest PASS.  UI static updated for the native-only dispatch.
 
+- **LowYSwampHut engine fully removed (goal round 5)**: deleted `third_party/lowyswamphut/` (vendored C),
+  `cmake/LowYSwampHut.cmake`, `src/core/search/lowyswamphut_engine.{h,cpp}`, `refineJava263LowyHits`,
+  `WitchFinderLowYSwampHut` target and LowY-specific mapping tests; removed includes/comments/notices
+  claiming a current dependency.  cubiomes remains for the biome map and RTree data tables only.  Fast tier
+  prefilter validated 11/11 public refs on all 6 trees (263/262/264/215/21wd/20).  Result UI now shows
+  `显示 N / 共 M`; start log includes tier, Y range and max-results; en/zh_TW i18n rebuilt.
+  core tests **2684 PASS**, UI static 95, i18n 25, selftest PASS.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

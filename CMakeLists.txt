@@ -47,16 +47,8 @@ endif()
 include(cmake/Bedrock.cmake)
 
 # ---------------------------------------------------------------------------
-# LowYSwampHut 2.0.3 (MIT) — Java exact precision tier, static C11 library.
-# Used only by the supported Java groups in search_engine (see
-# third_party/lowyswamphut/VENDORED.md); the Bedrock DLL does not link it.
-# ---------------------------------------------------------------------------
-include(cmake/LowYSwampHut.cmake)
-
-# ---------------------------------------------------------------------------
-# Java 26.3 exact terrain / start gate / HPos port.  Isolated static library;
-# a superset of the old LowYSwampHut 2.0.3 (26.1.2/26.2 core) and used for
-# exact verification of 26.3 candidates (see docs/research/v0.3.3-*.md).
+# Native Java 26.3/26.2/1.21.x/26.4 terrain / start gate / HPos port.
+# Isolated static library (see docs/research/v0.3.3-*.md).
 # ---------------------------------------------------------------------------
 include(cmake/Java263.cmake)
 
@@ -74,14 +66,12 @@ add_library(witchfinder_core STATIC
   src/core/search/bedrock_mechanics.cpp
   src/core/search/bedrock_coverage.cpp
   src/core/search/java263_search.cpp
-  src/core/search/lowyswamphut_engine.cpp
   src/core/search/search_engine.cpp
 )
 target_include_directories(witchfinder_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(witchfinder_core PUBLIC
   witchfinder_cubiomes_port
   WitchFinderBedrock
-  WitchFinderLowYSwampHut
   witchfinder_java263
 )
 find_package(Threads REQUIRED)

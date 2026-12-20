@@ -23,7 +23,7 @@
           - default D=4, radius 262144: 1,050,625 regions, 8110 huts, coverage 1;
           - D=8, radius 262144: 8110 huts, coverage 2, AFK (-79984,-12000);
           - D=8, radius 30000: 13924 regions, 99 huts, coverage 1.
-      9) Java exact tier (v0.3.1, LowYSwampHut 2.0.3, version id 1 = 26.2):
+      9) Java native exact tier (fast candidate discovery, version id 1 = 26.2):
          default range, 12 threads, 3 runs: exact Y=-54, 1 hit; plus 2 no-hit runs.
      10) Bedrock pre-1.20.50 96-block limit (MCPE-102197), seed 12345, r=30000:
          1.18 (id 108) D=8 -> 149 huts, AFK (-17129,12087); D=5 control ->

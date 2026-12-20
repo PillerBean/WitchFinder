@@ -18,7 +18,7 @@
 //   * Bedrock runSearch pipeline + cancellation + thread consistency
 //   * cancellation, SearchJob state machine, invalid configuration errors
 //   * biome palette and biome-grid sampling basics
-//   * v0.3.1 Java exact precision tier (vendored MIT LowYSwampHut 2.0.3):
+//   * Java native exact tier / Y range / maxResults / two search modes:
 //     supported-version mapping, 11 reference exact Ys, default-range exact
 //     hit, 26.4 fallback, pre-set/mid-run cancellation, thread determinism
 //
@@ -27,7 +27,6 @@
 #include "core/model/types.h"
 #include "core/search/bedrock_coverage.h"
 #include "core/search/bedrock_mechanics.h"
-#include "core/search/lowyswamphut_engine.h"
 #include "core/search/search_engine.h"
 #include "core/worldgen/bedrock_adapter.h"
 #include "core/worldgen/biome_map.h"
@@ -2139,29 +2138,11 @@ void testCancellationAndJob() {
 }
 
 // ---------------------------------------------------------------------------
-// v0.3.1 Java exact precision tier: vendored MIT LowYSwampHutFinderBase 2.0.3
-//
-// Supported version ids (see core/search/lowyswamphut_engine.h):
-//   0 = 26.3, 1 = 26.2      -> upstream V26_2_26_3  (btree262; 26.3 reuses
-//                              the 26.2-26.3 tree, so it is an approximation)
-//   2 = 1.21.6-26.1.2, 3 = 1.21.5 -> upstream V1_19_TO_26_1 (btree215)
-//   4 = 1.21.4, 5 = 1.21-1.21.3, 6 = 26.4 -> cubiomes approximation fallback.
+// Java native exact tier: all 7 version groups, all ranges.  Fast tier = native
+// lossy candidate discovery + exact predictor; exhaustive tier = lossless
+// precheck only.  These tests also serve as the 11-point public oracle.
 // ---------------------------------------------------------------------------
 void testLowyExactPrecisionTier() {
-    // ---- supported-version mapping -----------------------------------------
-    for (int id : {0, 1, 2, 3}) EXPECT(lowyExactSupported(id));
-    for (int id : {4, 5, 6, -1, 7, 100, 104, 116, 9999}) EXPECT(!lowyExactSupported(id));
-    {
-        // Calling the exact entry point directly for an unsupported group is a
-        // configuration error, not an approximate run.
-        SearchConfig unsupported = defaultSearchConfig();
-        unsupported.versionId = 6;
-        EXPECT(runLowyExactSearch(unsupported).error == SearchError::InvalidConfiguration);
-        unsupported.platform = Platform::Bedrock;
-        unsupported.versionId = 104;
-        EXPECT(runLowyExactSearch(unsupported).error == SearchError::InvalidConfiguration);
-    }
-
     // ---- 11 public reference points: exact Y for 26.2 (version id 1) -------
     // M33Galaxy/LowYSwampHut README §4.2; archive CLI `hut` confirms Y and dir.
     struct Ref {
@@ -2726,7 +2707,6 @@ void testV031Bedrock96AndJavaFallback() {
                 EXPECT(!o.hits[0].hposRisk);
             }
         }
-        EXPECT((lowyExactSupported(id) ? 1 : 0) == (id <= 3 ? 1 : 0));
     }
 }
 

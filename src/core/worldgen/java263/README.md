@@ -144,41 +144,17 @@ uncertain ones.
   FEATURES, before those ticks.
 
 
-> **Goal round 3 update — Java search is native-only now.**  `runSearch` routes every Java group/range to
-> `runJava263ExactSearch`; no LowY/cubiomes candidate discovery is used for Java low-Y search.
-> `javaSearchMode=0` (native fast): lossy native qy14 climate swamp sniff + actual footprint-centre
-> baseheight ≤ maxY+16, then exact predictor. `javaSearchMode=1` (full exhaustive): every placement
-> candidate, only lossless `gate263_precheck` pruning.  Measured: 11/11 public refs fast; default range
-> (1,050,625 regions) → 1 hit in ~17.6 s single-thread; progress/cancel callbacks active.  Old LowY/cubiomes
-> code/tests remain in-tree but are no longer on the Java low-Y search path; cleanup is pending.
-
-* **Search routing (round 7):** `runSearch` now sends **all LowY-exact groups**
-  (version ids 0..3 = 26.3 / 26.2 / 1.21.6–26.1.2 / 1.21.5) with a **small**
-  effective search square (`regionCount <= 256`, e.g. radius 1000 blocks has
-  25 regions) to `runJava263ExactSearch`, which calls the versioned
-  `searchSwampHutExactVersion` (version RTree + shared terrain + early flags).
-  Larger ranges -- including the default 262144-block square (1,050,625
-  regions) -- still use the old LowYSwampHut 2.0.3 phase-1 for candidate
-  discovery, then `refineJava263LowyHits` re-evaluates **every** hit with the
-  versioned native predictor (exact HPos + risk flags; old-tier false positives
-  dropped).  Candidate discovery remains the old phase-1 enumeration, so its
-  false negatives are not recovered; this is not a blind exact enumeration.
-  Default-range benchmark: 1,050,625 regions, ~0.19 s, 1 hit `(15008,−54,−2784)`.
-  **Round 8 / Round 12 update — all 7 groups routed:** 1.21.4 (id 4),
-  1.21–1.21.3 (id 5) and 26.4 (id 6) are now routed too: small squares use
-  `runJava263ExactSearch`; larger squares use the cubiomes candidate discovery
-  then the same versioned `refineJava263LowyHits` (exact gate/HPos/risk, old
-  false positives dropped).  All ids 0..6 now report target HPos −54 and the
-  26.4 native predictor matches the 11 public reference points' **trueY**
-  11/11 (8 approx values were -55/-52 while trueY is -54/-43).  26.4 still has
-  7 residual height columns vs its Oracle (old era 1); routing is enabled
-  with that boundary documented.  UI precision copy/i18n was unified to
-  "native exact tier" for all 7 groups in round 14.
-  Exact Beardifier correction also remains future work.
-  Full-map benchmark (world border, 13.73B regions, 12 logical cores, current
-  hybrid with `kMaxScanBands=64`): **234.74 s (3.91 min), 11 hits**,
-  58.50M regions/s.  Most of the time is the old LowY phase-1 erosion gate;
-  phase-2 + native exact refinement are only a few seconds.
+> **Goal round 5 update — native-only, LowY engine removed.**  `runSearch` routes every Java group/range to
+> `runJava263ExactSearch`.  `javaSearchMode=0` (native fast): lossy native qy14 swamp sniff + actual
+> footprint-centre baseheight ≤ maxY+16, then exact predictor.  `javaSearchMode=1` (full exhaustive):
+> every placement candidate, only lossless `gate263_precheck` pruning.  No LowY/cubiomes candidate
+> discovery is used for Java low-Y search; `third_party/lowyswamphut/`, `lowyswamphut_engine.*`,
+> `refineJava263LowyHits` and the `WitchFinderLowYSwampHut` target were **deleted** in round 5.
+> Measured: 11/11 public refs fast (all 6 trees); default range (1,050,625 regions) → 1 hit in ~17.6 s
+> single-thread; progress/cancel callbacks active.  cubiomes remains for the biome map and RTree data tables.
+> Y range is inclusive `[lowYMin, lowYThreshold]`; `maxResults` truncates the sorted list only
+> (`progress.hits` keeps total).  UI: native fast / full exhaustive segmented control; Y-min and max-results
+> fields; "显示 N / 共 M".
 * **Single-threaded.** The C port modules use file-scope state (density
   buffers, carver marks, spread region). Calls must be serialized; do not call
   `predictSwampHut` concurrently from multiple threads without adding
