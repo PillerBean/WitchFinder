@@ -158,7 +158,11 @@ uncertain ones.
    phase-1 enumeration, so old-tier false negatives are not recovered and
    this is not a complete exact enumeration.  Default-range benchmark:
    1,050,625 regions, 0.225 s, 1 hit `(15008,-54,-2784)`.
-   Exact Beardifier correction also remains future work.
+  Exact Beardifier correction also remains future work.
+  Full-map benchmark (world border, 13.73B regions, 12 logical cores, current
+  hybrid with `kMaxScanBands=64`): **234.74 s (3.91 min), 11 hits**,
+  58.50M regions/s.  Most of the time is the old LowY phase-1 erosion gate;
+  phase-2 + native exact refinement are only a few seconds.
 * **Single-threaded.** The C port modules use file-scope state (density
   buffers, carver marks, spread region). Calls must be serialized; do not call
   `predictSwampHut` concurrently from multiple threads without adding

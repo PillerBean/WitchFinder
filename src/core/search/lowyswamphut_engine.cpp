@@ -3,7 +3,7 @@
 //
 // This is the C++ counterpart of the archive's SearchController::start loop:
 // one scan session per search (the expensive noise initialisation happens
-// once), Z split into <= 256 bands for responsive cancellation, and a dynamic
+// once), Z split into <= 64 bands for responsive cancellation, and a dynamic
 // flat-hit buffer (12 ints per hit) that is retried/grown when a band reports
 // more accepted hits than slots.  The C core computes exact footprint average
 // height + aquifer/full-water check + carver + true swamp biome gate for the
@@ -14,6 +14,8 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdio>
+#include <cstdlib>
 #include <cstdint>
 #include <cstring>
 #include <memory>
@@ -34,7 +36,11 @@ namespace {
 
 using Clock = std::chrono::steady_clock;
 
-constexpr int kMaxScanBands = 256;
+// 64 instead of 256: each band starts/joins its worker threads.  10M-radius
+// benchmark: 27.23s (256) -> 26.04s (64); full-map: 234.87s -> 234.74s
+// (same order; full map is dominated by phase-1 noise, not band overhead).
+// Kept at 64 for lower band-overhead / comparable cancellation latency.
+constexpr int kMaxScanBands = 64;
 constexpr int kInitialHitSlots = 64;
 constexpr int kMaxHitSlots = 1000000;
 constexpr int kIntsPerHit = LYSH_HUT_GRADE_INTS;  // 12
@@ -192,13 +198,14 @@ SearchOutcome runLowyExactSearch(const SearchConfig& config,
             }
         }
 
+        double profile_ms_sum = 0.0, profile_p2_ms_sum = 0.0;
+        long long profile_evaluated = 0;
         if (session) {
             const int totalZ = regionMaxZ - regionMinZ + 1;
             const int bands = std::max(1, std::min(kMaxScanBands, totalZ));
             const int bandZ = std::max(1, (totalZ + bands - 1) / bands);
             std::vector<int> buffer(static_cast<std::size_t>(kInitialHitSlots) *
                                     kIntsPerHit);
-
             try {
                 for (int z = regionMinZ; z <= regionMaxZ; z += bandZ) {
                     if (cancelFlagSet()) {
@@ -250,6 +257,9 @@ SearchOutcome runLowyExactSearch(const SearchConfig& config,
                     }
 
                     scanned += grade.scanned;
+                    profile_ms_sum += grade.ms;
+                    profile_p2_ms_sum += grade.p2_ms;
+                    profile_evaluated += grade.evaluated;
                     progress.processedRegions =
                         std::min<std::int64_t>(scanned, totalRegions);
                     progress.hits = static_cast<int>(hits.size());
@@ -265,6 +275,12 @@ SearchOutcome runLowyExactSearch(const SearchConfig& config,
                 // std::bad_alloc from buffer growth, or an unexpected C++ throw.
                 failed = true;
             }
+        }
+        if (std::getenv("WITCHFINDER_LOWY_PROFILE") != nullptr) {
+            std::fprintf(stderr,
+                         "[lowy profile] elapsed=%.3fs phase2_cpu=%.3fs evaluated=%lld\n",
+                         secondsSince(startTime), profile_p2_ms_sum / 1000.0,
+                         profile_evaluated);
         }
     } else if (!failed && cancelRequested != nullptr) {
         // Pre-set cancel flag: do not open the session or scan anything.
