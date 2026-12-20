@@ -28,7 +28,11 @@ struct BiomeGrid {
     int rows = 0;
     std::uint32_t sampleY = 63;
     std::vector<std::uint32_t> colors;
+    /// Top biomes (at most 8) for the single-view legend.
     std::vector<BiomeLegendEntry> legend;
+    /// All biomes present in this grid (sorted by cell count, then name/id) so
+    /// the map can aggregate a legend across multiple cached tiles.
+    std::vector<BiomeLegendEntry> legendAll;
     std::string error;
 };
 

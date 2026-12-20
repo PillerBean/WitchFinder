@@ -23,7 +23,7 @@ AppModal {
     }
 
     InfoSection {
-        heading: qsTranslate("WitchFinder", "当前版本（v0.3.1）提供什么")
+        heading: qsTranslate("WitchFinder", "当前版本（v0.3.2）提供什么")
         lines: [
             qsTranslate("WitchFinder", "Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；26.3、26.2、1.21.6–26.1.2、1.21.5 使用第三方精确档，26.4、1.21.4、1.21–1.21.3 使用 cubiomes 近似档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。"),
             qsTranslate("WitchFinder", "Bedrock：按群系算法变化分组的多个正式版本（完整列表与当前选择见下拉；0.14–0.16 会标注「近似」）；按 24 格内径的刷怪球壳与模拟距离 D（4–12，默认取游戏默认值 4，可在「Bedrock 覆盖搜索」调整）求解覆盖数量最多的单方案。1.16–1.17.41 / 1.18 / 1.19 组在 D≥6 时已建模 96 格水平限制。"),
@@ -34,7 +34,7 @@ AppModal {
     }
 
     InfoSection {
-        heading: qsTranslate("WitchFinder", "Java 精度档（v0.3.1）")
+        heading: qsTranslate("WitchFinder", "Java 精度档（v0.3.2）")
         lines: [
             qsTranslate("WitchFinder", "精确档：第三方 LowYSwampHutFinderBase 2.0.3（MIT）。按实际朝向的 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，并使用真实沼泽群系门；11 个参考点 11/11 完全一致。"),
             qsTranslate("WitchFinder", "支持 26.3、26.2、1.21.6–26.1.2、1.21.5；其中 26.3 沿用上游 26.2–26.3 参数树（属近似，精度提示会注明）。26.4、1.21.4、1.21–1.21.3 仍使用 cubiomes 近似档。"),

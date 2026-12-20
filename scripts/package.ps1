@@ -5,7 +5,7 @@
 .DESCRIPTION
     Output:
       dist\WitchFinder\WitchFinder.exe   (portable folder)
-    dist\WitchFinder-v0.3.1-win64.zip
+    dist\WitchFinder-v0.3.2-win64.zip
     The folder contains Qt DLLs/plugins, external i18n\*.qm, VC runtime DLLs,
     README/LICENSE/NOTICES and docs\USAGE.md.
 #>
@@ -129,7 +129,7 @@ if (Test-Path (Join-Path $root "licenses")) {
     Copy-Item -LiteralPath (Join-Path $root "licenses") -Destination $appDir -Recurse -Force
 }
 
-$version = "0.3.1"
+$version = "0.3.2"
 $zip = Join-Path $distRoot "$appName-v$version-win64.zip"
 if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
 Compress-Archive -Path (Join-Path $appDir "*") -DestinationPath $zip -CompressionLevel Optimal
