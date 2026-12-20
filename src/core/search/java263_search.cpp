@@ -104,7 +104,7 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
 SearchOutcome refineJava263LowyHits(const SearchConfig& config,
                                     SearchOutcome outcome) {
     if (config.platform != Platform::Java ||
-        !java263::versionProfileSupported(config.versionId) || config.versionId > 3 ||
+        !java263::versionProfileSupported(config.versionId) ||
         outcome.error != SearchError::None || outcome.cancelled) {
         return outcome;
     }

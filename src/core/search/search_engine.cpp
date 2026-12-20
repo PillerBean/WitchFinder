@@ -109,6 +109,15 @@ SearchOutcome runSearch(const SearchConfig& config,
         return refineJava263LowyHits(config, std::move(legacy));
     }
 
+    // 1.21.4 / 1.21-1.21.3 (ids 4/5): small squares enumerate natively; larger
+    // squares use the cubiomes candidate discovery and then the same versioned
+    // native refinement (exact gate/HPos/risk; approx false positives dropped).
+    if (config.platform == Platform::Java &&
+        (config.versionId == 4 || config.versionId == 5) &&
+        regionCount(config) <= 256) {
+        return runJava263ExactSearch(config, cancelRequested, onProgress);
+    }
+
     const BlockBounds bounds = effectiveSearchBounds(config);
     int regionMinX = 0, regionMaxX = 0, regionMinZ = 0, regionMaxZ = 0;
     const WorkPlan plan = makeWorkPlan(bounds, regionMinX, regionMaxX, regionMinZ, regionMaxZ);
@@ -322,6 +331,11 @@ SearchOutcome runSearch(const SearchConfig& config,
     outcome.progress.cancelled = outcome.cancelled;
     outcome.elapsedSeconds =
         std::chrono::duration<double>(std::chrono::steady_clock::now() - startTime).count();
+
+    if (!bedrock && !failed && !cancelled && config.platform == Platform::Java &&
+        (config.versionId == 4 || config.versionId == 5)) {
+        outcome = refineJava263LowyHits(config, std::move(outcome));
+    }
 
     reportProgress(outcome.progress);
     return outcome;

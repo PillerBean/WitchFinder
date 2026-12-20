@@ -202,3 +202,6 @@
   (`runJava263ExactSearch` → `searchSwampHutExactVersion`)；大范围走旧 LowY phase-1 候选发现 + 版本化
   native `refineJava263LowyHits`。id1 11 参考点 11/11 exact；default-range 0..3 全部 hits=1 / HPos −54；
   core 2481 PASS。26.4/1.21.4/1.21–1.21.3 仍走 cubiomes 近似路径（native predictor 已备，下一轮切 UI/路由）。
+- 2026-12-20 19:1x：**搜索路由接入 1.21.4 / 1.21–1.21.3（ids 4/5）**：小范围走 native exact，大范围走
+  cubiomes 候选发现 + 版本化 native refine；target HPos 变为 −54（ids 0..5），id6(26.4) 仍 −55 近似。
+  core tests 更新后 2481 PASS。仅 26.4 仍走 cubiomes 近似（7 列残余地形未解）；UI 旧精度文案仍待统一切换。

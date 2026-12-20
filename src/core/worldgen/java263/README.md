@@ -154,8 +154,13 @@ uncertain ones.
   dropped).  Candidate discovery remains the old phase-1 enumeration, so its
   false negatives are not recovered; this is not a blind exact enumeration.
   Default-range benchmark: 1,050,625 regions, ~0.19 s, 1 hit `(15008,−54,−2784)`.
-  26.4 / 1.21.4 / 1.21–1.21.3 still use the cubiomes approximation path for
-  now (their native predictor exists; routing/UI switch is next).
+  **Round 8 update:** 1.21.4 (id 4) and 1.21–1.21.3 (id 5) are now routed too:
+  small squares use `runJava263ExactSearch`; larger squares use the cubiomes
+  candidate discovery then the same versioned `refineJava263LowyHits` (exact
+  gate/HPos/risk, old false positives dropped).  Only **26.4 (id 6)** still
+  uses the cubiomes approximation path for now; its native predictor exists
+  but terrain has 7 residual height columns, so routing/UI switch waits for
+  the 26.4 terrain profile.
   Exact Beardifier correction also remains future work.
   Full-map benchmark (world border, 13.73B regions, 12 logical cores, current
   hybrid with `kMaxScanBands=64`): **234.74 s (3.91 min), 11 hits**,

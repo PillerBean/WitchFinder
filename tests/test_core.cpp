@@ -2625,8 +2625,9 @@ void testV031Bedrock96AndJavaFallback() {
         EXPECT_EQ(legacy.coverage.chunkTaxicabLimit, 0);
     }
 
-    // ---- Java exact fallback groups at a single region ----------------------
-    // Exact tier (ids 0..3) reports Y=-54; approx fallback ids 4,5,6 keep -55.
+    // ---- Java groups at a single region -------------------------------------
+    // Native tier (ids 0..5) reports Y=-54 (ids 4/5 now native small-range
+    // exact; ids 0..3 native from before); only 26.4 (id 6) keeps -55 approx.
     for (int id = 0; id <= 6; ++id) {
         const SearchOutcome o = searchAt(kKnownSeed, 15008, -2784, 0, -40, 1, id);
         EXPECT(o.error == SearchError::None);
@@ -2637,7 +2638,7 @@ void testV031Bedrock96AndJavaFallback() {
         if (o.hits.size() == 1) {
             EXPECT_EQ(o.hits[0].x, 15008);
             EXPECT_EQ(o.hits[0].z, -2784);
-            EXPECT_EQ(o.hits[0].approxY, id <= 3 ? -54 : -55);
+            EXPECT_EQ(o.hits[0].approxY, id <= 5 ? -54 : -55);
             if (id == 0) {  // native 26.3 exact small-range path: target is certified clean
                 EXPECT_EQ(o.hits[0].earlyRiskFlags, 0u);
                 EXPECT(!o.hits[0].hposRisk);

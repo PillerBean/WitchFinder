@@ -62,6 +62,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   discovery + native versioned `refineJava263LowyHits` (exact HPos/risk, old false
   positives dropped).  11/11 26.2 refs exact; default-range ids 0..3 hit (15008,−54,−2784).
   26.4 / 1.21.4 / 1.21–1.21.3 still use the cubiomes fallback until routing/UI switches.
+- **Search routing for 1.21.4 / 1.21–1.21.3 (ids 4/5)**: small squares now use
+  versioned native exact enumeration; larger squares use cubiomes candidate discovery +
+  versioned native refinement (exact gate/HPos/risk).  Target HPos becomes −54 for ids
+  0..5 (26.4 id 6 still −55 approximate).  tests updated; only 26.4 remains on the
+  cubiomes fallback while its 7 residual terrain columns are investigated.
 
 ## [0.4.0] - 2026-12-20
 
