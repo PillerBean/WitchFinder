@@ -222,7 +222,7 @@ Item {
                             hint: backend.isBedrock
                                   ? qsTranslate("WitchFinder", "刷怪球壳覆盖为几何模型；旧组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模；真实生成验证与农场评分规划中")
                                   : (backend.javaExact
-                                     ? qsTranslate("WitchFinder", "第三方精确档（LowYSwampHut 2.0.3）结果；仍非官方游戏内实测，真实生成验证与农场评分规划中")
+                                     ? qsTranslate("WitchFinder", "原生精确档结果；仍非官方游戏内实测，真实生成验证与农场评分规划中")
                                      : qsTranslate("WitchFinder", "估算 Y 为近似值；真实生成验证与农场评分规划中"))
                             StatusPill {
                                 text: backend.isBedrock ? qsTranslate("WitchFinder", "几何模型")
@@ -257,7 +257,7 @@ Item {
 
                         Text {
                             Layout.fillWidth: true
-                            text: qsTranslate("WitchFinder", "WitchFinder v0.4.0 支持 Java 多版本低 Y 筛选（部分版本提供第三方精确档）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：")
+                            text: qsTranslate("WitchFinder", "WitchFinder v0.4.0 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：")
                             color: Theme.ink2
                             font.family: Theme.fontFamily
                             font.pixelSize: 10
@@ -295,7 +295,7 @@ Item {
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: qsTranslate("WitchFinder", "Java 近似档（26.4、1.21.4、1.21–1.21.3）的估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算；26.3、26.2、1.21.6–26.1.2、1.21.5 的精确档使用第三方 LowYSwampHut 2.0.3（含含水层、雕刻层与真实群系门；26.3 沿用上游 26.2–26.3 参数树，属近似）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。")
+                            text: qsTranslate("WitchFinder", "Java 的 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档：逐版本 RTree / 群系门 + 精确地形高度 + early-structure risk flags（26.4 与旧 era 各有极少数残余高度列，见研究文档）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。")
                             color: Theme.muted
                             font.family: Theme.fontFamily
                             font.pixelSize: 9
@@ -366,11 +366,11 @@ Item {
                             hint: backend.isBedrock
                                   ? qsTranslate("WitchFinder", "刷怪球壳几何模型；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；不估算 Y")
                                   : (backend.javaExact
-                                     ? qsTranslate("WitchFinder", "LowYSwampHut 2.0.3 精确档：26.3/26.2/1.21.6–26.1.2/1.21.5；26.4/1.21.4/1.21–1.21.3 近似")
-                                     : qsTranslate("WitchFinder", "cubiomes 地形近似；当前版本暂无第三方精确引擎（支持 26.3/26.2/1.21.6–26.1.2/1.21.5）"))
+                                     ? qsTranslate("WitchFinder", "原生精确档：26.3/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3/26.4")
+                                     : qsTranslate("WitchFinder", "当前版本暂无原生精确引擎；近似回退口径（未来版本预留）"))
                             StatusPill {
                                 text: backend.isBedrock ? qsTranslate("WitchFinder", "模型")
-                                                        : (backend.javaExact ? qsTranslate("WitchFinder", "第三方精确档")
+                                                        : (backend.javaExact ? qsTranslate("WitchFinder", "原生精确档")
                                                                              : qsTranslate("WitchFinder", "估算"))
                                 tone: backend.isBedrock ? "amber" : (backend.javaExact ? "brand" : "amber")
                             }

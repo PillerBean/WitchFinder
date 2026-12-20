@@ -9,7 +9,7 @@ AppModal {
     subtitle: backend.isBedrock
               ? qsTranslate("WitchFinder", "刷怪球壳覆盖模型、模拟距离与版本差异")
               : (backend.javaExact
-                 ? qsTranslate("WitchFinder", "Java 低 Y 筛选条件与「精确 Y」的含义（第三方精确档）")
+                 ? qsTranslate("WitchFinder", "Java 低 Y 筛选条件与「精确 Y」的含义（原生精确档）")
                  : qsTranslate("WitchFinder", "Java 低 Y 筛选条件与「估算 Y」的含义"))
     iconName: "sliders"
     cardWidth: 740
@@ -17,7 +17,7 @@ AppModal {
     footerHint: backend.isBedrock
                 ? qsTranslate("WitchFinder", "覆盖结果基于几何模型，请进游戏验证")
                 : (backend.javaExact
-                   ? qsTranslate("WitchFinder", "精确档由第三方离线计算，仍请进游戏确认")
+                   ? qsTranslate("WitchFinder", "精确档由本地原生引擎离线计算，仍请进游戏确认")
                    : qsTranslate("WitchFinder", "估算结果仅供筛选参考，请进游戏确认"))
 
     // ---- current condition callout ----
@@ -64,7 +64,7 @@ AppModal {
             }
             StatusPill {
                 visible: !backend.isBedrock
-                text: backend.javaExact ? qsTranslate("WitchFinder", "第三方精确档")
+                text: backend.javaExact ? qsTranslate("WitchFinder", "原生精确档")
                                         : qsTranslate("WitchFinder", "近似估算")
                 tone: backend.javaExact ? "brand" : "amber"
                 dot: true
@@ -108,10 +108,10 @@ AppModal {
         visible: !backend.isBedrock && backend.javaExact
         heading: qsTranslate("WitchFinder", "Java 精度档（v0.4.0）")
         lines: [
-            qsTranslate("WitchFinder", "精确档：第三方 LowYSwampHutFinderBase 2.0.3（MIT）。按实际朝向的 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，并使用真实沼泽群系门；11 个参考点 11/11 完全一致。"),
-            qsTranslate("WitchFinder", "支持 26.3、26.2、1.21.6–26.1.2、1.21.5；其中 26.3 沿用上游 26.2–26.3 参数树（属近似，精度提示会注明）。26.4、1.21.4、1.21–1.21.3 仍使用 cubiomes 近似档。"),
-            qsTranslate("WitchFinder", "默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，26.3 精确档为 Y −54、耗时约 0.12 s（≈12.6× 近似档）；默认 26.4 仍是近似档，Y −55。"),
-            qsTranslate("WitchFinder", "精确档由第三方离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。")
+            qsTranslate("WitchFinder", "精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。"),
+            qsTranslate("WitchFinder", "支持全部 7 个 Java 组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 与旧 era 仍各有极少数残余高度列（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。"),
+            qsTranslate("WitchFinder", "默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，26.3 与 26.4 原生精确档均为 Y −54；26.3 耗时约 0.13 s，26.4 大范围（cubiomes 候选发现 + native refine）约 1.5 s。"),
+            qsTranslate("WitchFinder", "精确档由本地原生引擎离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。")
         ]
     }
 
@@ -130,7 +130,7 @@ AppModal {
         heading: qsTranslate("WitchFinder", "不包含什么 / 规划中（精确档）")
         lines: [
             qsTranslate("WitchFinder", "精确档不是官方游戏内实测，也不运行真实结构 piece 生成、碰撞、玩家站立脚底 Y 或真实刷怪；不保证候选在游戏内一定生成，也不保证找到所有可能的小屋。请把它当作候选筛选工具，并进游戏确认。"),
-            qsTranslate("WitchFinder", "真实生成验证（官方 oracle）仍规划中；结果表中的「验证」列在精确档显示「精确」（第三方精确档），不代表已进游戏验证。"),
+            qsTranslate("WitchFinder", "真实生成验证（官方 oracle）仍规划中；结果表中的「验证」列在精确档显示「精确」（原生精确档），不代表已进游戏验证。"),
             qsTranslate("WitchFinder", "可建农场评分、覆盖率与 AFK 挂机点：规划中，结果表中的「农场」列目前显示为「—」。")
         ]
     }
@@ -139,18 +139,18 @@ AppModal {
         visible: !backend.isBedrock && backend.javaExact
         heading: qsTranslate("WitchFinder", "精度参考（精确档 · 11 个参考点）")
         lines: [
-            qsTranslate("WitchFinder", "精确档 11 个参考点 11/11 完全一致；旧 11 点误差（8/11 完全一致、10/11 ≤1 格、11/11 ≤10 格，最大偏差 −9 格）是近似档（26.4）的结果。"),
-            qsTranslate("WitchFinder", "默认范围下种子 -143551518615525778 的 (15008, -2784)：26.3 精确档 Y −54；26.4 近似档估算 Y −55（公开参考约 −54）。"),
-            qsTranslate("WitchFinder", "参考点分布在全图；默认中心 (0, 0)、半径 262,144 格只覆盖其中的第 2 点。26.3 沿用上游 26.2–26.3 参数树（属近似），其他版本组的实际表现请以游戏内验证为准。")
+            qsTranslate("WitchFinder", "原生精确档：26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致（旧 26.4 近似档仅 8/11，已被取代）。"),
+            qsTranslate("WitchFinder", "默认范围下种子 -143551518615525778 的 (15008, -2784)：26.3 与 26.4 原生精确档均为 Y −54。"),
+            qsTranslate("WitchFinder", "参考点分布在全图；默认中心 (0, 0)、半径 262,144 格只覆盖其中的第 2 点。26.4 与旧 era 仍有极少数残余高度列，实际表现请以游戏内验证为准。")
         ]
     }
 
     // ======================= Java: cubiomes estimate tier =======================
     InfoSection {
         visible: !backend.isBedrock && !backend.javaExact
-        heading: qsTranslate("WitchFinder", "当前公式（近似）")
+        heading: qsTranslate("WitchFinder", "当前公式（原生精确档）")
         lines: [
-            qsTranslate("WitchFinder", "仅适用于近似档：26.4、1.21.4、1.21–1.21.3 等暂无第三方精确引擎的版本；精确档（26.3、26.2、1.21.6–26.1.2、1.21.5）使用 LowYSwampHut 2.0.3 公式。"),
+            qsTranslate("WitchFinder", "当前 7 个 Java 组均使用原生精确档；近似档仅作为未来暂无原生引擎版本的回退口径（cubiomes 等效地形按 footprint 平均地表高度）。"),
             qsTranslate("WitchFinder", "先用所选版本的 cubiomes 等效算法求每个区域的女巫小屋候选原点，并检查群系是否为沼泽（群系门）。不同版本组对应各自的群系 / 群系算法。"),
             qsTranslate("WitchFinder", "按朝向取 footprint：南 / 北 → 7×9，东 / 西 → 9×7（X×Z，共 63 列）。"),
             qsTranslate("WitchFinder", "对 footprint 的 63 列取所选版本 cubiomes 等效地形噪声的地表高度，求和后整数除以 63（向零取整），得到「估算 Y」。"),
@@ -169,11 +169,11 @@ AppModal {
 
     InfoSection {
         visible: !backend.isBedrock && !backend.javaExact
-        heading: qsTranslate("WitchFinder", "误差参考（近似档 26.4 · 11 个参考点）")
+        heading: qsTranslate("WitchFinder", "旧近似档误差参考（26.4 · 11 个参考点，已被取代）")
         lines: [
-            qsTranslate("WitchFinder", "近似档 26.4 复测：8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；平均绝对偏差 1.0 格，最大偏差为第 11 点的 −9 格（与 26.3 旧参考结果一致）。以上均为近似档结果。"),
-            qsTranslate("WitchFinder", "已知种子 -143551518615525778 的 (15008, -2784)：近似档估算 Y −55，公开参考约 −54（偏差 −1）；26.3 精确档为 Y −54。"),
-            qsTranslate("WitchFinder", "参考点分布在全图；搜索范围已可调，默认中心 (0, 0)、半径 262,144 格，只覆盖其中的第 2 点。其他近似档版本组沿用同一套 footprint 估算方法，精度可能不同，请进游戏确认。")
+            qsTranslate("WitchFinder", "旧 26.4 近似档（已被原生精确档取代）：8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；最大偏差为第 11 点的 −9 格。"),
+            qsTranslate("WitchFinder", "已知种子 -143551518615525778 的 (15008, -2784)：26.3 与 26.4 原生精确档均为 Y −54。"),
+            qsTranslate("WitchFinder", "参考点分布在全图；搜索范围已可调，默认中心 (0, 0)、半径 262,144 格，只覆盖其中的第 2 点。当前 7 个 Java 组均用原生精确档；实际表现请以游戏内验证为准。")
         ]
     }
 

@@ -162,8 +162,8 @@ uncertain ones.
   26.4 native predictor matches the 11 public reference points' **trueY**
   11/11 (8 approx values were -55/-52 while trueY is -54/-43).  26.4 still has
   7 residual height columns vs its Oracle (old era 1); routing is enabled
-  with that boundary documented.  UI precision copy/i18n still says 26.4 /
-  1.21.4 / 1.21–1.21.3 approximate — next UI pass.
+  with that boundary documented.  UI precision copy/i18n was unified to
+  "native exact tier" for all 7 groups in round 14.
   Exact Beardifier correction also remains future work.
   Full-map benchmark (world border, 13.73B regions, 12 logical cores, current
   hybrid with `kMaxScanBands=64`): **234.74 s (3.91 min), 11 hits**,

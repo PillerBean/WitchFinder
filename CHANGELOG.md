@@ -97,6 +97,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   **98,304/98,304 bits** after layout permutation.  The variant is kept; 7 residual height
   columns are confirmed to come from ChunkTerrainBuilder/carver/aquifer/material, not upscale.
 
+- **UI precision copy / i18n unified to native exact tier (round 14)**: all 7 Java
+  groups now show `原生精确档`; `javaExact`/versionOptions use a native-support helper
+  (ids 0..6), precision hints and search log say WitchFinder native engine, and
+  Settings/Help/LowY/About/MoreOptions/ValidateCandidate texts list all 7 groups and
+  treat the old 26.4 approximation as superseded history.  zh_TW/en translations and
+  .ts rebuilt; UI static 95 PASS, i18n 25 PASS, core 2481 PASS.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

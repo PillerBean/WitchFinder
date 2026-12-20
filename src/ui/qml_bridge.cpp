@@ -40,6 +40,12 @@ bool isPre12050Group(const VersionInfo* info) {
     return info != nullptr && info->bedrockIndex >= 7 && info->bedrockIndex <= 9;
 }
 
+// All seven Java groups (ids 0..6) now use the native exact predictor/search
+// path; there is no Java version left on the pure cubiomes approximation.
+bool javaNativeExactSupported(int versionId) {
+    return versionId >= 0 && versionId <= 6;
+}
+
 BedrockSpawnModel resolveBedrockSpawnModel(const VersionInfo* info, int simDistance) {
     return bedrockSpawnModel(info ? info->legacySpawn : false, simDistance,
                              isPre12050Group(info));
@@ -289,7 +295,7 @@ QVariantList QmlBridge::versionOptions() const {
         m.insert(QStringLiteral("approximate"), v->approximate);
         m.insert(QStringLiteral("legacySpawn"), v->legacySpawn);
         m.insert(QStringLiteral("exact"),
-                 platform_ == 0 && lowyExactSupported(v->id));
+                 platform_ == 0 && javaNativeExactSupported(v->id));
         out.append(m);
     }
     return out;
@@ -301,15 +307,15 @@ QString QmlBridge::versionLabel() const {
 }
 
 bool QmlBridge::javaExact() const {
-    return platform_ == 0 && lowyExactSupported(versionId_);
+    return platform_ == 0 && javaNativeExactSupported(versionId_);
 }
 
 QString QmlBridge::javaPrecisionHint() const {
     if (platform_ != 0) return QString();
-    if (lowyExactSupported(versionId_)) {
-        return I18n::t("精确档：第三方 LowYSwampHut 2.0.3（精确 footprint 高度 + 含水层 + 雕刻层 + 真实群系门；26.3 沿用上游 26.2–26.3 参数树，属近似）");
+    if (javaNativeExactSupported(versionId_)) {
+        return I18n::t("精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags；支持 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）");
     }
-    return I18n::t("当前版本 %1 暂无第三方精确引擎，仍用近似估算；精确档支持 26.3、26.2、1.21.6–26.1.2、1.21.5。")
+    return I18n::t("当前版本 %1 暂无原生精确引擎，仍用近似估算。")
         .arg(versionLabel());
 }
 
@@ -690,9 +696,9 @@ void QmlBridge::start() {
             appendProgressLog(I18n::t("注意：0.14–0.16 为早期版本组，群系与生成按 1.0 上游近似。"));
         }
     } else {
-        if (lowyExactSupported(config.versionId)) {
+        if (javaNativeExactSupported(config.versionId)) {
             appendProgressLog(
-                I18n::t("开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 精确档 LowYSwampHut · 精确 Y ≤ %6")
+                I18n::t("开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 原生精确档 · 精确 Y ≤ %6")
                     .arg(QString::number(static_cast<long long>(config.seed)))
                     .arg(versionLabel())
                     .arg(formatCount(config.centerX))

@@ -221,3 +221,6 @@
 - 2026-12-20 19:3x：**26.4 upscale 逐位验证通过**：实现 26.4 linear upscale 并导出 final_density
   target chunk → 与 26.4 参考 **98,304/98,304 bits** 一致；保留变体（仅 26.4 tree profile）。7 列高度差
   确认来自 ChunkTerrainBuilder/carver/aquifer/material，非插值。selftest/core 2481 PASS。
+- 2026-12-20 19:4x：**UI 精度文案/i18n 统一（round 14）**：7 组全部标「原生精确档」；qml_bridge 用
+  javaNativeExactSupported、hint/log 改为 native；Settings/Help/LowY/About/MoreOptions/Validate
+  全部 7 组说明、旧 26.4 近似标为历史；en/zh_TW 翻译 + .ts 重建。UI static 95、i18n 25、core 2481、selftest PASS。

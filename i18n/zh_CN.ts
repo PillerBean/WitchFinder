@@ -128,8 +128,8 @@
       <translation>低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5 提供第三方精确档，26.4、1.21.4、1.21–1.21.3 为 cubiomes 近似档）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.4.0 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5 提供第三方精确档，26.4、1.21.4、1.21–1.21.3 为 cubiomes 近似档）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.4.0 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；26.4 与旧 era 仍有极少数残余高度列）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.4.0 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；26.4 与旧 era 仍有极少数残余高度列）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.4.0 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</translation>
     </message>
     <message>
       <source>版本</source>
@@ -148,16 +148,16 @@
       <translation>算法参考</translation>
     </message>
     <message>
-      <source>cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）；LowYSwampHutFinderBase 2.0.3（MIT，第三方精确档）</source>
-      <translation>cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）；LowYSwampHutFinderBase 2.0.3（MIT，第三方精确档）</translation>
+      <source>cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）；WitchFinder 原生精确引擎（自研；旧 phase-1 候选发现参考 LowYSwampHutFinderBase 2.0.3，MIT）</source>
+      <translation>cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）；WitchFinder 原生精确引擎（自研；旧 phase-1 候选发现参考 LowYSwampHutFinderBase 2.0.3，MIT）</translation>
     </message>
     <message>
       <source>版本与地图</source>
       <translation>版本与地图</translation>
     </message>
     <message>
-      <source>Java / Bedrock 多版本组（Java 部分版本提供第三方精确档，其余为近似档）；群系地图按 y=63 真实群系采样（0.14–0.16 为近似）</source>
-      <translation>Java / Bedrock 多版本组（Java 部分版本提供第三方精确档，其余为近似档）；群系地图按 y=63 真实群系采样（0.14–0.16 为近似）</translation>
+      <source>Java / Bedrock 多版本组（Java 7 组均为原生精确档）；群系地图按 y=63 真实群系采样（0.14–0.16 为近似）</source>
+      <translation>Java / Bedrock 多版本组（Java 7 组均为原生精确档）；群系地图按 y=63 真实群系采样（0.14–0.16 为近似）</translation>
     </message>
     <message>
       <source>界面来源</source>
@@ -172,8 +172,8 @@
       <translation>项目仓库</translation>
     </message>
     <message>
-      <source>致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；LowYSwampHutFinderBase 2.0.3（MIT，第三方精确档）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。</source>
-      <translation>致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；LowYSwampHutFinderBase 2.0.3（MIT，第三方精确档）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。</translation>
+      <source>致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；LowYSwampHutFinderBase 2.0.3（MIT，旧 phase-1 候选发现参考）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。</source>
+      <translation>致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；LowYSwampHutFinderBase 2.0.3（MIT，旧 phase-1 候选发现参考）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。</translation>
     </message>
     <message>
       <source>进度</source>
@@ -384,8 +384,8 @@
       <translation>② 填写世界种子（例如 -143551518615525778），在「搜索范围」设置中心 X / Z 与半径 R；超出世界边界 ±29,999,984 的部分会自动裁剪。</translation>
     </message>
     <message>
-      <source>③ 点击「开始搜索」：Java 按 Y 门槛筛选低 Y 候选（精确档 / 近似档见下方「Java 精度档」）；Bedrock 在「Bedrock 覆盖搜索」中设置模拟距离，求解覆盖最多小屋的 AFK 中心。</source>
-      <translation>③ 点击「开始搜索」：Java 按 Y 门槛筛选低 Y 候选（精确档 / 近似档见下方「Java 精度档」）；Bedrock 在「Bedrock 覆盖搜索」中设置模拟距离，求解覆盖最多小屋的 AFK 中心。</translation>
+      <source>③ 点击「开始搜索」：Java 按 Y 门槛筛选低 Y 候选（精度说明见下方「Java 精度档」）；Bedrock 在「Bedrock 覆盖搜索」中设置模拟距离，求解覆盖最多小屋的 AFK 中心。</source>
+      <translation>③ 点击「开始搜索」：Java 按 Y 门槛筛选低 Y 候选（精度说明见下方「Java 精度档」）；Bedrock 在「Bedrock 覆盖搜索」中设置模拟距离，求解覆盖最多小屋的 AFK 中心。</translation>
     </message>
     <message>
       <source>④ 结果中点击任意一行可复制 /tp（Bedrock 的 Y 使用 ~）；选中行后地图会高亮命中 / 覆盖小屋，也可用「验证候选」查看验证入口（规划中）。</source>
@@ -396,8 +396,8 @@
       <translation>当前版本（v0.4.0）提供什么</translation>
     </message>
     <message>
-      <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；26.3、26.2、1.21.6–26.1.2、1.21.5 使用第三方精确档，26.4、1.21.4、1.21–1.21.3 使用 cubiomes 近似档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
-      <translation>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；26.3、26.2、1.21.6–26.1.2、1.21.5 使用第三方精确档，26.4、1.21.4、1.21–1.21.3 使用 cubiomes 近似档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</translation>
+      <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
+      <translation>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</translation>
     </message>
     <message>
       <source>Bedrock：按群系算法变化分组的多个正式版本（完整列表与当前选择见下拉；0.14–0.16 会标注「近似」）；按 24 格内径的刷怪球壳与模拟距离 D（4–12，默认取游戏默认值 4，可在「Bedrock 覆盖搜索」调整）求解覆盖数量最多的单方案。1.16–1.17.41 / 1.18 / 1.19 组在 D≥6 时已建模 96 格水平限制。</source>
@@ -420,36 +420,36 @@
       <translation>Java 精度档（v0.4.0）</translation>
     </message>
     <message>
-      <source>精确档：第三方 LowYSwampHutFinderBase 2.0.3（MIT）。按实际朝向的 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，并使用真实沼泽群系门；11 个参考点 11/11 完全一致。</source>
-      <translation>精确档：第三方 LowYSwampHutFinderBase 2.0.3（MIT）。按实际朝向的 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，并使用真实沼泽群系门；11 个参考点 11/11 完全一致。</translation>
+      <source>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。</source>
+      <translation>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。</translation>
     </message>
     <message>
-      <source>支持 26.3、26.2、1.21.6–26.1.2、1.21.5；其中 26.3 沿用上游 26.2–26.3 参数树（属近似，精度提示会注明）。26.4、1.21.4、1.21–1.21.3 仍使用 cubiomes 近似档。</source>
-      <translation>支持 26.3、26.2、1.21.6–26.1.2、1.21.5；其中 26.3 沿用上游 26.2–26.3 参数树（属近似，精度提示会注明）。26.4、1.21.4、1.21–1.21.3 仍使用 cubiomes 近似档。</translation>
+      <source>支持全部 7 个 Java 组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 与旧 era 仍各有极少数残余高度列（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。</source>
+      <translation>支持全部 7 个 Java 组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 与旧 era 仍各有极少数残余高度列（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。</translation>
     </message>
     <message>
-      <source>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，26.3 精确档为 Y −54、耗时约 0.12 s（≈12.6× 近似档）；默认 26.4 仍是近似档，Y −55。</source>
-      <translation>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，26.3 精确档为 Y −54、耗时约 0.12 s（≈12.6× 近似档）；默认 26.4 仍是近似档，Y −55。</translation>
+      <source>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，26.3 与 26.4 原生精确档均为 Y −54；26.3 耗时约 0.13 s，26.4 大范围（cubiomes 候选发现 + native refine）约 1.5 s。</source>
+      <translation>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，26.3 与 26.4 原生精确档均为 Y −54；26.3 耗时约 0.13 s，26.4 大范围（cubiomes 候选发现 + native refine）约 1.5 s。</translation>
     </message>
     <message>
-      <source>精确档由第三方离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。</source>
-      <translation>精确档由第三方离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。</translation>
+      <source>精确档由本地原生引擎离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。</source>
+      <translation>精确档由本地原生引擎离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。</translation>
     </message>
     <message>
       <source>结果可信度</source>
       <translation>结果可信度</translation>
     </message>
     <message>
-      <source>Java 近似档（26.4、1.21.4、1.21–1.21.3）：按实际朝向的 7×9 或 9×7 footprint，在所选版本的 cubiomes 等效地形噪声下取地表高度并平均（整数截断），不含雕刻层、含水层与真实结构生成。误差参考（近似档 26.4 · 11 个参考点）：8/11 完全一致、10/11 误差 ≤1 格、11/11 误差 ≤10 格，最大偏差 −9 格。</source>
-      <translation>Java 近似档（26.4、1.21.4、1.21–1.21.3）：按实际朝向的 7×9 或 9×7 footprint，在所选版本的 cubiomes 等效地形噪声下取地表高度并平均（整数截断），不含雕刻层、含水层与真实结构生成。误差参考（近似档 26.4 · 11 个参考点）：8/11 完全一致、10/11 误差 ≤1 格、11/11 误差 ≤10 格，最大偏差 −9 格。</translation>
+      <source>Java 近似档已不再用于当前 7 个版本组（全部原生精确）；未来若出现暂无原生引擎的新版本，仍会回退到 cubiomes 近似口径（按 footprint 平均地表高度，不含雕刻层/含水层）。旧 26.4 近似档为 8/11 完全一致、最大偏差 −9 格，现已被原生精确档取代。</source>
+      <translation>Java 近似档已不再用于当前 7 个版本组（全部原生精确）；未来若出现暂无原生引擎的新版本，仍会回退到 cubiomes 近似口径（按 footprint 平均地表高度，不含雕刻层/含水层）。旧 26.4 近似档为 8/11 完全一致、最大偏差 −9 格，现已被原生精确档取代。</translation>
     </message>
     <message>
       <source>Bedrock 覆盖：按水平欧氏距离的球壳几何模型估算（内半径 24 格）。现代模型（1.16–1.17.41 起，1.16 早期为近似）：D = 4 时 24–44 格、D &gt; 4 时 24–128 格并附加区块 taxicab ≤ D−1；旧版模型（0.14–1.14 组）：约 24–54 格并忽略模拟距离。1.16–1.17.41 / 1.18 / 1.19 组在 D≥6 时已建模 1.20.50 前的 96 格水平限制（小屋所在区块 NW 中心 chunk×16+7 距 AFK 欧氏 ≤96 格，含端点），D=4/5 不受影响；1.20–1.21.44 混合组保持现代模型，其中 1.20–1.20.41 子集仍未建模。不模拟真实刷怪，不估算 Y。</source>
       <translation>Bedrock 覆盖：按水平欧氏距离的球壳几何模型估算（内半径 24 格）。现代模型（1.16–1.17.41 起，1.16 早期为近似）：D = 4 时 24–44 格、D &gt; 4 时 24–128 格并附加区块 taxicab ≤ D−1；旧版模型（0.14–1.14 组）：约 24–54 格并忽略模拟距离。1.16–1.17.41 / 1.18 / 1.19 组在 D≥6 时已建模 1.20.50 前的 96 格水平限制（小屋所在区块 NW 中心 chunk×16+7 距 AFK 欧氏 ≤96 格，含端点），D=4/5 不受影响；1.20–1.21.44 混合组保持现代模型，其中 1.20–1.20.41 子集仍未建模。不模拟真实刷怪，不估算 Y。</translation>
     </message>
     <message>
-      <source>0.14–0.16 版本组的群系上色与生成按上游 1.0 近似；Bedrock 的覆盖结果、Java 的精确档与近似档都只是筛选依据，建议进游戏验证。</source>
-      <translation>0.14–0.16 版本组的群系上色与生成按上游 1.0 近似；Bedrock 的覆盖结果、Java 的精确档与近似档都只是筛选依据，建议进游戏验证。</translation>
+      <source>0.14–0.16 版本组的群系上色与生成按上游 1.0 近似；Bedrock 的覆盖结果、Java 的精确档都只是筛选依据，建议进游戏验证。</source>
+      <translation>0.14–0.16 版本组的群系上色与生成按上游 1.0 近似；Bedrock 的覆盖结果、Java 的精确档都只是筛选依据，建议进游戏验证。</translation>
     </message>
     <message>
       <source>离线与隐私</source>
@@ -476,8 +476,8 @@
       <translation>刷怪球壳覆盖模型、模拟距离与版本差异</translation>
     </message>
     <message>
-      <source>Java 低 Y 筛选条件与「精确 Y」的含义（第三方精确档）</source>
-      <translation>Java 低 Y 筛选条件与「精确 Y」的含义（第三方精确档）</translation>
+      <source>Java 低 Y 筛选条件与「精确 Y」的含义（原生精确档）</source>
+      <translation>Java 低 Y 筛选条件与「精确 Y」的含义（原生精确档）</translation>
     </message>
     <message>
       <source>Java 低 Y 筛选条件与「估算 Y」的含义</source>
@@ -488,8 +488,8 @@
       <translation>覆盖结果基于几何模型，请进游戏验证</translation>
     </message>
     <message>
-      <source>精确档由第三方离线计算，仍请进游戏确认</source>
-      <translation>精确档由第三方离线计算，仍请进游戏确认</translation>
+      <source>精确档由本地原生引擎离线计算，仍请进游戏确认</source>
+      <translation>精确档由本地原生引擎离线计算，仍请进游戏确认</translation>
     </message>
     <message>
       <source>估算结果仅供筛选参考，请进游戏确认</source>
@@ -512,8 +512,8 @@
       <translation>估算 Y ≤ </translation>
     </message>
     <message>
-      <source>第三方精确档</source>
-      <translation>第三方精确档</translation>
+      <source>原生精确档</source>
+      <translation>原生精确档</translation>
     </message>
     <message>
       <source>近似估算</source>
@@ -552,8 +552,8 @@
       <translation>精确档不是官方游戏内实测，也不运行真实结构 piece 生成、碰撞、玩家站立脚底 Y 或真实刷怪；不保证候选在游戏内一定生成，也不保证找到所有可能的小屋。请把它当作候选筛选工具，并进游戏确认。</translation>
     </message>
     <message>
-      <source>真实生成验证（官方 oracle）仍规划中；结果表中的「验证」列在精确档显示「精确」（第三方精确档），不代表已进游戏验证。</source>
-      <translation>真实生成验证（官方 oracle）仍规划中；结果表中的「验证」列在精确档显示「精确」（第三方精确档），不代表已进游戏验证。</translation>
+      <source>真实生成验证（官方 oracle）仍规划中；结果表中的「验证」列在精确档显示「精确」（原生精确档），不代表已进游戏验证。</source>
+      <translation>真实生成验证（官方 oracle）仍规划中；结果表中的「验证」列在精确档显示「精确」（原生精确档），不代表已进游戏验证。</translation>
     </message>
     <message>
       <source>可建农场评分、覆盖率与 AFK 挂机点：规划中，结果表中的「农场」列目前显示为「—」。</source>
@@ -564,24 +564,24 @@
       <translation>精度参考（精确档 · 11 个参考点）</translation>
     </message>
     <message>
-      <source>精确档 11 个参考点 11/11 完全一致；旧 11 点误差（8/11 完全一致、10/11 ≤1 格、11/11 ≤10 格，最大偏差 −9 格）是近似档（26.4）的结果。</source>
-      <translation>精确档 11 个参考点 11/11 完全一致；旧 11 点误差（8/11 完全一致、10/11 ≤1 格、11/11 ≤10 格，最大偏差 −9 格）是近似档（26.4）的结果。</translation>
+      <source>原生精确档：26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致（旧 26.4 近似档仅 8/11，已被取代）。</source>
+      <translation>原生精确档：26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致（旧 26.4 近似档仅 8/11，已被取代）。</translation>
     </message>
     <message>
-      <source>默认范围下种子 -143551518615525778 的 (15008, -2784)：26.3 精确档 Y −54；26.4 近似档估算 Y −55（公开参考约 −54）。</source>
-      <translation>默认范围下种子 -143551518615525778 的 (15008, -2784)：26.3 精确档 Y −54；26.4 近似档估算 Y −55（公开参考约 −54）。</translation>
+      <source>默认范围下种子 -143551518615525778 的 (15008, -2784)：26.3 与 26.4 原生精确档均为 Y −54。</source>
+      <translation>默认范围下种子 -143551518615525778 的 (15008, -2784)：26.3 与 26.4 原生精确档均为 Y −54。</translation>
     </message>
     <message>
-      <source>参考点分布在全图；默认中心 (0, 0)、半径 262,144 格只覆盖其中的第 2 点。26.3 沿用上游 26.2–26.3 参数树（属近似），其他版本组的实际表现请以游戏内验证为准。</source>
-      <translation>参考点分布在全图；默认中心 (0, 0)、半径 262,144 格只覆盖其中的第 2 点。26.3 沿用上游 26.2–26.3 参数树（属近似），其他版本组的实际表现请以游戏内验证为准。</translation>
+      <source>参考点分布在全图；默认中心 (0, 0)、半径 262,144 格只覆盖其中的第 2 点。26.4 与旧 era 仍有极少数残余高度列，实际表现请以游戏内验证为准。</source>
+      <translation>参考点分布在全图；默认中心 (0, 0)、半径 262,144 格只覆盖其中的第 2 点。26.4 与旧 era 仍有极少数残余高度列，实际表现请以游戏内验证为准。</translation>
     </message>
     <message>
-      <source>当前公式（近似）</source>
-      <translation>当前公式（近似）</translation>
+      <source>当前公式（原生精确档）</source>
+      <translation>当前公式（原生精确档）</translation>
     </message>
     <message>
-      <source>仅适用于近似档：26.4、1.21.4、1.21–1.21.3 等暂无第三方精确引擎的版本；精确档（26.3、26.2、1.21.6–26.1.2、1.21.5）使用 LowYSwampHut 2.0.3 公式。</source>
-      <translation>仅适用于近似档：26.4、1.21.4、1.21–1.21.3 等暂无第三方精确引擎的版本；精确档（26.3、26.2、1.21.6–26.1.2、1.21.5）使用 LowYSwampHut 2.0.3 公式。</translation>
+      <source>当前 7 个 Java 组均使用原生精确档；近似档仅作为未来暂无原生引擎版本的回退口径（cubiomes 等效地形按 footprint 平均地表高度）。</source>
+      <translation>当前 7 个 Java 组均使用原生精确档；近似档仅作为未来暂无原生引擎版本的回退口径（cubiomes 等效地形按 footprint 平均地表高度）。</translation>
     </message>
     <message>
       <source>先用所选版本的 cubiomes 等效算法求每个区域的女巫小屋候选原点，并检查群系是否为沼泽（群系门）。不同版本组对应各自的群系 / 群系算法。</source>
@@ -612,20 +612,20 @@
       <translation>不保证候选在游戏中一定生成，也不保证找到所有可能的小屋。请把它当作候选筛选工具，并进游戏确认。</translation>
     </message>
     <message>
-      <source>误差参考（近似档 26.4 · 11 个参考点）</source>
-      <translation>误差参考（近似档 26.4 · 11 个参考点）</translation>
+      <source>旧近似档误差参考（26.4 · 11 个参考点，已被取代）</source>
+      <translation>旧近似档误差参考（26.4 · 11 个参考点，已被取代）</translation>
     </message>
     <message>
-      <source>近似档 26.4 复测：8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；平均绝对偏差 1.0 格，最大偏差为第 11 点的 −9 格（与 26.3 旧参考结果一致）。以上均为近似档结果。</source>
-      <translation>近似档 26.4 复测：8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；平均绝对偏差 1.0 格，最大偏差为第 11 点的 −9 格（与 26.3 旧参考结果一致）。以上均为近似档结果。</translation>
+      <source>旧 26.4 近似档（已被原生精确档取代）：8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；最大偏差为第 11 点的 −9 格。</source>
+      <translation>旧 26.4 近似档（已被原生精确档取代）：8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；最大偏差为第 11 点的 −9 格。</translation>
     </message>
     <message>
-      <source>已知种子 -143551518615525778 的 (15008, -2784)：近似档估算 Y −55，公开参考约 −54（偏差 −1）；26.3 精确档为 Y −54。</source>
-      <translation>已知种子 -143551518615525778 的 (15008, -2784)：近似档估算 Y −55，公开参考约 −54（偏差 −1）；26.3 精确档为 Y −54。</translation>
+      <source>已知种子 -143551518615525778 的 (15008, -2784)：26.3 与 26.4 原生精确档均为 Y −54。</source>
+      <translation>已知种子 -143551518615525778 的 (15008, -2784)：26.3 与 26.4 原生精确档均为 Y −54。</translation>
     </message>
     <message>
-      <source>参考点分布在全图；搜索范围已可调，默认中心 (0, 0)、半径 262,144 格，只覆盖其中的第 2 点。其他近似档版本组沿用同一套 footprint 估算方法，精度可能不同，请进游戏确认。</source>
-      <translation>参考点分布在全图；搜索范围已可调，默认中心 (0, 0)、半径 262,144 格，只覆盖其中的第 2 点。其他近似档版本组沿用同一套 footprint 估算方法，精度可能不同，请进游戏确认。</translation>
+      <source>参考点分布在全图；搜索范围已可调，默认中心 (0, 0)、半径 262,144 格，只覆盖其中的第 2 点。当前 7 个 Java 组均用原生精确档；实际表现请以游戏内验证为准。</source>
+      <translation>参考点分布在全图；搜索范围已可调，默认中心 (0, 0)、半径 262,144 格，只覆盖其中的第 2 点。当前 7 个 Java 组均用原生精确档；实际表现请以游戏内验证为准。</translation>
     </message>
     <message>
       <source>规划中（当前不参与筛选）</source>
@@ -744,8 +744,8 @@
       <translation>基岩版</translation>
     </message>
     <message>
-      <source>Java 低 Y 筛选（精确档 / 近似档）与 Bedrock 球壳覆盖均可搜索</source>
-      <translation>Java 低 Y 筛选（精确档 / 近似档）与 Bedrock 球壳覆盖均可搜索</translation>
+      <source>Java 低 Y 筛选（原生精确档）与 Bedrock 球壳覆盖均可搜索</source>
+      <translation>Java 低 Y 筛选（原生精确档）与 Bedrock 球壳覆盖均可搜索</translation>
     </message>
     <message>
       <source>搜索范围</source>
@@ -792,12 +792,12 @@
       <translation>旧组 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；真实生成验证规划中</translation>
     </message>
     <message>
-      <source>LowYSwampHut 2.0.3；支持 26.3/26.2/1.21.6–26.1.2/1.21.5；26.4/1.21.4/1.21–1.21.3 近似</source>
-      <translation>LowYSwampHut 2.0.3；支持 26.3/26.2/1.21.6–26.1.2/1.21.5；26.4/1.21.4/1.21–1.21.3 近似</translation>
+      <source>原生精确档；支持 26.3/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3/26.4</source>
+      <translation>原生精确档；支持 26.3/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3/26.4</translation>
     </message>
     <message>
-      <source>当前版本暂无第三方精确引擎（支持 26.3/26.2/1.21.6–26.1.2/1.21.5）；真实生成验证规划中</source>
-      <translation>当前版本暂无第三方精确引擎（支持 26.3/26.2/1.21.6–26.1.2/1.21.5）；真实生成验证规划中</translation>
+      <source>当前版本暂无原生精确引擎；真实生成验证规划中</source>
+      <translation>当前版本暂无原生精确引擎；真实生成验证规划中</translation>
     </message>
     <message>
       <source>模型</source>
@@ -988,8 +988,8 @@
       <translation>验证尚未接入（规划中）</translation>
     </message>
     <message>
-      <source>精确档使用第三方 LowYSwampHutFinderBase 2.0.3（含含水层与雕刻层、真实沼泽群系门），但它不是官方游戏内实测或真实结构生成；官方生成 oracle 的真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</source>
-      <translation>精确档使用第三方 LowYSwampHutFinderBase 2.0.3（含含水层与雕刻层、真实沼泽群系门），但它不是官方游戏内实测或真实结构生成；官方生成 oracle 的真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</translation>
+      <source>精确档使用 WitchFinder 原生精确引擎（逐版本 RTree / 群系门 + 精确地形高度 + early flags），但它不是官方游戏内实测或真实结构生成；官方生成 oracle 的真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</source>
+      <translation>精确档使用 WitchFinder 原生精确引擎（逐版本 RTree / 群系门 + 精确地形高度 + early flags），但它不是官方游戏内实测或真实结构生成；官方生成 oracle 的真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</translation>
     </message>
     <message>
       <source>近似档的 Java 结果只提供估算 Y 与群系门 / 地形估算；官方生成 oracle 的真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</source>
@@ -1004,8 +1004,8 @@
       <translation>候选原点是否属于该区域、群系门是否通过、雕刻与含水层后的真实 footprint 高度，以及结构 piece 是否能实际生成。</translation>
     </message>
     <message>
-      <source>验证会按当前所选版本组进行；验证结果将与本页的精确 Y 并列展示；在此之前，结果表中的「验证」列显示「精确」（第三方精确档），不代表已进游戏验证。</source>
-      <translation>验证会按当前所选版本组进行；验证结果将与本页的精确 Y 并列展示；在此之前，结果表中的「验证」列显示「精确」（第三方精确档），不代表已进游戏验证。</translation>
+      <source>验证会按当前所选版本组进行；验证结果将与本页的精确 Y 并列展示；在此之前，结果表中的「验证」列显示「精确」（原生精确档），不代表已进游戏验证。</source>
+      <translation>验证会按当前所选版本组进行；验证结果将与本页的精确 Y 并列展示；在此之前，结果表中的「验证」列显示「精确」（原生精确档），不代表已进游戏验证。</translation>
     </message>
     <message>
       <source>验证会按当前所选版本组进行；验证结果将与本页的估算 Y 并列展示；在此之前，结果表中的「验证」列仅表示「估算」。</source>
@@ -2050,8 +2050,8 @@
       <translation>刷怪球壳覆盖为几何模型；旧组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模；真实生成验证与农场评分规划中</translation>
     </message>
     <message>
-      <source>第三方精确档（LowYSwampHut 2.0.3）结果；仍非官方游戏内实测，真实生成验证与农场评分规划中</source>
-      <translation>第三方精确档（LowYSwampHut 2.0.3）结果；仍非官方游戏内实测，真实生成验证与农场评分规划中</translation>
+      <source>原生精确档结果；仍非官方游戏内实测，真实生成验证与农场评分规划中</source>
+      <translation>原生精确档结果；仍非官方游戏内实测，真实生成验证与农场评分规划中</translation>
     </message>
     <message>
       <source>估算 Y 为近似值；真实生成验证与农场评分规划中</source>
@@ -2090,8 +2090,8 @@
       <translation>预览版</translation>
     </message>
     <message>
-      <source>WitchFinder v0.4.0 支持 Java 多版本低 Y 筛选（部分版本提供第三方精确档）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
-      <translation>WitchFinder v0.4.0 支持 Java 多版本低 Y 筛选（部分版本提供第三方精确档）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</translation>
+      <source>WitchFinder v0.4.0 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
+      <translation>WitchFinder v0.4.0 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</translation>
     </message>
     <message>
       <source>单种子搜索 · 可用</source>
@@ -2126,8 +2126,8 @@
       <translation>GPU / OpenCL · 评估中</translation>
     </message>
     <message>
-      <source>Java 近似档（26.4、1.21.4、1.21–1.21.3）的估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算；26.3、26.2、1.21.6–26.1.2、1.21.5 的精确档使用第三方 LowYSwampHut 2.0.3（含含水层、雕刻层与真实群系门；26.3 沿用上游 26.2–26.3 参数树，属近似）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>Java 近似档（26.4、1.21.4、1.21–1.21.3）的估算 Y 由 cubiomes 等效地形噪声按 footprint 平均地表高度计算；26.3、26.2、1.21.6–26.1.2、1.21.5 的精确档使用第三方 LowYSwampHut 2.0.3（含含水层、雕刻层与真实群系门；26.3 沿用上游 26.2–26.3 参数树，属近似）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。</translation>
+      <source>Java 的 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档：逐版本 RTree / 群系门 + 精确地形高度 + early-structure risk flags（26.4 与旧 era 各有极少数残余高度列，见研究文档）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>Java 的 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档：逐版本 RTree / 群系门 + 精确地形高度 + early-structure risk flags（26.4 与旧 era 各有极少数残余高度列，见研究文档）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。</translation>
     </message>
     <message>
       <source>当前搜索设置</source>
@@ -2174,12 +2174,12 @@
       <translation>刷怪球壳几何模型；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；不估算 Y</translation>
     </message>
     <message>
-      <source>LowYSwampHut 2.0.3 精确档：26.3/26.2/1.21.6–26.1.2/1.21.5；26.4/1.21.4/1.21–1.21.3 近似</source>
-      <translation>LowYSwampHut 2.0.3 精确档：26.3/26.2/1.21.6–26.1.2/1.21.5；26.4/1.21.4/1.21–1.21.3 近似</translation>
+      <source>原生精确档：26.3/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3/26.4</source>
+      <translation>原生精确档：26.3/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3/26.4</translation>
     </message>
     <message>
-      <source>cubiomes 地形近似；当前版本暂无第三方精确引擎（支持 26.3/26.2/1.21.6–26.1.2/1.21.5）</source>
-      <translation>cubiomes 地形近似；当前版本暂无第三方精确引擎（支持 26.3/26.2/1.21.6–26.1.2/1.21.5）</translation>
+      <source>当前版本暂无原生精确引擎；近似回退口径（未来版本预留）</source>
+      <translation>当前版本暂无原生精确引擎；近似回退口径（未来版本预留）</translation>
     </message>
     <message>
       <source>只输出覆盖数量最多的一个 AFK 中心方案</source>
@@ -2334,12 +2334,12 @@
 </translation>
     </message>
     <message>
-      <source>精确档：第三方 LowYSwampHut 2.0.3（精确 footprint 高度 + 含水层 + 雕刻层 + 真实群系门；26.3 沿用上游 26.2–26.3 参数树，属近似）</source>
-      <translation>精确档：第三方 LowYSwampHut 2.0.3（精确 footprint 高度 + 含水层 + 雕刻层 + 真实群系门；26.3 沿用上游 26.2–26.3 参数树，属近似）</translation>
+      <source>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags；支持 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）</source>
+      <translation>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags；支持 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）</translation>
     </message>
     <message>
-      <source>当前版本 %1 暂无第三方精确引擎，仍用近似估算；精确档支持 26.3、26.2、1.21.6–26.1.2、1.21.5。</source>
-      <translation>当前版本 %1 暂无第三方精确引擎，仍用近似估算；精确档支持 26.3、26.2、1.21.6–26.1.2、1.21.5。</translation>
+      <source>当前版本 %1 暂无原生精确引擎，仍用近似估算。</source>
+      <translation>当前版本 %1 暂无原生精确引擎，仍用近似估算。</translation>
     </message>
     <message>
       <source>搜索范围参数无效</source>
@@ -2390,8 +2390,8 @@
       <translation>注意：0.14–0.16 为早期版本组，群系与生成按 1.0 上游近似。</translation>
     </message>
     <message>
-      <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 精确档 LowYSwampHut · 精确 Y ≤ %6</source>
-      <translation>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 精确档 LowYSwampHut · 精确 Y ≤ %6</translation>
+      <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 原生精确档 · 精确 Y ≤ %6</source>
+      <translation>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 原生精确档 · 精确 Y ≤ %6</translation>
     </message>
     <message>
       <source>开始搜索：种子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半径 %5 格 · 估算 Y ≤ %6</source>

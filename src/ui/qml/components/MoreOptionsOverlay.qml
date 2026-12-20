@@ -57,7 +57,7 @@ AppModal {
                   hint: qsTranslate("WitchFinder", "已在「搜索设置」按平台分组可选；更多版本随上游更新补充"),
                   pill: qsTranslate("WitchFinder", "可选"), tone: "brand" },
                 { title: qsTranslate("WitchFinder", "平台"), value: backend.isBedrock ? qsTranslate("WitchFinder", "基岩版") : "Java",
-                  hint: qsTranslate("WitchFinder", "Java 低 Y 筛选（精确档 / 近似档）与 Bedrock 球壳覆盖均可搜索"),
+                  hint: qsTranslate("WitchFinder", "Java 低 Y 筛选（原生精确档）与 Bedrock 球壳覆盖均可搜索"),
                   pill: qsTranslate("WitchFinder", "可用"), tone: "brand" },
                 { title: qsTranslate("WitchFinder", "搜索范围"), value: qsTranslate("WitchFinder", "自定义中心 + 半径"),
                   hint: qsTranslate("WitchFinder", "中心 X/Z 与半径 R 可调（已按世界边界裁剪）；快捷范围预设规划中"),
@@ -68,13 +68,13 @@ AppModal {
                 { title: qsTranslate("WitchFinder", "精度模式"),
                   value: backend.isBedrock
                          ? qsTranslate("WitchFinder", "球壳覆盖模型")
-                         : (backend.javaExact ? qsTranslate("WitchFinder", "第三方精确档")
+                         : (backend.javaExact ? qsTranslate("WitchFinder", "原生精确档")
                                               : qsTranslate("WitchFinder", "近似估算")),
                   hint: backend.isBedrock
                         ? qsTranslate("WitchFinder", "旧组 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；真实生成验证规划中")
                         : (backend.javaExact
-                           ? qsTranslate("WitchFinder", "LowYSwampHut 2.0.3；支持 26.3/26.2/1.21.6–26.1.2/1.21.5；26.4/1.21.4/1.21–1.21.3 近似")
-                           : qsTranslate("WitchFinder", "当前版本暂无第三方精确引擎（支持 26.3/26.2/1.21.6–26.1.2/1.21.5）；真实生成验证规划中")),
+                           ? qsTranslate("WitchFinder", "原生精确档；支持 26.3/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3/26.4")
+                           : qsTranslate("WitchFinder", "当前版本暂无原生精确引擎；真实生成验证规划中")),
                   pill: backend.isBedrock
                         ? qsTranslate("WitchFinder", "模型")
                         : (backend.javaExact ? qsTranslate("WitchFinder", "精确档")

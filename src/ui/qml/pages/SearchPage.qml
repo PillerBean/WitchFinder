@@ -584,7 +584,7 @@ Item {
             StatusPill {
                 text: page.isBedrock
                       ? qsTranslate("WitchFinder", "覆盖模型")
-                      : (page.javaExact ? qsTranslate("WitchFinder", "第三方精确档")
+                      : (page.javaExact ? qsTranslate("WitchFinder", "原生精确档")
                                         : qsTranslate("WitchFinder", "近似估算"))
                 tone: page.javaExact ? "brand" : "amber"
                 dot: true
@@ -1237,7 +1237,7 @@ Item {
                             visible: !page.isBedrock && backend.mode === 0
                             title: qsTranslate("WitchFinder", "低 Y 筛选")
                             tag: qsTranslate("WitchFinder", "Java")
-                            hint: page.javaExact ? qsTranslate("WitchFinder", "第三方精确档")
+                            hint: page.javaExact ? qsTranslate("WitchFinder", "原生精确档")
                                                  : qsTranslate("WitchFinder", "近似估算")
 
                             Rectangle {

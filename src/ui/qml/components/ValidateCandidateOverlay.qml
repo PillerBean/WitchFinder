@@ -77,7 +77,7 @@ AppModal {
             }
             StatusPill {
                 visible: root.hasCandidate && backend.javaExact
-                text: qsTranslate("WitchFinder", "第三方精确档")
+                text: qsTranslate("WitchFinder", "原生精确档")
                 tone: "brand"
             }
         }
@@ -154,7 +154,7 @@ AppModal {
                 Text {
                     Layout.fillWidth: true
                     text: backend.javaExact
-                          ? qsTranslate("WitchFinder", "精确档使用第三方 LowYSwampHutFinderBase 2.0.3（含含水层与雕刻层、真实沼泽群系门），但它不是官方游戏内实测或真实结构生成；官方生成 oracle 的真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。")
+                          ? qsTranslate("WitchFinder", "精确档使用 WitchFinder 原生精确引擎（逐版本 RTree / 群系门 + 精确地形高度 + early flags），但它不是官方游戏内实测或真实结构生成；官方生成 oracle 的真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。")
                           : qsTranslate("WitchFinder", "近似档的 Java 结果只提供估算 Y 与群系门 / 地形估算；官方生成 oracle 的真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。")
                     color: Theme.ink2
                     font.family: Theme.fontFamily
@@ -171,7 +171,7 @@ AppModal {
         lines: [
             qsTranslate("WitchFinder", "候选原点是否属于该区域、群系门是否通过、雕刻与含水层后的真实 footprint 高度，以及结构 piece 是否能实际生成。"),
             backend.javaExact
-                ? qsTranslate("WitchFinder", "验证会按当前所选版本组进行；验证结果将与本页的精确 Y 并列展示；在此之前，结果表中的「验证」列显示「精确」（第三方精确档），不代表已进游戏验证。")
+                ? qsTranslate("WitchFinder", "验证会按当前所选版本组进行；验证结果将与本页的精确 Y 并列展示；在此之前，结果表中的「验证」列显示「精确」（原生精确档），不代表已进游戏验证。")
                 : qsTranslate("WitchFinder", "验证会按当前所选版本组进行；验证结果将与本页的估算 Y 并列展示；在此之前，结果表中的「验证」列仅表示「估算」。")
         ]
     }

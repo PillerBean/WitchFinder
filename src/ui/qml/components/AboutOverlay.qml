@@ -55,7 +55,7 @@ AppModal {
 
     Text {
         Layout.fillWidth: true
-        text: qsTranslate("WitchFinder", "面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5 提供第三方精确档，26.4、1.21.4、1.21–1.21.3 为 cubiomes 近似档）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.4.0 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。")
+        text: qsTranslate("WitchFinder", "面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；26.4 与旧 era 仍有极少数残余高度列）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.4.0 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。")
         color: Theme.ink2
         font.family: Theme.fontFamily
         font.pixelSize: 11
@@ -87,8 +87,8 @@ AppModal {
                     return [
                         { k: qsTranslate("WitchFinder", "版本"), v: "WitchFinder v" + Qt.application.version + qsTranslate("WitchFinder", "（预览版）") },
                         { k: qsTranslate("WitchFinder", "项目许可"), v: "PolyForm Noncommercial 1.0.0" },
-                        { k: qsTranslate("WitchFinder", "算法参考"), v: qsTranslate("WitchFinder", "cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）；LowYSwampHutFinderBase 2.0.3（MIT，第三方精确档）") },
-                        { k: qsTranslate("WitchFinder", "版本与地图"), v: qsTranslate("WitchFinder", "Java / Bedrock 多版本组（Java 部分版本提供第三方精确档，其余为近似档）；群系地图按 y=63 真实群系采样（0.14–0.16 为近似）") },
+                        { k: qsTranslate("WitchFinder", "算法参考"), v: qsTranslate("WitchFinder", "cubiomes 与 cubiomes-bedrock（MIT，独立移植；不包含 Mojang 代码）；WitchFinder 原生精确引擎（自研；旧 phase-1 候选发现参考 LowYSwampHutFinderBase 2.0.3，MIT）") },
+                        { k: qsTranslate("WitchFinder", "版本与地图"), v: qsTranslate("WitchFinder", "Java / Bedrock 多版本组（Java 7 组均为原生精确档）；群系地图按 y=63 真实群系采样（0.14–0.16 为近似）") },
                         { k: qsTranslate("WitchFinder", "界面来源"), v: qsTranslate("WitchFinder", "改编自同一作者的 SlimeFinder QML 界面（紫色女巫主题）") },
                         { k: qsTranslate("WitchFinder", "项目仓库"), v: "github.com/PillerBean/WitchFinder" }
                     ]
@@ -118,7 +118,7 @@ AppModal {
 
     Text {
         Layout.fillWidth: true
-        text: qsTranslate("WitchFinder", "致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；LowYSwampHutFinderBase 2.0.3（MIT，第三方精确档）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。")
+        text: qsTranslate("WitchFinder", "致谢：cubiomes / cubiomes-bedrock（Cubitect 等上游作者，MIT）；LowYSwampHutFinderBase 2.0.3（MIT，旧 phase-1 候选发现参考）；SlimeFinder 界面与图标（同一作者）。本工具与 Mojang / Microsoft 无关；Minecraft 是 Mojang Studios 的商标。检查更新仅访问 GitHub Releases，其余功能离线运行。")
         color: Theme.faint
         font.family: Theme.fontFamily
         font.pixelSize: 9
