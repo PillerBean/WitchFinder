@@ -231,6 +231,23 @@ Implemented for **1.21.x groups** (cubiomes legacy 6-ary trees):
   profiles, the 1/7 rare height columns, and `runSearch` wiring.  RTree/gate
   selector is ready for all 7 Java groups now.
 
+## Version-aware predictor API (round 3)
+
+- `versionProfileSupported(versionId)` maps product Java ids 0..6 → RTree:
+  0→26.3, 1→26.2, 2→1.21.6–26.1.2 (215), 3→1.21.5 (215), 4→1.21.4 (21wd),
+  5→1.21–1.21.3 (20), 6→26.4 (264).
+- `predictSwampHutVersion(seed, cx, cz, versionId)` and
+  `searchSwampHutExactVersion(..., versionId, certifiedOnly)` select the tree,
+  compute placement/gate/orientation/HPos/BB/spawn from the shared terrain
+  engine, and restore the previous tree afterwards.  `predictSwampHut` /
+  `searchSwampHutExact` remain 26.3 defaults.
+- Early-risk is **not** version-validated yet for 26.2 / 1.21.x / 26.4.  A
+  gate-passing non-26.3 prediction carries the new `kRiskEarlyUnvalidated`
+  bit (1<<8), included in `hposRisk()`, so `certifiedOnly` returns no
+  non-26.3 hits until per-version early profiles land.  This is deliberate:
+  it avoids falsely certifying a baseline HPos as exact.
+- `runSearch`/UI wiring is still pending; no user-visible routing changed.
+
 CPU micro-optimisation: `nz263_init` now keeps the NormalNoise/Perlin cache
 when re-initialised with the same seed.  Search creates a context per
 candidate and evaluates chunks per gate pass, so this avoids rebuilding all

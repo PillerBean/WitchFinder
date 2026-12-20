@@ -35,6 +35,10 @@ extern "C" {
 
 using witchfinder::java263::HutPrediction;
 using witchfinder::java263::predictSwampHut;
+using witchfinder::java263::predictSwampHutVersion;
+using witchfinder::java263::versionProfileSupported;
+using witchfinder::java263::searchSwampHutExactVersion;
+using witchfinder::java263::kRiskEarlyUnvalidated;
 
 namespace {
 
@@ -236,6 +240,41 @@ int selfTest() {
         }
         gate263_set_tree_version(GATE263_TREE_263);
         gate263_init(kSeed);
+    }
+    {
+        // Version-aware predictor/search API: all 7 Java groups map to their
+        // exact RTree; non-26.3 early profile is explicitly unvalidated until
+        // per-version early risk lands (certifiedOnly yields none there).
+        check(versionProfileSupported(0) && versionProfileSupported(1) &&
+              versionProfileSupported(2) && versionProfileSupported(3) &&
+              versionProfileSupported(4) && versionProfileSupported(5) &&
+              versionProfileSupported(6), "version profile map supports all 7 Java groups");
+        check(!versionProfileSupported(-1) && !versionProfileSupported(7) &&
+              !versionProfileSupported(100), "version profile map rejects unknown ids");
+        for (int vid = 0; vid <= 6; vid++) {
+            HutPrediction p = predictSwampHutVersion(kSeed, 938, -174, vid);
+            check(p.placement_candidate && p.gate_ok, "versioned target gate passes");
+            check(p.start_y == -55 && p.hpos == -54, "versioned target start_y/HPos");
+            check(p.wide_x && p.orientation_index == 1 &&
+                  p.x0 == 15008 && p.z0 == -2784 && p.x1 == 15016 && p.z1 == -2778,
+                  "versioned target BB/orientation");
+            if (vid == 0) check(p.earlyRiskFlags == 0 && !p.hposRisk(), "26.3 target risk clean");
+            else check(p.earlyRiskFlags == kRiskEarlyUnvalidated && p.hposRisk(),
+                       "non-26.3 target marked early-unvalidated (not certified)");
+        }
+        for (int vid : {1, 4, 6}) {
+            auto r = searchSwampHutExactVersion(
+                kSeed, 15008 - 1000, 15008 + 1000, -2784 - 1000, -2784 + 1000, -40, vid);
+            check(r.hits.size() == 1 && r.hits[0].hpos == -54 && r.hits[0].x0 == 15008 &&
+                  r.hits[0].z0 == -2784, "versioned exact search finds target hit");
+            check(r.hits.size() == 1 && r.hits[0].hposRisk(), "versioned hit is not certified yet");
+            auto rc = searchSwampHutExactVersion(
+                kSeed, 15008 - 1000, 15008 + 1000, -2784 - 1000, -2784 + 1000, -40, vid, true);
+            check(rc.hits.empty(), "certifiedOnly excludes unvalidated early-risk versions");
+        }
+        auto r263 = witchfinder::java263::searchSwampHutExact(
+            kSeed, 15008 - 1000, 15008 + 1000, -2784 - 1000, -2784 + 1000, -40, true);
+        check(r263.hits.size() == 1 && r263.hits[0].hpos == -54, "26.3 certifiedOnly keeps target");
     }
     if (failures == 0) {
         std::printf("PASS java263_probe_selftest\n");

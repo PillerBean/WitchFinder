@@ -207,7 +207,23 @@ bool isSwampHutPlacementCandidate(std::uint64_t seed, int cx, int cz) {
     return c.first == cx && c.second == cz;
 }
 
-HutPrediction predictSwampHut(std::uint64_t seed, int cx, int cz) {
+namespace {
+
+int treeForVersionId(int versionId) {
+    switch (versionId) {
+        case 0: return GATE263_TREE_263; // 26.3
+        case 1: return GATE263_TREE_262; // 26.2
+        case 2: return GATE263_TREE_215; // 1.21.6-26.1.2
+        case 3: return GATE263_TREE_215; // 1.21.5
+        case 4: return GATE263_TREE_21WD; // 1.21.4
+        case 5: return GATE263_TREE_20;   // 1.21-1.21.3
+        case 6: return GATE263_TREE_264;  // 26.4
+        default: return -1;
+    }
+}
+
+/* The active tree must already be selected by the caller. */
+HutPrediction predictSwampHutTree(std::uint64_t seed, int cx, int cz, int versionId) {
     HutPrediction p;
     p.chunk_x = cx;
     p.chunk_z = cz;
@@ -243,8 +259,37 @@ HutPrediction predictSwampHut(std::uint64_t seed, int cx, int cz) {
     p.spawn_x1 = p.x1;
     p.spawn_y1 = p.bb_max_y;
     p.spawn_z1 = p.z1;
-    p.earlyRiskFlags = earlyRiskFlagsFor(seed, cx, cz, p.x0, p.z0, p.x1, p.z1,
-                                         p.hpos, heights);
+    if (versionId == 0) {
+        p.earlyRiskFlags = earlyRiskFlagsFor(seed, cx, cz, p.x0, p.z0, p.x1, p.z1,
+                                             p.hpos, heights);
+    } else {
+        // Gate/terrain/HPos use this version's exact RTree, but its early
+        // structure layout is not yet validated (26.2 mineshaft is an older
+        // generator; camp is 26.3+).  Be conservative: no non-26.3 hit is
+        // certified until a per-version early profile is implemented.
+        p.earlyRiskFlags = kRiskEarlyUnvalidated;
+    }
+    return p;
+}
+
+} // namespace
+
+bool versionProfileSupported(int versionId) {
+    return treeForVersionId(versionId) >= 0;
+}
+
+HutPrediction predictSwampHut(std::uint64_t seed, int cx, int cz) {
+    return predictSwampHutVersion(seed, cx, cz, 0);
+}
+
+HutPrediction predictSwampHutVersion(std::uint64_t seed, int cx, int cz,
+                                     int versionId) {
+    const int tree = treeForVersionId(versionId);
+    if (tree < 0) return HutPrediction{};
+    const int previous = gate263_tree_version();
+    gate263_set_tree_version(tree);
+    HutPrediction p = predictSwampHutTree(seed, cx, cz, versionId);
+    gate263_set_tree_version(previous);
     return p;
 }
 
@@ -252,8 +297,20 @@ ExactSearchResult searchSwampHutExact(std::uint64_t seed,
                                       std::int64_t minX, std::int64_t maxX,
                                       std::int64_t minZ, std::int64_t maxZ,
                                       int maxY, bool certifiedOnly) {
+    return searchSwampHutExactVersion(seed, minX, maxX, minZ, maxZ, maxY, 0,
+                                      certifiedOnly);
+}
+
+ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
+                                             std::int64_t minX, std::int64_t maxX,
+                                             std::int64_t minZ, std::int64_t maxZ,
+                                             int maxY, int versionId,
+                                             bool certifiedOnly) {
     ExactSearchResult result;
-    if (minX > maxX || minZ > maxZ) return result;
+    const int tree = treeForVersionId(versionId);
+    if (tree < 0 || minX > maxX || minZ > maxZ) return result;
+    const int previous = gate263_tree_version();
+    gate263_set_tree_version(tree);
     const std::int64_t minCx = floorDiv64(minX, 16), maxCx = floorDiv64(maxX, 16);
     const std::int64_t minCz = floorDiv64(minZ, 16), maxCz = floorDiv64(maxZ, 16);
     const std::int64_t minGx = floorDiv64(minCx, 32), maxGx = floorDiv64(maxCx, 32);
@@ -266,7 +323,7 @@ ExactSearchResult searchSwampHutExact(std::uint64_t seed,
             const std::int64_t ox = static_cast<std::int64_t>(cx) * 16;
             const std::int64_t oz = static_cast<std::int64_t>(cz) * 16;
             if (ox < minX || ox > maxX || oz < minZ || oz > maxZ) continue;
-            HutPrediction p = predictSwampHut(seed, cx, cz);
+            HutPrediction p = predictSwampHutTree(seed, cx, cz, versionId);
             ++result.candidates;
             if (p.gate_ok) ++result.gatePasses;
             if (p.gate_ok && p.hpos <= maxY && (!certifiedOnly || !p.hposRisk()))
@@ -279,6 +336,7 @@ ExactSearchResult searchSwampHutExact(std::uint64_t seed,
                   if (a.x0 != b.x0) return a.x0 < b.x0;
                   return a.z0 < b.z0;
               });
+    gate263_set_tree_version(previous);
     return result;
 }
 

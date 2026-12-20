@@ -29,6 +29,11 @@ enum : std::uint32_t {
     kRiskMineshaftReachesTop = 1u << 7, /* some footprint mineshaft piece has
                                            maxY >= a baseline footprint column top
                                            (sound per-column reach test) */
+    /* The version's RTree/gate is validated, but its early-structure profile
+     * is not yet validated (26.2 / 1.21.x / 26.4 at v0.4.x work time).
+     * For a flagged candidate the HPos is only a baseline terrain HPos and
+     * must not be called certified exact. */
+    kRiskEarlyUnvalidated = 1u << 8,
 };
 
 /* One swamp-hut start candidate (a chunk that may hold the structure start).
@@ -67,7 +72,8 @@ struct HutPrediction {
      * touch the chunk or stay below every footprint top do not count. */
     bool hposRisk() const {
         return (earlyRiskFlags & (kRiskCamp | kRiskTrialChambers | kRiskRuinedPortal |
-                                  kRiskMineshaftReachesTop | kRiskOtherBeardCoarse)) != 0;
+                                  kRiskMineshaftReachesTop | kRiskOtherBeardCoarse |
+                                  kRiskEarlyUnvalidated)) != 0;
     }
 };
 
@@ -88,6 +94,20 @@ std::uint32_t evaluateEarlyRisk(std::uint64_t seed, int cx, int cz,
  * A candidate whose gate fails has gate_ok=false and no HPos. */
 HutPrediction predictSwampHut(std::uint64_t seed, int cx, int cz);
 
+/* Map the product Java version registry id to its exact RTree profile:
+ *   0=26.3, 1=26.2, 2=1.21.6-26.1.2, 3=1.21.5, 4=1.21.4, 5=1.21-1.21.3,
+ *   6=26.4.  Returns false for non-Java / unknown ids. */
+bool versionProfileSupported(int versionId);
+
+/* Version-aware prediction.  Gate/RTree uses the version's exact tree and
+ * placement/gate/orientation/HPos/BB/spawn come from the shared terrain
+ * engine.  For versionId != 0 the early profile is not yet validated, so a
+ * gate-passing prediction carries kRiskEarlyUnvalidated (hposRisk()==true);
+ * certifiedOnly search therefore returns no non-26.3 hits until the early
+ * profile lands. */
+HutPrediction predictSwampHutVersion(std::uint64_t seed, int cx, int cz,
+                                     int versionId);
+
 /* Direct exact search over a block rectangle: enumerate every swamp-hut
  * placement candidate whose origin (chunk min corner) lies in
  * [minX,maxX]x[minZ,maxZ], evaluate the exact start gate and exact HPos, and
@@ -106,6 +126,12 @@ ExactSearchResult searchSwampHutExact(std::uint64_t seed,
                                       std::int64_t minX, std::int64_t maxX,
                                       std::int64_t minZ, std::int64_t maxZ,
                                       int maxY, bool certifiedOnly = false);
+
+ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
+                                             std::int64_t minX, std::int64_t maxX,
+                                             std::int64_t minZ, std::int64_t maxZ,
+                                             int maxY, int versionId,
+                                             bool certifiedOnly = false);
 
 } // namespace java263
 } // namespace witchfinder

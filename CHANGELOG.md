@@ -32,6 +32,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   NBT biomes: 1.21.5 1125/1125, 1.21.4 225/225, 1.21.3 225/225, 26.1.2 225/225;
   target gate/start_y/HPos/BB passes for all.  Target heights 57600/57600 equal to
   26.3 C for 1.21.4 / 1.21.3 / 26.1.2.  Search wiring/early risk still pending.
+- **Version-aware predictor/search API**: `versionProfileSupported`,
+  `predictSwampHutVersion`, `searchSwampHutExactVersion` map Java version ids 0..6 to
+  their exact RTree + shared terrain.  Non-26.3 early profiles are not validated yet:
+  predictions carry `kRiskEarlyUnvalidated` (1<<8, included in `hposRisk`), and
+  `certifiedOnly` returns no non-26.3 hits.  Selftest covers all 7 target predictions
+  and versioned exact search (1/4/6).  `runSearch`/UI routing not yet changed.
 
 ## [0.4.0] - 2026-12-20
 

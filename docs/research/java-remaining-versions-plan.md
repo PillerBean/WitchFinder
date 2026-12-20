@@ -181,3 +181,7 @@
   1.21.3–26.2 全部相同（287,999/288,000，唯一差异 far 2010,−1993 col43: 旧 era69 vs 26.3C68）；legacy 表
   btree21wd/btree20/btree215 在 1125 点 NBT 群系均 0 mismatch。旧 era 6 组高度可共享一个 legacy 地形修正；
   early risk/搜索接入/旧 era 1 列+26.4 7 列仍待做。
+- 2026-12-20 18:5x：**版本化 predictor/search API 已落地**：`versionProfileSupported(0..6)`、`predictSwampHutVersion`、
+  `searchSwampHutExactVersion`；按 versionId 切 7 组 RTree + 共享 terrain；非 26.3 early profile 未验证 → 新
+  `kRiskEarlyUnvalidated`(1<<8) 计入 `hposRisk()`，`certifiedOnly` 暂不返回非 26.3（避免误认证）。selftest 覆盖
+  7 组 target 预测与 1/4/6 versioned exact search；core 2481 PASS。仍待：`runSearch`/UI 路由、版本化 early 风险。
