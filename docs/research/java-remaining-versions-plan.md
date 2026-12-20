@@ -198,3 +198,7 @@
   26.4 full-world 加 actual `abandoned_camp_forest`(−457,504)，camp flag 命中；26.4 actual hut BB/HPos 与
   mineshaft 145/145 BB 与 native 一致。移除 unvalidated 设置；certifiedOnly 对全部 7 组保留 clean target；
   selftest 全绿。仍待：旧 era 1 列/26.4 7 列高度差、runSearch/UI 接入、更多 HPos 样本、CPU。
+- 2026-12-20 19:0x：**搜索路由接入 26.2/1.21.x（ids 0..3）**：`regionCount<=256` 全部走版本化 exact
+  (`runJava263ExactSearch` → `searchSwampHutExactVersion`)；大范围走旧 LowY phase-1 候选发现 + 版本化
+  native `refineJava263LowyHits`。id1 11 参考点 11/11 exact；default-range 0..3 全部 hits=1 / HPos −54；
+  core 2481 PASS。26.4/1.21.4/1.21–1.21.3 仍走 cubiomes 近似路径（native predictor 已备，下一轮切 UI/路由）。

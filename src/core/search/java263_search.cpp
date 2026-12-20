@@ -23,7 +23,8 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
     outcome.config = config;
 
     std::string reason;
-    if (config.platform != Platform::Java || config.versionId != 0 ||
+    if (config.platform != Platform::Java ||
+        !java263::versionProfileSupported(config.versionId) ||
         !validateSearchConfig(config, &reason)) {
         outcome.error = SearchError::InvalidConfiguration;
         outcome.progress.completed = false;
@@ -67,9 +68,10 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
         return outcome;
     }
 
-    const auto result = java263::searchSwampHutExact(
+    const auto result = java263::searchSwampHutExactVersion(
         static_cast<std::uint64_t>(config.seed), bounds.minX, bounds.maxX,
-        bounds.minZ, bounds.maxZ, config.lowYThreshold, /*certifiedOnly=*/false);
+        bounds.minZ, bounds.maxZ, config.lowYThreshold, config.versionId,
+        /*certifiedOnly=*/false);
 
     outcome.hits.reserve(result.hits.size());
     for (const auto& p : result.hits) {
@@ -101,7 +103,8 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
 
 SearchOutcome refineJava263LowyHits(const SearchConfig& config,
                                     SearchOutcome outcome) {
-    if (config.platform != Platform::Java || config.versionId != 0 ||
+    if (config.platform != Platform::Java ||
+        !java263::versionProfileSupported(config.versionId) || config.versionId > 3 ||
         outcome.error != SearchError::None || outcome.cancelled) {
         return outcome;
     }
@@ -109,10 +112,11 @@ SearchOutcome refineJava263LowyHits(const SearchConfig& config,
     kept.reserve(outcome.hits.size());
     for (const SearchHit& h : outcome.hits) {
         // Swamp-hut origin x/z is the chunk min corner; a non-aligned hit
-        // cannot come from the 26.3 structure origin formula.
+        // cannot come from the structure origin formula.
         if ((h.x & 15) != 0 || (h.z & 15) != 0) continue;
-        const auto p = java263::predictSwampHut(
-            static_cast<std::uint64_t>(config.seed), h.x >> 4, h.z >> 4);
+        const auto p = java263::predictSwampHutVersion(
+            static_cast<std::uint64_t>(config.seed), h.x >> 4, h.z >> 4,
+            config.versionId);
         if (!p.placement_candidate || !p.gate_ok || p.x0 != h.x || p.z0 != h.z ||
             p.hpos > config.lowYThreshold) {
             continue;

@@ -142,22 +142,20 @@ uncertain ones.
   saved immediately after generation; ordinary ticking worlds change 29+
   columns of the target chunk through later water flow. HPos is computed at
   FEATURES, before those ticks.
-* **Default search routing is partial.** `runSearch` now sends Java 26.3
-  (version id 0) with a **small** effective search square (`regionCount <=
-  256`, e.g. radius 1000 blocks has 25 regions) to `runJava263ExactSearch`
-  (`src/core/search/java263_search.cpp`), which calls `searchSwampHutExact`.
-  It has no phase-1 approximation and returns all gate/HPos-passing hits
-  (risk flags available by calling the predictor directly).  Larger 26.3
-  ranges -- including the default 262144-block square (1,050,625 regions) --
-  still go through the old LowYSwampHut 2.0.3 tier, because direct exact
-  evaluation would cost hours without a new phase-1 prefilter/threading.
-   **Hybrid refinement:** for those large 26.3 ranges every hit reported by
-   the old tier is re-evaluated by `refineJava263LowyHits` (native
-   `predictSwampHut`: exact placement/gate/exact HPos + risk flags; old-tier
-   false positives are dropped).  Candidate *discovery* is still the old
-   phase-1 enumeration, so old-tier false negatives are not recovered and
-   this is not a complete exact enumeration.  Default-range benchmark:
-   1,050,625 regions, 0.225 s, 1 hit `(15008,-54,-2784)`.
+* **Search routing (round 7):** `runSearch` now sends **all LowY-exact groups**
+  (version ids 0..3 = 26.3 / 26.2 / 1.21.6–26.1.2 / 1.21.5) with a **small**
+  effective search square (`regionCount <= 256`, e.g. radius 1000 blocks has
+  25 regions) to `runJava263ExactSearch`, which calls the versioned
+  `searchSwampHutExactVersion` (version RTree + shared terrain + early flags).
+  Larger ranges -- including the default 262144-block square (1,050,625
+  regions) -- still use the old LowYSwampHut 2.0.3 phase-1 for candidate
+  discovery, then `refineJava263LowyHits` re-evaluates **every** hit with the
+  versioned native predictor (exact HPos + risk flags; old-tier false positives
+  dropped).  Candidate discovery remains the old phase-1 enumeration, so its
+  false negatives are not recovered; this is not a blind exact enumeration.
+  Default-range benchmark: 1,050,625 regions, ~0.19 s, 1 hit `(15008,−54,−2784)`.
+  26.4 / 1.21.4 / 1.21–1.21.3 still use the cubiomes approximation path for
+  now (their native predictor exists; routing/UI switch is next).
   Exact Beardifier correction also remains future work.
   Full-map benchmark (world border, 13.73B regions, 12 logical cores, current
   hybrid with `kMaxScanBands=64`): **234.74 s (3.91 min), 11 hits**,

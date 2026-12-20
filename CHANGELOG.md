@@ -57,6 +57,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   actual 26.4 target BB/HPos and 145/145 mineshaft BBs match native.  No version sets
   `kRiskEarlyUnvalidated` now; `certifiedOnly` keeps the clean target for all 7 groups.
 
+- **Search routing for 26.2 / 1.21.x (ids 0..3)**: small squares (`regionCount<=256`)
+  now use native versioned exact enumeration; large ranges use old LowY phase-1 candidate
+  discovery + native versioned `refineJava263LowyHits` (exact HPos/risk, old false
+  positives dropped).  11/11 26.2 refs exact; default-range ids 0..3 hit (15008,−54,−2784).
+  26.4 / 1.21.4 / 1.21–1.21.3 still use the cubiomes fallback until routing/UI switches.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

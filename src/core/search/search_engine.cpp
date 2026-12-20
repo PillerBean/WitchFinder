@@ -98,20 +98,15 @@ SearchOutcome runSearch(const SearchConfig& config,
     // exact footprint average height + aquifer/carver/true-biome gates.  All
     // other groups (and Bedrock) keep the cubiomes-based path below.
     if (config.platform == Platform::Java && lowyExactSupported(config.versionId)) {
-        // Java 26.3: for small search squares use the native 26.3 exact port
-        // (direct candidate enumeration + exact gate + exact terrain HPos).
-        // Larger ranges remain on the old LowYSwampHut tier for now: one
-        // candidate costs ~10-15 ms + ~0.1 s per gate survivor, so the default
-        // 1.05M-candidate square is not yet practical without a new phase-1.
-        if (config.versionId == 0 && regionCount(config) <= 256)
+        // Native exact tier for all LowY-supported groups (26.3 / 26.2 /
+        // 1.21.6-26.1.2 / 1.21.5).  Small squares enumerate every candidate
+        // natively (version-specific RTree + shared terrain + early profile).
+        // Larger ranges keep the old LowY phase-1 candidate discovery, then
+        // every reported hit is re-evaluated by the native versioned predictor.
+        if (regionCount(config) <= 256)
             return runJava263ExactSearch(config, cancelRequested, onProgress);
         SearchOutcome legacy = runLowyExactSearch(config, cancelRequested, onProgress);
-        // Large 26.3 ranges still discover candidates with the old tier, but
-        // every reported hit is then re-evaluated with the native 26.3 exact
-        // predictor (exact HPos + risk flags; old-tier false positives dropped).
-        if (config.versionId == 0)
-            return refineJava263LowyHits(config, std::move(legacy));
-        return legacy;
+        return refineJava263LowyHits(config, std::move(legacy));
     }
 
     const BlockBounds bounds = effectiveSearchBounds(config);
