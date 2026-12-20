@@ -83,6 +83,11 @@ struct HutPrediction {
  * swamp_hut set (spacing 32, separation 8, salt 14357620, frequency 1.0). */
 bool isSwampHutPlacementCandidate(std::uint64_t seed, int cx, int cz);
 
+/* Fast/lossy native prefilter helper: baseheight at the actual footprint
+ * centre (orientation/BB from largeFeatureSeed).  Caller must have the
+ * version tree selected and gate263_init(seed) done (e.g. after ctx_create). */
+int swampHutFootprintCenterBaseY(std::uint64_t seed, int cx, int cz);
+
 /* Evaluate the conservative early-structure risk flags for any chunk (not
  * only placement candidates), using the RNG-predicted hut orientation for
  * the footprint.  If haveHp is true, hp is the terrain HPos used for the

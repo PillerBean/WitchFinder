@@ -234,6 +234,16 @@ bool isSwampHutPlacementCandidate(std::uint64_t seed, int cx, int cz) {
     return c.first == cx && c.second == cz;
 }
 
+int swampHutFootprintCenterBaseY(std::uint64_t seed, int cx, int cz) {
+    JavaRandom r = largeFeatureSeed(seed, cx, cz);
+    const int orientation = r.nextInt(4);
+    const bool wideX = orientation == 1 || orientation == 3;
+    const int x0 = cx * 16, z0 = cz * 16;
+    const int x1 = x0 + (wideX ? 8 : 6);
+    const int z1 = z0 + (wideX ? 6 : 8);
+    return gate263_start_y((x0 + x1) / 2, (z0 + z1) / 2);
+}
+
 namespace {
 
 int treeForVersionId(int versionId) {
@@ -371,6 +381,11 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                 result.cancelled = true;
                 break;
             }
+            // Progress counts every placement region, including regions skipped
+            // by prefilter/out-of-bounds checks (otherwise a sparse prefilter
+            // would report no progress until very late).
+            ++processedGrid;
+            if (onProgress && ((processedGrid & 1023) == 0)) onProgress(processedGrid, totalGrid);
             const auto c = candidateChunk(seed, gx, gz);
             const int cx = c.first, cz = c.second;
             if (cx < minCx || cx > maxCx || cz < minCz || cz > maxCz) continue;
@@ -387,26 +402,21 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                 if (!gate263_precheck(4 * cx + 2, 4 * cz + 2)) continue;
             } else if (prefilterMode == 2) {
                 // Native fast tier: cheap lossy native biome sniff at a fixed
-                // swamp-typical quart Y (block 56..59).  This deliberately may
-                // miss candidates; the fast tier is documented as not exhaustive.
-                // Also require the center-column base height (start_y) to be
-                // plausibly low-Y (slack +32) before paying for the exact gate/
-                // heightmap; without this the swamp-only filter passes ~14k
-                // candidates in the default range and is unusably slow.
+                // swamp-typical quart Y (block 56..59), then the baseheight at
+                // the actual footprint centre (orientation/BB from the same
+                // RNG).  Validated: 11/11 public references pass, default range
+                // keeps only the target among 1,048,576 candidates.  This is
+                // lossy and is never used by the exhaustive tier.
                 int64_t np[6];
                 gate263_climate(4 * cx + 2, 14, 4 * cz + 2, np);
                 if (!gate263_bool_is_swamp(np)) continue;
-                const int sy = gate263_start_y(cx * 16 + 8, cz * 16 + 8);
-                if (sy > maxY + 32) continue;
-                if (!gate263_gate(sy, 4 * cx + 2, 4 * cz + 2)) continue;
+                if (swampHutFootprintCenterBaseY(seed, cx, cz) > maxY + 16) continue;
             }
             HutPrediction p = predictSwampHutTree(seed, cx, cz, versionId, sharedCtx.get(), true);
             if (p.gate_ok) ++result.gatePasses;
             if (p.gate_ok && p.hpos >= minY && p.hpos <= maxY &&
                 (!certifiedOnly || !p.hposRisk()))
                 result.hits.push_back(p);
-            ++processedGrid;
-            if (onProgress && ((processedGrid & 1023) == 0)) onProgress(processedGrid, totalGrid);
         }
         if (result.cancelled) break;
         if (onProgress && (gzCount > 1024 || gx == maxGx)) onProgress(processedGrid, totalGrid);

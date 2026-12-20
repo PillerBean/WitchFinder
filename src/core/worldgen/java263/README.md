@@ -142,6 +142,16 @@ uncertain ones.
   saved immediately after generation; ordinary ticking worlds change 29+
   columns of the target chunk through later water flow. HPos is computed at
   FEATURES, before those ticks.
+
+
+> **Goal round 3 update — Java search is native-only now.**  `runSearch` routes every Java group/range to
+> `runJava263ExactSearch`; no LowY/cubiomes candidate discovery is used for Java low-Y search.
+> `javaSearchMode=0` (native fast): lossy native qy14 climate swamp sniff + actual footprint-centre
+> baseheight ≤ maxY+16, then exact predictor. `javaSearchMode=1` (full exhaustive): every placement
+> candidate, only lossless `gate263_precheck` pruning.  Measured: 11/11 public refs fast; default range
+> (1,050,625 regions) → 1 hit in ~17.6 s single-thread; progress/cancel callbacks active.  Old LowY/cubiomes
+> code/tests remain in-tree but are no longer on the Java low-Y search path; cleanup is pending.
+
 * **Search routing (round 7):** `runSearch` now sends **all LowY-exact groups**
   (version ids 0..3 = 26.3 / 26.2 / 1.21.6–26.1.2 / 1.21.5) with a **small**
   effective search square (`regionCount <= 256`, e.g. radius 1000 blocks has

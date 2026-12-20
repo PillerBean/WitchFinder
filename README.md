@@ -45,9 +45,11 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake
 - **RTree/gate + early risk 已覆盖全部 7 个 Java 组**：26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、
   1.21–1.21.3、26.4；逐版本真实 RTree（26.2/1.21.x 6 叉，26.3/26.4 19 叉）与 full-world early starts
   对拍（camp/trial/ruined/mineshaft/village 等；26.4 含 abandoned_camp_forest）。
-- **搜索路由已接 7/7 组**：ids 0..5 小范围走 native exact 枚举、大范围走旧 phase-1/近似候选发现 +
-  版本化 native refine；**26.4 (id6) 现在也已接 native（小范围 exact；大范围 cubiomes 候选 + native refine）**。
-  全部 7 组 target HPos −54；26.4 的 11 个公开参考点 native 结果与 **trueY 11/11** 一致。
+- **搜索路由（goal round 3）**：**全部 7 组、全部范围的 Java 低 Y 搜索均已改走 native**，不再使用
+  LowY/cubiomes 候选发现：原生精准档 = native qy14 climate 嗅探 + 实际 footprint 中心 baseheight
+  （lossy，草稿标签“候选发现不保证穷尽”）；完全穷举档 = 逐 placement candidate + 仅 lossless precheck。
+  全部 7 组 target HPos −54；7 组 × 11 公开参考点 trueY **77/77**。默认范围单线程 ~17.6 s（旧 LowY 0.13 s）；
+  进度/取消已接；完全穷举档的范围守卫/ETA 仍待补。
 - **高度图跨版本实证**：26.2 / 1.21.3 / 1.21.4 / 1.21.5 / 26.1.2 的 5 区 1125 chunk 高度 287,999/288,000
   与 26.3 C 相同（唯一差 1 列，旧 era 69 / 26.3 68）；26.4 为 **288,000/288,000 0 diff**（26.4 `Mth.sin/cos` +0.5 舍入修复）。
 - **剩余边界**：仅旧 era 仍差 **1 / 288,000** 列高度（26.4 已 288,000/288,000 exact；`Mth.sin/cos` +0.5、density upscale 3 chunk 逐位、carver mask 对拍全部闭环）；**UI 精度文案 / i18n 已统一为「原生精确档」**（7 组）；下一次 Release 待做。

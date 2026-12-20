@@ -171,6 +171,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **Exact enumeration progress/cancel + native fast prefilter experiments (goal round 2)**: searchSwampHutExactVersion now accepts a cancel flag and progress callback; runJava263ExactSearch forwards throttled progress and handles cancellation/partial hits (needed for large exhaustive scans).  Native fast prefilter benchmark: qy14 climate sniff alone passes ~14k/1.05M; qy14+chunk-center baseheight rejects most but loses 2/11 public refs; a footprint-center baseheight proxy (actual orientation/BB) keeps 11/11 refs and passes only 1/1.05M candidate (target); default scan ~26s single-thread.  Wiring of that fast filter is next; current fast tier remains on legacy routing for now.
 
+- **All Java low-Y search now native; native fast prefilter activated (goal round 3)**: every Java group/range
+  goes through `runJava263ExactSearch` with prefilterMode 1 (exhaustive: lossless `gate263_precheck` only)
+  or 2 (fast: qy14 climate swamp sniff + actual-orientation footprint-centre baseheight <= maxY+16; lossy,
+  documented non-exhaustive).  No LowY/cubiomes candidate discovery remains in the Java low-Y search path.
+  Validation: 11/11 public refs, default range 1,056,625 regions → 1 hit (15008,−54,−2784) in ~17.6 s
+  single-thread (was ~0.13 s with LowY); cancellation sawProgress=1, cancel latency 0.000 s; core tests
+  **2706 PASS** (135 s), selftest PASS.  UI static updated for the native-only dispatch.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

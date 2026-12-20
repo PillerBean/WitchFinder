@@ -93,33 +93,12 @@ SearchOutcome runSearch(const SearchConfig& config,
         return outcome;
     }
 
-    // Java exact precision tier (v0.3.1): supported Java version groups are
-    // served by the vendored MIT LowYSwampHut 2.0.3 engine, which computes the
-    // exact footprint average height + aquifer/carver/true-biome gates.  All
-    // other groups (and Bedrock) keep the cubiomes-based path below.
-    if (config.platform == Platform::Java && config.javaSearchMode == 1) {
-        // 完全穷举档: every placement candidate is tested natively; the only
-        // pruning is the lossless SwampHutStructure precheck.
-        return runJava263ExactSearch(config, cancelRequested, onProgress);
-    }
-    if (config.platform == Platform::Java && lowyExactSupported(config.versionId)) {
-        // Native exact tier for all LowY-supported groups (26.3 / 26.2 /
-        // 1.21.6-26.1.2 / 1.21.5).  Small squares enumerate every candidate
-        // natively (version-specific RTree + shared terrain + early profile).
-        // Larger ranges keep the old LowY phase-1 candidate discovery, then
-        // every reported hit is re-evaluated by the native versioned predictor.
-        if (regionCount(config) <= 256)
-            return runJava263ExactSearch(config, cancelRequested, onProgress);
-        SearchOutcome legacy = runLowyExactSearch(config, cancelRequested, onProgress);
-        return refineJava263LowyHits(config, std::move(legacy));
-    }
-
-    // 1.21.4 / 1.21-1.21.3 / 26.4 (ids 4/5/6): small squares enumerate natively; larger
-    // squares use the cubiomes candidate discovery and then the same versioned
-    // native refinement (exact gate/HPos/risk; approx false positives dropped).
-    if (config.platform == Platform::Java &&
-        config.versionId >= 4 && config.versionId <= 6 &&
-        regionCount(config) <= 256) {
+    // All Java low-Y search is native now.  Exhaustive mode uses only the
+    // lossless SwampHutStructure precheck; fast mode uses a cheap native lossy
+    // qy14-swamp + footprint-centre-baseheight sniff (documented as
+    // non-exhaustive).  No LowY/cubiomes candidate discovery is used for Java
+    // low-Y search.
+    if (config.platform == Platform::Java) {
         return runJava263ExactSearch(config, cancelRequested, onProgress);
     }
 
@@ -336,11 +315,6 @@ SearchOutcome runSearch(const SearchConfig& config,
     outcome.progress.cancelled = outcome.cancelled;
     outcome.elapsedSeconds =
         std::chrono::duration<double>(std::chrono::steady_clock::now() - startTime).count();
-
-    if (!bedrock && !failed && !cancelled && config.platform == Platform::Java &&
-        config.versionId >= 4 && config.versionId <= 6) {
-        outcome = refineJava263LowyHits(config, std::move(outcome));
-    }
 
     reportProgress(outcome.progress);
     return outcome;

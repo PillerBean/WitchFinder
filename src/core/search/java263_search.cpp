@@ -65,6 +65,11 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
         outcome.cancelled = true;
         outcome.progress.cancelled = true;
         outcome.elapsedSeconds = std::chrono::duration<double>(Clock::now() - started).count();
+        try {
+            if (onProgress) onProgress(outcome.progress);
+        } catch (...) {
+            outcome.error = SearchError::InternalError;
+        }
         return outcome;
     }
 
@@ -75,7 +80,7 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
             static_cast<std::uint64_t>(config.seed), bounds.minX, bounds.maxX,
             bounds.minZ, bounds.maxZ, config.lowYThreshold, config.versionId,
             /*certifiedOnly=*/false, config.lowYMin,
-            /*prefilterMode=*/config.javaSearchMode == 1 ? 1 : 0,
+            /*prefilterMode=*/config.javaSearchMode == 1 ? 1 : 2,
             cancelRequested,
             [&](std::int64_t done, std::int64_t totalGrid) {
                 outcome.progress.processedRegions = done;
