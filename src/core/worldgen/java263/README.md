@@ -154,13 +154,16 @@ uncertain ones.
   dropped).  Candidate discovery remains the old phase-1 enumeration, so its
   false negatives are not recovered; this is not a blind exact enumeration.
   Default-range benchmark: 1,050,625 regions, ~0.19 s, 1 hit `(15008,−54,−2784)`.
-  **Round 8 update:** 1.21.4 (id 4) and 1.21–1.21.3 (id 5) are now routed too:
-  small squares use `runJava263ExactSearch`; larger squares use the cubiomes
-  candidate discovery then the same versioned `refineJava263LowyHits` (exact
-  gate/HPos/risk, old false positives dropped).  Only **26.4 (id 6)** still
-  uses the cubiomes approximation path for now; its native predictor exists
-  but terrain has 7 residual height columns, so routing/UI switch waits for
-  the 26.4 terrain profile.
+  **Round 8 / Round 12 update — all 7 groups routed:** 1.21.4 (id 4),
+  1.21–1.21.3 (id 5) and 26.4 (id 6) are now routed too: small squares use
+  `runJava263ExactSearch`; larger squares use the cubiomes candidate discovery
+  then the same versioned `refineJava263LowyHits` (exact gate/HPos/risk, old
+  false positives dropped).  All ids 0..6 now report target HPos −54 and the
+  26.4 native predictor matches the 11 public reference points' **trueY**
+  11/11 (8 approx values were -55/-52 while trueY is -54/-43).  26.4 still has
+  7 residual height columns vs its Oracle (old era 1); routing is enabled
+  with that boundary documented.  UI precision copy/i18n still says 26.4 /
+  1.21.4 / 1.21–1.21.3 approximate — next UI pass.
   Exact Beardifier correction also remains future work.
   Full-map benchmark (world border, 13.73B regions, 12 logical cores, current
   hybrid with `kMaxScanBands=64`): **234.74 s (3.91 min), 11 hits**,

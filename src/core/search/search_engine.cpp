@@ -109,11 +109,11 @@ SearchOutcome runSearch(const SearchConfig& config,
         return refineJava263LowyHits(config, std::move(legacy));
     }
 
-    // 1.21.4 / 1.21-1.21.3 (ids 4/5): small squares enumerate natively; larger
+    // 1.21.4 / 1.21-1.21.3 / 26.4 (ids 4/5/6): small squares enumerate natively; larger
     // squares use the cubiomes candidate discovery and then the same versioned
     // native refinement (exact gate/HPos/risk; approx false positives dropped).
     if (config.platform == Platform::Java &&
-        (config.versionId == 4 || config.versionId == 5) &&
+        config.versionId >= 4 && config.versionId <= 6 &&
         regionCount(config) <= 256) {
         return runJava263ExactSearch(config, cancelRequested, onProgress);
     }
@@ -333,7 +333,7 @@ SearchOutcome runSearch(const SearchConfig& config,
         std::chrono::duration<double>(std::chrono::steady_clock::now() - startTime).count();
 
     if (!bedrock && !failed && !cancelled && config.platform == Platform::Java &&
-        (config.versionId == 4 || config.versionId == 5)) {
+        config.versionId >= 4 && config.versionId <= 6) {
         outcome = refineJava263LowyHits(config, std::move(outcome));
     }
 

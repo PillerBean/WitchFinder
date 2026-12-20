@@ -215,3 +215,6 @@
   4 chunk（E/S/SW/SE 在中心之后，仅触 x/z=15，footprint 是 local 0..8）。full-vs-footprint：26.4 1125
   chunk + 26.2 900 chunk（x/z 0..8）**0 diff**；selftest、11/11 refs 通过。17-candidate exact search
   0.509→0.229 s，5-run 523.5→262.1 ms（~2.2×）；default-range ids0..3 0.188→0.130 s。
+- 2026-12-20 19:2x：**26.4 (id6) 接入 native 路由（全 7 组）**：小范围 exact；大范围 cubiomes 候选 + native refine。
+  target HPos −54；26.4 11 参考点与 trueY **11/11**（旧 approx 8/11）；default range 1 hit；33-hit 排序/y
+  测试更新；core 2481 PASS。仍待：UI 精度/i18n 文案、旧 era 1 列 /26.4 7 列地形。

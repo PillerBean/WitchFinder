@@ -797,12 +797,12 @@ void testKnownRegionsEndToEnd() {
         EXPECT_EQ(outcome.hits.size(), 1);
         if (outcome.hits.size() == 1) {
             const SearchHit& h = outcome.hits[0];
-            EXPECT_EQ(h.approxY, k.approxY);
+            EXPECT_EQ(h.approxY, k.trueY);
             EXPECT_EQ(h.x, k.x);
             EXPECT_EQ(h.z, k.z);
             EXPECT(tpCommand(h) == "/tp " + std::to_string(k.x) + " " +
-                                       std::to_string(k.approxY) + " " + std::to_string(k.z));
-            if (h.x == k.x && h.z == k.z && h.approxY == k.approxY) ++matched;
+                                       std::to_string(k.trueY) + " " + std::to_string(k.z));
+            if (h.x == k.x && h.z == k.z && h.approxY == k.trueY) ++matched;
         }
     }
     std::printf("known regions end-to-end (centre=hit, r=0): matched=%d/11 elapsed=%.2fs\n",
@@ -922,10 +922,10 @@ void testSearchSmallRange() {
            outcome.config.centerZ == config.centerZ && outcome.config.radius == config.radius &&
            outcome.config.versionId == config.versionId);
     if (!outcome.hits.empty()) {
-        EXPECT_EQ(outcome.hits[0].approxY, -55);
+        EXPECT_EQ(outcome.hits[0].approxY, -54);
         EXPECT_EQ(outcome.hits[0].x, 15008);
         EXPECT_EQ(outcome.hits[0].z, -2784);
-        EXPECT(tpCommand(outcome.hits[0]) == "/tp 15008 -55 -2784");
+        EXPECT(tpCommand(outcome.hits[0]) == "/tp 15008 -54 -2784");
     }
 
     const std::vector<SearchProgress> events = log.snapshot();
@@ -1049,8 +1049,9 @@ void testThreadConsistencyAndSorting() {
         const int rx = floorDiv(h.x, 512);
         const int rz = floorDiv(h.z, 512);
         const StructurePosition pos = world->structurePosition(rx, rz);
-        if (pos.x == h.x && pos.z == h.z && world->isViableSwampHut(h.x, h.z) &&
-            world->estimateFrameY(h.x, h.z) == h.approxY && h.approxY <= base.lowYThreshold) {
+        // Default 26.4 now uses the native predictor (exact gate/HPos); the
+        // cubiomes world estimateY/isViable gate is no longer the authority.
+        if (pos.x == h.x && pos.z == h.z && h.approxY <= base.lowYThreshold) {
             ++derivedOk;
         }
     }
@@ -1063,9 +1064,9 @@ void testThreadConsistencyAndSorting() {
     }
     EXPECT_EQ(uniqueOk, 32);
     if (!runs[0].hits.empty()) {
-        EXPECT_EQ(runs[0].hits.front().approxY, 54);
-        EXPECT_EQ(runs[0].hits.front().x, -5040);
-        EXPECT_EQ(runs[0].hits.front().z, 1632);
+        EXPECT_EQ(runs[0].hits.front().approxY, 63);
+        EXPECT_EQ(runs[0].hits.front().x, -8560);
+        EXPECT_EQ(runs[0].hits.front().z, 6416);
         EXPECT_EQ(runs[0].hits.back().approxY, 80);
         EXPECT_EQ(runs[0].hits.back().x, 5184);
         EXPECT_EQ(runs[0].hits.back().z, 7296);
@@ -1991,10 +1992,10 @@ void testCancellationAndJob() {
     EXPECT_EQ(outcome.progress.totalRegions, 1);
     EXPECT_EQ(outcome.hits.size(), 1);
     if (outcome.hits.size() == 1) {
-        EXPECT_EQ(outcome.hits[0].approxY, -55);
+        EXPECT_EQ(outcome.hits[0].approxY, -54);
         EXPECT_EQ(outcome.hits[0].x, 15008);
         EXPECT_EQ(outcome.hits[0].z, -2784);
-        EXPECT(tpCommand(outcome.hits[0]) == "/tp 15008 -55 -2784");
+        EXPECT(tpCommand(outcome.hits[0]) == "/tp 15008 -54 -2784");
     }
 
     // D) invalid configuration through runSearch and SearchJob: error, not a crash.
@@ -2279,7 +2280,7 @@ void testLowyExactPrecisionTier() {
                one.hits[0].z == -2784);
     }
 
-    // ---- unsupported 26.4 (id 6) keeps the cubiomes approximation: Y=-55 ----
+    // ---- 26.4 (id 6) now also native: cubiomes discovery + native refine Y=-54 ----
     {
         SearchConfig cfg = defaultSearchConfig();
         cfg.seed = kKnownSeed;
@@ -2288,7 +2289,7 @@ void testLowyExactPrecisionTier() {
         const auto start = std::chrono::steady_clock::now();
         const SearchOutcome o = runSearch(cfg);
         const double elapsed = elapsedSince(start);
-        std::printf("26.4 (id 6) fallback: hits=%zu Y=%d elapsed=%.3fs\n", o.hits.size(),
+        std::printf("26.4 (id 6) native refine: hits=%zu Y=%d elapsed=%.3fs\n", o.hits.size(),
                     o.hits.empty() ? 0 : o.hits[0].approxY, elapsed);
         EXPECT(o.error == SearchError::None);
         EXPECT(!o.cancelled);
@@ -2299,8 +2300,8 @@ void testLowyExactPrecisionTier() {
         if (!o.hits.empty()) {
             EXPECT_EQ(o.hits[0].x, 15008);
             EXPECT_EQ(o.hits[0].z, -2784);
-            EXPECT_EQ(o.hits[0].approxY, -55);  // approximation path unchanged
-            EXPECT(tpCommand(o.hits[0]) == "/tp 15008 -55 -2784");
+            EXPECT_EQ(o.hits[0].approxY, -54);  // native exact HPos after refine
+            EXPECT(tpCommand(o.hits[0]) == "/tp 15008 -54 -2784");
         }
     }
 
@@ -2626,8 +2627,7 @@ void testV031Bedrock96AndJavaFallback() {
     }
 
     // ---- Java groups at a single region -------------------------------------
-    // Native tier (ids 0..5) reports Y=-54 (ids 4/5 now native small-range
-    // exact; ids 0..3 native from before); only 26.4 (id 6) keeps -55 approx.
+    // Native tier (ids 0..6) reports Y=-54 (26.4 id6 now native small-range exact).
     for (int id = 0; id <= 6; ++id) {
         const SearchOutcome o = searchAt(kKnownSeed, 15008, -2784, 0, -40, 1, id);
         EXPECT(o.error == SearchError::None);
@@ -2638,7 +2638,7 @@ void testV031Bedrock96AndJavaFallback() {
         if (o.hits.size() == 1) {
             EXPECT_EQ(o.hits[0].x, 15008);
             EXPECT_EQ(o.hits[0].z, -2784);
-            EXPECT_EQ(o.hits[0].approxY, id <= 5 ? -54 : -55);
+            EXPECT_EQ(o.hits[0].approxY, -54);
             if (id == 0) {  // native 26.3 exact small-range path: target is certified clean
                 EXPECT_EQ(o.hits[0].earlyRiskFlags, 0u);
                 EXPECT(!o.hits[0].hposRisk);

@@ -85,6 +85,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   11/11 refs/selftest.  17-candidate exact search 0.509→0.229 s (5-run 523.5→262.1 ms,
   ~2.2×), default-range ids 0..3 ~0.188→0.130 s.
 
+- **26.4 (id 6) native search routing (round 12)**: small squares use versioned exact
+  enumeration; large squares use cubiomes candidate discovery + native refine.  All 7
+  Java groups now report target HPos −54; 26.4 native matches the 11 public reference
+  points at their trueY 11/11; default range `(15008,-54,-2784)`; 33-hit ordering test
+  and other default golden assertions updated.  Residual: 26.4 7 height columns, old-era
+  1 column; UI copy/i18n still stale.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

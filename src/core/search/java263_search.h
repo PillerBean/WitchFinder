@@ -19,9 +19,10 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
                                     const std::atomic<bool>* cancelRequested = nullptr,
                                     const SearchProgressCallback& onProgress = {});
 
-/// Hybrid refinement for the old LowYSwampHut candidate list on versions
-/// 0..3: replace every reported hit's old-tier approxY with the native
-/// versioned exact HPos, attach
+/// Hybrid refinement for candidate lists on all 7 Java groups (ids 0..3 from
+/// old LowYSwampHut phase-1; ids 4..6 from the cubiomes candidate scan):
+/// replace every reported hit's approximate Y with the native versioned
+/// exact HPos, attach
 /// earlyRiskFlags/hposRisk, and drop hits that fail the exact placement/gate/
 /// threshold checks (old-tier false positives).  Candidate discovery remains
 /// the old phase-1 enumeration, so this does not recover old-tier false
