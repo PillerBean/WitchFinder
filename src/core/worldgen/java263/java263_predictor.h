@@ -88,6 +88,13 @@ bool isSwampHutPlacementCandidate(std::uint64_t seed, int cx, int cz);
 std::uint32_t evaluateEarlyRisk(std::uint64_t seed, int cx, int cz,
                                 int hp, bool haveHp);
 
+/* Version-aware early risk: camp only 26.3/26.4; mineshaft uses the version's
+ * MC_* branch; old-era ruined portal envelope is widened.  Non-26.3 results
+ * also include kRiskEarlyUnvalidated until the full-world Oracle validation
+ * is complete. */
+std::uint32_t evaluateEarlyRiskVersion(std::uint64_t seed, int cx, int cz,
+                                       int hp, bool haveHp, int versionId);
+
 /* Exact 26.3 swamp-hut start prediction for the chunk.  Computes the start
  * gate (getBaseHeight + exact climate/RTree at start_y), the random horizontal
  * direction, and, when the gate passes, the exact terrain HPos/BB/spawn box.

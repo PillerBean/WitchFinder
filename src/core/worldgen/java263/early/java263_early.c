@@ -34,8 +34,22 @@ uint64_t getPopulationSeed(int mc, uint64_t ws, int x, int z)
     return 0;
 }
 
-int java263_mineshaft_pieces(uint64_t seed, int chunk_x, int chunk_z,
-                             Java263PieceBox *out, int capacity)
+static int mc_for_version_id(int version_id)
+{
+    switch (version_id) {
+        case 0: return MC_26_3;
+        case 1: return MC_26_2;
+        case 2: return MC_26_1;
+        case 3: return MC_1_21_5;
+        case 4: return MC_1_21_4;
+        case 5: return MC_1_21_3;
+        case 6: return MC_26_4;
+        default: return -1;
+    }
+}
+
+int java263_mineshaft_pieces_mc(uint64_t seed, int chunk_x, int chunk_z, int mc,
+                                Java263PieceBox *out, int capacity)
 {
     const int kCapacity = 4096;
     Piece *list;
@@ -44,7 +58,7 @@ int java263_mineshaft_pieces(uint64_t seed, int chunk_x, int chunk_z,
     if (!out || capacity <= 0) return 0;
     list = (Piece *)calloc((size_t)kCapacity, sizeof(Piece));
     if (!list) return 0;
-    n = getMineshaftPieces263(list, kCapacity, MC_26_3, seed, chunk_x, chunk_z, &rng);
+    n = getMineshaftPieces263(list, kCapacity, mc, seed, chunk_x, chunk_z, &rng);
     if (n <= 0) { free(list); return 0; }
 
     min_y = list[0].bb0.y;
@@ -66,4 +80,18 @@ int java263_mineshaft_pieces(uint64_t seed, int chunk_x, int chunk_z,
     }
     free(list);
     return count;
+}
+
+int java263_mineshaft_pieces(uint64_t seed, int chunk_x, int chunk_z,
+                             Java263PieceBox *out, int capacity)
+{
+    return java263_mineshaft_pieces_mc(seed, chunk_x, chunk_z, MC_26_3, out, capacity);
+}
+
+int java263_mineshaft_pieces_version(uint64_t seed, int chunk_x, int chunk_z,
+                                     int version_id, Java263PieceBox *out, int capacity)
+{
+    const int mc = mc_for_version_id(version_id);
+    if (mc < 0) return 0;
+    return java263_mineshaft_pieces_mc(seed, chunk_x, chunk_z, mc, out, capacity);
 }

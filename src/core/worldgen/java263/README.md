@@ -248,6 +248,29 @@ Implemented for **1.21.x groups** (cubiomes legacy 6-ary trees):
   it avoids falsely certifying a baseline HPos as exact.
 - `runSearch`/UI wiring is still pending; no user-visible routing changed.
 
+## Version-aware early risk (round 4)
+
+- `java263_mineshaft_pieces_mc(...)` / `java263_mineshaft_pieces_version(...)`
+  pass the version's cubiomes MC_* enum to the shared mineshaft generator.
+  Static decompile comparison: **26.2 `MineshaftPieces` is logically identical to
+  26.3's** after normalising the `StructurePieceAccessor` →
+  `StructurePiecesBuilder` refactor (stripped source equal, 33,163 chars);
+  `MineshaftStructure` is byte-identical 26.2 vs 26.3.  All 1.21+ versions take
+  the same `mc > MC_1_18_2` branch in cubiomes.
+- Full-world 26.2 Oracle (structures+features on, tick-freeze target 225 chunks):
+  - actual `swamp_hut` start at 938,−174: BB `[15008,−54,−2784,15016,−48,−2778]`,
+    HPos −54 → matches native prediction exactly (first non-terrain-only hut
+    BB/HPos confirmation for 26.2);
+  - actual `mineshaft` start at 944,−173: **145 pieces; predicted 145 BBs equal
+    the NBT BB multiset exactly**; early flags at that chunk include
+    mineshaft-chunk / footprint / per-column reach bits.
+- `evaluateEarlyRiskVersion` / `predictSwampHutVersion` now compute versioned
+  flags: camp only for 26.3/26.4; old-era ruined-portal origin envelope widened
+  from 2×2 to 3×3 chunks; mineshaft uses the versioned MC branch; trial/other
+  envelopes unchanged.  Non-26.3 results still carry `kRiskEarlyUnvalidated`
+  (hposRisk true / not certified) until trial/ruined/other are validated across
+  versions.
+
 CPU micro-optimisation: `nz263_init` now keeps the NormalNoise/Perlin cache
 when re-initialised with the same seed.  Search creates a context per
 candidate and evaluates chunks per gate pass, so this avoids rebuilding all

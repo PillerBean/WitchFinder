@@ -91,27 +91,37 @@ bool boxIntersects(int ax0, int az0, int ax1, int az1, int bx0, int bz0, int bx1
 /* Early-structure / Beardifier risk (see header). */
 std::uint32_t earlyRiskFlagsFor(std::uint64_t seed, int hcx, int hcz,
                                 int fp_x0, int fp_z0, int fp_x1, int fp_z1, int hp,
-                                const int *heights) {
+                                const int *heights, int versionId) {
     std::uint32_t flags = 0;
-    // abandoned_camp: total bbox covers exactly its 2x2 NW chunk block, so a
-    // camp whose start is one of these four chunks can reach the hut.
-    const int dx[4] = {0, 1, 0, 1};
-    const int dz[4] = {0, 0, 1, 1};
-    for (int i = 0; i < 4; i++) {
-        const int cx = hcx + dx[i], cz = hcz + dz[i];
-        if (isRandomSpreadChunk(seed, cx, cz, 37, 8, 91231127)) {
-            flags |= kRiskCamp;
-            break;
+    // abandoned_camp exists in 26.3/26.4 only.  For older versions this flag
+    // must stay clear (the class / structure set is absent).
+    if (versionId == 0 || versionId == 6) {
+        // total bbox covers exactly its 2x2 NW chunk block, so a camp whose
+        // start is one of these four chunks can reach the hut.
+        const int dx[4] = {0, 1, 0, 1};
+        const int dz[4] = {0, 0, 1, 1};
+        for (int i = 0; i < 4; i++) {
+            const int cx = hcx + dx[i], cz = hcz + dz[i];
+            if (isRandomSpreadChunk(seed, cx, cz, 37, 8, 91231127)) {
+                flags |= kRiskCamp;
+                break;
+            }
         }
     }
-    // ruined_portal_swamp: same 2x2 NW chunk reach; the placement set also
-    // contains non-swamp ruined portals, so this is an over-approximation.
-    for (int i = 0; i < 4; i++) {
-        const int cx = hcx + dx[i], cz = hcz + dz[i];
-        if (isRandomSpreadChunk(seed, cx, cz, 40, 15, 34222645)) {
-            flags |= kRiskRuinedPortal;
-            break;
-        }
+    // ruined_portal_swamp: 26.3 uses the proven 2x2 NW chunk reach.  Older
+    // layouts are not yet piece-mapped, so for 26.2/1.21.x use a wider 3x3
+    // origin envelope (conservative over-approximation).  The placement set
+    // also contains non-swamp ruined portals, so this already over-approximates.
+    {
+        const int reach = (versionId == 0 || versionId == 6) ? 1 : 2;
+        bool ruined = false;
+        for (int dx = 0; dx <= reach && !ruined; dx++)
+            for (int dz = 0; dz <= reach; dz++)
+                if (isRandomSpreadChunk(seed, hcx + dx, hcz + dz, 40, 15, 34222645)) {
+                    ruined = true;
+                    break;
+                }
+        if (ruined) flags |= kRiskRuinedPortal;
     }
     // trial_chambers: no native piece geometry; use the empirical chunk
     // envelope from the four oracle samples (rel chunk x[-4,4], z[-5,5]).
@@ -151,7 +161,7 @@ std::uint32_t earlyRiskFlagsFor(std::uint64_t seed, int hcx, int hcz,
             Java263PieceBox boxes[1024];
             int n, i;
             if (!(r.nextDouble() < 0.004)) continue;
-            n = java263_mineshaft_pieces(seed, cx, cz, boxes, 1024);
+            n = java263_mineshaft_pieces_version(seed, cx, cz, versionId, boxes, 1024);
             for (i = 0; i < n; i++) {
                 if (boxIntersects(boxes[i].x0, boxes[i].z0, boxes[i].x1, boxes[i].z1,
                                   chunk_x0, chunk_z0, chunk_x0 + 15, chunk_z0 + 15))
@@ -195,7 +205,21 @@ std::uint32_t evaluateEarlyRisk(std::uint64_t seed, int cx, int cz,
     const int x0 = cx * 16, z0 = cz * 16;
     const int x1 = x0 + (wide_x ? 8 : 6), z1 = z0 + (wide_x ? 6 : 8);
     return earlyRiskFlagsFor(seed, cx, cz, x0, z0, x1, z1,
-                             haveHp ? hp : 0x7fffffff, nullptr);
+                             haveHp ? hp : 0x7fffffff, nullptr, 0);
+}
+
+std::uint32_t evaluateEarlyRiskVersion(std::uint64_t seed, int cx, int cz,
+                                       int hp, bool haveHp, int versionId) {
+    if (!versionProfileSupported(versionId)) return 0;
+    JavaRandom r = largeFeatureSeed(seed, cx, cz);
+    const int orientation = r.nextInt(4);
+    const bool wide_x = orientation == 1 || orientation == 3;
+    const int x0 = cx * 16, z0 = cz * 16;
+    const int x1 = x0 + (wide_x ? 8 : 6), z1 = z0 + (wide_x ? 6 : 8);
+    std::uint32_t flags = earlyRiskFlagsFor(
+        seed, cx, cz, x0, z0, x1, z1, haveHp ? hp : 0x7fffffff, nullptr, versionId);
+    if (versionId != 0) flags |= kRiskEarlyUnvalidated;
+    return flags;
 }
 
 bool isSwampHutPlacementCandidate(std::uint64_t seed, int cx, int cz) {
@@ -259,15 +283,14 @@ HutPrediction predictSwampHutTree(std::uint64_t seed, int cx, int cz, int versio
     p.spawn_x1 = p.x1;
     p.spawn_y1 = p.bb_max_y;
     p.spawn_z1 = p.z1;
-    if (versionId == 0) {
-        p.earlyRiskFlags = earlyRiskFlagsFor(seed, cx, cz, p.x0, p.z0, p.x1, p.z1,
-                                             p.hpos, heights);
-    } else {
-        // Gate/terrain/HPos use this version's exact RTree, but its early
-        // structure layout is not yet validated (26.2 mineshaft is an older
-        // generator; camp is 26.3+).  Be conservative: no non-26.3 hit is
-        // certified until a per-version early profile is implemented.
-        p.earlyRiskFlags = kRiskEarlyUnvalidated;
+    p.earlyRiskFlags = earlyRiskFlagsFor(seed, cx, cz, p.x0, p.z0, p.x1, p.z1,
+                                         p.hpos, heights, versionId);
+    if (versionId != 0) {
+        // Version-specific trees/early flags are wired, but the old-era early
+        // profile still needs full-world Oracle validation (mineshaft geometry
+        // is shared 26.2/26.3; camp is 26.3+; ruined portals widen for old era).
+        // Keep the explicit unvalidated bit so nothing is falsely certified.
+        p.earlyRiskFlags |= kRiskEarlyUnvalidated;
     }
     return p;
 }

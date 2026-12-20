@@ -132,3 +132,22 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
   1.21.4 `btree21wd` **1125/1125**、1.21.3 `btree20` **1125/1125**、26.1.2 `btree215` **1125/1125**；
   1.21.5 `btree215` 1125/1125（前轮）。cubiomes legacy 表已在大样本上验证（不再是仅 target 225）。
 - 待办：旧 era 那 1 列高度差（单一旧地形 profile 可覆盖 6 组）、26.4 的 7 列、early risk、search/UI 接入。
+
+
+## Round 4: 26.2 full-world Oracle + version-aware early risk
+
+- 生成 26.2 **完整世界**（structures+features on，tick-freeze target 225 chunks）：
+  `_scratch/java_versions/26.2/oracle/world_full262_frozen`。
+  实际结构 starts 只有 2 个：`swamp_hut` @ 938,−174（BB `[15008,−54,−2784,15016,−48,−2778]`，
+  HPos −54）与 `mineshaft` @ 944,−173（**145 pieces**）。
+- 对拍：26.2 native target gate/HPos/BB 与 actual hut BB 完全一致；`java263_mineshaft_pieces_version(
+  seed,944,−173,1,...)` 的 **145 个 BB 多重集与实际 NBT 145/145 完全相同**（旧 era mineshaft MC_26_2 分支工作）。
+- 反编译证据：26.2 `MineshaftPieces.java` 在归一化 `StructurePieceAccessor→StructurePiecesBuilder` 重构与空白后
+  与 26.3 **逐字符相同**（33,163 chars）；`MineshaftStructure` 0 diff。→ 26.3 的 mineshaft 几何算法可共享给旧 era；
+  class hash 差来自重构。
+- 已实现：`java263_mineshaft_pieces_mc/version`；`evaluateEarlyRiskVersion`；camp 仅 26.3/26.4（旧版禁用）；
+  旧 era ruined portal 包络 2×2→3×3；mineshaft 按 version MC 分支；trial/other 暂沿用 26.3 包络。
+  非 26.3 仍带 `kRiskEarlyUnvalidated`；certifiedOnly 仍不返回非 26.3。selftest 新增 26.2 camp 禁用、
+  actual mineshaft chunk/footprint 标志、target 无实际 early 标志、26.2 145/145 离线 BB 对拍记录。
+- 待办：trial/ruined/other 的 26.2/1.21.x/26.4 full-world 大样本验证（完成后清 unvalidated）；26.4 旧全
+  7 列高度、旧 era 1 列；runSearch/UI。

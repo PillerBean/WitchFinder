@@ -38,6 +38,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   predictions carry `kRiskEarlyUnvalidated` (1<<8, included in `hposRisk`), and
   `certifiedOnly` returns no non-26.3 hits.  Selftest covers all 7 target predictions
   and versioned exact search (1/4/6).  `runSearch`/UI routing not yet changed.
+- **Version-aware early risk + 26.2 full-world Oracle**: `java263_mineshaft_pieces_version/mc`;
+  early flags: camp only 26.3/26.4, old-era ruined portal 3×3 envelope, mineshaft by
+  version MC_* branch.  26.2 actual full-world mineshaft at 944,−173 has 145 pieces;
+  native prediction matches **145/145 BBs**; actual 26.2 swamp_hut BB `[15008,−54,−2784,15016,−48,−2778]`
+  / HPos −54 matches.  Non-26.3 still marked `kRiskEarlyUnvalidated` until
+  trial/ruined/other early validation completes.
 
 ## [0.4.0] - 2026-12-20
 

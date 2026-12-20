@@ -185,3 +185,7 @@
   `searchSwampHutExactVersion`；按 versionId 切 7 组 RTree + 共享 terrain；非 26.3 early profile 未验证 → 新
   `kRiskEarlyUnvalidated`(1<<8) 计入 `hposRisk()`，`certifiedOnly` 暂不返回非 26.3（避免误认证）。selftest 覆盖
   7 组 target 预测与 1/4/6 versioned exact search；core 2481 PASS。仍待：`runSearch`/UI 路由、版本化 early 风险。
+- 2026-12-20 18:5x：**版本化 early risk + 26.2 full-world Oracle**：实际 26.2 mineshaft 145 piece BB 与
+  native version MC_26_2 预测 145/145 相同；actual 26.2 swamp_hut target BB/HPos 与 native 一致；
+  26.2 MineshaftPieces 归一化重构后与 26.3 源相同 → 可共享 mineshaft 几何。camp 仅 26.3/26.4；旧 era ruined 3×3
+  包络；非 26.3 仍带 unvalidated。下一步：trial/ruined/other 全结构 full-world 大样本验证后清标志；search/UI。

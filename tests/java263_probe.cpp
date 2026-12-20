@@ -39,6 +39,10 @@ using witchfinder::java263::predictSwampHutVersion;
 using witchfinder::java263::versionProfileSupported;
 using witchfinder::java263::searchSwampHutExactVersion;
 using witchfinder::java263::kRiskEarlyUnvalidated;
+using witchfinder::java263::evaluateEarlyRiskVersion;
+using witchfinder::java263::kRiskCamp;
+using witchfinder::java263::kRiskMineshaftChunk;
+using witchfinder::java263::kRiskMineshaftFootprint;
 
 namespace {
 
@@ -259,8 +263,28 @@ int selfTest() {
                   p.x0 == 15008 && p.z0 == -2784 && p.x1 == 15016 && p.z1 == -2778,
                   "versioned target BB/orientation");
             if (vid == 0) check(p.earlyRiskFlags == 0 && !p.hposRisk(), "26.3 target risk clean");
-            else check(p.earlyRiskFlags == kRiskEarlyUnvalidated && p.hposRisk(),
+            else check((p.earlyRiskFlags & kRiskEarlyUnvalidated) != 0 && p.hposRisk(),
                        "non-26.3 target marked early-unvalidated (not certified)");
+        }
+        {
+            // camp is 26.3/26.4-only: the pair3 cmp sample is flagged for camp
+            // on 26.3 but must not carry the camp bit on 26.2 / 1.21.x.
+            const auto e263 = evaluateEarlyRiskVersion(kSeed, -3326, -2235, 67, true, 0);
+            const auto e262 = evaluateEarlyRiskVersion(kSeed, -3326, -2235, 67, true, 1);
+            check((e263 & kRiskCamp) != 0, "26.3 pair3 early risk has camp bit");
+            check((e262 & kRiskCamp) == 0, "26.2 early risk disables abandoned_camp");
+            check((e262 & kRiskEarlyUnvalidated) != 0,
+                  "26.2 early risk carries unvalidated marker");
+            // 26.2 full-world oracle: actual mineshaft starts at chunk 944,-173
+            // with 145 pieces; the versioned native generator reproduces all
+            // 145 BBs exactly (validated offline).  Its early flags must include
+            // the mineshaft chunk/footprint bits.
+            const auto em = evaluateEarlyRiskVersion(kSeed, 944, -173, 999, true, 1);
+            check((em & kRiskMineshaftChunk) != 0, "26.2 actual mineshaft chunk flagged");
+            check((em & kRiskMineshaftFootprint) != 0, "26.2 actual mineshaft footprint flagged");
+            const auto et = evaluateEarlyRiskVersion(kSeed, 938, -174, -54, true, 1);
+            check((et & ~kRiskEarlyUnvalidated) == 0,
+                  "26.2 target has no actual early features (only unvalidated marker)");
         }
         for (int vid : {1, 4, 6}) {
             auto r = searchSwampHutExactVersion(
