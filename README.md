@@ -1,19 +1,17 @@
 # WitchFinder · 低 Y 女巫小屋查找器
 
-面向 Minecraft **Java 版与基岩版**的离线桌面工具。**v0.3.2（预览版）**在 v0.3.1 的精确档 / 96 格 / 版本 / 范围基础上，**仅重做地图交互与采样**：
+面向 Minecraft **Java 版与基岩版**的离线桌面工具。**v0.4.0（2026-12-20，预览版）**在 v0.3.2 的地图 / 交互基础上，接入 **Java 26.3 原生 exact 引擎**：
 
-- **固定 0.5–8.0 px/block 绝对缩放 + 默认 1.0 局部视图**（不再 fit 搜索范围、不再保证完整范围可见）；平移始终可用（世界边境内），窗口 resize 保留比例；
-- 顶部「**居中**」取代「适配」：居中选中 / 首个命中或 Bedrock AFK（@1.0；无结果回搜索中心 @1.0）；聚焦命中 @1.0；聚焦覆盖居中 AFK 并显示约 128 格球壳；
-- **世界对齐 48 格瓦片 + 64-tile LRU 缓存**（采样 cell：0.5→8、1→4、2→2、4/8→1；约 14.7 万采样格）：同 scale 平移不再重采样同一世界格、群系边界稳定；
-  缺图去抖 120 ms，旧图保留至新图就绪；图例由可见瓦片 `legendAll` 聚合 top8（仍在框外下方）；
-- **地图框内文字全部删除**（种子条、坐标刻度、缩放读数、底部信息条、`AFK` / `#N` 标签、无命中 pill、空态文字；空态仅图标）；保留图标按钮 + Tooltip、
-  地图卡顶栏、图例与搜索框 / 网格 / 原点 / 球壳 / 标记 / 扫描线 / 四角括号；**13 张同名截图已按新界面重拍**。
+- **26.3 地形 / start gate / HPos 已是 native C/C++ 实现**：`src/core/worldgen/java263/`（noise/density/Aquifer/carver/Material/spread/heightmap + BiomeManager zoom），C 端到端 `gate263` 353/353、`getBaseHeight` 343/343、地形 **675/675 chunk × 256 列 0 diff**（三个 tick-freeze oracle 区域）。
+- **精确预测 API**：`predictSwampHut` / `searchSwampHutExact` / `evaluateEarlyRisk` + `witchfinder_java263_probe`；输出精确 start_y / 朝向 / 63 列 HPos / BB / spawn box、early-risk flags。26.3 **小范围（regionCount≤256）走完整 exact 枚举**；默认大范围走旧 phase1 候选发现 + native exact HPos/risk 重算（hybrid）。
+- **early-structure risk gate**：camp/trial/ruined 包络、mineshaft **精确 piece 几何**（29/29 oracle）、other-Beardifier 粗半径、逐列 mineshaft reach；`hposRisk()` / `--certified-only` 用于认证或排除。**Beardifier / camp / trial 等未逐列写回 HPos**（详见研究文档 §10–§12）。
+- **全图 CPU**：实测 **234.74 s（3.91 min）**、13.73B regions、11 hits（`--version 0 --radius 30000000`；详见 §11）；CPU 1 分钟下限与 GPU 评估见 §12。
+- v0.3.2 的**地图局部视图 / 世界对齐瓦片 / 64-tile LRU / 居中 / 框内无文字 / Bedrock 96 模型 / 版本组**全部保留（下方 v0.3.2 历史说明仍适用）。
 
-以下 v0.3.1 的搜索精度升级在 v0.3.2 **保持不变**：
+以下既有精度 / 模型说明继续成立（26.3 条目已按 v0.4.0 更新）：
 
-- **Java 精确档（部分版本）**：**26.3、26.2、1.21.6–26.1.2、1.21.5** 自动使用 MIT **LowYSwampHutFinderBase 2.0.3**
-  （精确 footprint 63 列平均高度 + 含水层 / 雕刻层 + 真实沼泽群系门；11 个参考点 **11/11**；默认种子 `(15008, −54, −2784)`）；
-  **26.4（默认）、1.21.4、1.21–1.21.3 仍是 cubiomes 近似档**（默认种子 Y `−55`；11 点 8/11）。**26.3 沿用上游 26.2–26.3 参数树，属近似**。
+- **Java 精确档**：**26.2、1.21.6–26.1.2、1.21.5** 使用 MIT **LowYSwampHutFinderBase 2.0.3**（精确 footprint 63 列平均高度 + 含水层 / 雕刻层 + 真实沼泽群系门；11 个参考点 **11/11**；默认种子 `(15008, −54, −2784)`）；**26.3** 现在走本仓库自研 native 26.3 exact 引擎（见上，范围/边界以研究文档为准）；
+  **26.4（默认）、1.21.4、1.21–1.21.3 仍是 cubiomes 近似档**（默认种子 Y `−55`；11 点 8/11）。
 - **Bedrock 96 格限制（部分版本）**：**1.16–1.17.41、1.18、1.19** 在 **D≥6** 时精确建模 MCPE-102197 的 96 格水平限制
   （hut chunk NW 中心 (+7,+7) 距 AFK 欧氏 ≤96，含端点）；**1.20–1.21.44 混合组保持现代模型**，其中 1.20–1.20.41 子集仍未建模；
   默认 `26.60–26.71` / D=4 结果不变。
@@ -27,9 +25,14 @@
 > **精度与口径（务必先读）**
 > - **默认 Java 版本 26.4 仍是近似档**：cubiomes 等效地形噪声下按朝向 footprint（7×9 / 9×7，63 列）的平均地表高度；
 >   11 点 **8/11**、#11 **−9**；默认种子 Y **−55**。同理 1.21.4、1.21–1.21.3 也仍是近似档——**不要以为 v0.3.2 全部精确**。
-> - **Java 精确档**（26.3 / 26.2 / 1.21.6–26.1.2 / 1.21.5；仅普通世界）来自第三方 **LowYSwampHutFinderBase 2.0.3（MIT）**：
->   精确 footprint 平均高度 + 含水层 / 灌水 + 雕刻层 + 真实 swamp 群系门；11 个参考点 **11/11**；默认种子 Y **−54**。
->   **26.3 没有上游独立分支，沿用 26.2–26.3 参数树，属近似**；精确档**不是官方游戏内实测 / 真实结构生成**，不保证生成，仍建议进游戏确认。
+> - **Java 精确档**：**26.2 / 1.21.6–26.1.2 / 1.21.5** 来自第三方 **LowYSwampHutFinderBase 2.0.3（MIT）**；
+>   **26.3** 来自 v0.4.0 新增的 **native 26.3 exact 引擎**（`src/core/worldgen/java263/`）：26.3 字节码级的
+>   float32 噪声/密度、两阶段 carver、column/chunk Aquifer、Material/spread、start gate、HPos/BB/spawn box；
+>   三个 tick-freeze oracle 区域 675 chunk、353 gate、343 baseheight 对拍通过。**但 26.3 大范围默认仍是
+>   hybrid（旧 phase1 候选 + native exact HPos/risk 重算）**；camp/trial/ruined 与其它 Beardifier 仍是风险
+>   门控（flagged 不当 certified），未做 blind exact 全图。**精确档不是官方游戏内实测 / 真实结构生成**，
+>   不保证生成，仍建议进游戏确认；完整边界与证据见
+>   [docs/research/v0.3.3-java-26.3-reverse-engineering.md](docs/research/v0.3.3-java-26.3-reverse-engineering.md) §10–§12。
 > - **Bedrock 的结构位置 / 群系门来自 cubiomes-bedrock（MIT，独立 DLL）**，不是 BDS 逐块验证；覆盖是**水平投影
 >   球壳几何模型**（内半径 24 格；忽略 Y、地形、洞穴、真实刷怪），**不估算 Y**；大簇覆盖是确定性启发式，
 >   不保证任意数据全局最优。**96 格限制**：仅 1.16–1.17.41 / 1.18 / 1.19 组 D≥6 已精确建模；1.20–1.21.44 混合组
@@ -48,27 +51,40 @@
 
 ## 当前版本速览
 
-| 项目 | v0.3.2 |
+| 项目 | v0.4.0 |
 |---|---|
 | 项目名 | **WitchFinder**（低 Y 女巫小屋查找器；英文副题 Low-Y Witch Hut Finder） |
 | 仓库 / 分支 | <https://github.com/PillerBean/WitchFinder> · `main` |
-| 版本 | **v0.3.2 预览版**（仅地图交互 / 缓存修复；已合并到 `main`、打 `v0.3.2` 标签、未上传 GitHub Release 资产） |
+| 版本 | **v0.4.0 预览版**（Java 26.3 原生 exact 引擎 + early-structure risk gate；已合并 `main`、打 `v0.4.0` 标签并上传 GitHub Release 资产 zip/SHA256） |
 | 游戏版本 | **Java**：1.21–26.4 的 18 个正式版 → 7 组（默认 `26.4`）；**Bedrock**：0.14.0–26.71 的正式版 → 17 组（默认 `26.60–26.71`） |
 | 搜索范围 | 中心 X / Z 可调 + 半径 R（正方形半边长，单位格）。默认中心 (0, 0)、R = 262,144 → 方块 [−262,144, 262,144]²、区域 X/Z −512…512、**1,050,625 个区域**；Java 上限 30,000,000、Bedrock 2,097,152，裁剪到世界边境 ±29,999,984 |
 | Java 条件 | 普通世界；仅保留 **Y ≤ −40**（精确档：精确 Y；近似档：估算 Y）；按 `(Y, X, Z)` 升序；全部逻辑核心（自动线程）；精确档 26.3/26.2/1.21.6–26.1.2/1.21.5，其余近似 |
 | Bedrock 模型 | 水平投影刷怪球壳：内半径 **24**；**D=4 → 24–44**；**D>4 → 24–128 且玩家/小屋区块 taxicab ≤ D−1**；legacy（1.14 及更早，近似）→ 24–54 忽略 D；**默认 D=4**（范围 4–12）。**1.16–1.17.41 / 1.18 / 1.19 且 D≥6** 另加 96 格限制（chunk NW 中心 +7 欧氏 ≤96）；1.20–1.21.44 混合组的 1.20–1.20.41 子集仍未建模 |
 | 界面 | Qt 6 QML（Qt Quick / QuickControls2）：深紫侧栏、紫色女巫主题、**浅色默认** + 深色；搜索工作台 / 种子列表（预览）/ 设置；活动栏、地图、弹层 |
-| 真实可用 | Java 7 组单种子低 Y 搜索（其中 4 组**第三方精确档**，26.3 属近似；3 组近似）；Bedrock 17 组单种子覆盖搜索（3 组 D≥6 已建模 96 格限制）；可调中心 / 半径（含世界边境裁剪）；真实群系上色地图 + 图例 + **固定 0.5–8 px/block 局部视图 / 世界对齐瓦片 + 64-tile LRU / 居中 / 平移**；主题 / 语言切换；点击复制 `/tp`（Java 带 Y；Bedrock 用 `~`）；AFK 中心复制；QSettings 持久化；活动栏与终端基础命令；检查更新（仅 GitHub Releases） |
+| 真实可用 | Java 7 组单种子低 Y 搜索（26.3 **native exact** 小范围完整 exact / 大范围 hybrid；26.2、1.21.6–26.1.2、1.21.5 第三方精确档；3 组近似）；Bedrock 17 组单种子覆盖搜索（3 组 D≥6 已建模 96 格限制）；可调中心 / 半径（含世界边境裁剪）；真实群系上色地图 + 图例 + **固定 0.5–8 px/block 局部视图 / 世界对齐瓦片 + 64-tile LRU / 居中 / 平移**；主题 / 语言切换；点击复制 `/tp`（Java 带 Y；Bedrock 用 `~`）；AFK 中心复制；QSettings 持久化；活动栏与终端基础命令；检查更新（仅 GitHub Releases） |
 | 占位 / 预览 | 种子列表批量筛选（导入/导出/开始筛选）；Java 农场规划；真实生成验证（官方 oracle）；更多版本 / 世界类型 / 线程 / 最大结果数 / 范围预设；反馈面板、日志文件；GPU/OpenCL 加速 |
 | 语言 | 简体中文 / 繁體中文 / English；**633 条源文案 × 3**（中文源为 key）；外部 `.qm`；运行时整窗切换 |
 | 平台 | Windows 10/11 x64；MSVC C++20 + CMake + Qt 6.11.2 `msvc2022_64` |
 | 主语言 | **C++20**（Java cubiomes 端口已改 `.cpp`；新代码全部 C++）；Bedrock 上游 C 隔离在 `WitchFinderBedrock.dll`；v0.3.1 新增 **LowYSwampHut C 静态库**（`third_party/lowyswamphut`，`linguist-vendored`） |
 | 许可 | 原创代码 **PolyForm Noncommercial 1.0.0**；cubiomes（MIT，Java 端口）；**cubiomes-bedrock（MIT，独立 DLL）**；**LowYSwampHutFinderBase 2.0.3（MIT，Java 精确档静态库）**；UI 与群系调色板改编自同作者 SlimeFinder（PN 1.0.0）；Qt 6（LGPLv3/GPLv3/商业） |
 
-**状态：** v0.3.2 是**预览版**（仅地图交互 / 缓存修复；已合并到 `main`、打 `v0.3.2` 标签、未上传 GitHub Release 资产）；v0.3.1 / v0.3.0 / v0.2.0 / v0.1.0 历史保留。
-v0.3.2 做静态 / 定向地图 / zip 复核（[docs/qa-report.md](docs/qa-report.md) **§54**）；core 2479 PASS（Lead 复跑一次，4.2 s）；**probe / benchmark / 全量 52 场景未重跑**；
-v0.3.1 的回归 / 覆盖 / i18n / UI / 打包 / 性能见 **§39–§53**，第三部分（§23–§38）与更早历史保留。v0.3.2 结果：UI 静态 **95 checks PASS**；QA 定向 env 预检 **8 场景 59 checks 全 PASS**；i18n **633**（重打包后 25/25）；
-残余风险见 QA §54 与「已知限制」。
+**状态：** **v0.4.0** 是 **预览版**（Java 26.3 原生 exact 引擎 + early-structure risk gate；已合并 `main`、打 `v0.4.0` 标签并上传 GitHub Release zip/SHA256）。
+v0.4.0 验证：core **2481 checks PASS**；`witchfinder_java263_probe --selftest` PASS；地形 675 chunk×256 列 0 diff（三区，carver-on；target 区 carver-off 也 0）；gate 353/353；baseheight 343/343；mineshaft 29/29；全图 hybrid **234.74 s / 11 hits**。
+之前 v0.3.2 地图 / 缓存 / 定向 QA（§54）、v0.3.1 回归 / 覆盖 / i18n / UI / 打包（§39–§53）与更早历史均保留。**26.3 大范围仍是 hybrid、early/Beardifier 是 risk-gated、未做 blind exact 全图**——残余边界见研究文档 §10–§12 与「已知限制」。
+
+## v0.4.0 新变化（相对 v0.3.2）
+
+- **Java 26.3 原生 exact 引擎**：`src/core/worldgen/java263/`（C11 + C++ wrapper，CMake `witchfinder_java263`）：
+  float32 18 噪声 + BlendedNoise / 22 density 函数 / 26.3 final_density / column+chunk Aquifer / 两阶段 carver /
+  MaterialRule（BiomeManager fuzzy zoom）/ marked-water one-tick spread（3×3 跨 chunk）/ 生成期高度图；
+  `gate263` + 19 叉 RTree + `getBaseHeight`；`predictSwampHut`、`searchSwampHutExact`、`evaluateEarlyRisk`。
+- **Oracle 对拍**：三个 tick-freeze 区域 225+225+225 chunk ×256 列 **0 diff**（target 区 carver-off 也 0）；
+  start gate 353/353、baseheight 343/343、HPos/BB 6/6、mineshaft **29/29** piece BB；225 chunk flags 与 early263 全量一致。
+- **搜索接入**：`runSearch` 26.3 小范围（regionCount≤256）完整 exact；大范围 = 旧 phase1 候选 + `refineJava263LowyHits` native exact HPos/risk 重算并剔除旧 tier 假阳性；`SearchHit.earlyRiskFlags` / `hposRisk` + QML bridge 输出。
+- **early-structure risk gate**：camp/trial/ruined 包络、mineshaft 精确 piece 几何 + 逐列 `maxY>=height[col]` reach、other-Beardifier 粗半径；`--certified-only`；不声称 flagged 候选精确。
+- **CPU 性能 / 基准**：全图（13.73B regions，12 逻辑核）hybrid **234.74 s / 11 hits**；`kMaxScanBands` 256→64；`WITCHFINDER_LOWY_PROFILE=1`；CPU 1 分钟下限实验与 GPU 评估见研究文档 §11–§12。
+- **文档**：新增 `src/core/worldgen/java263/README.md`、研究文档 §10 验收矩阵 / §11–§12；`docs/release-notes-v0.4.0.md`。
+- 版本 `0.4.0`：CMake / `kAppVersion` / tests / UI 版本字符串 / i18n；`package.ps1` 从 CMake 解析版本。
 
 ## v0.3.2 新变化（相对 v0.3.1，仅地图）
 
@@ -191,7 +207,7 @@ v0.3.1 的回归 / 覆盖 / i18n / UI / 打包 / 性能见 **§39–§53**，第
 
 ### 方式 A：运行便携包
 
-若已有 `dist\WitchFinder\` 目录或 `dist\WitchFinder-v0.3.2-win64.zip`：
+若已有 `dist\WitchFinder\` 目录或 `dist\WitchFinder-v0.4.0-win64.zip`：
 
 1. 解压 / 打开**整个目录**，双击 `WitchFinder.exe`（无需安装、无需 JDK / Python）。
 2. 保持目录完整：同级的 Qt DLL / QML 插件、**`WitchFinderBedrock.dll`**（Bedrock 世界生成）、**`WitchFinder\`**（QML 模块元数据）、
@@ -199,8 +215,9 @@ v0.3.1 的回归 / 覆盖 / i18n / UI / 打包 / 性能见 **§39–§53**，第
 3. **Java 示例（默认 26.4，仍是近似档）**：默认 Java、版本 `26.4`、种子 `-143551518615525778`、中心 0/0、半径 `262144` → 点「开始搜索」→ 1 条结果：
    `(15008, -2784)`、估算 Y `-55`、`/tp 15008 -55 -2784`；顶部显示「近似估算」、版本下方有「当前版本 26.4 暂无第三方精确引擎…」提示。
    点结果行或「复制 /tp」复制命令，地图出现真实群系与命中点。
-   （精确档对照：把版本改为 **`26.2`** 或 `26.3`（`26.3` 属近似，见提示）→ 顶部「第三方精确档」、Y 变 **−54**、`/tp 15008 -54 -2784`；
-   默认范围仍 1 条；见 `screenshot-java-exact.png`。）
+   （精确档对照：把版本改为 **`26.2`** 或 **`26.3`** → Y 变 **−54**、`/tp 15008 -54 -2784`；
+   默认范围仍 1 条；26.2 仍是第三方 LowYSwampHut 精确档，26.3 在 v0.4.0 走 native 26.3 exact / 大范围 hybrid，
+   详见研究文档 §10–§12；见 `screenshot-java-exact.png`。）
 4. **Bedrock 示例**：切到「基岩版」，版本选默认 `26.60–26.71`，种子 `12345`，半径填 `30000`，把模拟距离 D 调到 `8`（4–12 滑块）→
    扫到 **99** 座沼泽小屋，给出**覆盖 1 座**的单方案：AFK 中心 `(-4,896, -29,888)`、覆盖小屋 `(-4,776, -29,880)`（距 AFK 120 格；
    球壳 24–128 + taxicab ≤ 7）。点结果行复制 `/tp -4776 ~ -29880`，或点「复制 /tp」取 AFK 中心。
@@ -565,10 +582,10 @@ python scripts\i18n_extract.py --build       # 生成 i18n/zh_CN.ts、zh_TW.ts�
 powershell -ExecutionPolicy Bypass -File scripts\package.ps1
 ```
 
-- 输出 `dist\WitchFinder\` 与 `dist\WitchFinder-v0.3.2-win64.zip`。脚本复制 exe、**`WitchFinderBedrock.dll`**、`WitchFinder\` QML 元数据、
+- 输出 `dist\WitchFinder\` 与 `dist\WitchFinder-v0.4.0-win64.zip`（版本由 `CMakeLists.txt` 解析）。脚本复制 exe、**`WitchFinderBedrock.dll`**、`WitchFinder\` QML 元数据、
   external `i18n\*.qm`、windeployqt（Qt DLL / QML 插件）、VC 运行库、`licenses\`（含 `lowyswamphut-MIT.txt`、`cubiomes-bedrock-MIT.txt`）、
   README/LICENSE/CHANGELOG/THIRD_PARTY_NOTICES/docs\USAGE.md、`docs\images\`（13 张截图）；不含 LowYSwampHut 源码树（静态库已链入 exe）。
-- 打包结果 / 校验值 / 独立解压验证以 QA 报告 **§54**（v0.3.2）与发布附件为准（本 README 不硬编码 zip hash）；v0.3.1 历史见 §39–§53。
+- 打包结果 / 校验值以 v0.4.0 GitHub Release 附件（zip 与 `.sha256`）为准；v0.3.2 QA **§54**、v0.3.1 §39–§53 为历史。
 - 改动文档后请重跑打包，使 `dist` 中文档与仓库一致。
 
 ## 目录结构
@@ -686,7 +703,11 @@ WitchFinder/
 - 依赖完整便携目录：`WitchFinderBedrock.dll` + `WitchFinder\` + `i18n\` + Qt QML 运行库；缺 `WitchFinderBedrock.dll` 时 Bedrock 搜索失败（Java 仍可用），
   缺 `WitchFinder\` 时 QML 无法加载；缺 `.qm` 时回退中文源 key 或提示语言加载失败。
 
-## 后续路线（不在 v0.3.2）
+## 后续路线（v0.4.0 之后）
+
+- **总方向**：逐步减少并最终取代对其它查找器项目的依赖（LowYSwampHutFinderBase、cubiomes 等），走**全版本自研逆向**（Java / Bedrock 各版本），目标**字节码级精确 + 全图可用**。v0.4.0 的 Java 26.3 native exact 引擎是第一步；下一步补齐 early structure / Beardifier 的精确 piece 几何（jigsaw）、26.4 及其它版本的原生逆向。
+- **26.3 后续**：① early/Beardifier 逐列写回（camp/trial 等 jigsaw）与 stronghold gate；② GPU tiered-erosion 预筛（CPU 1 分钟目标下限见研究文档 §12；GPU 需严格 double 验证）；③ 并行化 / 无 phase1 的完整 exact 候选筛选；④ 全图 3.91 min hybrid 的进一步 CPU/架构优化。
+- 历史路线（v0.3.2 时点，仍有效）：**Java 精确档继续扩展**（26.4 默认、1.21.4、1.21–1.21.3）；**官方 oracle / 真实生成验证**；**Bedrock 精度里程碑**（BDS oracle 对拍、混合组 96 子集、D=5、大簇求解）；**接入占位**（批量种子列表、农场评分 / AFK 安全点、日志 / 反馈、范围预设 / 线程）；**工程**（CI、版本元数据、可访问性、i18n 审校）。
 
 - **Java 精确档继续扩展**：**26.4（默认）**、1.21.4、1.21–1.21.3（等 LowYSwampHut 上游或后续自研；26.4 需 ice caves / MC-262252 距离修复）；
   26.3 独立参数树（目前沿用 26.2–26.3 btree262）；1.18.2 / 1.19.2 carver 配置；其它世界类型（Large Biomes / Single Biome）。

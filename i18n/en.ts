@@ -128,8 +128,8 @@
       <translation>Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5 提供第三方精确档，26.4、1.21.4、1.21–1.21.3 为 cubiomes 近似档）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.3.2 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java supports multiple version groups and filters low-Y witch hut candidates (26.3, 26.2, 1.21.6–26.1.2 and 1.21.5 provide the third-party exact tier; 26.4, 1.21.4 and 1.21–1.21.3 use the cubiomes approx. tier); Bedrock solves the AFK centre covering the most huts under the spawn-shell model (the 96-block limit is modelled for the 1.16–1.17.41 / 1.18 / 1.19 groups at D≥6; the 1.20–1.20.41 subset is still not modelled). Supports an adjustable centre and radius, a real biome-coloured map, and one-click /tp command copying. This v0.3.2 build is a preview: the exact tier, estimated Y and coverage model are not official in-game measurements and are for screening reference only.</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5 提供第三方精确档，26.4、1.21.4、1.21–1.21.3 为 cubiomes 近似档）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.4.0 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java supports multiple version groups and filters low-Y witch hut candidates (26.3, 26.2, 1.21.6–26.1.2 and 1.21.5 provide the third-party exact tier; 26.4, 1.21.4 and 1.21–1.21.3 use the cubiomes approx. tier); Bedrock solves the AFK centre covering the most huts under the spawn-shell model (the 96-block limit is modelled for the 1.16–1.17.41 / 1.18 / 1.19 groups at D≥6; the 1.20–1.20.41 subset is still not modelled). Supports an adjustable centre and radius, a real biome-coloured map, and one-click /tp command copying. This v0.4.0 build is a preview: the exact tier, estimated Y and coverage model are not official in-game measurements and are for screening reference only.</translation>
     </message>
     <message>
       <source>版本</source>
@@ -392,8 +392,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>④ Click any row in the results to copy /tp (Bedrock uses ~ for Y); selecting a row highlights the hit / covered huts on the map, and “Verify candidate” opens the verification entry (planned).</translation>
     </message>
     <message>
-      <source>当前版本（v0.3.2）提供什么</source>
-      <translation>What the current version (v0.3.2) offers</translation>
+      <source>当前版本（v0.4.0）提供什么</source>
+      <translation>What the current version (v0.4.0) offers</translation>
     </message>
     <message>
       <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；26.3、26.2、1.21.6–26.1.2、1.21.5 使用第三方精确档，26.4、1.21.4、1.21–1.21.3 使用 cubiomes 近似档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
@@ -416,8 +416,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>The seed list (batch filtering), farm planning, real generation verification, OpenCL acceleration, and range presets are still preview / planned and will not produce results.</translation>
     </message>
     <message>
-      <source>Java 精度档（v0.3.2）</source>
-      <translation>Java accuracy tiers (v0.3.2)</translation>
+      <source>Java 精度档（v0.4.0）</source>
+      <translation>Java accuracy tiers (v0.4.0)</translation>
     </message>
     <message>
       <source>精确档：第三方 LowYSwampHutFinderBase 2.0.3（MIT）。按实际朝向的 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，并使用真实沼泽群系门；11 个参考点 11/11 完全一致。</source>
@@ -2090,8 +2090,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Preview</translation>
     </message>
     <message>
-      <source>WitchFinder v0.3.2 支持 Java 多版本低 Y 筛选（部分版本提供第三方精确档）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
-      <translation>WitchFinder v0.3.2 supports Java multi-version low-Y filtering (third-party exact tier for some versions), Bedrock spawn shell coverage, adjustable center / radius, and a real biome-colored map. Here is the current availability of each module:</translation>
+      <source>WitchFinder v0.4.0 支持 Java 多版本低 Y 筛选（部分版本提供第三方精确档）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
+      <translation>WitchFinder v0.4.0 supports Java multi-version low-Y filtering (third-party exact tier for some versions), Bedrock spawn shell coverage, adjustable center / radius, and a real biome-colored map. Here is the current availability of each module:</translation>
     </message>
     <message>
       <source>单种子搜索 · 可用</source>

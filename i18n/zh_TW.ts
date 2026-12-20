@@ -128,8 +128,8 @@
       <translation>低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5 提供第三方精确档，26.4、1.21.4、1.21–1.21.3 为 cubiomes 近似档）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.3.2 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本群組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5 提供第三方精確檔，26.4、1.21.4、1.21–1.21.3 為 cubiomes 近似檔）；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.3.2 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5 提供第三方精确档，26.4、1.21.4、1.21–1.21.3 为 cubiomes 近似档）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.4.0 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本群組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5 提供第三方精確檔，26.4、1.21.4、1.21–1.21.3 為 cubiomes 近似檔）；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.4.0 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。</translation>
     </message>
     <message>
       <source>版本</source>
@@ -392,8 +392,8 @@
       <translation>④ 結果中點選任意一行可複製 /tp（Bedrock 的 Y 使用 ~）；選取行後地圖會高亮命中 / 覆蓋小屋，也可用「驗證候選」查看驗證入口（規劃中）。</translation>
     </message>
     <message>
-      <source>当前版本（v0.3.2）提供什么</source>
-      <translation>當前版本（v0.3.2）提供什麼</translation>
+      <source>当前版本（v0.4.0）提供什么</source>
+      <translation>當前版本（v0.4.0）提供什麼</translation>
     </message>
     <message>
       <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；26.3、26.2、1.21.6–26.1.2、1.21.5 使用第三方精确档，26.4、1.21.4、1.21–1.21.3 使用 cubiomes 近似档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
@@ -416,8 +416,8 @@
       <translation>種子清單（批次篩選）、農場規劃、真實生成驗證、OpenCL 加速與範圍預設檔位目前仍是預覽 / 規劃中，不會產生結果。</translation>
     </message>
     <message>
-      <source>Java 精度档（v0.3.2）</source>
-      <translation>Java 精度檔（v0.3.2）</translation>
+      <source>Java 精度档（v0.4.0）</source>
+      <translation>Java 精度檔（v0.4.0）</translation>
     </message>
     <message>
       <source>精确档：第三方 LowYSwampHutFinderBase 2.0.3（MIT）。按实际朝向的 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，并使用真实沼泽群系门；11 个参考点 11/11 完全一致。</source>
@@ -2090,8 +2090,8 @@
       <translation>預覽版</translation>
     </message>
     <message>
-      <source>WitchFinder v0.3.2 支持 Java 多版本低 Y 筛选（部分版本提供第三方精确档）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
-      <translation>WitchFinder v0.3.2 支援 Java 多版本低 Y 篩選（部分版本提供第三方精確檔）、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是當前各模組的開放狀態：</translation>
+      <source>WitchFinder v0.4.0 支持 Java 多版本低 Y 筛选（部分版本提供第三方精确档）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
+      <translation>WitchFinder v0.4.0 支援 Java 多版本低 Y 篩選（部分版本提供第三方精確檔）、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是當前各模組的開放狀態：</translation>
     </message>
     <message>
       <source>单种子搜索 · 可用</source>

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Configure, build and test WitchFinder (v0.3).
+    Configure, build and test WitchFinder (v0.4).
 
 .DESCRIPTION
     Windows + MSVC + Qt 6 (msvc2022_64). The Java cubiomes port is compiled as

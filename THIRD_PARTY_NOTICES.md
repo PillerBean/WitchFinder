@@ -31,6 +31,12 @@ bit-identical for Java hits by tests).
 - Upstream license text: `reference/cubiomes/LICENSE` (also copied to
   `licenses/cubiomes-MIT.txt`).
 - Local adaptation notes: `src/core/worldgen/cubiomes_port/PORT_NOTES.md`.
+- v0.4.0: `src/core/worldgen/java263/early/mineshaft263.c` is a copy of the
+  cubiomes 26.3 mineshaft piece generator (MIT, Cubitect/xpple) extended with
+  the trailing RNG so `moveBelowSeaLevel` can be replayed; it includes
+  `reference/cubiomes` headers and is used only for early-risk piece geometry.
+  The new Java 26.3 terrain/gate/HPos port under `java263/` is original
+  reverse-engineering code from the 26.3 bytecode plus oracle validation.
 
 ## cubiomes-bedrock — Bedrock port (MIT, vendored C, isolated DLL)
 

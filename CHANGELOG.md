@@ -5,6 +5,64 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-20
+
+> **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向
+> 从 `_scratch` 研究原型接入产品：精确 terrain / start gate / HPos / BB / spawn box + 可选的 early risk
+> 认证。**不是所有 26.3 搜索都变成 blind exact**：小范围走完整 exact 枚举；默认大范围走旧 phase1
+> 候选发现 + native exact HPos/risk 重算（hybrid）；camp/trial/ruined 与其它 Beardifier 仍是保守
+> risk flag，不是逐列 HPos 修正。完整边界见 [docs/research/v0.3.3-java-26.3-reverse-engineering.md](docs/research/v0.3.3-java-26.3-reverse-engineering.md) §10–§12。
+
+### Added
+
+- **Java 26.3 native exact 模块** `src/core/worldgen/java263/`（CMake target `witchfinder_java263`）：
+  - 18 个 NormalNoise + BlendedNoise 逐位一致；22 个 density 函数；26.3 `final_density` 两个
+    16×384×16 体积各 0/98304 bits diff；column/chunk Aquifer；两阶段 carver（`uncarvable`、canyon
+    1.0/0.0、`hasGrass → topMaterial`）；swamp `MaterialRule`（BiomeManager fuzzy zoom）与
+    marked-water one-tick spread（含 3×3 跨 chunk）；`MOTION_BLOCKING_NO_LEAVES` 生成期高度图。
+  - `height263` / `java263_zoom`（内建 `BiomeManager.obfuscateSeed` SHA-256 + 8 角 zoom，不依赖 NBT）。
+  - `java263_predictor`: `predictSwampHut`、`searchSwampHutExact`（可 `certifiedOnly`）、
+    `evaluateEarlyRisk`；placement 公式、朝向、start_y（getBaseHeight−1）、HPos、BB、spawn box。
+  - `early/java263_early.c` + `early/mineshaft263.c`（MIT cubiomes 26.3 生成器 + `moveBelowSeaLevel`
+    重放）：29/29 oracle mineshaft piece BB 一致。
+  - probe `tests/java263_probe.cpp` / `witchfinder_java263_probe`：`--selftest`、`--chunk`、`--search`、
+    `--risk`、`--mineshaft`、`--zoom-mask`；注册 ctest。
+- **early-structure risk flags**：`kRiskCamp` / `TrialChambers` / `RuinedPortal` / `MineshaftChunk` /
+  `MineshaftFootprint` / `MineshaftAboveHp` / `OtherBeardCoarse` / `MineshaftReachesTop(逐列)`；
+  `hposRisk()` 供认证/排除。225 chunk flags 与 early263 全量一致（camp 0、trial 0、ruined 0、
+  ms_chunk 59、ms_fp 47、other_beard 84）。
+- **搜索路径**：`runJava263ExactSearch` + `runSearch` 的 id0 小范围（`regionCount<=256`）完整 exact 路由；
+  id0 大范围 = 旧 LowY tier 候选发现 + `refineJava263LowyHits` native exact HPos/risk 重算并剔除旧
+  tier 假阳性；`SearchHit.earlyRiskFlags`/`hposRisk`（QML bridge 同名键）。
+- 研究文档：验收矩阵（§10）、CPU 全图实测（§11: 13.73B regions / 234.74s / 11 hits / 58.5M regions/s）、
+  1 分钟目标的 CPU 下限实验（§12）；`src/core/worldgen/java263/README.md`。
+
+### Changed
+
+- 版本 `0.3.2` → **`0.4.0`**：CMake project、`kAppVersion`、tests 版本断言、UI 版本字符串与 i18n `.ts`；
+  `scripts/package.ps1` 改为从 `CMakeLists.txt` 解析版本（zip 名 `WitchFinder-v0.4.0-win64.zip`）。
+- `lowyswamphut_engine.cpp`: `kMaxScanBands` 256 → 64；新增 `WITCHFINDER_LOWY_PROFILE=1` 计时输出
+  （r=10M: 27.23s→26.04s；全图 234.87→234.74s，全图主因仍是 phase1 erosion）。
+- `src/core/search/search_engine.h`、模块 README：更新 26.3 小范围 exact / 大范围 hybrid 口径。
+
+### Verification
+
+- 地形生成期高度图：**675/675 chunk × 256 列 0 diff**（三个 tick-freeze 区域：target 938,−174 /
+  pair3 −3326,−2235 / pair2 −5307,5079；carver-on；target 区 carver-off 也 0）。
+- start gate 353/353；getBaseHeight 343/343；HPos/BB 6/6；mineshaft 29/29；225-chunk flags 全量一致；
+  全图 11 hits 中 4 个 `hposRisk()==false`。
+- `witchfinder_java263_probe --selftest` PASS（target 256 列 FNV、4 个 HPos case、负 gate、search）；
+  `witchfinder_tests.exe`: **ALL TESTS PASSED (2481 checks)**；默认 0.225s；全图 hybrid 234.74s。
+
+### Notes / known limitations
+
+- 默认 `runSearch` 的 26.3 大范围仍是 hybrid（旧 phase1 候选发现有假阴性；未做 blind exact 全图）；
+  小范围（regionCount≤256）才是无 phase1 的完整 exact。
+- camp / trial_chambers / ruined_portal 仍是包络/placement 级 risk；other Beardifier 是粗半径 flag；
+  stronghold 未 gate；Beardifier 与早写块未逐列写回 HPos；不把 flagged 候选称为 certified。
+- C 端口仍单线程全局状态；GPU 加速未实现（§12 评估：CPU 1 分钟目标受旧 phase1 Perlin 延迟限制；
+  若继续冲 1 分钟需 GPU 预筛或接受召回损失）。
+
 ## [0.3.2] - 2026-12-20
 
 > 预览版（preview）；**仅地图交互 / 采样缓存修复**，搜索算法、精度档、96 模型、版本组与结果均不变。

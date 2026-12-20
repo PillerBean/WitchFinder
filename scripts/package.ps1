@@ -5,7 +5,7 @@
 .DESCRIPTION
     Output:
       dist\WitchFinder\WitchFinder.exe   (portable folder)
-    dist\WitchFinder-v0.3.2-win64.zip
+    dist\WitchFinder-v<version>-win64.zip  (version parsed from CMakeLists.txt)
     The folder contains Qt DLLs/plugins, external i18n\*.qm, VC runtime DLLs,
     README/LICENSE/NOTICES and docs\USAGE.md.
 #>
@@ -122,6 +122,14 @@ if (Test-Path (Join-Path $root "docs\USAGE.md")) {
     New-Item -ItemType Directory -Force -Path (Join-Path $appDir "docs") | Out-Null
     Copy-Item -LiteralPath (Join-Path $root "docs\USAGE.md") -Destination (Join-Path $appDir "docs") -Force
 }
+foreach ($doc in @("docs\release-notes-v0.4.0.md", "docs\research\README.md", "docs\research\v0.3.3-java-26.3-reverse-engineering.md")) {
+    $srcDoc = Join-Path $root $doc
+    if (Test-Path -LiteralPath $srcDoc) {
+        $dstDoc = Join-Path $appDir $doc
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dstDoc) | Out-Null
+        Copy-Item -LiteralPath $srcDoc -Destination $dstDoc -Force
+    }
+}
 if (Test-Path (Join-Path $root "docs\images")) {
     Copy-Item -LiteralPath (Join-Path $root "docs\images") -Destination (Join-Path $appDir "docs\images") -Recurse -Force
 }
@@ -129,7 +137,11 @@ if (Test-Path (Join-Path $root "licenses")) {
     Copy-Item -LiteralPath (Join-Path $root "licenses") -Destination $appDir -Recurse -Force
 }
 
-$version = "0.3.2"
+$cmakeText = Get-Content -LiteralPath (Join-Path $root "CMakeLists.txt") -Raw
+if ($cmakeText -notmatch 'project\s*\(\s*WitchFinder\s+VERSION\s+([0-9]+\.[0-9]+\.[0-9]+)') {
+    throw "Cannot parse project version from CMakeLists.txt"
+}
+$version = $Matches[1]
 $zip = Join-Path $distRoot "$appName-v$version-win64.zip"
 if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
 Compress-Archive -Path (Join-Path $appDir "*") -DestinationPath $zip -CompressionLevel Optimal
