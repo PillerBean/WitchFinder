@@ -218,3 +218,6 @@
 - 2026-12-20 19:2x：**26.4 (id6) 接入 native 路由（全 7 组）**：小范围 exact；大范围 cubiomes 候选 + native refine。
   target HPos −54；26.4 11 参考点与 trueY **11/11**（旧 approx 8/11）；default range 1 hit；33-hit 排序/y
   测试更新；core 2481 PASS。仍待：UI 精度/i18n 文案、旧 era 1 列 /26.4 7 列地形。
+- 2026-12-20 19:3x：**26.4 upscale 逐位验证通过**：实现 26.4 linear upscale 并导出 final_density
+  target chunk → 与 26.4 参考 **98,304/98,304 bits** 一致；保留变体（仅 26.4 tree profile）。7 列高度差
+  确认来自 ChunkTerrainBuilder/carver/aquifer/material，非插值。selftest/core 2481 PASS。

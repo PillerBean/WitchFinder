@@ -24,6 +24,11 @@ float d263_psl_vol(int bx, int bz);         /* upperBound sampleVolume + probes 
 float d263_chunk_surface_level_get(int bx, int by, int bz);
 float d263_final_get(int bx, int by, int bz);
 
+/* 26.4 UpscaleFunction interpolation variant (x then z, (1-a)v0+a v1, y by
+ * multiplication instead of accumulation).  Affects final_density chunk
+ * evaluation only; 26.3 behaviour is the default. */
+void d263_set_upscale_264(int enabled);
+
 /* sampleVolume path: full chunk 16x384x16, index = y + (x + z*16)*384, y=0 -> blockY=-64 */
 void d263_final_chunk(int chunk_x, int chunk_z, float *out /* 98304 */);
 /* sampleVolume path: 1x384x1 column at (bx, bz), out[y] y=0 -> blockY=-64 */

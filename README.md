@@ -50,8 +50,7 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake
   全部 7 组 target HPos −54；26.4 的 11 个公开参考点 native 结果与 **trueY 11/11** 一致。
 - **高度图跨版本实证**：26.2 / 1.21.3 / 1.21.4 / 1.21.5 / 26.1.2 的 5 区 1125 chunk 高度 287,999/288,000
   与 26.3 C 相同（唯一差 1 列，旧 era 69 / 26.3 68）；26.4 为 287,993/288,000（7 列差，最大 5 格）。
-- **剩余边界**：旧 era 1 列与 26.4 7 列（`ChunkTerrainBuilder` / 表面 / 洞穴差异；26.4 仅 upscale
-  试验不改变这 7 列，已回退）尚未解决；**UI 精度文案 / i18n 仍滞后**（仍把 26.4 / 1.21.4 / 1.21–1.21.3 标为近似、把 26.3 等标为第三方）与下一次 Release 待做。
+- **剩余边界**：旧 era 1 列与 26.4 7 列（26.4 的 `UpscaleFunction` 已实现并与参考 **98,304/98,304 bits** 一致，7 列仍来自 `ChunkTerrainBuilder` / carver / aquifer / 表面）尚未解决；**UI 精度文案 / i18n 仍滞后**（仍把 26.4 / 1.21.4 / 1.21–1.21.3 标为近似、把 26.3 等标为第三方）与下一次 Release 待做。
   详细证据：[java-versions-oracle-reuse.md](docs/research/java-versions-oracle-reuse.md)、
   [java-remaining-versions-plan.md](docs/research/java-remaining-versions-plan.md)。
 

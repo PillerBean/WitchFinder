@@ -366,6 +366,51 @@ float noodle_interp_ridge(int which, int bx, int by, int bz) {
 
 typedef float (*corner_fn_t)(int, int, int, int); /* bx,by,bz,mode */
 
+static int g_upscale_264 = 0;
+void d263_set_upscale_264(int enabled) { g_upscale_264 = enabled ? 1 : 0; }
+
+/* 26.4 UpscaleFunction.interpolate_linear: x first, then z, coefficients
+ * c1=1-alpha,c2=alpha, and y as v0 + ((v1-v0)*(1/8))*y (multiplication, not
+ * accumulation).  The corner set / cell sizes are unchanged from 26.3. */
+static void fill_chunk_corners264(const float corners[25][49], float *out) {
+    for (int cellZ = 0; cellZ < 4; cellZ++) {
+        int nextCellZ = cellZ + 1;
+        for (int cellX = 0; cellX < 4; cellX++) {
+            int nextCellX = cellX + 1;
+            const float *c000 = corners[cellX * 5 + cellZ];
+            const float *c100 = corners[nextCellX * 5 + cellZ];
+            const float *c001 = corners[cellX * 5 + nextCellZ];
+            const float *c101 = corners[nextCellX * 5 + nextCellZ];
+            for (int cellY = 0; cellY < 48; cellY++) {
+                int nextCellY = cellY + 1;
+                float v000 = c000[cellY], v100 = c100[cellY];
+                float v010 = c000[nextCellY], v110 = c100[nextCellY];
+                float v001 = c001[cellY], v101 = c101[cellY];
+                float v011 = c001[nextCellY], v111 = c101[nextCellY];
+                for (int z = 0; z < 4; z++) {
+                    float alphaZ = (float)z * 0.25f;
+                    float c1z = 1.0f - alphaZ, c2z = alphaZ;
+                    for (int x = 0; x < 4; x++) {
+                        float alphaX = (float)x * 0.25f;
+                        float c1x = 1.0f - alphaX, c2x = alphaX;
+                        float s00 = c1x * v000 + c2x * v100;
+                        float s10 = c1x * v010 + c2x * v110;
+                        float s01 = c1x * v001 + c2x * v101;
+                        float s11 = c1x * v011 + c2x * v111;
+                        float a0 = c1z * s00 + c2z * s01;
+                        float a1 = c1z * s10 + c2z * s11;
+                        float step = (a1 - a0) * 0.125f;
+                        int bz = cellZ * 4 + z;
+                        int bx = cellX * 4 + x;
+                        float *o = &out[(bz * 16 + bx) * 384 + cellY * 8];
+                        for (int y = 0; y < 8; y++) o[y] = a0 + step * (float)y;
+                    }
+                }
+            }
+        }
+    }
+}
+
 /* Fill a 16x384x16 chunk from 5x5x49 corner values; corners[gx*5+gz][k], bx=minX+gx*4, by=-64+k*8, bz=minZ+gz*4. */
 static void fill_chunk_corners(const float corners[25][49], float *out) {
     for (int cellZ = 0; cellZ < 4; cellZ++) {
@@ -422,11 +467,19 @@ void d263_final_chunk(int chunk_x, int chunk_z, float *out) {
         }
     }
     static float mainA[98304], nA[98304], tA[98304], raA[98304], rbA[98304];
-    fill_chunk_corners(mainc, mainA);
-    fill_chunk_corners(nc, nA);
-    fill_chunk_corners(tc, tA);
-    fill_chunk_corners(rac, raA);
-    fill_chunk_corners(rbc, rbA);
+    if (g_upscale_264) {
+        fill_chunk_corners264(mainc, mainA);
+        fill_chunk_corners264(nc, nA);
+        fill_chunk_corners264(tc, tA);
+        fill_chunk_corners264(rac, raA);
+        fill_chunk_corners264(rbc, rbA);
+    } else {
+        fill_chunk_corners(mainc, mainA);
+        fill_chunk_corners(nc, nA);
+        fill_chunk_corners(tc, tA);
+        fill_chunk_corners(rac, raA);
+        fill_chunk_corners(rbc, rbA);
+    }
     for (int i = 0; i < 98304; i++) {
         float sq = squeeze263(mainA[i]);
         float nd;

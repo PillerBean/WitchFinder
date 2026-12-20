@@ -56,6 +56,7 @@ static int qfloor4(int v)
 void gate263_init(uint64_t seed)
 {
     g_gate263_seed = seed;
+    d263_set_upscale_264(g_gate263_tree_version == GATE263_TREE_264);
     d263_init(seed);
     aq263_init(seed);
 }

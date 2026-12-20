@@ -92,6 +92,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and other default golden assertions updated.  Residual: 26.4 7 height columns, old-era
   1 column; UI copy/i18n still stale.
 
+- **26.4 UpscaleFunction validated bit-exact (round 13)**: re-implemented 26.4 linear upscale
+  (x→z, c1/c2, y multiply); final_density chunk at 938,−174 matches the 26.4 reference
+  **98,304/98,304 bits** after layout permutation.  The variant is kept; 7 residual height
+  columns are confirmed to come from ChunkTerrainBuilder/carver/aquifer/material, not upscale.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

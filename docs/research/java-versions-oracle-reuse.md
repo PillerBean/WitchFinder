@@ -203,3 +203,14 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
   逐列 material/carve/aquifer 或 26.4 表面规则。单改 upscale 无收益，代码已回退，保留 26.3 插值行为。
 - 下一步若继续 26.4 exact：按 agent DIFF §2.2/§3 完整移植 `ChunkTerrainBuilder.fillColumn`
   （solidAboveDepth/nextCeilingY/carvedTopBlock、表面扩展、carve 当场应用）并逐列对拍；工作量较大。
+
+
+## Round 13: 26.4 UpscaleFunction 实现逐位验证通过（保留）
+
+- 重新实现 26.4 linear upscale（x→z、c1/c2、y 乘法），导出 target chunk 938,−174 的
+  `d263_final_chunk` 浮点 bits，按 26.4 DensityVolume 布局置换后与
+  `refs/density_ref_264.json` 的 `final_density.chunk_bits` 比较：
+  **98,304 / 98,304 位完全相同**（diff 0）。
+- 因此 26.4 7 个残余高度列**不是** upscale 舍入；确认来自 `ChunkTerrainBuilder` / carver /
+  aquifer / material。该 upscale 变体现已保留在 26.4 tree profile 下（26.3 默认路径不变）。
+- selftest PASS；core 2481 PASS；26.4 target HPos −54 不变。
