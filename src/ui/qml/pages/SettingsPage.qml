@@ -295,7 +295,7 @@ Item {
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: qsTranslate("WitchFinder", "Java 的 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档：逐版本 RTree / 群系门 + 精确地形高度 + early-structure risk flags（26.4 与旧 era 各有极少数残余高度列，见研究文档）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。")
+                            text: qsTranslate("WitchFinder", "Java 的 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档：逐版本 RTree / 群系门 + 精确地形高度 + early-structure risk flags（26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 1 列残余，见研究文档）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。")
                             color: Theme.muted
                             font.family: Theme.fontFamily
                             font.pixelSize: 9

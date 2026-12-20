@@ -128,8 +128,8 @@
       <translation>Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；26.4 与旧 era 仍有极少数残余高度列）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.4.0 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; 26.4 and old era retain a few residual height columns); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.4.0 preview: exact results, estimated Y and coverage are not official in-game measurements.</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.4.0 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.4.0 preview: exact results, estimated Y and coverage are not official in-game measurements.</translation>
     </message>
     <message>
       <source>版本</source>
@@ -424,8 +424,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Exact tier: WitchFinder native exact engine (version-specific real RTree / biome gate + exact footprint terrain heights + early-structure risk flags). Takes and averages surface heights over the actual 7×9 / 9×7 footprint; both 26.2 and 26.4 match the 11 public reference points at trueY 11/11.</translation>
     </message>
     <message>
-      <source>支持全部 7 个 Java 组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 与旧 era 仍各有极少数残余高度列（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。</source>
-      <translation>All 7 Java groups are supported (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4). 26.4 and the old era still have a very small number of residual height columns (see research docs); everything else is Oracle-regressed. Still confirm in-game.</translation>
+      <source>支持全部 7 个 Java 组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 仍有 1 列残余（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。</source>
+      <translation>All 7 Java groups are supported (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4). 26.4 is 288,000/288,000 Oracle-exact; only the old era retains 1 residual column (see research docs); everything else is Oracle-regressed. Still confirm in-game.</translation>
     </message>
     <message>
       <source>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，26.3 与 26.4 原生精确档均为 Y −54；26.3 耗时约 0.13 s，26.4 大范围（cubiomes 候选发现 + native refine）约 1.5 s。</source>
@@ -572,8 +572,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>At default range, seed -143551518615525778 at (15008, -2784): both 26.3 and 26.4 native exact tiers give Y −54.</translation>
     </message>
     <message>
-      <source>参考点分布在全图；默认中心 (0, 0)、半径 262,144 格只覆盖其中的第 2 点。26.4 与旧 era 仍有极少数残余高度列，实际表现请以游戏内验证为准。</source>
-      <translation>Reference points span the whole map; the default centre (0, 0) radius 262,144 covers only the second. 26.4 and old era retain a few residual height columns; confirm in-game.</translation>
+      <source>参考点分布在全图；默认中心 (0, 0)、半径 262,144 格只覆盖其中的第 2 点。仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致），实际表现请以游戏内验证为准。</source>
+      <translation>Reference points span the whole map; the default centre (0, 0) radius 262,144 covers only the second. only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact); confirm in-game.</translation>
     </message>
     <message>
       <source>当前公式（原生精确档）</source>
@@ -2126,8 +2126,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>GPU / OpenCL · Evaluating</translation>
     </message>
     <message>
-      <source>Java 的 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档：逐版本 RTree / 群系门 + 精确地形高度 + early-structure risk flags（26.4 与旧 era 各有极少数残余高度列，见研究文档）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>All 7 Java groups (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4) use the native exact tier: versioned RTree / biome gate + exact terrain heights + early-structure risk flags (26.4 and old era each retain a few residual height columns; see research). Bedrock coverage uses the spawn-sphere geometry; 96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6, 1.20–1.20.41 subset unmodelled. None are official in-game measurements.</translation>
+      <source>Java 的 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档：逐版本 RTree / 群系门 + 精确地形高度 + early-structure risk flags（26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 1 列残余，见研究文档）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>All 7 Java groups (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4) use the native exact tier: versioned RTree / biome gate + exact terrain heights + early-structure risk flags (26.4 is 288,000/288,000 Oracle-exact; only the old era retains 1 residual column; see research). Bedrock coverage uses the spawn-sphere geometry; 96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6, 1.20–1.20.41 subset unmodelled. None are official in-game measurements.</translation>
     </message>
     <message>
       <source>当前搜索设置</source>

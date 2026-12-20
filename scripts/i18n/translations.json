@@ -123,9 +123,9 @@
     "en": "Low-Y Witch Hut Finder",
     "zh_TW": "低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder"
   },
-  "面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；26.4 与旧 era 仍有极少数残余高度列）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.4.0 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。": {
-    "en": "Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; 26.4 and old era retain a few residual height columns); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.4.0 preview: exact results, estimated Y and coverage are not official in-game measurements.",
-    "zh_TW": "面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；26.4 與舊 era 仍有極少數殘餘高度欄）；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.4.0 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。"
+  "面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.4.0 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。": {
+    "en": "Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.4.0 preview: exact results, estimated Y and coverage are not official in-game measurements.",
+    "zh_TW": "面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.4.0 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。"
   },
   "版本": {
     "en": "Version",
@@ -415,9 +415,9 @@
     "en": "Exact tier: WitchFinder native exact engine (version-specific real RTree / biome gate + exact footprint terrain heights + early-structure risk flags). Takes and averages surface heights over the actual 7×9 / 9×7 footprint; both 26.2 and 26.4 match the 11 public reference points at trueY 11/11.",
     "zh_TW": "精確檔：WitchFinder 原生精確引擎（逐版本真實 RTree / 群系門 + 精確 footprint 地形高度 + early-structure risk flags）。按實際朝向的 7×9 / 9×7 footprint 取地表高度並平均；26.2 與 26.4 的 11 個公開參考點均與 trueY 11/11 一致。"
   },
-  "支持全部 7 个 Java 组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 与旧 era 仍各有极少数残余高度列（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。": {
-    "en": "All 7 Java groups are supported (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4). 26.4 and the old era still have a very small number of residual height columns (see research docs); everything else is Oracle-regressed. Still confirm in-game.",
-    "zh_TW": "支援全部 7 個 Java 組（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 與舊 era 仍各有極少數殘餘高度欄（見研究文件），其餘經 Oracle 迴歸驗證；結果仍建議進遊戲確認。"
+  "支持全部 7 个 Java 组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 仍有 1 列残余（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。": {
+    "en": "All 7 Java groups are supported (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4). 26.4 is 288,000/288,000 Oracle-exact; only the old era retains 1 residual column (see research docs); everything else is Oracle-regressed. Still confirm in-game.",
+    "zh_TW": "支援全部 7 個 Java 組（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 高度已與 Oracle 288,000/288,000 一致；僅舊 era 仍有 1 列殘餘（見研究文件），其餘經 Oracle 迴歸驗證；結果仍建議進遊戲確認。"
   },
   "默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，26.3 与 26.4 原生精确档均为 Y −54；26.3 耗时约 0.13 s，26.4 大范围（cubiomes 候选发现 + native refine）约 1.5 s。": {
     "en": "At the default range (seed -143551518615525778, centre 0,0, radius 262,144), both 26.3 and 26.4 native exact tiers give Y −54; 26.3 takes ~0.13 s, 26.4 large-range (cubiomes candidate discovery + native refine) ~1.5 s.",
@@ -563,9 +563,9 @@
     "en": "At default range, seed -143551518615525778 at (15008, -2784): both 26.3 and 26.4 native exact tiers give Y −54.",
     "zh_TW": "預設範圍下種子 -143551518615525778 的 (15008, -2784)：26.3 與 26.4 原生精確檔均為 Y −54。"
   },
-  "参考点分布在全图；默认中心 (0, 0)、半径 262,144 格只覆盖其中的第 2 点。26.4 与旧 era 仍有极少数残余高度列，实际表现请以游戏内验证为准。": {
-    "en": "Reference points span the whole map; the default centre (0, 0) radius 262,144 covers only the second. 26.4 and old era retain a few residual height columns; confirm in-game.",
-    "zh_TW": "參考點分布在全圖；預設中心 (0, 0)、半徑 262,144 格只覆蓋其中的第 2 點。26.4 與舊 era 仍有極少數殘餘高度欄，實際表現請以遊戲內驗證為準。"
+  "参考点分布在全图；默认中心 (0, 0)、半径 262,144 格只覆盖其中的第 2 点。仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致），实际表现请以游戏内验证为准。": {
+    "en": "Reference points span the whole map; the default centre (0, 0) radius 262,144 covers only the second. only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact); confirm in-game.",
+    "zh_TW": "參考點分布在全圖；預設中心 (0, 0)、半徑 262,144 格只覆蓋其中的第 2 點。僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致），實際表現請以遊戲內驗證為準。"
   },
   "当前公式（原生精确档）": {
     "en": "Current formula (native exact tier)",
@@ -2111,9 +2111,9 @@
     "en": "GPU / OpenCL · Evaluating",
     "zh_TW": "GPU / OpenCL · 評估中"
   },
-  "Java 的 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档：逐版本 RTree / 群系门 + 精确地形高度 + early-structure risk flags（26.4 与旧 era 各有极少数残余高度列，见研究文档）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。": {
-    "en": "All 7 Java groups (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4) use the native exact tier: versioned RTree / biome gate + exact terrain heights + early-structure risk flags (26.4 and old era each retain a few residual height columns; see research). Bedrock coverage uses the spawn-sphere geometry; 96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6, 1.20–1.20.41 subset unmodelled. None are official in-game measurements.",
-    "zh_TW": "Java 的 7 個版本組（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精確檔：逐版本 RTree / 群系門 + 精確地形高度 + early-structure risk flags（26.4 與舊 era 各有極少數殘餘高度欄，見研究文件）。Bedrock 的覆蓋按刷怪球殼幾何模型估算；1.16–1.17.41/1.18/1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都並非官方遊戲內實測結果，僅供篩選參考。"
+  "Java 的 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档：逐版本 RTree / 群系门 + 精确地形高度 + early-structure risk flags（26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 1 列残余，见研究文档）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。": {
+    "en": "All 7 Java groups (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4) use the native exact tier: versioned RTree / biome gate + exact terrain heights + early-structure risk flags (26.4 is 288,000/288,000 Oracle-exact; only the old era retains 1 residual column; see research). Bedrock coverage uses the spawn-sphere geometry; 96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6, 1.20–1.20.41 subset unmodelled. None are official in-game measurements.",
+    "zh_TW": "Java 的 7 個版本組（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精確檔：逐版本 RTree / 群系門 + 精確地形高度 + early-structure risk flags（26.4 高度已與 Oracle 288,000/288,000 一致；僅舊 era 1 列殘餘，見研究文件）。Bedrock 的覆蓋按刷怪球殼幾何模型估算；1.16–1.17.41/1.18/1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都並非官方遊戲內實測結果，僅供篩選參考。"
   },
   "当前搜索设置": {
     "en": "Current search settings",

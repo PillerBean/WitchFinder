@@ -49,8 +49,8 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake
   版本化 native refine；**26.4 (id6) 现在也已接 native（小范围 exact；大范围 cubiomes 候选 + native refine）**。
   全部 7 组 target HPos −54；26.4 的 11 个公开参考点 native 结果与 **trueY 11/11** 一致。
 - **高度图跨版本实证**：26.2 / 1.21.3 / 1.21.4 / 1.21.5 / 26.1.2 的 5 区 1125 chunk 高度 287,999/288,000
-  与 26.3 C 相同（唯一差 1 列，旧 era 69 / 26.3 68）；26.4 为 287,993/288,000（7 列差，最大 5 格）。
-- **剩余边界**：旧 era 1 列与 26.4 7 列（26.4 的 `UpscaleFunction` 已实现并与参考 **98,304/98,304 bits** 一致，7 列仍来自 `ChunkTerrainBuilder` / carver / aquifer / 表面）尚未解决；**UI 精度文案 / i18n 已统一为「原生精确档」**（7 组；26.4 近似旧文案已清除）；下一次 Release 待做。
+  与 26.3 C 相同（唯一差 1 列，旧 era 69 / 26.3 68）；26.4 为 **288,000/288,000 0 diff**（26.4 `Mth.sin/cos` +0.5 舍入修复）。
+- **剩余边界**：仅旧 era 仍差 **1 / 288,000** 列高度（26.4 已 288,000/288,000 exact；`Mth.sin/cos` +0.5、density upscale 3 chunk 逐位、carver mask 对拍全部闭环）；**UI 精度文案 / i18n 已统一为「原生精确档」**（7 组）；下一次 Release 待做。
   详细证据：[java-versions-oracle-reuse.md](docs/research/java-versions-oracle-reuse.md)、
   [java-remaining-versions-plan.md](docs/research/java-remaining-versions-plan.md)。
 

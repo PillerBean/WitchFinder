@@ -109,7 +109,7 @@ AppModal {
         heading: qsTranslate("WitchFinder", "Java 精度档（v0.4.0）")
         lines: [
             qsTranslate("WitchFinder", "精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。"),
-            qsTranslate("WitchFinder", "支持全部 7 个 Java 组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 与旧 era 仍各有极少数残余高度列（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。"),
+            qsTranslate("WitchFinder", "支持全部 7 个 Java 组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 仍有 1 列残余（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。"),
             qsTranslate("WitchFinder", "默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，26.3 与 26.4 原生精确档均为 Y −54；26.3 耗时约 0.13 s，26.4 大范围（cubiomes 候选发现 + native refine）约 1.5 s。"),
             qsTranslate("WitchFinder", "精确档由本地原生引擎离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。")
         ]
@@ -141,7 +141,7 @@ AppModal {
         lines: [
             qsTranslate("WitchFinder", "原生精确档：26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致（旧 26.4 近似档仅 8/11，已被取代）。"),
             qsTranslate("WitchFinder", "默认范围下种子 -143551518615525778 的 (15008, -2784)：26.3 与 26.4 原生精确档均为 Y −54。"),
-            qsTranslate("WitchFinder", "参考点分布在全图；默认中心 (0, 0)、半径 262,144 格只覆盖其中的第 2 点。26.4 与旧 era 仍有极少数残余高度列，实际表现请以游戏内验证为准。")
+            qsTranslate("WitchFinder", "参考点分布在全图；默认中心 (0, 0)、半径 262,144 格只覆盖其中的第 2 点。仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致），实际表现请以游戏内验证为准。")
         ]
     }
 
