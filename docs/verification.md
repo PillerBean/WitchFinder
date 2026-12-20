@@ -18,10 +18,10 @@
 |---|---|
 | 核心 / probe / benchmark / 全量 52 场景 | **core 2479 PASS**（Lead 复跑一次，4.2 s）；**probe / benchmark / 全量 52 场景未重跑**（旧 134 / 60 / 368 为 v0.3.1 基线） |
 | UI 静态 | **95 checks PASS**（`v032-ui-static-final.log`；新增 0.5–8、`居中`、tile/cache 64、`legendAll`、无框内文字等；旧 fit / 读数 / 框内文字断言移除） |
-| 定向地图验证 | **QA 定向 env 预检：8 场景 / 59 checks 全 PASS**（53–60；`v032-map-targeted.log`，11:53:34 build；最终 exe 未重复）；UI 代理交互定向（8 次启动 + reset）：min **0.5** / max **8**（按钮暗 + no-op）、AFK≈0.69–0.72 完整球壳、**平移往返地图区 0 像素差**、1000×650、EN `Center` 复位一致、stderr 空；重入整窗 hash 仅信息（294/372 px ≈0.03% 渲染时序；地图区 53=0 px / 54=10 px 脉冲） |
-| i18n | **633 条** × 3（v0.3.1 642；新增 `居中` + 居中 tooltip 2 key、移除旧地图文字 key）；QML **727** calls / C++ **59** calls；missing 0 / unused 0；`.qm` en **133,757** / zh_CN **89,213** / zh_TW **89,289** B；打包前 24/25（仅 dist 旧 642-key `.qm`）→ **重打包后 25/25**（QA §54） |
+| 定向地图验证 | **QA 定向 env 预检：8 场景 / 59 checks 全 PASS**（53–60；11:53:34 build）；**最终 zip 解压目录再跑：8 场景 59 checks + 10 targeted checks PASS**（`v032-map-targeted-final.log`）与 **2 场景 17 checks PASS**（`v032-dist-smoke.log`）；UI 代理交互定向（8 次启动 + reset）：min **0.5** / max **8**（按钮暗 + no-op）、AFK≈0.69–0.72 完整球壳、**平移往返地图区 0 像素差**、1000×650、EN `Center` 复位一致、stderr 空；重入整窗 hash 仅信息（294/372 px ≈0.03% 渲染时序；地图区 53=0 px / 54=10 px 脉冲） |
+| i18n | **633 条** × 3（v0.3.1 642；新增 `居中` + 居中 tooltip 2 key、移除旧地图文字 key）；QML **727** calls / C++ **59** calls；missing 0 / unused 0；`.qm` en **133,757** / zh_CN **89,213** / zh_TW **89,289** B；打包前 24/25（仅 dist 旧 642-key `.qm`）→ **重打包后 25/25 PASS**（`v032-i18n-afterzip.log`；QA §54） |
 | 地图 | 源码审阅 + 定向验证：`viewScale` 0.5–8（默认 1.0）；`resetView` / `focusHits` @1.0 / `focusCoverage`；`panByPixels` 恒定可用；`handleResize` 不改 scale/center；world tile 48 cells / 64 LRU / 120 ms；框内无文字；图例框外。**无 CUA 真实输入级**（聚焦 / 滚轮 / 拖动 / 居中） |
-| 截图 / 打包 | 13 张同名重拍（11:57–11:59，1280×860；局部视图 / 无框内文字；main 26.4 / java-exact 26.3 / english EN 26.3 / 96 1.18）；最终 zip / hash / 解压 2 场景见 QA §54 与发布附件（不写进 README / CHANGELOG） |
+| 截图 / 打包 | 13 张同名重拍（11:57–11:59，1280×860；局部视图 / 无框内文字；main 26.4 / java-exact 26.3 / english EN 26.3 / 96 1.18）；最终 zip `WitchFinder-v0.3.2-win64.zip`（**12:01:04 / 40,156,923 B**）独立解压 8 场景 59 + 2 场景 17 checks；zip hash 以 QA §54 与发布附件为准（不写进 README / CHANGELOG）；`dist` 与仓库打包内文档 SHA-256 一致 |
 | 结论 | 静态 95 / 定向 env 8 场景 59 checks / i18n 633 通过；core 2479 PASS（Lead 复跑）；残余见 QA §54；v0.3.1 的无阻断 / 建议发布结论只适用于 v0.3.1（§1）。 |
 
 > v0.3.2 候选 exe：**11:54:06 / 4,803,584 B / SHA-256 `F2692F6CF5143EFDFFD54F4265ADDB80FDBB4B7289377E02A75D877284B115C3`**（含 4 处 Help/LowY/Settings/About 版本号更新）；
