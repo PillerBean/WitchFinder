@@ -244,3 +244,23 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
   spawn box = piece bbox（26.3 研究结论）。
 - 即 7 组的 gate / HPos（公开参考 + target）/ BB / spawn 均有实际 Oracle 或公开真值交叉验证；
   残余仅在少数高度列（旧 era 1/288k、26.4 7/288k）。
+
+
+## Round 17: 7 列均落在 carver mask run 边界 —— 26.4 差异进一步定位
+
+- 对 7 个差异点检查 C carver mask 的 y−1 / y / y+1：
+  - 939,−172 y63：C mask 0,0,1 → 26.4 多 carve 了 y63（run 向下多 1）
+  - 939,−170 y63：C mask 1,1,0 → 26.4 少 carve y63（run 向上短 1）
+  - −202,−134 y68：C mask 0,1,1 → 26.4 少 carve y68
+  - −325,318 y55：C mask 1,**0**,1（y55 是 run 中的洞）→ 26.4 carve 了 y55（洞被填）
+  - 2008,−1988 y69：C mask 0,0,1 → 26.4 多 carve y69
+  - 2008,−1988 y65：C mask 0,1,1 → 26.4 少 carve y65
+  - 2013,−1992 y63：C mask 0,0,1 → 26.4 多 carve y63
+- 7/7 差异点都恰好是 **carver mask run 的端点或洞**；26.4 的竖直 carve 覆盖范围与 C mask 边界不一致 →
+  7 列高度差可由「mask 边界多/少 1 格」完全解释，不再是 material/aquifer 的独立问题。
+- 但源码对比：26.3 vs 26.4 `CaveWorldCarver/CanyonWorldCarver/WorldCarver` 归一化后仅
+  `WorldGenerationContext→VerticalAnchor.Context` 类型替换；`Aquifer` 仅 `null→SOLID` sentinel、
+  `rewrite`、`Math.clamp`、x/z 循环交换（语义等价）；`generateCarvingMask` 循环/参数一致；
+  overworld biome carver 列表一致（cave, extra, canyon）；upscale 已在 target+pair3 逐位一致。
+  ⇒ 需进一步用 26.4 Java 探针对比实际 mask（或检查 C carver mask 端口在 26.3 oracle 远区是否原本就与 26.4 差），
+  当前不能仅凭源码等价断言 mask 完全一致；C carver 端口在 run 边界/hole 的 ellipsoid 判定是下一步重点。

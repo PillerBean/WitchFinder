@@ -230,3 +230,6 @@
 - 2026-12-20 20:0x：**全版本 HPos/BB 交叉验证（round 16）**：`predictSwampHutVersion` 对 11 公开参考点
   trueY，7 组全部 11/11（77/77）；6 个 full-world target swamp_hut 实际 BB 全为
   `[15008,−54,−2784,15016,−48,−2778]`、HPos −54。残余仍只有高度列（旧 era 1 / 26.4 7）。
+- 2026-12-20 20:1x：**7 列定位到 carver mask run 边界（round 17）**：7/7 差异点都在 C mask run 端点/洞；
+  26.4 在这些点多/少 carve 1 格。carver/aquifer 源码语义等价、biome carver 集一致、upscale 逐位一致 →
+  下一步用 26.4 Java 探针比实际 mask / 核查 C carver 端口边界。

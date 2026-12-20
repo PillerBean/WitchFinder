@@ -117,6 +117,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   8/11 approximation).  All six full-world Oracles (1.21.3/1.21.4/1.21.5/26.1.2/26.2/26.4)
   show the identical target swamp_hut BB `[15008,−54,−2784,15016,−48,−2778]` / HPos −54.
 
+- **Residual 26.4 columns localised to carver-mask run boundaries (round 17)**: each of the 7
+  height diffs sits exactly at a C carver-mask run start/end or a 1-voxel hole; 26.4 carves
+  one voxel more/less at those boundaries.  Carver/Aquifer source is semantically unchanged
+  (context type/sentinel only); upscale is bit-exact; so the next check is the C carver mask
+  port vs actual 26.4 mask at those boundary voxels.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向
