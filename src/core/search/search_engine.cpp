@@ -13,6 +13,7 @@
 
 #include "core/search/bedrock_coverage.h"
 #include "core/search/bedrock_mechanics.h"
+#include "core/search/java263_search.h"
 #include "core/search/lowyswamphut_engine.h"
 #include "core/worldgen/version_registry.h"
 #include "core/worldgen/world_gen_adapter.h"
@@ -97,6 +98,13 @@ SearchOutcome runSearch(const SearchConfig& config,
     // exact footprint average height + aquifer/carver/true-biome gates.  All
     // other groups (and Bedrock) keep the cubiomes-based path below.
     if (config.platform == Platform::Java && lowyExactSupported(config.versionId)) {
+        // Java 26.3: for small search squares use the native 26.3 exact port
+        // (direct candidate enumeration + exact gate + exact terrain HPos).
+        // Larger ranges remain on the old LowYSwampHut tier for now: one
+        // candidate costs ~10-15 ms + ~0.1 s per gate survivor, so the default
+        // 1.05M-candidate square is not yet practical without a new phase-1.
+        if (config.versionId == 0 && regionCount(config) <= 256)
+            return runJava263ExactSearch(config, cancelRequested, onProgress);
         return runLowyExactSearch(config, cancelRequested, onProgress);
     }
 

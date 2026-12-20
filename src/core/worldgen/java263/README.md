@@ -131,12 +131,16 @@ uncertain ones.
   saved immediately after generation; ordinary ticking worlds change 29+
   columns of the target chunk through later water flow. HPos is computed at
   FEATURES, before those ticks.
-* **Not yet wired into the default search dispatcher.** `predictSwampHut` and
-  `searchSwampHutExact` are the native evaluator/verifier and bounded search
-  API/CLI; the existing `runLowyExactSearch` still serves all Java groups
-  through the old LowYSwampHut 2.0.3 core. Default-range search integration
-  (phase1 prefilter / threading) and exact Beardifier correction remain
-  future steps.
+* **Default search routing is partial.** `runSearch` now sends Java 26.3
+  (version id 0) with a **small** effective search square (`regionCount <=
+  256`, e.g. radius 1000 blocks has 25 regions) to `runJava263ExactSearch`
+  (`src/core/search/java263_search.cpp`), which calls `searchSwampHutExact`.
+  It has no phase-1 approximation and returns all gate/HPos-passing hits
+  (risk flags available by calling the predictor directly).  Larger 26.3
+  ranges -- including the default 262144-block square (1,050,625 regions) --
+  still go through the old LowYSwampHut 2.0.3 tier, because direct exact
+  evaluation would cost hours without a new phase-1 prefilter/threading.
+  Exact Beardifier correction also remains future work.
 * **Single-threaded.** The C port modules use file-scope state (density
   buffers, carver marks, spread region). Calls must be serialized; do not call
   `predictSwampHut` concurrently from multiple threads without adding

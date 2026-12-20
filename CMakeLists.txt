@@ -73,6 +73,7 @@ add_library(witchfinder_core STATIC
   src/core/worldgen/biome_map.cpp
   src/core/search/bedrock_mechanics.cpp
   src/core/search/bedrock_coverage.cpp
+  src/core/search/java263_search.cpp
   src/core/search/lowyswamphut_engine.cpp
   src/core/search/search_engine.cpp
 )
