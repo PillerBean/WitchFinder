@@ -249,12 +249,17 @@ int treeForVersionId(int versionId) {
     }
 }
 
-/* The active tree must already be selected by the caller. */
-HutPrediction predictSwampHutTree(std::uint64_t seed, int cx, int cz, int versionId) {
+/* The active tree must already be selected by the caller.  `reusableCtx` is an
+ * optional context with the same seed (search reuses one across candidates);
+ * `knownCandidate` skips re-deriving the placement candidate that the exact
+ * search loop already computed. */
+HutPrediction predictSwampHutTree(std::uint64_t seed, int cx, int cz, int versionId,
+                                  java263_ctx *reusableCtx = nullptr,
+                                  bool knownCandidate = false) {
     HutPrediction p;
     p.chunk_x = cx;
     p.chunk_z = cz;
-    p.placement_candidate = isSwampHutPlacementCandidate(seed, cx, cz);
+    p.placement_candidate = knownCandidate || isSwampHutPlacementCandidate(seed, cx, cz);
     if (!p.placement_candidate) return p;
 
     JavaRandom r = largeFeatureSeed(seed, cx, cz);
@@ -265,18 +270,30 @@ HutPrediction predictSwampHutTree(std::uint64_t seed, int cx, int cz, int versio
     p.x1 = p.x0 + (p.wide_x ? 8 : 6);
     p.z1 = p.z0 + (p.wide_x ? 6 : 8);
 
-    std::unique_ptr<java263_ctx, void (*)(java263_ctx *)> ctx(
-        java263_ctx_create(seed), java263_ctx_destroy);
-    if (!ctx) return p;
-
+    // The gate path uses the seed-global density/aquifer state directly (the
+    // context object is only a buffer bundle for terrain evaluation).  Init
+    // the seed here so gate evaluation works even before any ctx is created.
+    gate263_init(seed);
     const int centerX = cx * 16 + 8;
     const int centerZ = cz * 16 + 8;
     p.start_y = gate263_start_y(centerX, centerZ);
     p.gate_ok = gate263_gate(p.start_y, 4 * cx + 2, 4 * cz + 2) != 0;
     if (!p.gate_ok) return p;
 
+    // Context allocation (~3 MB) is only needed after the gate passes; the
+    // start gate uses the seed-global density/aquifer state directly.  Exact
+    // search rejects most placement candidates at the gate, so this avoids
+    // allocating/zeroing a context for every rejection.
+    std::unique_ptr<java263_ctx, void (*)(java263_ctx *)> ownedCtx(nullptr, java263_ctx_destroy);
+    java263_ctx *rawCtx = reusableCtx;
+    if (!rawCtx) {
+        ownedCtx.reset(java263_ctx_create(seed));
+        rawCtx = ownedCtx.get();
+        if (!rawCtx) return p;
+    }
+
     int heights[256];
-    java263_eval_chunk(ctx.get(), cx, cz, 1, heights);
+    java263_eval_chunk(rawCtx, cx, cz, 1, heights);
     p.hpos = java263_mean_height(heights, p.x0, p.z0, p.x1, p.z1);
     p.bb_min_y = p.hpos;
     p.bb_max_y = p.hpos + 6; // SwampHutPiece is 7 blocks tall (y size = 7)
@@ -330,6 +347,8 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
     if (tree < 0 || minX > maxX || minZ > maxZ) return result;
     const int previous = gate263_tree_version();
     gate263_set_tree_version(tree);
+    std::unique_ptr<java263_ctx, void (*)(java263_ctx *)> sharedCtx(
+        java263_ctx_create(seed), java263_ctx_destroy);
     const std::int64_t minCx = floorDiv64(minX, 16), maxCx = floorDiv64(maxX, 16);
     const std::int64_t minCz = floorDiv64(minZ, 16), maxCz = floorDiv64(maxZ, 16);
     const std::int64_t minGx = floorDiv64(minCx, 32), maxGx = floorDiv64(maxCx, 32);
@@ -342,7 +361,7 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
             const std::int64_t ox = static_cast<std::int64_t>(cx) * 16;
             const std::int64_t oz = static_cast<std::int64_t>(cz) * 16;
             if (ox < minX || ox > maxX || oz < minZ || oz > maxZ) continue;
-            HutPrediction p = predictSwampHutTree(seed, cx, cz, versionId);
+            HutPrediction p = predictSwampHutTree(seed, cx, cz, versionId, sharedCtx.get(), true);
             ++result.candidates;
             if (p.gate_ok) ++result.gatePasses;
             if (p.gate_ok && p.hpos <= maxY && (!certifiedOnly || !p.hposRisk()))

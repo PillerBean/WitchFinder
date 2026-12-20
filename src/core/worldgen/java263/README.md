@@ -294,10 +294,13 @@ Implemented for **1.21.x groups** (cubiomes legacy 6-ary trees):
     correction (camp/trial/ruined/other are envelopes; strongholds not gated;
     no per-column Beardifier write-back).
 
-CPU micro-optimisation: `nz263_init` now keeps the NormalNoise/Perlin cache
-when re-initialised with the same seed.  Search creates a context per
-candidate and evaluates chunks per gate pass, so this avoids rebuilding all
-Perlin permutation tables repeatedly.  Exact-search 17-candidate probe:
-~0.542 s → ~0.534 s single runs / 567 → 532 ms five-run average (~6%);
-the oracle heights and all selftests are unchanged.  The cache is keyed by
-seed; different seeds still rebuild it.
+CPU micro-optimisations (rounds 1 + 9):
+- `nz263_init` keeps the NormalNoise/Perlin cache when re-initialised with the
+  same seed (search used to rebuild all permutation tables repeatedly).
+- `predictSwampHut` now allocates the ~3 MB terrain context only **after** the
+  start gate passes (gate-failing candidates no longer allocate/zero it), and
+  `searchSwampHutExactVersion` shares one context across candidates, skips the
+  redundant placement-candidate check, and no longer re-allocates per hit.
+- Exact-search 17-candidate probe: **~0.542 → ~0.509 s** single runs and
+  **567 → 523.5 ms** five-run average (~7.6%); oracle heights/selftests
+  unchanged.  The NormalNoise cache is keyed by seed; different seeds rebuild.

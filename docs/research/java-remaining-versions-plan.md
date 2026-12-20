@@ -205,3 +205,6 @@
 - 2026-12-20 19:1x：**搜索路由接入 1.21.4 / 1.21–1.21.3（ids 4/5）**：小范围走 native exact，大范围走
   cubiomes 候选发现 + 版本化 native refine；target HPos 变为 −54（ids 0..5），id6(26.4) 仍 −55 近似。
   core tests 更新后 2481 PASS。仅 26.4 仍走 cubiomes 近似（7 列残余地形未解）；UI 旧精度文案仍待统一切换。
+- 2026-12-20 19:2x：**CPU 优化（round 9）**：ctx 延迟到 gate 通过后分配（3.3MB）、exact search 复用单一
+  ctx、跳过重复 candidate 判定；17-candidate exact search 0.542→0.509 s / 567→523.5 ms 5-run（相对原始 ~7.6%，
+  叠加 round1 noise cache）。core 2481 PASS；selftest PASS。仍待：26.4 路由/UI 精度文案、旧 era 1 列/26.4 7 列。

@@ -68,6 +68,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   0..5 (26.4 id 6 still −55 approximate).  tests updated; only 26.4 remains on the
   cubiomes fallback while its 7 residual terrain columns are investigated.
 
+- **CPU micro-optimisation (round 9)**: terrain context allocated only after gate success,
+  shared across exact-search candidates; redundant candidate check skipped.  Exact-search
+  17-candidate probe ~0.542→0.509 s single / 567→523.5 ms 5-run avg (~7.6% vs original;
+  combined with round-1 NormalNoise cache).  Oracle heights/selftests unchanged.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向
