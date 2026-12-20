@@ -128,8 +128,8 @@
       <translation>Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5 提供第三方精确档，26.4、1.21.4、1.21–1.21.3 为 cubiomes 近似档）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.3.1 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java supports multiple version groups and filters low-Y witch hut candidates (26.3, 26.2, 1.21.6–26.1.2 and 1.21.5 provide the third-party exact tier; 26.4, 1.21.4 and 1.21–1.21.3 use the cubiomes approx. tier); Bedrock solves the AFK centre covering the most huts under the spawn-shell model (the 96-block limit is modelled for the 1.16–1.17.41 / 1.18 / 1.19 groups at D≥6; the 1.20–1.20.41 subset is still not modelled). Supports an adjustable centre and radius, a real biome-coloured map, and one-click /tp command copying. This v0.3.1 build is a preview: the exact tier, estimated Y and coverage model are not official in-game measurements and are for screening reference only.</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5 提供第三方精确档，26.4、1.21.4、1.21–1.21.3 为 cubiomes 近似档）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.3.2 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java supports multiple version groups and filters low-Y witch hut candidates (26.3, 26.2, 1.21.6–26.1.2 and 1.21.5 provide the third-party exact tier; 26.4, 1.21.4 and 1.21–1.21.3 use the cubiomes approx. tier); Bedrock solves the AFK centre covering the most huts under the spawn-shell model (the 96-block limit is modelled for the 1.16–1.17.41 / 1.18 / 1.19 groups at D≥6; the 1.20–1.20.41 subset is still not modelled). Supports an adjustable centre and radius, a real biome-coloured map, and one-click /tp command copying. This v0.3.2 build is a preview: the exact tier, estimated Y and coverage model are not official in-game measurements and are for screening reference only.</translation>
     </message>
     <message>
       <source>版本</source>
@@ -392,8 +392,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>④ Click any row in the results to copy /tp (Bedrock uses ~ for Y); selecting a row highlights the hit / covered huts on the map, and “Verify candidate” opens the verification entry (planned).</translation>
     </message>
     <message>
-      <source>当前版本（v0.3.1）提供什么</source>
-      <translation>What the current version (v0.3.1) offers</translation>
+      <source>当前版本（v0.3.2）提供什么</source>
+      <translation>What the current version (v0.3.2) offers</translation>
     </message>
     <message>
       <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；26.3、26.2、1.21.6–26.1.2、1.21.5 使用第三方精确档，26.4、1.21.4、1.21–1.21.3 使用 cubiomes 近似档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
@@ -416,8 +416,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>The seed list (batch filtering), farm planning, real generation verification, OpenCL acceleration, and range presets are still preview / planned and will not produce results.</translation>
     </message>
     <message>
-      <source>Java 精度档（v0.3.1）</source>
-      <translation>Java accuracy tiers (v0.3.1)</translation>
+      <source>Java 精度档（v0.3.2）</source>
+      <translation>Java accuracy tiers (v0.3.2)</translation>
     </message>
     <message>
       <source>精确档：第三方 LowYSwampHutFinderBase 2.0.3（MIT）。按实际朝向的 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，并使用真实沼泽群系门；11 个参考点 11/11 完全一致。</source>
@@ -688,62 +688,6 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Real generation verification, farm feasibility score, and coverage rate (including platform / AFK safe spots) remain planned; coverage plans are only for screening AFK center candidates; verify in-game.</translation>
     </message>
     <message>
-      <source>距 AFK</source>
-      <translation>AFK dist</translation>
-    </message>
-    <message>
-      <source> 格</source>
-      <translation> blocks</translation>
-    </message>
-    <message>
-      <source>AFK 中心</source>
-      <translation>AFK center</translation>
-    </message>
-    <message>
-      <source>覆盖</source>
-      <translation>Covered</translation>
-    </message>
-    <message>
-      <source> 座</source>
-      <translation> hut(s)</translation>
-    </message>
-    <message>
-      <source>缩放</source>
-      <translation>Zoom</translation>
-    </message>
-    <message>
-      <source>区域</source>
-      <translation>Region</translation>
-    </message>
-    <message>
-      <source>精确 Y</source>
-      <translation>Exact Y</translation>
-    </message>
-    <message>
-      <source>估算 Y</source>
-      <translation>Estimated Y</translation>
-    </message>
-    <message>
-      <source>农场规划模式 · 不显示低 Y 命中</source>
-      <translation>Farm planning mode · Low-Y hits are not shown</translation>
-    </message>
-    <message>
-      <source>正在扫描…</source>
-      <translation>Scanning…</translation>
-    </message>
-    <message>
-      <source>开始搜索后，标记会显示在这里</source>
-      <translation>Markers will appear here after you start a search</translation>
-    </message>
-    <message>
-      <source>请先填写世界种子，再显示地图</source>
-      <translation>Enter the world seed first to show the map</translation>
-    </message>
-    <message>
-      <source>地图会按当前版本绘制真实群系颜色，并显示有效搜索范围、区域网格与命中 / 覆盖标记。</source>
-      <translation>The map draws real biome colors for the current version and shows the effective search range, region grid, and hit / coverage markers.</translation>
-    </message>
-    <message>
       <source>聚焦覆盖方案</source>
       <translation>Focus coverage plan</translation>
     </message>
@@ -754,14 +698,6 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>放大</source>
       <translation>Zoom in</translation>
-    </message>
-    <message>
-      <source>重置缩放，显示完整有效搜索范围</source>
-      <translation>Reset zoom to show the full effective search range</translation>
-    </message>
-    <message>
-      <source>适配</source>
-      <translation>Fit</translation>
     </message>
     <message>
       <source>缩小</source>
@@ -1020,6 +956,14 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Selected candidate #</translation>
     </message>
     <message>
+      <source>精确 Y</source>
+      <translation>Exact Y</translation>
+    </message>
+    <message>
+      <source>估算 Y</source>
+      <translation>Estimated Y</translation>
+    </message>
+    <message>
       <source>（来自结果列表，尚未真实验证）</source>
       <translation> (from the results list, not yet verified in-game)</translation>
     </message>
@@ -1174,6 +1118,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>当前上限 </source>
       <translation>Current limit </translation>
+    </message>
+    <message>
+      <source> 格</source>
+      <translation> blocks</translation>
     </message>
     <message>
       <source>有效范围为空</source>
@@ -1728,8 +1676,20 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Coverage shell</translation>
     </message>
     <message>
+      <source>居中</source>
+      <translation>Center</translation>
+    </message>
+    <message>
+      <source>重置视角：居中显示命中 / 覆盖；无结果时回到搜索中心</source>
+      <translation>Reset view: centre on hits / coverage; with no results, return to the search centre</translation>
+    </message>
+    <message>
       <source>结果</source>
       <translation>Results</translation>
+    </message>
+    <message>
+      <source>覆盖</source>
+      <translation>Covered</translation>
     </message>
     <message>
       <source>座小屋</source>
@@ -1778,6 +1738,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>覆盖小屋坐标 (X / Z)</source>
       <translation>Covered hut coords (X / Z)</translation>
+    </message>
+    <message>
+      <source>距 AFK</source>
+      <translation>AFK dist</translation>
     </message>
     <message>
       <source>精确</source>
@@ -2126,8 +2090,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Preview</translation>
     </message>
     <message>
-      <source>WitchFinder v0.3.1 支持 Java 多版本低 Y 筛选（部分版本提供第三方精确档）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
-      <translation>WitchFinder v0.3.1 supports Java multi-version low-Y filtering (third-party exact tier for some versions), Bedrock spawn shell coverage, adjustable center / radius, and a real biome-colored map. Here is the current availability of each module:</translation>
+      <source>WitchFinder v0.3.2 支持 Java 多版本低 Y 筛选（部分版本提供第三方精确档）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
+      <translation>WitchFinder v0.3.2 supports Java multi-version low-Y filtering (third-party exact tier for some versions), Bedrock spawn shell coverage, adjustable center / radius, and a real biome-colored map. Here is the current availability of each module:</translation>
     </message>
     <message>
       <source>单种子搜索 · 可用</source>
