@@ -1028,6 +1028,7 @@ QVariantMap QmlBridge::biomeGrid(int x0, int z0, int x1, int z1, int cols, int r
     out.insert(QStringLiteral("error"), QString());
     out.insert(QStringLiteral("colors"), QVariantList{});
     out.insert(QStringLiteral("legend"), QVariantList{});
+    out.insert(QStringLiteral("legendAll"), QVariantList{});
     out.insert(QStringLiteral("x0"), 0);
     out.insert(QStringLiteral("z0"), 0);
     out.insert(QStringLiteral("x1"), 0);
@@ -1090,6 +1091,17 @@ QVariantMap QmlBridge::biomeGrid(int x0, int z0, int x1, int z1, int cols, int r
             legend.append(lm);
         }
         out.insert(QStringLiteral("legend"), legend);
+        QVariantList legendAll;
+        legendAll.reserve(static_cast<int>(grid.legendAll.size()));
+        for (const BiomeLegendEntry& e : grid.legendAll) {
+            QVariantMap lm;
+            lm.insert(QStringLiteral("id"), e.id);
+            lm.insert(QStringLiteral("name"), QString::fromStdString(e.name));
+            lm.insert(QStringLiteral("color"), static_cast<int>(e.rgb & 0xFFFFFFu));
+            lm.insert(QStringLiteral("cells"), e.cells);
+            legendAll.append(lm);
+        }
+        out.insert(QStringLiteral("legendAll"), legendAll);
     }
     out.insert(QStringLiteral("key"),
                QStringLiteral("%1|%2|%3|%4,%5,%6,%7|%8x%9")

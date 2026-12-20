@@ -1,22 +1,24 @@
-# 架构与目录约定（WitchFinder v0.3.1）
+# 架构与目录约定（WitchFinder v0.3.2）
 
-> 适用版本：**WitchFinder v0.3.1 预览版**（`main`，2026-12-17）。本文件描述当前实际实现，与
+> 适用版本：**WitchFinder v0.3.2 预览版**（`main`，2026-12-20；仅地图交互 / 采样缓存修复）。本文件描述当前实际实现，与
 > [requirements.md](requirements.md)、[verification.md](verification.md) 配套；设计决策见 [docs/adr/](adr/)，版本 / 几何依据见
-> [v0.3 研究](research/v0.3-versions-and-bedrock-mechanics.md) 与 [v0.3.1 研究](research/v0.3.1-precision-and-map-fixes.md)。
+> [v0.3 研究](research/v0.3-versions-and-bedrock-mechanics.md)、[v0.3.1 研究](research/v0.3.1-precision-and-map-fixes.md) 与
+> [v0.3.2 地图短注](research/v0.3.2-map-zoom-tiles.md)。
 > v0.1（Qt Widgets）与 v0.2（QML 紫色界面）历史见 [CHANGELOG.md](../CHANGELOG.md)、[qa-report.md](qa-report.md) §1–§22。
-> v0.3.0 QA 见第三部分（§23–§38，历史）；**v0.3.1 QA 见第四部分（§39–§53）**。
+> v0.3.0 QA 见第三部分（§23–§38，历史）；v0.3.1 QA 见第四部分（§39–§53，基线）；**v0.3.2 仅有 §54 静态 / 定向 / zip 补充**。
 
 ## 1. 产品边界
 
-v0.3.1 在 v0.3.0 的结构上新增 Java 精确档、Bedrock 96 格模型与地图矩形 / 缩放修复：
+v0.3.2 在 v0.3.1 的结构上**仅重做 MapPanel 地图视角 / 瓦片缓存 / 框内文字**（搜索 / 精度 / 96 / 版本组不变）：
 
 - **Java**：1.21+ 的 18 个正式版 → 7 个群系 / 噪声算法组（默认 **26.4**）；单种子低 Y 候选筛选（Y ≤ −40）。
   **精确档**：`26.3` / `26.2` / `1.21.6–26.1.2` / `1.21.5`（LowYSwampHut 2.0.3；26.3 沿用 btree262 属近似）；**近似档**：`26.4`（默认）/ `1.21.4` / `1.21–1.21.3`。
 - **Bedrock**：0.14.0–26.71 → 17 组（默认 **26.60–26.71**）；单种子刷怪球壳覆盖搜索（单方案）；**1.16–1.17.41 / 1.18 / 1.19 且 D≥6**
   已精确建模 96 格水平限制（`1.20–1.21.44` 混合组的 1.20–1.20.41 子集未建模）。
 - **范围**：中心 X/Z + 正方形半边长 R；Java 上限 30,000,000、Bedrock 2,097,152；裁剪到 ±29,999,984；默认 (0,0)/R=262,144 → 1,050,625 区域。
-- **地图**：矩形铺满地图卡内容区（世界比例不拉伸；圆仍正圆）；fit 感知 **0.5–8 px/block** 缩放；48–128 网格；y=63 真实群系色 + 图例；
-  叠加搜索框 / 网格 / Java 命中点 / Bedrock 覆盖球壳 / 覆盖小屋 / AFK 中心；D 行与 4..12 刻度对齐。
+- **地图（v0.3.2）**：矩形铺满地图卡内容区（世界比例不拉伸；圆仍正圆）；**固定 0.5–8 px/block、默认 1.0 局部视图**（不 fit 搜索范围）；
+  **居中 / 聚焦 / 始终可平移**；**世界对齐 48 格瓦片 + 64-tile LRU**（约 14.7 万采样格）+ 120 ms 去抖；**框内无文字**（仅图标按钮 + Tooltip；图例在框外）；
+  y=63 真实群系；叠加搜索框 / 网格 / Java 命中点 / Bedrock 覆盖球壳 / 覆盖小屋 / AFK 中心；D 行与 4..12 刻度对齐（v0.3.1）。
 - **仍为占位 / 规划**：种子列表批量筛选、Java 农场规划、真实生成验证、更多世界类型 / 线程 / 最大结果数 / 范围预设 / 耗时预测、
   反馈 / 日志、GPU/OpenCL。占位不接后端、不生成结果、不伪造数据（ADR 0004 / README 功能状态表）。
 
@@ -65,27 +67,27 @@ src/core/**          模型 / 范围 / 版本表 / Java adapter / Bedrock adapte
 ## 3. 目录结构
 
 ```text
-CMakeLists.txt                       # v0.3.1 目标：+LowYSwampHut 静态库；Java 端口 .cpp、Bedrock DLL、core/app/tests、GUI
+CMakeLists.txt                       # v0.3.2 版本 bump；LowYSwampHut 静态库、Java 端口 .cpp、Bedrock DLL、core/app/tests、GUI
 cmake/
   Bedrock.cmake                      # WitchFinderBedrock.dll（C11 SHARED；仅导出 wf_bedrock_*）
   LowYSwampHut.cmake                 # WitchFinderLowYSwampHut（C11 STATIC；LowYSwampHut 2.0.3；仅链入 core）
   QmlUi.cmake                        # Qt Quick 目标、QML 模块、图标、外部 i18n、post-build 复制
 scripts/
   build.ps1 / package.ps1            # 构建 + 测试；打包（Bedrock DLL、QML 元数据、i18n、VC runtime、许可 / 文档）
-  i18n_extract.py                    # QML + qml_bridge.cpp 源文案 → translations.json → 3 个 .ts（v0.3.1：642 条）
+  i18n_extract.py                    # QML + qml_bridge.cpp 源文案 → translations.json → 3 个 .ts（v0.3.2：633 条）
   i18n/translations.json             # 中文源 → en / zh_TW 全量对照
   github-actions-ci.yml.example      # 未启用（token 缺 workflow scope）；core + tests（含 2 个 CTest）
-i18n/                                # zh_CN.ts / zh_TW.ts / en.ts（各 642 条）；构建 → 外部 .qm
+i18n/                                # zh_CN.ts / zh_TW.ts / en.ts（各 633 条）；构建 → 外部 .qm
 src/
   main.cpp                           # QGuiApplication、引擎、retranslate、23 个 QA env 钩子、AMD 退出规避
   ui/
     qml/Main.qml, Theme.qml
     qml/pages/SearchPage.qml         # 版本 / 范围 / 平台模式 / D 滑块 / 精确档提示 / 结果（Java + Bedrock）/ 详情 / 地图卡
     qml/pages/SeedsPage.qml, SettingsPage.qml
-    qml/components/                  # MapPanel、ActivityDock、HardwareActivityPanel、Help/About/Update/Gpu/
+    qml/components/                  # MapPanel（v0.3.2 局部视图 / 瓦片 LRU / 无框内文字）、ActivityDock、HardwareActivityPanel、Help/About/Update/Gpu/
                                      # LowYCondition/MoreOptions/Validate 弹层、App* 控件、ChatToast 等
     qml/assets/icons*/               # 浅色 / white / muted 图标 + brand mark
-    qml_bridge.h/.cpp                # 会话、版本 / 范围、日志、终端、GPU 预览、更新、QSettings、biomeGrid、coverage
+    qml_bridge.h/.cpp                # 会话、版本 / 范围、日志、终端、GPU 预览、更新、QSettings、biomeGrid（v0.3.2 legendAll）、coverage
                                      # v0.3.1：javaExact / javaPrecisionHint / versionOptions[].exact / 96 模型解析
     resource_monitor.h/.cpp          # Windows CPU / GPU(PDH) / RAM 采样
     i18n.h/.cpp                      # 外部 .qm 查找 / QTranslator / t()
@@ -100,7 +102,7 @@ src/
       cubiomes_bedrock_api.h/.c      # 公共 C ABI + 包装；8 个 wf_bedrock_* 导出
       cubiomes_port/                 # Java cubiomes 子集（.cpp / 头 / 表；PORT_NOTES.md；MIT）
       cubiomes_bedrock_port/         # cubiomes-bedrock 上游 C 38 文件原样（VENDORED.md / TEST_VECTORS.md；MIT）
-      biome_map.h/.cpp               # sampleBiomeGrid：y=63 网格采样 + 图例（前 8）
+biome_map.h/.cpp               # sampleBiomeGrid：y=63 网格采样 + 图例（前 8）+ v0.3.2 legendAll（全量群系）
       biome_palette.h/.cpp           # biomeColor / biomeName（SlimeFinder 调色板来源）
     search/
       search_engine.h/.cpp           # runSearch：分段任务、扫描、Bedrock 覆盖阶段、取消、排序
@@ -145,7 +147,7 @@ dist/                                # 本地打包（gitignore）
 - **i18n**：`i18n/*.ts` → `lrelease` → `build/i18n/*.qm` → 复制 exe 旁 `i18n/`；`.qm` 不嵌入 exe。
 - **脚本**：`build.ps1`（探测 CMake / VS 2026·2022·2019 / Qt；`-NoGui`、`-SkipTests`、`-QtPrefix`、`-BuildDir`、`-Generator`）；
   `package.ps1`（复制 exe + **`WitchFinderBedrock.dll`** + `WitchFinder\` + `i18n\*.qm` + windeployqt + VC runtime + licenses + 文档；
-  输出 `dist\WitchFinder\`、`dist\WitchFinder-v0.3.1-win64.zip`）。Windows PowerShell 5.1 验证；PS7 未实测。
+  输出 `dist\WitchFinder\`、`dist\WitchFinder-v0.3.2-win64.zip`）。Windows PowerShell 5.1 验证；PS7 未实测。
 - **CI 尚未启用**：`scripts/github-actions-ci.yml.example` 仍为示例（token 缺 `workflow` scope）；配置会构建 core + tests（含 LowYSwampHut 静态库）+ 两个 CTest
   （需要 Bedrock DLL，随构建生成），不含 Qt GUI / QML / 打包。
 
@@ -375,7 +377,8 @@ Overlay / Width / Height）→ `loadFromModule("WitchFinder","Main")` → 图标
 - `pollJob`：见 §8.4 / §9；`setSeed`（总是 `resetSession` + 校验错误）、`setPlatform`（保存旧半径、读新平台半径、切默认版本、Bedrock 强制 mode 0）、
   `setVersionId` / `setCenterX/Z` / `setRadius` / `setBedrockSimDistance`（运行中忽略，变更 reset + persist）；`setMode`（Bedrock 强制 0）。
 - **`biomeGrid(x0,z0,x1,z1,cols,rows)`**：校验 cols/rows 1..256、范围 clamp 到 ±29,999,984、seed / version 合法性；调 `sampleBiomeGrid`；
-  返回 `{ok, colors:[ARGB int], cols, rows, x0..z1, legend:[{id,name,color,cells}], sampleY:63, key, error}`；`key` 用于 QML 缓存。
+  返回 `{ok, colors:[ARGB int], cols, rows, x0..z1, legend:[{id,name,color,cells}], legendAll:[…全量…], sampleY:63, key, error}`；
+  v0.3.2 起 `legendAll` 供地图按可见瓦片聚合 top8（`legend` 仍为单 grid 前 8）；`key` 仍用于单 grid 缓存，但 MapPanel 改用世界对齐瓦片键。
 - **`coverageToVariant`**：默认 map（idle 也带球壳参数；96 模型经 `resolveBedrockSpawnModel`）；有效 / totalHuts>0 时填 `valid`、`count`、`centerX/Z`、`totalHuts`、`inner/outerRadius`、
   `chunkLimit`、`simDistance`、`legacySpawn`；`huts` 仅 `valid` 时填 `{x,z,dist}`；`huts` 顺序为 `(x,z)` 升序（界面显示 `dist`）。
 - **`resetPreferences()` 实际行为**：运行中直接返回（无操作）；否则浅色 + GPU 预览关 + 平台 Java + 默认版本 + 模式 0 + 中心 0/0 + 半径 262,144 +
@@ -399,15 +402,19 @@ Overlay / Width / Height）→ `loadFromModule("WitchFinder","Main")` → 图标
     近似档「估算 / 估算 Y」）；Bedrock 覆盖卡（覆盖 N 座 / 范围内共扫到 N 座沼泽小屋 /
     建议 AFK 中心 + 复制 `/tp` / 球壳行）与 Bedrock 表（排名 / 覆盖小屋坐标 X·Z / 距 AFK / `/tp`）；选中详情条（Java 估算/群系/验证规划中/农场未接入；
     Bedrock 已选 #N · X · Z · 距 AFK 中心 N 格 · 球壳 a–b 格）；「验证候选」仅 Java；空态 / 取消 / 失败 / 无覆盖 / 基岩版待覆盖说明。
-- **MapPanel**（v0.3.1 矩形 / 缩放重构）：`plotX=0, plotY=4, plotW=width, plotH=height−8`；`aspect=plotW/plotH`；`pxPerBlock=plotH/curSpanZ`；
-  `spanX=spanZ*aspect`；`fitSpanZ=max(searchSpanZ, searchSpanX/aspect)`；`fitScale=plotH/fitSpanZ`、`minScale=min(0.5,fitScale)`、
-  `maxScale=max(8,fitScale)`；`curSpanZ` / `curSpanX` / `atFit` / `atMinScale`；`zoomBy`（绝对 px/block 限 + 吸附 fit）、`panByPixels`（atFit 禁拖）、
-  `focusRect` / `focusHits` / `focusCoverage`（不超 fit）、`clampView`（±29,999,984）；`loadBiome`（48–128 矩形网格、签名缓存、只读取视口）、
-  `paintMap` / `paintPlot` / `paintBiome`（圆角裁剪；矩形搜索框 / 网格 / 刻度胶囊 / 种子条居中）；`javaExact` 属性控制信息胶囊「精确 Y / 估算 Y」；
-  `atMinScale` 时 `−` 变暗禁用；图例在 SearchPage 地图卡下方（前 8，高度 ≥320）。无种子 → 紫色底图 + 提示。
+- **MapPanel（v0.3.2 局部视图 / 瓦片 LRU 重写）**：`viewScale`（默认 1.0；固定 `minViewScale=0.5`、`maxViewScale=8.0`）；`viewCenterX/Z`；
+  `plotX=0, plotY=4, plotW=width, plotH=height−8`；`aspect`；`curSpanZ=plotH/viewScale`、`curSpanX=curSpanZ*aspect`；`pxPerBlock=viewScale`；
+  `atMinScale/atMaxScale` → 按钮变暗 + 无操作（**无 `atFit` / `fitScale` / `fitSpanZ` / `focusRect`**）。
+  `resetView()`（顶栏「居中」）：`viewScale=1.0`；Java 选中（否则首个）命中；Bedrock 有方案时 AFK；否则搜索中心；`focusHits()` 同上 @1.0；
+  `focusCoverage()` → `viewScale=clamp(plotH/max(2×outer×1.7, 420), 0.5, 8)`、居中 AFK。`zoomBy`（×1.25 滚轮 / ×1.45 按钮；纯绝对限）、
+  `panByPixels`（始终可用）、`clampView`（±29,999,984）、`handleResize`（只 clamp + 重采样，不改 viewScale / center）。
+  **瓦片**：`tileCells=48`；`cellBlocksFor(scale)`（`cell*scale ≥ 3.5`：0.5→8、1→4、2→2、4/8→1）；按 world tile 对齐取 48×48 采样格；`tileCache` / `tileLru`（**>64 淘汰**）/
+  `tileFailed`；`biomeCacheCount` / `biomeFetches` / `biomeCacheHits`；`scheduleBiome` 120 ms 去抖、旧图保留；`legendAll` 聚合到 `biomeLegend` 前 8；
+  seed / platform / version 变更 `resetBiome`（清空）。**框内文字全部删除**（无种子条 / 刻度 / 读数 / 信息条 / pill / `AFK` / `#N`；空态仅图标；`javaExact` 的信息胶囊移除，Y 标注见结果表）；
+  保留顶栏（SearchPage：标题 / 版本 / 色点 / 「居中」）、图标按钮（聚焦 / `+` / `−`，Tooltip）、图例（框外下方，高度 ≥320）。
 - **Main.qml / ActivityDock / HardwareActivityPanel / SettingsPage / overlays**：主题、侧栏、顶栏、终端、更新、GPU、资源采样沿用；
   `SettingsPage` 的搜索 / 模型说明按平台 / 版本 / 范围实时值，并展示 v0.3.1 开放状态（含「Java 精确档（部分版本） · 可用」、结果说明精确 / 近似 / 几何）；
-  `AboutOverlay` v0.3.1 文案（多版本 / 精确档 / Bedrock / 地图 / 许可）；`HelpOverlay` v0.3.1 四步 + 「Java 精度档（v0.3.1）」；`LowYConditionOverlay`
+  `AboutOverlay` v0.3.2 文案（多版本 / 精确档 / Bedrock / 地图 / 许可）；`HelpOverlay` 四步 + 「当前版本（v0.3.2）提供什么」+「Java 精度档（v0.3.2）」；`LowYConditionOverlay`
   按平台 / 精确档显示 Java 条件（精确 4 节 / 近似保留）或 Bedrock 规则（96 更新）；`MoreOptionsOverlay` 平台 / 版本 / 范围已开放、精度模式动态、其余规划中；
   `ValidateCandidateOverlay` 仍 Java 低 Y 规划；`UpdateOverlay` / `GpuOverlay` 基本沿用；`SeedsPage` 仍预览。
 - **状态机**：`phase` 增加 `coverage`（Bedrock 扫描完成 → 求解覆盖）；`runningLabel` 在 coverage 显示「正在计算最佳覆盖方案…」；
@@ -428,16 +435,17 @@ Overlay / Width / Height）→ `loadFromModule("WitchFinder","Main")` → 图标
 
 ## 11. 外部 i18n 与源文案管线
 
-- 源文案 **642 条**（中文源为 key；QML `qsTranslate("WitchFinder","…")` + `qml_bridge.cpp` `I18n::t("…")` 去重后；以 `i18n/*.ts` 与
-  `scripts/i18n_extract.py` 为准；QML / C++ 分解不硬编码）。v0.2 468；v0.3.0 597；v0.3.1 净 +45 → **642**（精确档 / 96 / 地图修复 / MapPanel `精确 Y`）。
+- 源文案 **633 条**（v0.3.2；中文源为 key；QML `qsTranslate("WitchFinder","…")` + `qml_bridge.cpp` `I18n::t("…")` 去重后；以 `i18n/*.ts` 与
+  `scripts/i18n_extract.py` 为准；QML / C++ 分解不硬编码）。v0.2 468；v0.3.0 597；v0.3.1 **642**（精确档 / 96 / 地图修复 / MapPanel `精确 Y`）；
+  v0.3.2 删除旧框内文字 / 提示等 key、新增 `居中` + 居中 Tooltip 2 key → **633**（以 Lead extract / QA §54 为准）。
 - 管线：`scripts/i18n_extract.py` 扫描 QML + bridge → `scripts/i18n/translations.json`（中文源 → en / zh_TW）→ `--inventory` 列缺失 →
   `--build` 校验 en / zh_TW 完整 + `%1..%n` 占位符一致 → `i18n/{zh_CN,zh_TW,en}.ts`（zh_CN = 源，zh_TW / en 全量）→ CMake
   `Qt6::lrelease` → `build/i18n/*.qm` → 复制 exe 旁 `i18n/`（不嵌入 exe）。
 - 运行期：`I18n` 外部加载（exe 目录 + 向上 5 层 `i18n/` + cwd `i18n/`；系统语言映射 / 回退 en）；`QmlBridge::setLocale` →
   `QTranslator` + `localeChanged` → `main.cpp` 的 `QQmlEngine::retranslate()` 整窗重译；失败保留当前语言并提示，QML 回滚；`ui/language` 保存。
 - `biome_palette` 的群系英文名（canonical）与颜色不是 UI 文案，不走翻译；`version_registry` 的版本 label 是数字 / 范围，不翻译；UI 动态拼接保留。
-- QA（§39–§53）：`test_i18n.ps1` 检查 642 条 × 3：literal 覆盖、key 集合一致、zh_CN==源、占位符 / `.arg()`、en 无 CJK、lrelease、外部 `.qm` probe、
-  build / dist `.qm` 字节一致、exe 不内嵌；v0.3.1 最终 642 条、`test_i18n.ps1` **25/25**（重打包后）；v0.3.0 基线为 597 条 / 25 checks。
+- QA：v0.3.1 基线（§39–§53）`test_i18n.ps1` 642 条 × 3、**25/25**（重打包后）；v0.3.2（§54）i18n 重提取 / 翻译 / 探针重跑（633 条；打包后 25/25）
+  （probe / benchmark / 52 场景不重跑；core 2479 由 Lead 在 0.3.2 复跑一次）；`test_i18n.ps1` 检查 literal 覆盖、key 集合、zh_CN==源、占位符 / `.arg()`、en 无 CJK、lrelease、外部 `.qm`、exe 不内嵌。
 
 ## 12. 可复现性、构建与打包（摘要）
 
@@ -450,19 +458,22 @@ Overlay / Width / Height）→ `loadFromModule("WitchFinder","Main")` → 图标
   换编译器 / FP / 驱动不保证逐位一致；QML 渲染 / GPU 驱动可能影响观感、不影响搜索数据。
 - **环境差异**：QSettings、系统语言、地图渲染 / 字体 / DPI、系统 GPU/RAM 采样、AMD 驱动、GitHub Release 状态；QA 环境 Ryzen 5 5600 / 12 线程。
 - **未实现**：搜索快照 JSON、结构化日志、结果哈希、失败案例库、任务队列 / 批量；无导出 / 历史；无 CLI。
-- **打包**：`scripts/package.ps1` → `dist\WitchFinder\` + `dist\WitchFinder-v0.3.1-win64.zip`；内容含 exe、**`WitchFinderBedrock.dll`**、`WitchFinder\`、
+- **打包**：`scripts/package.ps1` → `dist\WitchFinder\` + `dist\WitchFinder-v0.3.2-win64.zip`；内容含 exe、**`WitchFinderBedrock.dll`**、`WitchFinder\`、
   `i18n\*.qm`、Qt QML / 插件 / Qt6*.dll、VC runtime、licenses（含 `lowyswamphut-MIT.txt`）、README/LICENSE/CHANGELOG/THIRD_PARTY_NOTICES/docs/USAGE.md、
   `docs\images\`（13 张）；LowYSwampHut 已静态链入 exe，不分发源码 / 单独 DLL。
-  **zip 的具体大小 / SHA-256 以 QA §39–§53 与发布附件为准**（README / CHANGELOG 不硬编码）；独立解压验证 / 文档一致性以 QA §39–§53 为准。
+  **zip 的具体大小 / SHA-256 以 QA §54（v0.3.2）与发布附件为准**（README / CHANGELOG 不硬编码）；独立解压验证 / 文档一致性以 QA §54 为准；v0.3.1 历史见 §39–§53。
 - **CI**：`scripts/github-actions-ci.yml.example` 未启用；若启用会构建 core + tests + LowYSwampHut 静态库 + Bedrock DLL + 2 个 CTest，无 GUI。当前以本地构建 / QA 为准；
   PowerShell 5.1 验证；PS7 未实测。
 
 ## 13. 性能与 QA 状态
 
-- v0.3.1 的核心变化：Java 精确档（LowYSwampHut 2.0.3；4 组自动；11/11；median 0.155 s）；Bedrock 96 格精确建模（3 组 D≥6；cell 208；128M 预算）；
+- **v0.3.2 变化（仅地图）**：固定 0.5–8 px/block（默认 1.0）局部视图、`居中`、`focusHits` @1.0、`focusCoverage` 约 128 格球壳入镜；世界对齐 48 格瓦片 +
+  64-tile LRU（约 14.7 万采样格，`legendAll` 聚合）；120 ms 去抖 / 旧图保留；框内全部文字删除（空态仅图标；图例 / 顶栏保留）；`biomeGrid.legendAll`；
+  i18n 633 条；版本 0.3.2；QA §54：UI 静态 **95**、定向 env 预检 **8 场景 59 checks**、i18n 25/25、zip；**core 2479 PASS（Lead 复跑）**；**未重跑** probe / benchmark / 全量 52 场景（v0.3.1 数字是基线）。
+- v0.3.1 的核心变化（基线）：Java 精确档（LowYSwampHut 2.0.3；4 组自动；11/11；median 0.155 s）；Bedrock 96 格精确建模（3 组 D≥6；cell 208；128M 预算）；
   地图矩形 / fit 感知 0.5–8 px/block 缩放 / 48–128 网格 / D 行刻度；v0.3 既有：近似档早退、任务分段（1024 regions/task）、覆盖求解、
   Bedrock DLL 独立加载。
-- **v0.3.1 QA / benchmark（60 checks；QA §39–§53 为准）**：
+- **v0.3.1 QA / benchmark 基线（60 checks；QA §39–§53）**：
   - Java 精确档默认 1,050,625 区域 12T：best **0.144 s** / median **0.155 s**；精确 no-hit best 0.111 / median 0.122 s；近似档 26.4 best **1.455 s** / median **1.574 s**
     （约 **10×**）；近似 no-hit best 1.480 / median 1.530 s；160,000 区域 1/4/12T = **1.484 / 0.447 / 0.241 s**；33-hit patch 0.033 / 0.011 / 0.012 s；
     tiny 0.001–0.002 s；1/4/12 线程一致；26.4 fallback Y −55；精确 11/11、默认 Y −54。
@@ -498,4 +509,5 @@ Overlay / Width / Height）→ `loadFromModule("WitchFinder","Main")` → 图标
 - ADR：[0001](adr/0001-cubiomes-algorithm-port.md)、[0002](adr/0002-msvc-qt6-build.md)、[0003](adr/0003-external-i18n-and-ui-isolation.md)、
   [0004](adr/0004-qml-purple-ui-and-placeholders.md)（v0.1/v0.2，v0.3 延续 / 修订）、[0005](adr/0005-multi-version-range-and-biome-map.md)、
   [0006](adr/0006-bedrock-coverage-and-dll-isolation.md)、[0007](adr/0007-cpp-primary-and-port-language.md)、
-  [0008](adr/0008-v031-exact-tier-and-pre12050-limit.md)（v0.3.1：精确档 + 96 模型）。
+  [0008](adr/0008-v031-exact-tier-and-pre12050-limit.md)（v0.3.1：精确档 + 96 模型）、
+  [0009](adr/0009-v032-local-map-tiles-cache.md)（v0.3.2：局部视图 / 世界对齐瓦片 + LRU / 框内无文字）。

@@ -193,7 +193,24 @@ $scenarios = @(
     @{ Name = "smoke-50-java-max-range-idle"; Delay = 1800; Env = @{ WITCHFINDER_RADIUS = "30000000" } },
     # English v0.3.1 copy: exact-tier badge/hint and long Bedrock 96 hint wrapping.
     @{ Name = "smoke-51-java-exact-en-done"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_LOCALE = "en"; WITCHFINDER_VERSION = "26.2"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
-    @{ Name = "smoke-52-bedrock-118-d8-en"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_LOCALE = "en"; WITCHFINDER_PLATFORM = "1"; WITCHFINDER_VERSION = "1.18"; WITCHFINDER_SIM_DISTANCE = "8"; WITCHFINDER_SEED = "12345"; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_AUTOSTART = "1" } }
+    @{ Name = "smoke-52-bedrock-118-d8-en"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_LOCALE = "en"; WITCHFINDER_PLATFORM = "1"; WITCHFINDER_VERSION = "1.18"; WITCHFINDER_SIM_DISTANCE = "8"; WITCHFINDER_SEED = "12345"; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_AUTOSTART = "1" } },
+    # ---- v0.3.2 targeted map scenarios (also run via tests/test_map_v032.ps1) ----
+    # Local 1.0 px/block view at the search centre; in-map text removed; legend below.
+    @{ Name = "smoke-53-map-initial-java"; Delay = 2200; Env = @{} },
+    # Java exact done: resetView centres the first hit at 1.0 px/block (local, not full range).
+    @{ Name = "smoke-54-map-java-exact-done"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_VERSION = "26.2"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
+    # Java approx done (26.4): hit-centred local view, no in-map labels/pills.
+    @{ Name = "smoke-55-map-java-approx-done"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_VERSION = "26.4"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
+    # Bedrock 96 coverage: focus AFK at scale=clamp(plotH/(outer*2*1.7),0.5,8), shell+markers, no text.
+    @{ Name = "smoke-56-map-bedrock-cover-focus"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_PLATFORM = "1"; WITCHFINDER_VERSION = "1.18"; WITCHFINDER_SIM_DISTANCE = "8"; WITCHFINDER_SEED = "12345"; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_AUTOSTART = "1" } },
+    # Bedrock D5 coverage focus (same shell scale, different AFK).
+    @{ Name = "smoke-57-map-bedrock-d5-focus"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_PLATFORM = "1"; WITCHFINDER_VERSION = "1.18"; WITCHFINDER_SIM_DISTANCE = "5"; WITCHFINDER_SEED = "12345"; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_AUTOSTART = "1" } },
+    # No-hit completed: map stays local; no in-map no-hit pill text.
+    @{ Name = "smoke-58-map-nohit"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_SEED = "123456789"; WITCHFINDER_AUTOSTART = "1" } },
+    # Max range idle: viewScale 1.0 must NOT fit the 60M-block range; only a local window.
+    @{ Name = "smoke-59-map-max-range-idle"; Delay = 2200; Env = @{ WITCHFINDER_RADIUS = "30000000" } },
+    # 1000x650 local map + below-map legend; no in-map text.
+    @{ Name = "smoke-60-map-min-size"; Delay = 2200; Width = 1000; Height = 650; Env = @{ WITCHFINDER_WIDTH = "1000"; WITCHFINDER_HEIGHT = "650" } }
 )
 foreach ($s in $scenarios) {
     if (-not $s.ContainsKey("Env")) { $s["Env"] = @{} }

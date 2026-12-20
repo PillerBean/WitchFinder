@@ -75,6 +75,7 @@ BiomeGrid sampleBiomeGrid(const WorldGenSettings& settings, int x0, int z0, int 
         if (a.name != b.name) return a.name < b.name;
         return a.id < b.id;
     });
+    out.legendAll = out.legend;
     if (out.legend.size() > 8) out.legend.resize(8);
     out.ok = true;
     return out;

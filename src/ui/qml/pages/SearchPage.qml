@@ -1762,13 +1762,13 @@ Item {
                                 }
                             }
                             AppButton {
-                                text: qsTranslate("WitchFinder", "适配")
+                                text: qsTranslate("WitchFinder", "居中")
                                 iconName: "fit"
                                 small: true
                                 ghost: true
                                 onClicked: mapPanel.resetView()
                                 ToolTip.visible: hovered
-                                ToolTip.text: qsTranslate("WitchFinder", "重置缩放，显示完整有效搜索范围")
+                                ToolTip.text: qsTranslate("WitchFinder", "重置视角：居中显示命中 / 覆盖；无结果时回到搜索中心")
                             }
                         }
 

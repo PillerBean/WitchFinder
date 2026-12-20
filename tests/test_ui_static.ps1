@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-    Static review checks for the WitchFinder v0.3.1 QML UI <-> QmlBridge boundary.
+    Static review checks for the WitchFinder v0.3.2 QML UI <-> QmlBridge boundary.
 
 .DESCRIPTION
     Complements tests/test_ui_smoke.ps1 (runtime screenshots) with cheap,
@@ -24,7 +24,11 @@
         call backend.copyText(); row clicks and copy chips call copyRow();
       * the command terminal implements all nine documented commands;
       * all documented WITCHFINDER_* env hooks exist in src/main.cpp;
-      * version is 0.3.1 in types.h / CMakeLists / CMake project;
+ * version is 0.3.2 in types.h / CMakeLists / CMake project;
+      * v0.3.2 additions: absolute 0.5-8.0 px/block viewScale, local resetView
+        at 1.0, focusHits/focusCoverage, world-aligned 48-cell tiles with a
+        64-entry LRU cache + legendAll top-8, and no text inside the map frame
+        (icons/tooltips/buttons only; legend lives below the map card);
       * v0.3.1 additions: Java exact tier (versionOptions.exact, javaExact,
         javaPrecisionHint, exact labels/log), rectangular MapPanel geometry
         (plotX/Y/W/H, worldToX/Y) with Slimefinder-style absolute zoom limits
@@ -89,7 +93,7 @@ $bridgeText = Read-Text $bridgePath
 $headerText = Read-Text $headerPath
 $mainText = Read-Text $mainPath
 
-Write-Host "== WitchFinder v0.3.1 UI static checks =="
+Write-Host "== WitchFinder v0.3.2 UI static checks =="
 Write-Host "[INFO] QML files=$($qmlFiles.Count)"
 
 # 1. backend.* references vs QmlBridge declarations -------------------------
@@ -166,6 +170,7 @@ $mechanicsText = Read-Text (Join-Path $RepoRoot "src\core\search\bedrock_mechani
 $mechanicsHText = Read-Text (Join-Path $RepoRoot "src\core\search\bedrock_mechanics.h")
 $engineText = Read-Text (Join-Path $RepoRoot "src\core\search\search_engine.cpp")
 $lowyText = Read-Text (Join-Path $RepoRoot "src\core\search\lowyswamphut_engine.h")
+$biomeHeaderText = Read-Text (Join-Path $RepoRoot "src\core\worldgen\biome_map.h")
 Check (([regex]::IsMatch($seedsText, $kwPreview)) -and ([regex]::IsMatch($seedsText, $kwNotWired))) "SeedsPage marks batch filtering as preview / not wired"
 Check (([regex]::IsMatch($searchText, $kwPlanned)) -and ([regex]::IsMatch($searchText, $kwNotConnected))) "SearchPage marks unimplemented gates/options as planned / not connected"
 Check (([regex]::IsMatch($moreText, $kwPlanned)) -or ([regex]::IsMatch($moreText, $kwPreview))) "MoreOptionsOverlay marks all options as planned/preview"
@@ -228,8 +233,8 @@ Check ($mainText -match 'engine\.loadFromModule\(QStringLiteral\("WitchFinder"\)
 # 9. Version / branding ------------------------------------------------------
 $typesText = Read-Text (Join-Path $RepoRoot "src\core\model\types.h")
 $cmakeText = Read-Text (Join-Path $RepoRoot "CMakeLists.txt")
-Check ($typesText -match 'kAppVersion\s*=\s*"0\.3\.1"') "kAppVersion is 0.3.1"
-Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.3\.1') "CMake project is WitchFinder 0.3.1"
+Check ($typesText -match 'kAppVersion\s*=\s*"0\.3\.2"') "kAppVersion is 0.3.2"
+Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.3\.2') "CMake project is WitchFinder 0.3.2"
 Check ($cmakeText -match 'WITCHFINDER_BUILD_GUI' -and $cmakeText -match 'WITCHFINDER_BUILD_TESTS') "CMake uses WITCHFINDER_BUILD_GUI / WITCHFINDER_BUILD_TESTS options"
 
 
@@ -246,9 +251,6 @@ Check ($lowyText -match 'bool lowyExactSupported\(int versionId\)' -and $lowyTex
 Check ($engineText -match 'config\.platform == Platform::Java && lowyExactSupported\(config\.versionId\)' -and $engineText -match 'runLowyExactSearch\(config, cancelRequested, onProgress\)') "runSearch dispatches supported Java groups to runLowyExactSearch and leaves fallback groups approximate"
 Check ($mapText -match 'readonly property real plotX: 0\.0' -and $mapText -match 'readonly property real plotY: 4\.0' -and $mapText -match 'readonly property real plotW: Math\.max\(1, root\.width\)' -and $mapText -match 'readonly property real plotH: Math\.max\(1, root\.height - 8\)') "MapPanel uses the rectangular plot rect (plotX=0, plotY=4, plotW=width, plotH=height-8)"
 Check ($mapText -match 'return root\.plotX \+ root\.plotW / 2 \+ \(wx - root\.curCX\) \* root\.pxPerBlock' -and $mapText -match 'return root\.plotY \+ root\.plotH / 2 \+ \(wz - root\.curCZ\) \* root\.pxPerBlock') "worldToX/worldToY map through the rectangular plot rect and pxPerBlock"
-Check ($mapText -match 'readonly property real minScale: Math\.min\(0\.5, root\.fitScale\)' -and $mapText -match 'readonly property real maxScale: Math\.max\(8\.0, root\.fitScale\)' -and $mapText -match 'const target = root\.clamp\(cur \* factor, root\.minScale, root\.maxScale\)') "zoom limits are absolute px/block 0.5..8.0 with fit-aware min/max and clamped zoomBy"
-Check ($mapText -match 'readonly property bool atMinScale: root\.pxPerBlock <= root\.minScale \* 1\.001' -and $mapText -match 'onClicked: if \(!root\.atMinScale\) root\.zoomBy\(1 / 1\.45\)' -and $mapText -match 'opacity: root\.atMinScale \? 0\.62 : 1\.0') "minus zoom button is dimmed/disabled at atMinScale (guard + 0.62 opacity)"
-Check ($mapText -match 'const step = wheel\.angleDelta\.y > 0 \? 1\.25 : \(1 / 1\.25\)' -and $mapText -match 'if \(root\.atFit\) return' -and $mapText -match 'function resetView\(\)[\s\S]{0,220}root\.viewSpan = root\.fitSpanZ') "wheel zoom uses 1.25 steps, pan is gated at fit, and resetView restores the fitted span"
 Check (($searchText -match '\u6a21\u62df\u8ddd\u79bb D') -and ($searchText -match 'text: "= " \+ backend\.bedrockSimDistance') -and ($searchText -notmatch '\u8303\u56f4 4\u201312|\u8303\u56f4 4-12')) "D row has one clean simulation-distance label (duplicate D / range 4-12 removed)"
 Check ($searchText -match 'id: simSlider[\s\S]{0,500}from: 4[\s\S]{0,120}to: 12[\s\S]{0,120}stepSize: 1') "simulation distance Slider spans 4..12 integer steps"
 Check ($searchText -match 'model: \[4, 5, 6, 7, 8, 9, 10, 11, 12\]' -and $searchText -match 'x: page\.simTickX\(modelData\) - implicitWidth / 2') "all nine D ticks (4..12) are placed by simTickX at the slider handle centres"
@@ -256,6 +258,34 @@ Check ($mechanicsHText -match 'kPre12050HorizontalRadius = 96' -and $mechanicsHT
 Check ($mechanicsText -match 'm\.pre12050HorizontalLimit = pre12050HorizontalLimit && m\.simDistance >= 6' -and $mechanicsText -match 'bedrockIndex >= 7 && bedrockIndex <= 9') "96 flag applies only to groups 7..9 and D>=6; D<=5 / legacy keep prior models"
 Check ($bridgeText -match 'chunk \u4e2d\u5fc3\(\+7\) \u8ddd\u73a9\u5bb6 \u226496 \u683c\u9650\u5236\u5df2\u5efa\u6a21' -and $bridgeText -match '1\.20\.50 \u524d D\u22656 \u7684 96 \u683c\u9650\u5236\u672a\u5efa\u6a21' -and $bridgeText -match 'idx >= 7 && idx <= 9 && m\.simDistance >= 6' -and $bridgeText -match 'idx == 10 && m\.simDistance >= 6') "bedrockSpawnHint states 96 modeled for idx 7..9 at D>=6 and still not-modeled for mixed idx 10 group"
 Check ($bridgeText -match 'isPre12050Group' -and $bridgeText -match 'resolveBedrockSpawnModel\(' -and $engineText -match 'version->bedrockIndex >= 7 && version->bedrockIndex <= 9' -and $engineText -match 'bedrockSpawnModel\(version->legacySpawn, config\.bedrockSimDistance,') "both QmlBridge (hint/coverage map) and runSearch pass the pre-1.20.50 flag through the same idx 7..9 rule"
+
+
+# 11. v0.3.2: absolute zoom, local reset/focus, tiled LRU cache, no in-map text -----
+Check ($mapText -match 'property real viewScale: 1\.0' -and $mapText -match 'readonly property real minViewScale: 0\.5' -and $mapText -match 'readonly property real maxViewScale: 8\.0' -and $mapText -match 'readonly property real pxPerBlock: root\.viewScale') "MapPanel uses absolute viewScale 1.0 default and px/block limits 0.5..8.0 (pxPerBlock=viewScale)"
+Check ($mapText -match 'readonly property real curSpanZ: root\.plotH / Math\.max\(0\.01, root\.viewScale\)' -and $mapText -match 'readonly property real curSpanX: root\.curSpanZ \* root\.aspect') "view span is derived from plotH/viewScale and aspect (no fit range dependency)"
+Check ($mapText -notmatch 'atFit|fitSpan|minSpan|fitScale|viewSpan') "old atFit/fitSpan/minSpan/fitScale/viewSpan logic is gone"
+Check ($mapText -match 'function resetView\(\)[\s\S]{0,700}root\.viewScale = 1\.0' -and $mapText -match 'function resetView\(\)[\s\S]{0,900}root\.coverage\.centerX' -and $mapText -match 'function resetView\(\)[\s\S]{0,1100}root\.searchCenterX') "resetView sets 1.0 and centres coverage AFK / selected-first hit / search centre"
+Check ($mapText -match 'function focusHits\(\)[\s\S]{0,500}root\.viewScale = 1\.0' -and $mapText -match 'function focusHits\(\)[\s\S]{0,500}root\.viewCenterX = h\.x' -and $mapText -match 'function focusCoverage\(\)[\s\S]{0,500}root\.plotH / Math\.max\(outer \* 2 \* 1\.7, 420\)' -and $mapText -match 'function focusCoverage\(\)[\s\S]{0,700}root\.viewCenterX = c\.centerX') "focusHits centres the hit at 1.0; focusCoverage centres AFK at clamp(plotH/(outer*2*1.7),0.5,8)"
+Check ($mapText -match 'function zoomBy\(factor\)[\s\S]{0,350}root\.clamp\(cur \* factor, root\.minViewScale, root\.maxViewScale\)' -and $mapText -match 'const step = wheel\.angleDelta\.y > 0 \? 1\.25 : \(1 / 1\.25\)') "zoomBy clamps to 0.5..8.0 and wheel uses 1.25 steps"
+Check ($mapText -match 'readonly property bool atMinScale: root\.viewScale <= root\.minViewScale \* 1\.001' -and $mapText -match 'readonly property bool atMaxScale: root\.viewScale >= root\.maxViewScale \* 0\.999' -and $mapText -match 'onClicked: if \(!root\.atMaxScale\) root\.zoomBy\(1\.45\)' -and $mapText -match 'onClicked: if \(!root\.atMinScale\) root\.zoomBy\(1 / 1\.45\)' -and $mapText -match 'opacity: root\.atMaxScale \? 0\.62 : 1\.0' -and $mapText -match 'opacity: root\.atMinScale \? 0\.62 : 1\.0') "plus/minus buttons dim at 0.62 and are no-ops at max/min scale (both guards)"
+Check ($mapText -match 'function panByPixels\(dx, dy\)' -and $mapText -notmatch 'if \(!root\.(?:atFit|atMinScale|atMaxScale)\)[^\n]*panByPixels' -and $mapText -match 'if \(dragging\) \{\s*root\.panByPixels\(') "panning is always available (no fit gating)"
+Check ($mapText -match 'const limX = root\.worldEdge - hx' -and $mapText -match 'const limZ = root\.worldEdge - hz' -and $mapText -match 'root\.clamp\(root\.curCX, -limX, limX\)' -and $mapText -match 'root\.clamp\(root\.curCZ, -limZ, limZ\)') "view centre is clamped to the world border for both axes"
+Check ($mapText -match 'function cellBlocksFor\(scale\)[\s\S]{0,220}const cells = \[1, 2, 4, 8\][\s\S]{0,200}cells\[i\] \* scale >= 3\.5') "cellBlocksFor maps 0.5->8, 1->4, 2->2, 4/8->1 via cells*scale>=3.5"
+Check ($mapText -match 'readonly property int tileCells: 48' -and $mapText -match 'const tileBlocks = root\.tileCells \* cell' -and $mapText -match 'const bx0 = tx \* tileBlocks' -and $mapText -match 'const bz0 = tz \* tileBlocks') "tiles are 48 cells and world-aligned (tile origin = tx/tz * tileBlocks)"
+Check ($mapText -match 'const prefix = \[root\.seed, root\.platform, root\.versionId, cell\]\.join\("\|"\)' -and $mapText -match 'const key = prefix \+ "\|" \+ tx \+ "\|" \+ tz') "tile cache key includes seed|platform|version|cell|tx|tz"
+Check ($mapText -match 'while \(root\.tileLru\.length > 64\)' -and $mapText -match 'const old = root\.tileLru\.shift\(\)' -and $mapText -match 'delete root\.tileCache\[old\]' -and $mapText -match 'property var tileLru: \[\]') "tile cache is a bounded LRU with max 64 entries (evicts oldest from tileCache)"
+Check ($mapText -match 'property int biomeCacheCount: 0' -and $mapText -match 'property int biomeFetches: 0' -and $mapText -match 'root\.biomeFetches = root\.biomeFetches \+ 1' -and $mapText -match 'root\.biomeCacheHits = root\.biomeCacheHits \+ 1' -and $mapText -match 'root\.biomeCacheCount = Object\.keys\(root\.tileCache\)\.length') "biomeCacheCount/biomeFetches (and hit counter) are maintained; cache hits do not call backend.biomeGrid"
+Check ($mapText -match 'onSeedChanged: \{\s*root\.resetBiome\(\)' -and $mapText -match 'onPlatformChanged: \{\s*root\.resetBiome\(\)' -and $mapText -match 'onVersionIdChanged: \{\s*root\.resetBiome\(\)' -and $mapText -match 'function clearBiome\(\)[\s\S]{0,500}root\.tileCache = \(\{\}\)[\s\S]{0,120}root\.tileLru = \[\]') "seed/platform/version changes clear the tile cache and LRU"
+Check ($mapText -match 'id: biomeTimer[\s\S]{0,80}interval: 120' -and $mapText -match 'function scheduleBiome\(\)[\s\S]{0,250}biomeTimer\.restart\(\)' -and $mapText -match 'function noteViewChanged\(\)[\s\S]{0,250}root\.scheduleBiome\(\)') "tile loads are debounced 120 ms and re-scheduled on view changes"
+Check ($mapText -match 'for \(let j = 0; j < t\.legendAll\.length; \+\+j\)' -and $mapText -match 'root\.biomeLegend = all\.slice\(0, 8\)' -and $mapText -match 'root\.visibleTiles = ready') "visible tiles aggregate legendAll and keep the top 8 biomes for the legend"
+Check ($biomeHeaderText -match 'legendAll' -and $bridgeText -match 'grid\.legendAll' -and $bridgeText -match 'out\.insert\(QStringLiteral\("legendAll"\), legendAll\)') "biome map + bridge expose legendAll alongside the legacy top-8 legend field"
+Check ($searchText -match 'mapPanel\.biomeLegend' -and $searchText -match 'id: biomeLegendFlow' -and $searchText -match 'mapCard\.height >= 320') "SearchPage renders the biome legend below the map card from mapPanel.biomeLegend"
+Check ($mapText -notmatch 'Text\s*\{' -and $mapText -notmatch 'fillText') "no Text elements and no fillText inside MapPanel (all in-map text removed)"
+Check ($mapText -notmatch 'seedRow|noHitPill|infoLine|zoomLabel|\u8bf7\u5148\u586b\u5199\u4e16\u754c\u79cd\u5b50|\u5730\u56fe\u4f1a\u6309\u5f53\u524d\u7248\u672c\u7ed8\u5236|#%1|\u7f29\u653e ') "seed pill, empty-state text, no-hit pill, info pill, zoom readout and #N labels are removed from MapPanel"
+Check ($mapText -match 'empty-seed state: icon only' -and $mapText -match 'visible: root\.seed\.length === 0' -and $mapText -match 'name: "map"' -and $mapText -match 'name: "target"' -and $mapText -match 'ToolTip\.text: root\.isBedrock \? qsTranslate\("WitchFinder", "\u805a\u7126\u8986\u76d6\u65b9\u6848"\)') "empty state keeps only the central map icon; focus/zoom buttons + tooltips remain"
+Check ($searchText -match 'text: qsTranslate\("WitchFinder", "\u5c45\u4e2d"\)' -and $searchText -match 'onClicked: mapPanel\.resetView\(\)' -and $searchText -match '\u91cd\u7f6e\u89c6\u89d2\uff1a\u5c45\u4e2d\u663e\u793a\u547d\u4e2d / \u8986\u76d6\uff1b\u65e0\u7ed3\u679c\u65f6\u56de\u5230\u641c\u7d22\u4e2d\u5fc3') "the fit button is replaced by \u5c45\u4e2d (resetView) with the new reset tooltip"
+Check ($mapText -match 'ToolTip\.text: qsTranslate\("WitchFinder", "\u653e\u5927"\)' -and $mapText -match 'ToolTip\.text: qsTranslate\("WitchFinder", "\u7f29\u5c0f"\)' -and $mapText -match 'name: "plus"' -and $mapText -match 'name: "minus"') "zoom +/- icon buttons and their tooltips remain in the map frame"
+Check ($searchText -match 'onClicked: mapPanel\.resetView\(\)' -and $searchText -match 'mapPanel\.focusHits\(\)' -and $searchText -match 'mapPanel\.focusCoverage\(\)') "SearchPage wires \u5c45\u4e2d to resetView and hit/coverage focus to focusHits/focusCoverage"
 
 if ($script:failures -eq 0) {
     Write-Host "`nUI STATIC CHECKS PASSED ($($script:checks) checks)" -ForegroundColor Green

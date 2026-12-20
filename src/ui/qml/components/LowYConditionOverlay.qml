@@ -106,7 +106,7 @@ AppModal {
     // ======================= Java: third-party exact tier =======================
     InfoSection {
         visible: !backend.isBedrock && backend.javaExact
-        heading: qsTranslate("WitchFinder", "Java 精度档（v0.3.1）")
+        heading: qsTranslate("WitchFinder", "Java 精度档（v0.3.2）")
         lines: [
             qsTranslate("WitchFinder", "精确档：第三方 LowYSwampHutFinderBase 2.0.3（MIT）。按实际朝向的 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，并使用真实沼泽群系门；11 个参考点 11/11 完全一致。"),
             qsTranslate("WitchFinder", "支持 26.3、26.2、1.21.6–26.1.2、1.21.5；其中 26.3 沿用上游 26.2–26.3 参数树（属近似，精度提示会注明）。26.4、1.21.4、1.21–1.21.3 仍使用 cubiomes 近似档。"),

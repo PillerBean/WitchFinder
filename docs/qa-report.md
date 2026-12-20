@@ -1710,3 +1710,54 @@ robocopy .\build\bin\Release .\build-qa\app-snapshot /MIR /NFL /NDL /NJH /NJS /N
 - **建议发布 v0.3.1**（main + tag；不传 Release）：核心 2479 / probe 134 / CTest 2/2 / benchmark 60 / static 73 / i18n 642（打包后 25/25）/ UI smoke 52–368 全过；无阻断缺陷。
 - **发布说明必须保留的限定**：① Java 精确档是第三方 LowYSwampHutFinderBase 2.0.3 的精确 footprint 模型，非官方 oracle、无真实生成对拍；**26.3 沿用 btree262 属近似**；26.4/1.21.4/1.21–1.21.3 仍近似（默认 26.4 Y −55）；② Bedrock 96 只对 **1.16–1.17.41 / 1.18 / 1.19 整组且 D≥6**，用 chunk NW 中心(+7) 欧氏 ≤96 模型；**mixed 1.20–1.21.44 的 1.20–1.20.41 子集未建模**、D=5 不套 96、legacy/1.16 早期仍近似；③ 大簇启发式、覆盖忽略 Y、不是 BDS 实测；④ 地图缩放/D 滑块未做 CUA 输入级测试；⑤ 继承 AMD/更新超时等 v0.3 残余风险（§35、§50）。
 - **建议发布文案**：写“新增 Java 第三方精确档（支持组）/ Bedrock 96 限制建模 / 地图与缩放修复”，不要写“所有版本官方精确”“BDS 实测一致”“100% 稳定”；提供 §50/§51 的 caveat 与 QUICKSTART 的“精度档”说明。
+
+---
+
+# 第五部分：WitchFinder v0.3.2 QA 补记（2026-12-20）
+
+> 适用版本：**WitchFinder v0.3.2**（只改地图/缩放/瓦片缓存；分支 `fix/v0.3.2-map-zoom-cache`）；
+> 最终 exe **11:54:06**，4,803,584 B，SHA-256 `F2692F6CF5143EFDFFD54F4265ADDB80FDBB4B7289377E02A75D877284B115C3`；
+> 最终 zip `2026-12-20 12:01:04`（SHA-256 `7BA6599F72F5DE08CA6486288DEDD30DAA72647187AEEE1C6FDB0DD563B6F85F`，QA 独立解压核验）。
+> **按用户对重复测试的反馈，本轮只验证受影响的地图**：未重跑 core/probe/benchmark/52 场景全量；
+> v0.3.1 §39–§53 的 core 2479、probe 134、benchmark 60、52/368 等未受本次地图改动影响，结果仍有效。
+> Lead 在版本号 bump 后跑过 core **2479 PASS**（版本 0.3.2）；QA 未重复跑。
+
+## 54. v0.3.2：绝对缩放 / 局部视图 / 稳定瓦片缓存 / 去地图内文字
+
+**变更**
+- **绝对缩放 0.5–8.0 px/block**：`viewScale` 默认 1.0，`pxPerBlock=viewScale`，不再 fit 搜索范围；`resetView()` = 1.0 居中选中/首个 hit，Bedrock 有覆盖时居中 AFK，否则搜索中心；`focusHits()` 居中 hit@1.0；`focusCoverage()` 居中 AFK 且 `scale=clamp(plotH/max(outer*2*1.7,420),0.5,8)`；移除 `atFit/fitSpan/minSpan/fitScale/viewSpan` 旧逻辑；平移**始终可用**并钳制世界边界（`worldEdge=29999984`）；±按钮在 min/max 变暗（0.62）且点击 no-op；删除缩放读数/坐标刻度；顶部「适配」→「**居中**」+ 新 tooltip「重置视角：居中显示命中 / 覆盖；无结果时回到搜索中心」。
+- **世界对齐瓦片缓存**：`cellBlocksFor(scale)` 0.5→8、1→4、2→2、4/8→1；`tileCells=48`，tile 原点 `tx/tz*tileBlocks`；key=`seed|platform|versionId|cell|tx|tz`；`tileLru` **max 64**（超限淘汰最旧 `tileCache`）；seed/platform/version 变更 → `resetBiome()` 清空 cache/LRU/visible/legend；去抖 **120 ms**；可见 tile 以 `legendAll` 聚合 top8 图例（在 MapPanel 下方，由 SearchPage 渲染；卡片高度 <320 时沿用旧规则隐藏）；`biomeCacheCount` / `biomeFetches` / `biomeCacheHits` 为 MapPanel 诊断属性；cache 命中不调用 `backend.biomeGrid()`，旧 `visibleTiles` 保持到新 set 就绪。
+- **地图框内文字全部删除**：seed pill、空态两段文字（仅中央小图标）、no-hit pill、info pill、缩放读数、X/Z 刻度、AFK 文字、`#N` 标签；仅保留群系色/网格/搜索框/原点/标记/圆环 + 图标按钮（+、−、聚焦、居中）与 Tooltip、图例（地图下方）、地图卡顶栏。MapPanel 中 `Text` 元素与 `fillText` 均为 **0**。
+- **i18n**：642 → **633** 条（旧地图文字 key 移除、新增 `居中` / `重置视角：…` 2 条及 v0.3.2 文案）；**633 keys** 三 `.ts` 一致；`.qm` en **133,757** / zh_CN **89,213** / zh_TW **89,289** B。
+- 版本 **0.3.2**（`kAppVersion`/CMake/package/测试）；后端 `biomeGrid` 新增 `legendAll`。
+
+**验证（仅地图）**
+- **UI static：`tests\test_ui_static.ps1` → 95 checks PASS**（`v032-ui-static-final.log`；删旧 fit/atFit/读数/刻度断言，新增 26 项：viewScale 0.5–8 + 1.0 默认、curSpan 由 plotH/viewScale、reset/focus 公式、zoom clamp/±0.62 禁用、始终平移+世界边界钳制、cellBlocksFor/48 cells/世界对齐/key/LRU 64/清空/120 ms 去抖、legendAll top8+SearchPage 下方图例、MapPanel 无 Text/fillText、旧 pill/读数/刻度/#N 移除、空态 icon only、居中按钮/tooltip）。
+- **UI 原代理交互定向（最终 exe 11:54:06，8 次启动 + reset；`build/ui-shots/v032-targeted/`、`V032_TARGETED.md`）**：默认局部 1.0 视图/无文字；exact 命中居中@1.0；Bedrock 1.18 D8 AFK≈0.69–0.72 完整球壳；− ×3 → clamp **0.5**、minus 变暗/再点 no-op；+ ×8 → clamp **8**、plus 变暗/再点 no-op；**右下平移 150/50 再拖回，地图区（635..1245 × 165..450）与初始 v01 逐像素 0 差异**（同中心/同 scale，缓存 tile 回用）；1000×650 局部视图；EN `Center` 复位后群系像素与 v02 一致；stderr 全空。
+- **QA 定向 env（11:53:34 build 预检；`test_map_v032.ps1` 在 11:54:06 最终 exe 重跑得绿灯，`v032-map-targeted-final.log`，10 checks PASS，79 s）**：8 个地图场景（初始局部/26.2 exact/26.4 approx/1.18 D8 focus/1.18 D5 focus/no-hit/max-range idle/min-size）**59 checks 全 PASS**，8 PNG 互异；全部无 in-map 文字、局部视图、AFK 聚焦/球壳、下方图例。53/54 重入**整窗 hash 仅作信息记录**（非逐字节相同）：QA 实测整窗 1016/1211 像素差（含侧栏 CPU/RAM 等动态）；**地图区 53 = 0 px**，54 仅选中脉冲环/抗锯齿像素（QA 裁切 324 px / UI 代理同轮 10 px，均视觉一致、非群系差异；`smoke-54` 的 10 px 即脉冲环/抗锯齿）。平移往返稳定性采用 UI 原代理 **地图区 0 像素差**。最终 exe 下未再单独跑这 8 场景（按 Lead 精简要求；zip 解压另跑 53/56 两场景，见上）。
+- **i18n：`tests\test_i18n.ps1` 对 633 条**：QML 727 calls + C++ 59 calls、唯一 633、三 `.ts` 各 633、**missing 0 / unused 0**、zh_CN==源、en 无 CJK、占位符（QML 32/C++ 22）全匹配、probe 三语 633 keys 0 mismatch、build `.qm` 与新鲜 lrelease 相同；**打包前 24/25（唯一 FAIL = dist 仍 v0.3.1 的 642-key `.qm`，预期）；最终 zip 后复跑 → 25/25 PASS**（`v032-i18n-afterzip.log`）。
+- **未重跑**：core（Lead 2479 PASS，版本 0.3.2；QA 不重复）、probe 134、benchmark 60、UI 52 场景/368 全量（按用户反馈）。受影响地图之外的 v0.3.1 结论（§39–§53）仍有效。
+
+**最终 zip 验证（独立解压）**
+
+最终 zip 由 Lead 于 **12:01:04** 重打包；QA 独立解压到 `build-qa\dist-v032-unzip` 验证：
+
+| 检查 | 实测结果 |
+|---|---|
+| 最终 zip | `dist\WitchFinder-v0.3.2-win64.zip`：**40,156,923 B**；SHA-256 **`7BA6599F72F5DE08CA6486288DEDD30DAA72647187AEEE1C6FDB0DD563B6F85F`**；12:01:04；**1,441 files**（解压同 1,441） |
+| exe / DLL | exe **4,803,584 B** / `F2692F6CF5143EFDFFD54F4265ADDB80FDBB4B7289377E02A75D877284B115C3`（11:54:06；build/dist/解压一致）；`WitchFinderBedrock.dll` 938,496 B / `45FA4EB1C2B3E043B87F31A2C47094D81456974EA961F74625049219CD338F38` |
+| 642→633 qm | `en.qm` **133,757** / `zh_CN.qm` **89,213** / `zh_TW.qm` **89,289** B（633 keys），dist/extracted 与 build/新鲜 lrelease 字节相同；licenses（cubiomes / cubiomes-bedrock / lowyswamphut-MIT 1,079 / Qt / GPL / README）齐全 |
+| 文档 / 13 图 | README **91,153 B**、CHANGELOG 42,967 B、USAGE 73,789 B、THIRD_PARTY_NOTICES 9,778 B、LICENSE 4,676 B：仓库根 / dist / 解压 SHA 相同；**13 张 docs 图**逐张 SHA 相同（0 mismatch） |
+| i18n（zip 后） | `tests\test_i18n.ps1` → **25/25 PASS**（`v032-i18n-afterzip.log`）；dist `.qm` fresh=True；633 条 missing 0 / unused 0 |
+| 独立解压 smoke（2 场景） | `-AppDir build-qa\dist-v032-unzip -OutDir build-qa\dist-v032-shots -Filter 'smoke-(53|56)'`：**2/2 exit 0、17 checks PASS、14.5 s**；stderr/stdout 空。`smoke-53-map-initial-java`（302,391 B；局部 1.0 空态仅中央图标、无 in-map 文字、顶部 `居中`）；`smoke-56-map-bedrock-cover-focus`（213,649 B；1.18 D8：AFK 居中、球壳/覆盖点完整、无 AFK/#N 文字、图例在地图下方 8 项）；`v032-dist-smoke.log` |
+| 历史 | dist 根仍保留 v0.2.0 / v0.3.0 / v0.3.1 zip（历史归档）。未在干净 VM/其它 OS/代码签名/安装器环境验证；QA report 不进 zip |
+
+> 说明：受影响的地图验证已足够——UI static 95 checks、UI 原代理 8 次交互定向（含平移往返地图区 0 差异、0.5/8.0 按钮端点）、
+> QA 8 场景 env 预检 59 checks、最终 zip 解压 2 地图场景 17 checks、i18n 25/25；未重跑 core（Lead 2479）/probe/benchmark/52 全量。
+
+**残余 / 备注**
+- 1000×650 下图例仍按既有 `mapCard.height >= 320` 规则隐藏（v0.3.1 基线行为，非回归）；地图局部 1.0 / 无文字 / ±按钮 / 居中正常。
+- `biomeCacheCount/biomeFetches/biomeCacheHits` 为内部诊断属性，未在 UI 显示、未做外部读取（无 console 日志以免破坏 stderr 空）；缓存复用证据 = 平移往返地图区 0 像素差 + 静态 `loadBiome` 先查 `tileCache`；`tileFailed` 对同 key 记忆跳过、换 seed/platform/version 清除。
+- 无 CUA（缩放/平移/按钮点击由 UI 原代理的交互定向实拍/像素对比，QA 为静态 + env 截图预检）；zoom 端点/平移往返的 0 像素差证据来自 UI 原代理，QA 未重复。
+- v0.3.2 未改 core/probe/benchmark/精确档/96 模型/i18n 管线逻辑；26.3 btree262、mixed 1.20 子集 96 未建模、D=5 口径、大簇启发式、无官方 oracle/BDS、AMD/更新超时等 §50 残余风险继续适用。
+- `emptyHintText` / `javaExact` 仍作为 SearchPage 传入属性保留在 MapPanel（去文字后未在内部使用，无功能影响）。

@@ -53,14 +53,13 @@ Item {
     property real progress: 0.0
     property string emptyHintText: ""
 
-    // ---- view state (block-space Z span is the base; X span follows aspect) ----
-    property real viewSpan: 0.0
+    // ---- view state: absolute px/block zoom (fixed 0.5–8, no fit) ----
+    property real viewScale: 1.0
     property real viewCenterX: 0.0
     property real viewCenterZ: 0.0
     property real pulse: 0.0
-    // True while the view is the fitted view (resetView); cleared by zoom,
-    // focus or pan. Used for pan gating, resize handling and the "fit" tooltip.
-    property bool atFit: true
+    readonly property real minViewScale: 0.5
+    readonly property real maxViewScale: 8.0
 
     // Plot rectangle inside MapPanel. The caller already gives MapPanel a 12px
     // card margin on the left/right; fill that rectangle (only a 4px vertical
@@ -72,31 +71,14 @@ Item {
     readonly property real aspect: root.plotW / Math.max(1, root.plotH)
     readonly property bool plotReady: root.plotW > 120 && root.plotH > 90
 
-    readonly property real fitCenterX: (root.searchMinX + root.searchMaxX) / 2
-    readonly property real fitCenterZ: (root.searchMinZ + root.searchMaxZ) / 2
-    readonly property real searchSpanX: Math.max(1, root.searchMaxX - root.searchMinX + 1)
-    readonly property real searchSpanZ: Math.max(1, root.searchMaxZ - root.searchMinZ + 1)
-    // Fit covers the whole effective search rectangle: fitSpanZ >= searchSpanZ
-    // and fitSpanX = fitSpanZ * aspect >= searchSpanX (extra X context is fine).
-    readonly property real fitSpanZ: Math.max(1, Math.max(root.searchSpanZ, root.searchSpanX / root.aspect))
-    readonly property real fitSpanX: root.fitSpanZ * root.aspect
-    // SlimeFinder-style ABSOLUTE zoom limits in px/block: fit always stays
-    // inside [minScale, maxScale]. For large ranges fit is the zoom-out floor;
-    // small ranges may zoom out farther, but never below 0.5 px/block.
-    readonly property real fitScale: root.plotH / Math.max(1, root.fitSpanZ)
-    readonly property real minScale: Math.min(0.5, root.fitScale)
-    readonly property real maxScale: Math.max(8.0, root.fitScale)
-    // Z-span equivalents of the scale limits (smallest span = closest zoom).
-    readonly property real minSpanZ: root.plotH / root.maxScale
-    readonly property real maxSpanZ: root.plotH / root.minScale
-    readonly property real curSpanZ: root.viewSpan > 0 ? root.viewSpan : root.fitSpanZ
+    readonly property real curSpanZ: root.plotH / Math.max(0.01, root.viewScale)
     readonly property real curSpanX: root.curSpanZ * root.aspect
-    readonly property real curCX: root.viewSpan > 0 ? root.viewCenterX : root.fitCenterX
-    readonly property real curCZ: root.viewSpan > 0 ? root.viewCenterZ : root.fitCenterZ
-    readonly property bool atMinScale: root.pxPerBlock <= root.minScale * 1.001
-    readonly property real zoomFactor: root.fitSpanZ / Math.max(1, root.curSpanZ)
-    // Uniform pixels-per-block used for both axes (no stretching).
-    readonly property real pxPerBlock: root.plotH / Math.max(1, root.curSpanZ)
+    readonly property real curCX: root.viewCenterX
+    readonly property real curCZ: root.viewCenterZ
+    readonly property bool atMinScale: root.viewScale <= root.minViewScale * 1.001
+    readonly property bool atMaxScale: root.viewScale >= root.maxViewScale * 0.999
+    // Uniform absolute pixels-per-block used for both axes (no stretching).
+    readonly property real pxPerBlock: root.viewScale
     readonly property real worldEdge: 29999984
 
     // ---- markers / coverage shortcuts ----
@@ -105,18 +87,17 @@ Item {
                                        && root.coverage.valid === true && root.covHuts.length > 0
     readonly property bool hasMarkers: root.isBedrock ? root.covValid : (root.hits && root.hits.length > 0)
 
-    // ---- biome layer ----
+    // ---- biome layer: world-aligned tiles in a bounded LRU cache ----
+    readonly property int tileCells: 48
     property bool biomeOk: false
-    property var biomeCss: []
-    property int biomeCols: 0
-    property int biomeRows: 0
-    property real biomeX0: 0
-    property real biomeX1: 0
-    property real biomeZ0: 0
-    property real biomeZ1: 0
     property var biomeLegend: []
-    property string biomeSig: ""
-    property string biomeFailedSig: ""
+    property var visibleTiles: []
+    property var tileCache: ({})
+    property var tileLru: []
+    property var tileFailed: ({})
+    property int biomeCacheCount: 0
+    property int biomeFetches: 0
+    property int biomeCacheHits: 0
 
     signal hitClicked(int index)
 
@@ -138,15 +119,6 @@ Item {
         return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")"
     }
 
-    function zoomLabel() {
-        const f = root.zoomFactor
-        if (f < 0.999) return String(Math.round(f * 100) / 100)
-        if (f >= 100000) return Math.round(f / 1000) + "k"
-        if (f >= 1000) return (f / 1000).toFixed(1) + "k"
-        if (f >= 10) return String(Math.round(f))
-        return String(Math.round(f * 10) / 10)
-    }
-
     function worldToX(wx) {
         return root.plotX + root.plotW / 2 + (wx - root.curCX) * root.pxPerBlock
     }
@@ -156,100 +128,72 @@ Item {
     }
 
     function clampView() {
-        const spanZ = root.clamp(root.curSpanZ, root.minSpanZ, root.maxSpanZ)
+        const s = root.clamp(root.viewScale, root.minViewScale, root.maxViewScale)
+        const spanZ = root.plotH / Math.max(0.01, s)
         const hx = spanZ * root.aspect / 2
         const hz = spanZ / 2
-        // Keep the view inside the world border, not inside the search square:
-        // hits and Bedrock coverage shells on the search edge need context that
-        // extends a little past the effective search rectangle. biomeGrid()
-        // supports any in-world range, and resetView()/fit still shows exactly
-        // the effective search range.
         const limX = root.worldEdge - hx
         const limZ = root.worldEdge - hz
         const cx = limX > 0 ? root.clamp(root.curCX, -limX, limX) : 0
         const cz = limZ > 0 ? root.clamp(root.curCZ, -limZ, limZ) : 0
-        root.viewSpan = spanZ
+        root.viewScale = s
         root.viewCenterX = cx
         root.viewCenterZ = cz
     }
 
     function resetView() {
-        root.atFit = true
-        root.viewSpan = root.fitSpanZ
-        root.viewCenterX = root.fitCenterX
-        root.viewCenterZ = root.fitCenterZ
-    }
-
-    function focusRect(x0, x1, z0, z1, pad, minWanted) {
-        const spreadX = Math.max(0, x1 - x0)
-        const spreadZ = Math.max(0, z1 - z0)
-        let wantedZ = Math.max(spreadZ, spreadX / root.aspect) * pad + 12000
-        if (minWanted > 0) wantedZ = Math.max(wantedZ, minWanted)
-        // Focus never zooms farther out than fit: if the range is already small
-        // enough to fit, fitting it is the best context.
-        const spanZ = root.clamp(wantedZ, root.minSpanZ, root.fitSpanZ)
-        if (spanZ >= root.fitSpanZ * 0.999) { root.resetView(); return }
-        root.atFit = false
-        root.viewSpan = spanZ
-        root.viewCenterX = (x0 + x1) / 2
-        root.viewCenterZ = (z0 + z1) / 2
+        // Centre: Bedrock coverage AFK (if valid), else selected/first Java hit,
+        // else the search centre. Always 1.0 px/block (local view, not fit).
+        root.viewScale = 1.0
+        let cx = root.searchCenterX
+        let cz = root.searchCenterZ
+        if (root.isBedrock) {
+            if (root.covValid) {
+                cx = root.coverage.centerX
+                cz = root.coverage.centerZ
+            }
+        } else if (root.hits && root.hits.length > 0) {
+            const idx = (root.selectedIndex >= 0 && root.selectedIndex < root.hits.length)
+                        ? root.selectedIndex : 0
+            const h = root.hits[idx]
+            if (h) { cx = h.x; cz = h.z }
+        }
+        root.viewCenterX = cx
+        root.viewCenterZ = cz
         root.clampView()
     }
 
     function focusHits() {
         if (root.isBedrock) { root.focusCoverage(); return }
         if (!root.hits || root.hits.length === 0) { root.resetView(); return }
-        let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity
-        for (let i = 0; i < root.hits.length; ++i) {
-            const h = root.hits[i]
-            minX = Math.min(minX, h.x); maxX = Math.max(maxX, h.x)
-            minZ = Math.min(minZ, h.z); maxZ = Math.max(maxZ, h.z)
-        }
-        root.focusRect(minX, maxX, minZ, maxZ, 2.2, 28000)
+        const idx = (root.selectedIndex >= 0 && root.selectedIndex < root.hits.length)
+                    ? root.selectedIndex : 0
+        const h = root.hits[idx]
+        root.viewScale = 1.0
+        root.viewCenterX = h.x
+        root.viewCenterZ = h.z
+        root.clampView()
     }
 
     function focusCoverage() {
         if (!root.covValid) { root.resetView(); return }
         const c = root.coverage
         const outer = Number(c.outerRadius) || 128
-        let minX = c.centerX - outer, maxX = c.centerX + outer
-        let minZ = c.centerZ - outer, maxZ = c.centerZ + outer
-        for (let i = 0; i < root.covHuts.length; ++i) {
-            minX = Math.min(minX, root.covHuts[i].x); maxX = Math.max(maxX, root.covHuts[i].x)
-            minZ = Math.min(minZ, root.covHuts[i].z); maxZ = Math.max(maxZ, root.covHuts[i].z)
-        }
-        const wantedZ = Math.max(outer * 2 * 1.55,
-                                 Math.max(maxZ - minZ, (maxX - minX) / root.aspect) * 1.6, 420)
-        const spanZ = root.clamp(wantedZ, root.minSpanZ, root.fitSpanZ)
-        if (spanZ >= root.fitSpanZ * 0.999) { root.resetView(); return }
-        root.atFit = false
-        root.viewSpan = spanZ
+        root.viewScale = root.clamp(root.plotH / Math.max(outer * 2 * 1.7, 420), root.minViewScale, root.maxViewScale)
         root.viewCenterX = c.centerX
         root.viewCenterZ = c.centerZ
         root.clampView()
     }
 
     function zoomBy(factor) {
-        // Absolute px/block limits (SlimeFinder-style): the zoom never leaves
-        // [minScale, maxScale]. For large ranges this is identical to "fit is
-        // the zoom-out floor"; small ranges may zoom out to 0.5 px/block.
-        const cur = root.pxPerBlock
-        const target = root.clamp(cur * factor, root.minScale, root.maxScale)
+        const cur = root.viewScale
+        const target = root.clamp(cur * factor, root.minViewScale, root.maxViewScale)
         if (Math.abs(target - cur) <= cur * 0.0001) return
-        // Landing on (or within 0.5% of) the fitted scale snaps back to the
-        // centred fit view, so "fit" is always the full effective range.
-        if (Math.abs(target - root.fitScale) <= root.fitScale * 0.005) { root.resetView(); return }
-        const spanZ = root.plotH / target
-        root.atFit = false
-        root.viewSpan = spanZ
-        root.viewCenterX = root.curCX
-        root.viewCenterZ = root.curCZ
+        root.viewScale = target
         root.clampView()
     }
 
     function panByPixels(dx, dy) {
-        if (root.atFit) return
-        root.atFit = false
         root.viewCenterX = root.curCX - dx / root.plotW * root.curSpanX
         root.viewCenterZ = root.curCZ - dy / root.plotH * root.curSpanZ
         root.clampView()
@@ -279,69 +223,30 @@ Item {
         return best
     }
 
-    function infoLine() {
-        const _localeTag = backend.locale
-        // Keep the pill readable on 1000x650 windows (plotH ~220): drop the
-        // secondary metric there; the results list still carries every value.
-        const compact = root.plotH < 230
-        if (root.isBedrock) {
-            if (root.covValid) {
-                if (root.selectedIndex >= 0 && root.selectedIndex < root.covHuts.length) {
-                    const h = root.covHuts[root.selectedIndex]
-                    return "#" + (root.selectedIndex + 1) + "  X " + root.fmtInt(h.x) + "  Z " + root.fmtInt(h.z)
-                            + (compact ? "" : ("  " + qsTranslate("WitchFinder", "距 AFK") + " " + root.fmtInt(h.dist) + qsTranslate("WitchFinder", " 格")))
-                }
-                const c = root.coverage
-                if (compact)
-                    return qsTranslate("WitchFinder", "AFK 中心") + " (" + root.fmtInt(c.centerX) + ", " + root.fmtInt(c.centerZ) + ")"
-                return qsTranslate("WitchFinder", "AFK 中心") + " (" + root.fmtInt(c.centerX) + ", " + root.fmtInt(c.centerZ) + ")"
-                        + "  ·  " + qsTranslate("WitchFinder", "覆盖") + " " + root.covHuts.length + qsTranslate("WitchFinder", " 座")
-                        + "  ·  " + qsTranslate("WitchFinder", "缩放") + " " + root.zoomLabel() + "×"
-            }
-            return qsTranslate("WitchFinder", "区域") + " " + root.regionMinX + "…" + root.regionMaxX
-                    + (compact ? "" : ("  ·  " + qsTranslate("WitchFinder", "缩放") + " " + root.zoomLabel() + "×"))
+    // ---- biome tiles: world-aligned sampling + bounded LRU (64 tiles) --------
+    function cellBlocksFor(scale) {
+        const cells = [1, 2, 4, 8]
+        for (let i = 0; i < cells.length; ++i) {
+            if (cells[i] * scale >= 3.5 - 1e-9) return cells[i]
         }
-        if (root.selectedIndex >= 0 && root.hits && root.selectedIndex < root.hits.length) {
-            const h = root.hits[root.selectedIndex]
-            return "#" + (h.rank !== undefined ? h.rank : root.selectedIndex + 1)
-                    + "  X " + root.fmtInt(h.x) + "  Z " + root.fmtInt(h.z)
-                    + (compact ? "" : ("  " + (root.javaExact
-                                               ? qsTranslate("WitchFinder", "精确 Y")
-                                               : qsTranslate("WitchFinder", "估算 Y")) + " " + h.approxY))
-        }
-        return qsTranslate("WitchFinder", "区域") + " " + root.regionMinX + "…" + root.regionMaxX
-                + (compact ? "" : ("  ·  " + qsTranslate("WitchFinder", "缩放") + " " + root.zoomLabel() + "×"))
+        return 8
     }
 
-    function emptyHint() {
-        const _localeTag = backend.locale
-        if (root.mode === 1) return qsTranslate("WitchFinder", "农场规划模式 · 不显示低 Y 命中")
-        if (root.phase === "coverage") return qsTranslate("WitchFinder", "正在计算最佳覆盖方案…")
-        if (root.running) {
-            return (root.cancelling ? qsTranslate("WitchFinder", "正在停止…")
-                                    : qsTranslate("WitchFinder", "正在扫描…"))
-                    + " " + Math.round(root.progress * 100) + "%"
-        }
-        if (root.cancelling) return qsTranslate("WitchFinder", "正在停止…")
-        if (root.hasMarkers) return ""
-        return root.emptyHintText.length > 0 ? root.emptyHintText
-                                              : qsTranslate("WitchFinder", "开始搜索后，标记会显示在这里")
-    }
-
-    // ---- biome loading (debounced + signature cache) -------------------------
     function clearBiome() {
         root.biomeOk = false
-        root.biomeCss = []
-        root.biomeCols = 0
-        root.biomeRows = 0
+        root.visibleTiles = []
         root.biomeLegend = []
+        root.tileCache = ({})
+        root.tileLru = []
+        root.tileFailed = ({})
+        root.biomeCacheCount = 0
+        root.biomeFetches = 0
+        root.biomeCacheHits = 0
         biomeCanvas.requestPaint()
         canvas.requestPaint()
     }
 
     function resetBiome() {
-        root.biomeSig = ""
-        root.biomeFailedSig = ""
         root.clearBiome()
     }
 
@@ -350,62 +255,132 @@ Item {
         biomeTimer.restart()
     }
 
+    function touchLru(key) {
+        const i = root.tileLru.indexOf(key)
+        if (i >= 0) root.tileLru.splice(i, 1)
+        root.tileLru.push(key)
+        while (root.tileLru.length > 64) {
+            const old = root.tileLru.shift()
+            if (old !== key && root.tileCache[old] !== undefined) delete root.tileCache[old]
+        }
+        root.biomeCacheCount = Object.keys(root.tileCache).length
+    }
+
+    function makeTile(key, res, x0, z0, x1, z1, cols, rows) {
+        const colors = res.colors
+        const cssMap = {}
+        const css = new Array(colors.length)
+        for (let i = 0; i < colors.length; ++i) {
+            const c = Number(colors[i]) & 0xFFFFFF
+            let s = cssMap[c]
+            if (s === undefined) { s = root.rgbCss(c); cssMap[c] = s }
+            css[i] = s
+        }
+        return {
+            key: key,
+            x0: res.x0 !== undefined ? Number(res.x0) : x0,
+            z0: res.z0 !== undefined ? Number(res.z0) : z0,
+            x1: res.x1 !== undefined ? Number(res.x1) : x1,
+            z1: res.z1 !== undefined ? Number(res.z1) : z1,
+            cols: res.cols !== undefined ? Number(res.cols) : cols,
+            rows: res.rows !== undefined ? Number(res.rows) : rows,
+            colors: colors,
+            css: css,
+            cssMap: cssMap,
+            legendAll: res.legendAll ? res.legendAll : (res.legend ? res.legend : [])
+        }
+    }
+
     function loadBiome() {
-        if (root.seed.length === 0 || root.width <= 40 || root.height <= 40 || root.searchMaxX < root.searchMinX) {
+        if (root.width <= 40 || root.height <= 40 || root.seed.length === 0
+                || root.searchMaxX < root.searchMinX) {
             root.clearBiome()
             return
         }
+        const cell = root.cellBlocksFor(root.viewScale)
+        const tileBlocks = root.tileCells * cell
         const spanX = root.curSpanX
         const spanZ = root.curSpanZ
-        let x0 = Math.floor(root.curCX - spanX / 2)
-        let x1 = Math.ceil(root.curCX + spanX / 2)
-        let z0 = Math.floor(root.curCZ - spanZ / 2)
-        let z1 = Math.ceil(root.curCZ + spanZ / 2)
-        if (x1 <= x0) x1 = x0 + 1
-        if (z1 <= z0) z1 = z0 + 1
-        x0 = Math.max(x0, -29999984)
-        x1 = Math.min(x1, 29999984)
-        z0 = Math.max(z0, -29999984)
-        z1 = Math.min(z1, 29999984)
-        if (x1 <= x0 || z1 <= z0) { root.clearBiome(); return }
-        // Sample density follows the rectangular plot (~1 sample per 3px),
-        // clamped to the backend's recommended range.
-        const cols = Math.max(48, Math.min(128, Math.round(root.plotW / 3)))
-        const rows = Math.max(48, Math.min(128, Math.round(root.plotH / 3)))
-        const sig = [root.seed, root.platform, root.versionId, x0, z0, x1, z1, cols, rows].join("|")
-        if (sig === root.biomeSig && (root.biomeOk || root.biomeFailedSig === sig)) {
+        const viewLeft = root.curCX - spanX / 2
+        const viewRight = root.curCX + spanX / 2
+        const viewTop = root.curCZ - spanZ / 2
+        const viewBottom = root.curCZ + spanZ / 2
+        const tx0 = Math.floor(viewLeft / tileBlocks)
+        const tx1 = Math.floor((viewRight - 1e-6) / tileBlocks)
+        const tz0 = Math.floor(viewTop / tileBlocks)
+        const tz1 = Math.floor((viewBottom - 1e-6) / tileBlocks)
+        const prefix = [root.seed, root.platform, root.versionId, cell].join("|")
+        const keys = []
+        for (let tz = tz0; tz <= tz1; ++tz) {
+            for (let tx = tx0; tx <= tx1; ++tx) {
+                const bx0 = tx * tileBlocks
+                const bx1 = bx0 + tileBlocks - 1
+                const bz0 = tz * tileBlocks
+                const bz1 = bz0 + tileBlocks - 1
+                if (bx1 < -root.worldEdge || bx0 > root.worldEdge
+                        || bz1 < -root.worldEdge || bz0 > root.worldEdge) continue
+                const key = prefix + "|" + tx + "|" + tz
+                keys.push(key)
+                if (root.tileCache[key] !== undefined) {
+                    root.biomeCacheHits = root.biomeCacheHits + 1
+                    root.touchLru(key)
+                    continue
+                }
+                if (root.tileFailed[key] === true) continue
+                const cx0 = Math.max(bx0, -root.worldEdge)
+                const cx1 = Math.min(bx1, root.worldEdge)
+                const cz0 = Math.max(bz0, -root.worldEdge)
+                const cz1 = Math.min(bz1, root.worldEdge)
+                const cols = Math.max(1, Math.ceil((cx1 - cx0 + 1) / cell))
+                const rows = Math.max(1, Math.ceil((cz1 - cz0 + 1) / cell))
+                let res = null
+                try {
+                    res = backend.biomeGrid(cx0, cz0, cx1, cz1, cols, rows)
+                } catch (e) {
+                    res = null
+                }
+                root.biomeFetches = root.biomeFetches + 1
+                if (res && res.ok === true && res.colors && res.colors.length > 0) {
+                    root.tileCache[key] = root.makeTile(key, res, cx0, cz0, cx1, cz1, cols, rows)
+                    root.touchLru(key)
+                } else {
+                    root.tileFailed[key] = true
+                }
+            }
+        }
+        // Keep old visibleTiles painted while loading; swap once the viewport's
+        // requested tiles are ready (or the ready subset if some failed).
+        const ready = []
+        const agg = {}
+        for (let i = 0; i < keys.length; ++i) {
+            const t = root.tileCache[keys[i]]
+            if (t === undefined) continue
+            ready.push(t)
+            for (let j = 0; j < t.legendAll.length; ++j) {
+                const e = t.legendAll[j]
+                if (agg[e.id] === undefined) {
+                    agg[e.id] = { id: e.id, name: e.name, color: e.color, cells: 0 }
+                }
+                agg[e.id].cells += Number(e.cells) || 0
+            }
+        }
+        if (ready.length === 0) {
             biomeCanvas.requestPaint()
             canvas.requestPaint()
             return
         }
-        let res = null
-        try {
-            res = backend.biomeGrid(x0, z0, x1, z1, cols, rows)
-        } catch (e) {
-            res = null
-        }
-        root.biomeSig = sig
-        if (res && res.ok === true && res.colors && res.colors.length > 0) {
-            const css = []
-            for (let i = 0; i < res.colors.length; ++i) css.push(root.rgbCss(res.colors[i]))
-            root.biomeCss = css
-            root.biomeCols = res.cols || cols
-            root.biomeRows = res.rows || rows
-            root.biomeX0 = res.x0 !== undefined ? res.x0 : x0
-            root.biomeX1 = res.x1 !== undefined ? res.x1 : x1
-            root.biomeZ0 = res.z0 !== undefined ? res.z0 : z0
-            root.biomeZ1 = res.z1 !== undefined ? res.z1 : z1
-            root.biomeLegend = res.legend ? res.legend : []
-            root.biomeFailedSig = ""
-            root.biomeOk = true
-        } else {
-            root.biomeFailedSig = sig
-            root.biomeOk = false
-            root.biomeCss = []
-            root.biomeCols = 0
-            root.biomeRows = 0
-            root.biomeLegend = []
-        }
+        const all = []
+        for (let id in agg) all.push(agg[id])
+        all.sort(function(a, b) {
+            if (b.cells !== a.cells) return b.cells - a.cells
+            if (a.name < b.name) return -1
+            if (a.name > b.name) return 1
+            return a.id - b.id
+        })
+        root.visibleTiles = ready
+        root.biomeLegend = all.slice(0, 8)
+        root.biomeOk = true
+        root.biomeCacheCount = Object.keys(root.tileCache).length
         biomeCanvas.requestPaint()
         canvas.requestPaint()
     }
@@ -418,8 +393,7 @@ Item {
 
     function handleResize() {
         if (root.width <= 40 || root.height <= 40) return
-        if (root.atFit) root.resetView()
-        else root.clampView()
+        root.clampView()
         root.noteViewChanged()
     }
 
@@ -473,11 +447,11 @@ Item {
             if (!pressed) {
                 cursorShape = root.hitIndexAt(mouse.x, mouse.y) >= 0
                               ? Qt.PointingHandCursor
-                              : (root.atFit ? Qt.ArrowCursor : Qt.OpenHandCursor)
+                              : Qt.OpenHandCursor
                 return
             }
             if (Math.abs(mouse.x - pressX) + Math.abs(mouse.y - pressY) > 4) dragging = true
-            if (dragging && !root.atFit) {
+            if (dragging) {
                 root.panByPixels(mouse.x - lastX, mouse.y - lastY)
                 lastX = mouse.x
                 lastY = mouse.y
@@ -518,7 +492,7 @@ Item {
     onPhaseChanged: canvas.requestPaint()
     onRunningChanged: canvas.requestPaint()
     onProgressChanged: canvas.requestPaint()
-    onViewSpanChanged: root.noteViewChanged()
+    onViewScaleChanged: root.noteViewChanged()
     onViewCenterXChanged: root.noteViewChanged()
     onViewCenterZChanged: root.noteViewChanged()
     onSearchMinXChanged: root.handleBoundsChanged()
@@ -544,7 +518,7 @@ Item {
 
     Timer {
         id: biomeTimer
-        interval: 260
+        interval: 120
         repeat: false
         onTriggered: root.loadBiome()
     }
@@ -565,140 +539,22 @@ Item {
         root.scheduleBiome()
     }
 
-    // ---- seed pill (top-centre inside the plot) -------------------------------
+    // ---- empty-seed state: icon only (no text inside the map frame) ---------
     Rectangle {
-        visible: root.seed.length > 0 && root.plotReady
-        // Top-centre: the top-left corner holds the Z-axis tick label and the
-        // top-right holds the zoom readout.
-        x: root.plotX + (root.plotW - width) / 2
-        y: root.plotY + 8
-        height: 24
-        width: Math.min(seedRow.implicitWidth + 16, Math.max(90, root.plotW - 160))
-        radius: 7
-        color: "#D91A1027"
-        border.width: 1
-        border.color: "#24FFFFFF"
-
-        RowLayout {
-            id: seedRow
-            anchors.fill: parent
-            anchors.leftMargin: 8
-            anchors.rightMargin: 8
-            spacing: 5
-
-            AppIcon {
-                name: "search"
-                iconSize: 10
-                tone: "white"
-                opacity: 0.8
-                Layout.alignment: Qt.AlignVCenter
-            }
-            Text {
-                Layout.fillWidth: true
-                text: root.seed
-                color: "#EADFF8"
-                font.family: Theme.monoFamily
-                font.pixelSize: 10
-                elide: Text.ElideMiddle
-                Layout.alignment: Qt.AlignVCenter
-            }
-        }
-    }
-
-    // ---- empty-seed prompt ---------------------------------------------------
-    Column {
         visible: root.seed.length === 0
         anchors.centerIn: parent
-        spacing: 8
-        width: Math.min(parent.width - 48, 420)
-
-        Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 46
-            height: 46
-            radius: 14
-            color: "#12FFFFFF"
-            border.width: 1
-            border.color: "#22FFFFFF"
-            AppIcon {
-                anchors.centerIn: parent
-                name: "map"
-                iconSize: 22
-                tone: "white"
-                opacity: 0.82
-            }
-        }
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: qsTranslate("WitchFinder", "请先填写世界种子，再显示地图")
-            color: "#EADFF8"
-            font.family: Theme.fontFamily
-            font.pixelSize: 13
-            font.weight: Font.DemiBold
-        }
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            text: qsTranslate("WitchFinder", "地图会按当前版本绘制真实群系颜色，并显示有效搜索范围、区域网格与命中 / 覆盖标记。")
-            color: "#B7A6CE"
-            font.family: Theme.fontFamily
-            font.pixelSize: 10
-            wrapMode: Text.Wrap
-            lineHeight: 1.35
-        }
-    }
-
-    // ---- no-marker hint inside the plot --------------------------------------
-    Rectangle {
-        id: noHitPill
-        visible: root.seed.length > 0 && !root.hasMarkers && root.mode === 0 && root.plotReady
-        x: root.plotX + (root.plotW - width) / 2
-        y: root.plotY + root.plotH * 0.60
-        height: 25
-        width: Math.min(nhText.implicitWidth + 20, root.plotW - 20)
-        radius: 8
-        color: "#D01A1027"
+        width: 46
+        height: 46
+        radius: 14
+        color: "#12FFFFFF"
         border.width: 1
-        border.color: "#1EFFFFFF"
-
-        Text {
-            id: nhText
+        border.color: "#22FFFFFF"
+        AppIcon {
             anchors.centerIn: parent
-            width: Math.min(implicitWidth, root.plotW - 40)
-            text: root.emptyHint()
-            color: "#DDD0F0"
-            font.family: Theme.fontFamily
-            font.pixelSize: 10
-            horizontalAlignment: Text.AlignHCenter
-            elide: Text.ElideRight
-        }
-    }
-
-    // ---- selected/info pill (bottom-left inside the plot) --------------------
-    Rectangle {
-        visible: root.seed.length > 0 && root.plotReady
-        x: root.plotX + 8
-        // Bottom row sits above a ~22px band reserved for the X/Z tick labels.
-        y: root.plotY + root.plotH - height - 26
-        height: 23
-        width: Math.min(infoText.implicitWidth + 16, root.plotW - 54)
-        radius: 7
-        color: "#D91A1027"
-        border.width: 1
-        border.color: "#24FFFFFF"
-
-        Text {
-            id: infoText
-            anchors.left: parent.left
-            anchors.leftMargin: 8
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, root.plotW - 70)
-            text: root.infoLine()
-            color: "#EADFF8"
-            font.family: Theme.monoFamily
-            font.pixelSize: 9
-            elide: Text.ElideRight
+            name: "map"
+            iconSize: 22
+            tone: "white"
+            opacity: 0.82
         }
     }
 
@@ -740,9 +596,10 @@ Item {
             width: 26
             height: 26
             radius: 8
-            color: inMouse.containsMouse ? "#3C2C59" : "#D91A1027"
+            color: inMouse.containsMouse && !root.atMaxScale ? "#3C2C59" : "#D91A1027"
             border.width: 1
-            border.color: inMouse.containsMouse ? "#9B75CC" : "#24FFFFFF"
+            border.color: inMouse.containsMouse && !root.atMaxScale ? "#9B75CC" : "#24FFFFFF"
+            opacity: root.atMaxScale ? 0.62 : 1.0
             AppIcon {
                 anchors.centerIn: parent
                 name: "plus"
@@ -754,8 +611,8 @@ Item {
                 id: inMouse
                 anchors.fill: parent
                 hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.zoomBy(1.45)
+                cursorShape: root.atMaxScale ? Qt.ArrowCursor : Qt.PointingHandCursor
+                onClicked: if (!root.atMaxScale) root.zoomBy(1.45)
             }
             ToolTip.visible: inMouse.containsMouse
             ToolTip.text: qsTranslate("WitchFinder", "放大")
@@ -784,32 +641,7 @@ Item {
                 onClicked: if (!root.atMinScale) root.zoomBy(1 / 1.45)
             }
             ToolTip.visible: outMouse.containsMouse
-            ToolTip.text: root.atMinScale
-                          ? (root.atFit ? qsTranslate("WitchFinder", "重置缩放，显示完整有效搜索范围")
-                                        : qsTranslate("WitchFinder", "适配"))
-                          : qsTranslate("WitchFinder", "缩小")
-        }
-    }
-
-    // ---- zoom readout (top-right inside the plot; hidden on tiny plots) ------
-    Rectangle {
-        visible: root.seed.length > 0 && root.plotW >= 320 && root.plotH >= 180
-        x: root.plotX + root.plotW - width - 8
-        y: root.plotY + 8
-        height: 23
-        width: zoomText.implicitWidth + 16
-        radius: 7
-        color: "#D91A1027"
-        border.width: 1
-        border.color: "#24FFFFFF"
-
-        Text {
-            id: zoomText
-            anchors.centerIn: parent
-            text: qsTranslate("WitchFinder", "缩放") + " " + root.zoomLabel() + "×"
-            color: "#EADFF8"
-            font.family: Theme.monoFamily
-            font.pixelSize: 9
+            ToolTip.text: qsTranslate("WitchFinder", "缩小")
         }
     }
 
@@ -870,8 +702,9 @@ Item {
         }
     }
 
-    // Real biome colours for the current view, drawn on the lower Canvas so
-    // frequent marker/grid repaints do not redraw thousands of cells.
+    // Biome tiles, drawn on the lower Canvas. Tiles are world-aligned and
+    // cached by (identity|cell|tx|tz), so panning within the same viewScale
+    // reuses the exact same world cells (boundaries do not change).
     function paintBiome(ctx) {
         const w = root.width
         const h = root.height
@@ -883,37 +716,46 @@ Item {
         ctx.clip()
         root.paintBackdrop(ctx, w, h)
 
-        const pw = root.plotW
-        const ph = root.plotH
-        const cols = root.biomeCols
-        const rows = root.biomeRows
-        const colors = root.biomeCss
-        const bw = root.biomeX1 - root.biomeX0 + 1
-        const bh = root.biomeZ1 - root.biomeZ0 + 1
-        if (cols < 1 || rows < 1 || bw <= 0 || bh <= 0 || !colors || colors.length < cols * rows) {
-            ctx.restore()
-            return
-        }
         const px = root.plotX
         const py = root.plotY
-        const scale = root.pxPerBlock
-        const ox = px + pw / 2 + (root.biomeX0 - root.curCX) * scale
-        const oy = py + ph / 2 + (root.biomeZ0 - root.curCZ) * scale
-        const cw = bw * scale / cols
-        const ch = bh * scale / rows
-        const cellW = Math.max(1, Math.ceil(cw) + 1)
-        const cellH = Math.max(1, Math.ceil(ch) + 1)
+        const pw = root.plotW
+        const ph = root.plotH
+        const scale = root.viewScale
+        const viewLeft = root.curCX - root.curSpanX / 2
+        const viewRight = root.curCX + root.curSpanX / 2
+        const viewTop = root.curCZ - root.curSpanZ / 2
+        const viewBottom = root.curCZ + root.curSpanZ / 2
+        const tiles = root.visibleTiles
         ctx.save()
         ctx.beginPath()
         ctx.rect(px, py, pw, ph)
         ctx.clip()
-        for (let r = 0; r < rows; ++r) {
-            const yy = Math.floor(oy + r * ch)
-            for (let c = 0; c < cols; ++c) {
-                const idx = r * cols + c
-                if (idx >= colors.length) break
-                ctx.fillStyle = colors[idx]
-                ctx.fillRect(Math.floor(ox + c * cw), yy, cellW, cellH)
+        for (let t = 0; t < tiles.length; ++t) {
+            const tile = tiles[t]
+            const bw = tile.x1 - tile.x0 + 1
+            const bh = tile.z1 - tile.z0 + 1
+            if (bw <= 0 || bh <= 0 || tile.cols < 1 || tile.rows < 1) continue
+            if (tile.x1 < viewLeft - 1 || tile.x0 > viewRight + 1
+                    || tile.z1 < viewTop - 1 || tile.z0 > viewBottom + 1) continue
+            const ox = px + pw / 2 + (tile.x0 - root.curCX) * scale
+            const oy = py + ph / 2 + (tile.z0 - root.curCZ) * scale
+            const cw = bw * scale / tile.cols
+            const ch = bh * scale / tile.rows
+            for (let r = 0; r < tile.rows; ++r) {
+                const y0 = Math.floor(oy + r * ch)
+                const y1 = Math.floor(oy + (r + 1) * ch)
+                const hh = y1 - y0
+                if (hh <= 0) continue
+                for (let c = 0; c < tile.cols; ++c) {
+                    const idx = r * tile.cols + c
+                    if (idx >= tile.css.length) break
+                    const x0 = Math.floor(ox + c * cw)
+                    const x1 = Math.floor(ox + (c + 1) * cw)
+                    const ww = x1 - x0
+                    if (ww <= 0) continue
+                    ctx.fillStyle = tile.css[idx]
+                    ctx.fillRect(x0, y0, ww, hh)
+                }
             }
         }
         ctx.restore()
@@ -951,30 +793,6 @@ Item {
         ctx.strokeStyle = Theme.alpha(Theme.mapBorder, 0.45)
         ctx.lineWidth = 1
         ctx.stroke()
-    }
-
-    // Small dark pill + label used for the inside-plot axis ticks so numbers
-    // stay readable over biome colours.
-    function drawTick(ctx, label, x, y, align) {
-        ctx.font = "9px '" + Theme.fontFamily + "'"
-        ctx.textBaseline = "middle"
-        const tw = ctx.measureText(label).width
-        const w = tw + 12
-        const h = 17
-        let left = x - w / 2
-        if (align === "left") left = x
-        else if (align === "right") left = x - w
-        const top = y - h / 2
-        ctx.fillStyle = "rgba(16,10,26,0.78)"
-        root.roundedRect(ctx, left, top, w, h, 5)
-        ctx.fill()
-        ctx.strokeStyle = "rgba(255,255,255,0.10)"
-        ctx.lineWidth = 1
-        ctx.stroke()
-        ctx.fillStyle = "rgba(236,226,250,0.94)"
-        ctx.textAlign = align
-        ctx.fillText(label, x, y + 0.5)
-        ctx.textAlign = "left"
     }
 
     function paintPlot(ctx) {
@@ -1053,7 +871,7 @@ Item {
             ctx.stroke()
         }
         // fine block grid when zoomed in close (keeps the view readable)
-        if (root.zoomFactor >= 24) {
+        if (root.viewScale >= 2.0) {
             const fine = 128
             const fx0 = Math.ceil(viewLeft / fine)
             const fx1 = Math.floor(viewRight / fine)
@@ -1200,24 +1018,6 @@ Item {
             ctx.strokeStyle = "rgba(42,24,10,0.75)"
             ctx.lineWidth = 1
             ctx.stroke()
-            const afkLabel = "AFK"
-            ctx.font = "600 9px '" + Theme.fontFamily + "'"
-            ctx.textAlign = "center"
-            ctx.textBaseline = "middle"
-            const aw = ctx.measureText(afkLabel).width
-            let alx = afx + 12 + aw / 2
-            let aly = afy - 15
-            if (alx + aw / 2 + 6 > px + pw) alx = afx - 12 - aw / 2
-            if (aly - 9 < py) aly = afy + 17
-            ctx.fillStyle = "rgba(26,16,39,0.90)"
-            ctx.beginPath()
-            ctx.arc(alx, aly, 10, 0, Math.PI * 2)
-            ctx.fill()
-            ctx.strokeStyle = "rgba(255,240,204,0.55)"
-            ctx.lineWidth = 1
-            ctx.stroke()
-            ctx.fillStyle = "#FFE9B8"
-            ctx.fillText(afkLabel, alx, aly + 0.5)
         }
 
         // ---- markers ----
@@ -1256,24 +1056,6 @@ Item {
                         ctx.strokeStyle = "rgba(255,247,230,0.95)"
                         ctx.lineWidth = 1.6
                         ctx.stroke()
-                        const label = "#" + (i + 1)
-                        ctx.font = "600 10px '" + Theme.fontFamily + "'"
-                        ctx.textAlign = "left"
-                        ctx.textBaseline = "middle"
-                        const tw = ctx.measureText(label).width
-                        let lx = hx + 12
-                        let ly = hy - 15
-                        if (lx + tw + 14 > px + pw) lx = hx - tw - 22
-                        if (ly - 9 < py) ly = hy + 18
-                        ctx.fillStyle = "rgba(26,16,39,0.90)"
-                        ctx.beginPath()
-                        ctx.arc(lx + tw / 2, ly, 10, 0, Math.PI * 2)
-                        ctx.fill()
-                        ctx.strokeStyle = "rgba(246,206,124,0.55)"
-                        ctx.lineWidth = 1
-                        ctx.stroke()
-                        ctx.fillStyle = "#FFE9B8"
-                        ctx.fillText(label, lx, ly + 0.5)
                     }
                 }
             }
@@ -1323,25 +1105,6 @@ Item {
                     ctx.strokeStyle = "rgba(246,206,124,0.28)"
                     ctx.lineWidth = 1
                     ctx.stroke()
-
-                    const label = "#" + (hit.rank !== undefined ? hit.rank : (i + 1))
-                    ctx.font = "600 10px '" + Theme.fontFamily + "'"
-                    ctx.textAlign = "left"
-                    ctx.textBaseline = "middle"
-                    const tw = ctx.measureText(label).width
-                    let lx = hx + 12
-                    let ly = hy - 15
-                    if (lx + tw + 12 > px + pw) lx = hx - tw - 20
-                    if (ly - 9 < py) ly = hy + 18
-                    ctx.fillStyle = "rgba(26,16,39,0.90)"
-                    ctx.beginPath()
-                    ctx.arc(lx + tw / 2, ly, 10, 0, Math.PI * 2)
-                    ctx.fill()
-                    ctx.strokeStyle = "rgba(246,206,124,0.55)"
-                    ctx.lineWidth = 1
-                    ctx.stroke()
-                    ctx.fillStyle = "#FFE9B8"
-                    ctx.fillText(label, lx, ly + 0.5)
                 }
             }
         }
@@ -1396,23 +1159,6 @@ Item {
             ctx.stroke()
         }
         ctx.lineCap = "butt"
-
-        // ---- axis ticks (inside the plot, on dark pills so biome colours stay readable) ----
-        // X labels: bottom band (info pill / zoom buttons sit 26px above the
-        // bottom edge); the bottom-left corner holds the Z-min label, so X-min
-        // sits just to its right. Z labels: top-left, middle-left, bottom-left.
-        // Anchors are a little inset from the rounded corners so no pill is
-        // clipped by the card radius at 1000x650.
-        const tickY = py + ph - 13
-        const zBottomLabel = "Z " + root.fmtInt(Math.floor(viewBottom))
-        ctx.font = "9px '" + Theme.fontFamily + "'"
-        const xLeftAnchor = px + 8 + ctx.measureText(zBottomLabel).width + 12 + 6
-        root.drawTick(ctx, "X " + root.fmtInt(Math.ceil(viewLeft)), xLeftAnchor, tickY, "left")
-        root.drawTick(ctx, "X " + root.fmtInt(Math.round(root.curCX)), cx, tickY, "center")
-        root.drawTick(ctx, "X " + root.fmtInt(Math.floor(viewRight)), px + pw - 14, tickY, "right")
-        root.drawTick(ctx, "Z " + root.fmtInt(Math.ceil(viewTop)), px + 8, py + 13, "left")
-        root.drawTick(ctx, "Z " + root.fmtInt(Math.round(root.curCZ)), px + 8, cy, "left")
-        root.drawTick(ctx, zBottomLabel, px + 8, tickY, "left")
 
         ctx.restore()   // rounded outer clip
     }
