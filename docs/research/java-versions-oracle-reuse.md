@@ -172,3 +172,23 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
 - 待办：1.21.6–26.1.2 / 1.21.4 / 1.21–1.21.3 的 full-world early 验证（再清 3 个 id）；
   26.4 early（camp 存在、mineshaft 新、trial/ruined 改版）需单独 full-world 验证；旧 era 1 列/26.4 7 列；
   runSearch/UI。
+
+
+## Round 6: 1.21.4 / 1.21.3 / 26.1.2 / 26.4 full-world early 验证（全 7 组完成）
+
+- 生成 1.21.4、1.21.3、26.1.2 的 full-world Oracle（target + trial/pair3/third/4468 区域）：
+  三者实际 starts 与 1.21.5/26.2 相同：`swamp_hut`(938,−174)、`mineshaft`×4、
+  `trial_chambers`×2(935,−157 / 286,−84)、`ruined_portal_ocean`(−460,491)、
+  `ocean_ruin_cold`(−460,491)、`igloo`(277,−88)、`village_snowy`(281,−90)。
+  用 v=4/5/2 flags 在各 start chunk 自测：trial 0x142、ruined 0x146、village 0x142、
+  mineshaft 0x1d8/0x198；target 清空。三者 full-world early 验证通过。
+- **26.4** full-world Oracle 同样生成：实际 starts 与上面相同，另多一个
+  **`abandoned_camp_forest` @ −457,504**；v=6 flags 在该 chunk = `0x141`（camp bit1 命中），
+  trial/ruined/village/mineshaft 也命中；target flags 0。
+  - 26.4 实际 swamp_hut BB `[15008,−54,−2784,15016,−48,−2778]` / HPos −54 与 native 一致；
+  - 26.4 实际 mineshaft @ 944,−173 **145 pieces**，与 `java263_mineshaft_pieces_version(v=6)` 145/145 BB 一致。
+- 代码：移除 unvalidated 设置；`kRiskEarlyUnvalidated` 留给未来未验证版本（当前无版本设置）。
+  `certifiedOnly` 现在对全部 7 组都保留 clean target（HPos −54）；selftest 覆盖
+  1.21.x/26.4 实际 trial/village/camp/mineshaft 标志与 all-version certified target。
+- 边界不变：early 风险是保守**风险门控**，不是精确 HPos 修正；camp/trial/ruined/other 用包络/粗半径，
+  stronghold 未 gate，Beardifier 未逐列写回。旧 era 1 列 / 26.4 7 列高度差仍未解。

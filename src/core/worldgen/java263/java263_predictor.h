@@ -29,11 +29,10 @@ enum : std::uint32_t {
     kRiskMineshaftReachesTop = 1u << 7, /* some footprint mineshaft piece has
                                            maxY >= a baseline footprint column top
                                            (sound per-column reach test) */
-    /* The version's RTree/gate is validated, but its early-structure profile
-     * is not yet validated (1.21.6-26.1.2 / 1.21.4 / 1.21-1.21.3 / 26.4 at
-     * v0.4.x work time; 26.2 and 1.21.5 early profiles are validated).
-     * For a flagged candidate the HPos is only a baseline terrain HPos and
-     * must not be called certified exact. */
+    /* Reserved for a version whose early-structure profile is not validated.
+     * All 7 Java groups have now passed full-world early-risk Oracle samples
+     * (26.3 originally, 26.2/1.21.3/1.21.4/1.21.5/26.1.2/26.4 in the
+     * v0.4.x follow-up), so no prediction currently sets this bit. */
     kRiskEarlyUnvalidated = 1u << 8,
 };
 
@@ -91,8 +90,9 @@ std::uint32_t evaluateEarlyRisk(std::uint64_t seed, int cx, int cz,
 
 /* Version-aware early risk: camp only 26.3/26.4; mineshaft uses the version's
  * MC_* branch; old-era ruined portal envelope is widened and trial envelope
- * widened to +/-8.  26.2 and 1.21.5 are full-world Oracle validated; the
- * remaining non-26.3 groups still include kRiskEarlyUnvalidated. */
+ * widened to +/-8.  All 7 groups are full-world Oracle validated; no version
+ * currently sets kRiskEarlyUnvalidated.  Flags remain conservative risk
+ * envelopes, not exact HPos corrections. */
 std::uint32_t evaluateEarlyRiskVersion(std::uint64_t seed, int cx, int cz,
                                        int hp, bool haveHp, int versionId);
 
@@ -110,9 +110,8 @@ bool versionProfileSupported(int versionId);
 /* Version-aware prediction.  Gate/RTree uses the version's exact tree and
  * placement/gate/orientation/HPos/BB/spawn come from the shared terrain
  * engine.  For versionId != 0 the early profile is not yet validated, so a
- * gate-passing prediction for 1.21.6-26.1.2 / 1.21.4 / 1.21-1.21.3 / 26.4
- * carries kRiskEarlyUnvalidated (hposRisk()==true); certifiedOnly therefore
- * returns no hit for those groups until their early profiles are validated. */
+ * gate-passing prediction carries the version's early flags; a clean candidate
+ * (earlyRiskFlags == 0, hposRisk()==false) is eligible for certifiedOnly. */
 HutPrediction predictSwampHutVersion(std::uint64_t seed, int cx, int cz,
                                      int versionId);
 

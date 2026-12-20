@@ -277,8 +277,19 @@ Implemented for **1.21.x groups** (cubiomes legacy 6-ary trees):
   - 1.21.5 full-world Oracle has the same actual starts at the same coordinates;
     version 3 flags match the same bits and target is 0.
   - `certifiedOnly` now keeps the 26.2 / 1.21.5 target (HPos −54, risk clean).
-  - Remaining `kRiskEarlyUnvalidated`: 1.21.6–26.1.2 (id 2), 1.21.4 (id 4),
-    1.21–1.21.3 (id 5), 26.4 (id 6).
+- **Round 6 follow-up: all remaining groups validated.**
+  - 1.21.4, 1.21.3, 26.1.2 full-world Oracles have the same actual starts
+    (trial ×2, ruined_portal_ocean, village_snowy, mineshaft ×4, swamp_hut) at
+    the same coordinates; flags at v=4/2/5 cover them; targets are clean.
+  - 26.4 full-world Oracle has the same starts plus `abandoned_camp_forest`
+    (−457,504): camp flag fires there (`0x141`).  Actual 26.4 swamp_hut BB
+    `[15008,−54,−2784,15016,−48,−2778]` / HPos −54 matches, and the actual
+    26.4 mineshaft at 944,−173 has 145 pieces matching native 145/145 BBs.
+  - `kRiskEarlyUnvalidated` is therefore **not set by any version** now;
+    `certifiedOnly` keeps the clean target for all 7 groups (HPos −54).
+  - Early risk is still a conservative **risk gate**, not an exact HPos
+    correction (camp/trial/ruined/other are envelopes; strongholds not gated;
+    no per-column Beardifier write-back).
 
 CPU micro-optimisation: `nz263_init` now keeps the NormalNoise/Perlin cache
 when re-initialised with the same seed.  Search creates a context per

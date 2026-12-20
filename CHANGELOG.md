@@ -51,6 +51,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   1.21.5 targets have flags 0 and `certifiedOnly` keeps them.  Old-era trial envelope
   widened to ±8; camp remains 26.3/26.4-only.  `kRiskEarlyUnvalidated` now applies
   only to 1.21.6–26.1.2, 1.21.4, 1.21–1.21.3, 26.4.
+- **All 7 Java early profiles validated (round 6)**: 1.21.4 / 1.21.3 / 26.1.2
+  full-world Oracles show the same actual early starts as 1.21.5; flags cover them.
+  26.4 full-world adds an actual `abandoned_camp_forest` at −457,504 (camp flag fires);
+  actual 26.4 target BB/HPos and 145/145 mineshaft BBs match native.  No version sets
+  `kRiskEarlyUnvalidated` now; `certifiedOnly` keeps the clean target for all 7 groups.
 
 ## [0.4.0] - 2026-12-20
 

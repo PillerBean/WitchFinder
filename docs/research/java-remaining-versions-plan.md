@@ -194,3 +194,7 @@
   集合与坐标相同；camp 禁用；旧 era trial 包络扩至 ±8；清除 26.2(id1)/1.21.5(id3) 的 unvalidated；其余
   id2/4/5/6 保留。selftest 覆盖 actual trial/ruined/village/mineshaft 标志与 certifiedOnly target。
   下一步：id2/4/5 full-world early 验证，26.4 early，旧 era 1 列/26.4 7 列，search/UI 接入。
+- 2026-12-20 18:5x：**全 7 组 early profile 验证完成**：1.21.4/1.21.3/26.1.2 full-world starts 同 1.21.5；
+  26.4 full-world 加 actual `abandoned_camp_forest`(−457,504)，camp flag 命中；26.4 actual hut BB/HPos 与
+  mineshaft 145/145 BB 与 native 一致。移除 unvalidated 设置；certifiedOnly 对全部 7 组保留 clean target；
+  selftest 全绿。仍待：旧 era 1 列/26.4 7 列高度差、runSearch/UI 接入、更多 HPos 样本、CPU。

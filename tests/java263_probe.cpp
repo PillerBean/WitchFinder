@@ -265,10 +265,7 @@ int selfTest() {
             check(p.wide_x && p.orientation_index == 1 &&
                   p.x0 == 15008 && p.z0 == -2784 && p.x1 == 15016 && p.z1 == -2778,
                   "versioned target BB/orientation");
-            if (vid == 0 || vid == 1 || vid == 3)
-                check(p.earlyRiskFlags == 0 && !p.hposRisk(), "26.3/26.2/1.21.5 target risk clean");
-            else check((p.earlyRiskFlags & kRiskEarlyUnvalidated) != 0 && p.hposRisk(),
-                       "non-26.3 target marked early-unvalidated (not certified)");
+            check(p.earlyRiskFlags == 0 && !p.hposRisk(), "all-version target risk clean");
         }
         {
             // camp is 26.3/26.4-only: the pair3 cmp sample is flagged for camp
@@ -310,24 +307,36 @@ int selfTest() {
                 check((evaluateEarlyRiskVersion(kSeed, 281, -90, 999, true, 3) & kRiskOtherBeardCoarse) != 0,
                       "1.21.5 actual village start flagged");
             }
+            for (int vid : {2, 4, 5}) {
+                const auto f = evaluateEarlyRiskVersion(kSeed, 935, -157, 999, true, vid);
+                check((f & kRiskTrialChambers) != 0 && (f & kRiskEarlyUnvalidated) == 0,
+                      "1.21.4/1.21.3/26.1.2 actual trial start flagged without unvalidated marker");
+                check((evaluateEarlyRiskVersion(kSeed, 281, -90, 999, true, vid) & kRiskOtherBeardCoarse) != 0,
+                      "1.21.4/1.21.3/26.1.2 actual village start flagged");
+            }
+            // 26.4 full-world Oracle: same early structures as 1.21.x plus an
+            // actual abandoned_camp at -457,504 (forest variant).  The camp
+            // placement flag must fire for it; trial and mineshaft stay covered.
+            {
+                const auto f = evaluateEarlyRiskVersion(kSeed, -457, 504, 999, true, 6);
+                check((f & kRiskCamp) != 0, "26.4 actual abandoned_camp start flagged");
+                check((evaluateEarlyRiskVersion(kSeed, 935, -157, 999, true, 6) & kRiskTrialChambers) != 0,
+                      "26.4 actual trial start flagged");
+                const auto fm = evaluateEarlyRiskVersion(kSeed, 944, -173, 999, true, 6);
+                check((fm & kRiskMineshaftChunk) != 0 && (fm & kRiskMineshaftFootprint) != 0,
+                      "26.4 actual mineshaft start flagged");
+            }
         }
-        for (int vid : {1, 3, 4, 6}) {
+        for (int vid : {1, 2, 3, 4, 5, 6}) {
             auto r = searchSwampHutExactVersion(
                 kSeed, 15008 - 1000, 15008 + 1000, -2784 - 1000, -2784 + 1000, -40, vid);
             check(r.hits.size() == 1 && r.hits[0].hpos == -54 && r.hits[0].x0 == 15008 &&
                   r.hits[0].z0 == -2784, "versioned exact search finds target hit");
-            if (vid == 1 || vid == 3) {
-                check(r.hits.size() == 1 && !r.hits[0].hposRisk(),
-                      "26.2/1.21.5 target hit is certified clean after early validation");
-            } else {
-                check(r.hits.size() == 1 && r.hits[0].hposRisk(), "versioned hit is not certified yet");
-            }
+            check(r.hits.size() == 1 && !r.hits[0].hposRisk(),
+                  "all-version target hit is certified clean after early validation");
             auto rc = searchSwampHutExactVersion(
                 kSeed, 15008 - 1000, 15008 + 1000, -2784 - 1000, -2784 + 1000, -40, vid, true);
-            if (vid == 1 || vid == 3)
-                check(rc.hits.size() == 1, "26.2/1.21.5 certifiedOnly keeps target");
-            else
-                check(rc.hits.empty(), "certifiedOnly excludes unvalidated early-risk versions");
+            check(rc.hits.size() == 1, "all-version certifiedOnly keeps target");
         }
         auto r263 = witchfinder::java263::searchSwampHutExact(
             kSeed, 15008 - 1000, 15008 + 1000, -2784 - 1000, -2784 + 1000, -40, true);

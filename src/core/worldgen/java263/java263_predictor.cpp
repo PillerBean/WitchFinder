@@ -222,7 +222,6 @@ std::uint32_t evaluateEarlyRiskVersion(std::uint64_t seed, int cx, int cz,
     const int x1 = x0 + (wide_x ? 8 : 6), z1 = z0 + (wide_x ? 6 : 8);
     std::uint32_t flags = earlyRiskFlagsFor(
         seed, cx, cz, x0, z0, x1, z1, haveHp ? hp : 0x7fffffff, nullptr, versionId);
-    if (versionId != 0 && versionId != 1 && versionId != 3) flags |= kRiskEarlyUnvalidated;
     return flags;
 }
 
@@ -289,13 +288,6 @@ HutPrediction predictSwampHutTree(std::uint64_t seed, int cx, int cz, int versio
     p.spawn_z1 = p.z1;
     p.earlyRiskFlags = earlyRiskFlagsFor(seed, cx, cz, p.x0, p.z0, p.x1, p.z1,
                                          p.hpos, heights, versionId);
-    if (versionId != 0 && versionId != 1 && versionId != 3) {
-        // Version-specific trees/early flags are wired, but the old-era early
-        // profile still needs full-world Oracle validation (mineshaft geometry
-        // is shared 26.2/26.3; camp is 26.3+; ruined portals widen for old era).
-        // Keep the explicit unvalidated bit so nothing is falsely certified.
-        p.earlyRiskFlags |= kRiskEarlyUnvalidated;
-    }
     return p;
 }
 
