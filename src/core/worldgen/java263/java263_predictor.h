@@ -1,0 +1,52 @@
+#ifndef JAVA263_PREDICTOR_H
+#define JAVA263_PREDICTOR_H
+
+#include <cstdint>
+
+namespace witchfinder {
+namespace java263 {
+
+/* One swamp-hut start candidate (a chunk that may hold the structure start).
+ *
+ * Exactness scope: placement candidate, start gate, orientation, 63-column
+ * terrain HPos, piece bounding box and spawn box.  The heightmap is the exact
+ * 26.3 generation-time terrain (see height263.h).  Early structures and the
+ * Beardifier are NOT applied; those can shift HPos on flagged candidates and
+ * must be checked with the java263 early-structure risk gate. */
+struct HutPrediction {
+    int chunk_x = 0;
+    int chunk_z = 0;
+    bool placement_candidate = false;
+    bool gate_ok = false;
+    int start_y = 0;
+    int orientation_index = 0; /* 0=NORTH,1=EAST,2=SOUTH,3=WEST */
+    bool wide_x = false;       /* true: 9(x) x 7(z); false: 7(x) x 9(z) */
+    int x0 = 0, z0 = 0, x1 = 0, z1 = 0; /* inclusive piece x/z bounds */
+    int hpos = 0;              /* HPos = truncating mean of 63 column heights */
+    int bb_min_y = 0;          /* hpos */
+    int bb_max_y = 0;          /* hpos + 6 */
+    /* Spawn box for the swamp_hut monster(swamp hut)->witch and
+     * creature(swamp_hut)->cat entries is structural: structureHasPieceAt
+     * only requires a piece whose bounding box contains the position, so the
+     * effective spawn box is the piece bbox itself (closed interval). */
+    int spawn_x0 = 0, spawn_y0 = 0, spawn_z0 = 0;
+    int spawn_x1 = 0, spawn_y1 = 0, spawn_z1 = 0;
+};
+
+/* True iff (cx,cz) is the RandomSpreadStructurePlacement candidate for the
+ * swamp_hut set (spacing 32, separation 8, salt 14357620, frequency 1.0). */
+bool isSwampHutPlacementCandidate(std::uint64_t seed, int cx, int cz);
+
+/* Exact 26.3 swamp-hut start prediction for the chunk.  Computes the start
+ * gate (getBaseHeight + exact climate/RTree at start_y), the random horizontal
+ * direction, and, when the gate passes, the exact terrain HPos/BB/spawn box.
+ * A candidate whose gate fails has gate_ok=false and no HPos. */
+HutPrediction predictSwampHut(std::uint64_t seed, int cx, int cz);
+
+/* One-shot convenience for callers that only have a seed and chunk. */
+struct Java263Runtime;
+
+} // namespace java263
+} // namespace witchfinder
+
+#endif

@@ -54,6 +54,13 @@ include(cmake/Bedrock.cmake)
 include(cmake/LowYSwampHut.cmake)
 
 # ---------------------------------------------------------------------------
+# Java 26.3 exact terrain / start gate / HPos port.  Isolated static library;
+# a superset of the old LowYSwampHut 2.0.3 (26.1.2/26.2 core) and used for
+# exact verification of 26.3 candidates (see docs/research/v0.3.3-*.md).
+# ---------------------------------------------------------------------------
+include(cmake/Java263.cmake)
+
+# ---------------------------------------------------------------------------
 # core: pure C++20, no Qt
 # ---------------------------------------------------------------------------
 add_library(witchfinder_core STATIC
@@ -74,6 +81,7 @@ target_link_libraries(witchfinder_core PUBLIC
   witchfinder_cubiomes_port
   WitchFinderBedrock
   WitchFinderLowYSwampHut
+  witchfinder_java263
 )
 find_package(Threads REQUIRED)
 target_link_libraries(witchfinder_core PUBLIC Threads::Threads)
@@ -111,6 +119,16 @@ if(WITCHFINDER_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_co
     target_compile_options(witchfinder_tests PRIVATE /utf-8 /W3)
   endif()
   add_test(NAME witchfinder_core_tests COMMAND witchfinder_tests)
+
+  add_executable(witchfinder_java263_probe tests/java263_probe.cpp)
+  target_link_libraries(witchfinder_java263_probe PRIVATE witchfinder_java263)
+  set_target_properties(witchfinder_java263_probe PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+  )
+  if(MSVC)
+    target_compile_options(witchfinder_java263_probe PRIVATE /utf-8 /W3 /fp:precise)
+  endif()
+  add_test(NAME witchfinder_java263_probe_selftest COMMAND witchfinder_java263_probe --selftest)
 
   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/bedrock_coverage_probe.cpp")
     add_executable(witchfinder_coverage_probe tests/bedrock_coverage_probe.cpp)

@@ -1,0 +1,27 @@
+#ifndef NOISE263_H
+#define NOISE263_H
+
+#include <stdint.h>
+
+/* 26.3 float32 noise stack (NormalNoise = NoiseStack of PerlinNoise / SmearedPerlinNoise).
+ * Two evaluation paths exist and differ in float rounding:
+ *   - get : perlin_grad's dot() = (gx*x + gy*y) + gz*z
+ *   - vol : addToVolume's dotXz() = gx*x + gz*z, then + gy*y   (and alpha from raw relative coords)
+ * Keep both.
+ */
+void nz263_init(uint64_t seed);
+void nz263_get_root_factory(uint64_t *lo, uint64_t *hi);
+
+/* 26.3 (float)(nextBits(53) * 1.110223e-16f), exposed for tests. */
+double nz_next_double_263(void);
+
+/* noise.get(x,y,z) with raw coordinates (already scaled by caller). */
+float nz263_get(const char *id, double x, double y, double z);
+/* Noise.addToVolume for one block: noise.addToVolume(buf, 1x1x1 volume, xzScale, yScale, amp). */
+float nz263_vol(const char *id, int bx, int by, int bz, double xzScale, double yScale, float amp);
+
+/* old_blended_noise (base_3d_noise) with 26.3 BlendedNoise(0.25,0.125,80,160,8). */
+float blended263_get(int bx, int by, int bz);
+float blended263_vol(int bx, int by, int bz);
+
+#endif

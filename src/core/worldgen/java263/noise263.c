@@ -1,0 +1,387 @@
+/* 26.3 float32 noise stack: NormalNoise (NoiseStack of PerlinNoise) + BlendedNoise.
+ * Formulas copied from 26.3 decomp:
+ *   synth/GradientNoise.java, synth/PerlinNoise.java, synth/SmearedPerlinNoise.java,
+ *   synth/NormalNoise.java, synth/NoiseStack.java, synth/BlendedNoise.java,
+ *   util/Mth.java (smoothstep/lerp/lerp2/lerp3), world/level/levelgen/XoroshiroRandomSource.java.
+ */
+#include "noise263.h"
+#include "noise_table_263.h"
+#include "rng.h"
+
+#include <math.h>
+#include <string.h>
+#include <stdlib.h>
+#include <stdio.h>
+
+#if defined(_MSC_VER)
+#pragma fp_contract(off)
+#endif
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 199901L
+#pragma STDC FP_CONTRACT OFF
+#endif
+
+static const int GRAD[16][3] = {
+    {1,1,0},{-1,1,0},{1,-1,0},{-1,-1,0},{1,0,1},{-1,0,1},{1,0,-1},{-1,0,-1},
+    {0,1,1},{0,-1,1},{0,1,-1},{0,-1,-1},{1,1,0},{0,-1,1},{-1,1,0},{0,-1,-1}
+};
+
+static inline float flerp(float a, float p0, float p1) { return p0 + a * (p1 - p0); }
+static inline float flerp2(float a1, float a2, float x00, float x10, float x01, float x11) {
+    return flerp(a2, flerp(a1, x00, x10), flerp(a1, x01, x11));
+}
+static inline float flerp3(float a1, float a2, float a3,
+                           float x000, float x100, float x010, float x110,
+                           float x001, float x101, float x011, float x111) {
+    return flerp(a3, flerp2(a1, a2, x000, x100, x010, x110), flerp2(a1, a2, x001, x101, x011, x111));
+}
+static inline float fsmoothstep(float x) { return x * x * x * (x * (x * 6.0f - 15.0f) + 10.0f); }
+
+/* 26.3 XoroshiroRandomSource.nextDouble(): nextBits(53) * 1.110223E-16F (float multiply, then widen). */
+static double xr_next_double_263(xoroshiro_t *s) {
+    /* javap: nextBits(53) -> l2d; ldc2_w 1.1102230246251565E-16d; dmul (NOT float!) */
+    uint64_t bits = lysh_xr_next_long(s) >> 11;
+    return (double)(int64_t)bits * 1.1102230246251565e-16;
+}
+double nz_next_double_263(void) { return 1.1102230246251565e-16 * 8388607.0; }
+
+static inline double wrap263(double x) {
+    /* GradientNoise.wrap: half-round-off = Math.nextDown(1.6777216E7); 3.3554432E7 */
+    const double half = 16777215.999999998;
+    if (x >= -half && x < half) return x;
+    return x - floor(x / 33554432.0 + 0.5) * 33554432.0;
+}
+
+typedef struct {
+    double ox, oy, oz;
+    unsigned char perm[256];
+} PNoise;
+
+static void perlin_init(PNoise *p, xoroshiro_t *rng) {
+    p->ox = xr_next_double_263(rng) * 256.0;
+    p->oy = xr_next_double_263(rng) * 256.0;
+    p->oz = xr_next_double_263(rng) * 256.0;
+    for (int i = 0; i < 256; i++) p->perm[i] = (unsigned char)i;
+    for (int i = 0; i < 256; i++) {
+        int j = lysh_xr_next_int_bound(rng, 256 - i);
+        unsigned char t = p->perm[i];
+        p->perm[i] = p->perm[j + i];
+        p->perm[j + i] = t;
+    }
+}
+
+static inline int permute(const PNoise *p, int x) { return (int)(p->perm[x & 0xFF] & 0xFF); }
+
+static inline float grad_dot(int hash, float x, float y, float z) {
+    const int *g = GRAD[hash & 15];
+    float t = (float)g[0] * x + (float)g[1] * y;
+    return t + (float)g[2] * z;
+}
+static inline float grad_dot_xz(int hash, float x, float z) {
+    const int *g = GRAD[hash & 15];
+    return (float)g[0] * x + (float)g[2] * z;
+}
+
+/* PerlinNoise.get: relative coords float, x/y/z alphas from original relative y (same as relative y for Perlin). */
+static float perlin_sample_and_lerp(const PNoise *p, int x, int y, int z,
+                                    float rx, float ry, float rz, float origRy) {
+    int x0 = permute(p, x), x1 = permute(p, x + 1);
+    int xy00 = permute(p, x0 + y), xy01 = permute(p, x0 + y + 1);
+    int xy10 = permute(p, x1 + y), xy11 = permute(p, x1 + y + 1);
+    float d000 = grad_dot(permute(p, xy00 + z), rx, ry, rz);
+    float d100 = grad_dot(permute(p, xy10 + z), rx - 1.0f, ry, rz);
+    float d010 = grad_dot(permute(p, xy01 + z), rx, ry - 1.0f, rz);
+    float d110 = grad_dot(permute(p, xy11 + z), rx - 1.0f, ry - 1.0f, rz);
+    float d001 = grad_dot(permute(p, xy00 + z + 1), rx, ry, rz - 1.0f);
+    float d101 = grad_dot(permute(p, xy10 + z + 1), rx - 1.0f, ry, rz - 1.0f);
+    float d011 = grad_dot(permute(p, xy01 + z + 1), rx, ry - 1.0f, rz - 1.0f);
+    float d111 = grad_dot(permute(p, xy11 + z + 1), rx - 1.0f, ry - 1.0f, rz - 1.0f);
+    float ax = fsmoothstep(rx), ay = fsmoothstep(origRy), az = fsmoothstep(rz);
+    return flerp3(ax, ay, az, d000, d100, d010, d110, d001, d101, d011, d111);
+}
+
+static float perlin_get(const PNoise *p, double _x, double _y, double _z) {
+    double x = wrap263(_x) + p->ox, y = wrap263(_y) + p->oy, z = wrap263(_z) + p->oz;
+    int fx = (int)floor(x), fy = (int)floor(y), fz = (int)floor(z);
+    float rx = (float)(x - fx), ry = (float)(y - fy), rz = (float)(z - fz);
+    return perlin_sample_and_lerp(p, fx, fy, fz, rx, ry, rz, ry);
+}
+
+/* PerlinNoise.addToVolume for a single block: dotXz + gy*ry, alphaY from raw relative y. */
+static float perlin_vol(const PNoise *p, int bx, int by, int bz,
+                        double xzScale, double yScale, float amp) {
+    double z = wrap263((double)bz * xzScale) + p->oz;
+    int fz = (int)floor(z); float rz = (float)(z - fz); float az = fsmoothstep(rz);
+    double x = wrap263((double)bx * xzScale) + p->ox;
+    int fx = (int)floor(x); float rx = (float)(x - fx); float ax = fsmoothstep(rx);
+    double y = wrap263((double)by * yScale) + p->oy;
+    int fy = (int)floor(y); float ry = (float)(y - fy); float ay = fsmoothstep(ry);
+
+    int x0 = permute(p, fx), x1 = permute(p, fx + 1);
+    int xy00 = permute(p, x0 + fy), xy01 = permute(p, x0 + fy + 1);
+    int xy10 = permute(p, x1 + fy), xy11 = permute(p, x1 + fy + 1);
+    int h000 = permute(p, xy00 + fz), h100 = permute(p, xy10 + fz);
+    int h010 = permute(p, xy01 + fz), h110 = permute(p, xy11 + fz);
+    int h001 = permute(p, xy00 + fz + 1), h101 = permute(p, xy10 + fz + 1);
+    int h011 = permute(p, xy01 + fz + 1), h111 = permute(p, xy11 + fz + 1);
+    float d000 = grad_dot_xz(h000, rx, rz) + (float)GRAD[h000 & 15][1] * ry;
+    float d100 = grad_dot_xz(h100, rx - 1.0f, rz) + (float)GRAD[h100 & 15][1] * ry;
+    float d010 = grad_dot_xz(h010, rx, rz) + (float)GRAD[h010 & 15][1] * (ry - 1.0f);
+    float d110 = grad_dot_xz(h110, rx - 1.0f, rz) + (float)GRAD[h110 & 15][1] * (ry - 1.0f);
+    float d001 = grad_dot_xz(h001, rx, rz - 1.0f) + (float)GRAD[h001 & 15][1] * ry;
+    float d101 = grad_dot_xz(h101, rx - 1.0f, rz - 1.0f) + (float)GRAD[h101 & 15][1] * ry;
+    float d011 = grad_dot_xz(h011, rx, rz - 1.0f) + (float)GRAD[h011 & 15][1] * (ry - 1.0f);
+    float d111 = grad_dot_xz(h111, rx - 1.0f, rz - 1.0f) + (float)GRAD[h111 & 15][1] * (ry - 1.0f);
+    return amp * flerp3(ax, ay, az, d000, d100, d010, d110, d001, d101, d011, d111);
+}
+
+/* ---------------- SmearedPerlinNoise (BlendedNoise only) ---------------- */
+static double compute_fudge_y(double originalY, double relativeY, double fudgeYScale) {
+    double limit;
+    if (originalY >= 0.0 && originalY < relativeY) limit = originalY; else limit = relativeY;
+    return floor(limit / fudgeYScale + 1.0e-7f) * fudgeYScale;
+}
+
+static float smeared_get(const PNoise *p, double fudgeYScale, double _x, double _y, double _z) {
+    double x = wrap263(_x) + p->ox, y = wrap263(_y) + p->oy, z = wrap263(_z) + p->oz;
+    int fx = (int)floor(x), fy = (int)floor(y), fz = (int)floor(z);
+    float rx = (float)(x - fx), rz = (float)(z - fz);
+    double ryD = y - fy;
+    float fudged = (float)(ryD - compute_fudge_y(_y, ryD, fudgeYScale));
+    return perlin_sample_and_lerp(p, fx, fy, fz, rx, fudged, rz, (float)ryD);
+}
+
+static float smeared_vol(const PNoise *p, double fudgeYScale, int bx, int by, int bz,
+                         double xzScale, double yScale, float amp) {
+    double z = wrap263((double)bz * xzScale) + p->oz;
+    int fz = (int)floor(z); float rz = (float)(z - fz); float az = fsmoothstep(rz);
+    double x = wrap263((double)bx * xzScale) + p->ox;
+    int fx = (int)floor(x); float rx = (float)(x - fx); float ax = fsmoothstep(rx);
+    double originalY = (double)by * yScale;
+    double y = wrap263(originalY) + p->oy;
+    int fy = (int)floor(y);
+    double ryD = y - fy;
+    float ry = (float)ryD;
+    float ay = fsmoothstep(ry);
+    float fudged = (float)(ryD - compute_fudge_y(originalY, ryD, fudgeYScale));
+
+    int x0 = permute(p, fx), x1 = permute(p, fx + 1);
+    int xy00 = permute(p, x0 + fy), xy01 = permute(p, x0 + fy + 1);
+    int xy10 = permute(p, x1 + fy), xy11 = permute(p, x1 + fy + 1);
+    int h000 = permute(p, xy00 + fz), h100 = permute(p, xy10 + fz);
+    int h010 = permute(p, xy01 + fz), h110 = permute(p, xy11 + fz);
+    int h001 = permute(p, xy00 + fz + 1), h101 = permute(p, xy10 + fz + 1);
+    int h011 = permute(p, xy01 + fz + 1), h111 = permute(p, xy11 + fz + 1);
+    float d000 = grad_dot_xz(h000, rx, rz) + (float)GRAD[h000 & 15][1] * fudged;
+    float d100 = grad_dot_xz(h100, rx - 1.0f, rz) + (float)GRAD[h100 & 15][1] * fudged;
+    float d010 = grad_dot_xz(h010, rx, rz) + (float)GRAD[h010 & 15][1] * (fudged - 1.0f);
+    float d110 = grad_dot_xz(h110, rx - 1.0f, rz) + (float)GRAD[h110 & 15][1] * (fudged - 1.0f);
+    float d001 = grad_dot_xz(h001, rx, rz - 1.0f) + (float)GRAD[h001 & 15][1] * fudged;
+    float d101 = grad_dot_xz(h101, rx - 1.0f, rz - 1.0f) + (float)GRAD[h101 & 15][1] * fudged;
+    float d011 = grad_dot_xz(h011, rx, rz - 1.0f) + (float)GRAD[h011 & 15][1] * (fudged - 1.0f);
+    float d111 = grad_dot_xz(h111, rx - 1.0f, rz - 1.0f) + (float)GRAD[h111 & 15][1] * (fudged - 1.0f);
+    return amp * flerp3(ax, ay, az, d000, d100, d010, d110, d001, d101, d011, d111);
+}
+
+/* ---------------- NormalNoise -> NoiseStack ---------------- */
+#define NZ_MAX_LAYERS 64
+typedef struct {
+    PNoise first, second;
+    double freq;
+    float vf;
+} NZLayer;
+typedef struct { int n; NZLayer l[NZ_MAX_LAYERS]; int state; } NZNoise; /* state 0=uninit 1=ready */
+
+#define NZ_MAX_NOISES 96
+static NZNoise g_nz[NZ_MAX_NOISES];
+static const char *g_nz_names[NZ_MAX_NOISES];
+static int g_nz_count = 0;
+static xoroshiro_t g_pos_factory; /* XoroshiroPositionalRandomFactory state (lo, hi) */
+
+void nz263_init(uint64_t seed) {
+    xoroshiro_t root;
+    lysh_xr_init(&root, seed);
+    g_pos_factory.lo = lysh_xr_next_long(&root);
+    g_pos_factory.hi = lysh_xr_next_long(&root);
+    memset(g_nz, 0, sizeof(g_nz));
+    g_nz_count = 0;
+}
+
+void nz263_get_root_factory(uint64_t *lo, uint64_t *hi) { *lo = g_pos_factory.lo; *hi = g_pos_factory.hi; }
+
+static const nz_def *find_def(const char *id) {
+    for (int i = 0; i < NZ_TABLE_N; i++) if (strcmp(NZ_TABLE[i].id, id) == 0) return &NZ_TABLE[i];
+    return NULL;
+}
+
+static NZNoise *get_nz(const char *id) {
+    for (int i = 0; i < g_nz_count; i++) if (strcmp(g_nz_names[i], id) == 0) return &g_nz[i];
+    const nz_def *d = find_def(id);
+    if (!d) { fprintf(stderr, "noise263: unknown noise %s\n", id); return NULL; }
+    if (g_nz_count >= NZ_MAX_NOISES) return NULL;
+    int slot = g_nz_count++;
+    g_nz_names[slot] = d->id;
+    NZNoise *nn = &g_nz[slot];
+    if (d->n > NZ_MAX_LAYERS / 2) { fprintf(stderr, "noise263: too many octaves %s\n", id); return NULL; }
+
+    /* NormalNoise.create(pos.fromHashOf(identifier)) */
+    char full[128];
+    snprintf(full, sizeof(full), "minecraft:%s", id);
+    xoroshiro_t nr;
+    lysh_xr_create_random(&nr, &g_pos_factory, full);
+    xoroshiro_t firstFac, secondFac;
+    firstFac.lo = lysh_xr_next_long(&nr); firstFac.hi = lysh_xr_next_long(&nr);
+    secondFac.lo = lysh_xr_next_long(&nr); secondFac.hi = lysh_xr_next_long(&nr);
+
+    for (int k = 0; k < d->n; k++) {
+        const nz_octave_def *o = &d->octs[k];
+        char seedName[48];
+        snprintf(seedName, sizeof(seedName), "octave_%d", o->octave);
+        xoroshiro_t pr;
+        lysh_xr_create_random(&pr, &firstFac, seedName);
+        perlin_init(&nn->l[k].first, &pr);
+        lysh_xr_create_random(&pr, &secondFac, seedName);
+        perlin_init(&nn->l[k].second, &pr);
+        nn->l[k].freq = o->freq;
+        nn->l[k].vf = o->vf;
+    }
+    nn->n = d->n;
+    nn->state = 1;
+    return nn;
+}
+
+#define NZ_INPUT_FACTOR 1.0181268882175227
+
+float nz263_get(const char *id, double x, double y, double z) {
+    NZNoise *nn = get_nz(id);
+    if (!nn) return 0.0f;
+    float value = 0.0f;
+    for (int k = 0; k < nn->n; k++) {
+        double f = nn->l[k].freq;
+        value += nn->l[k].vf * perlin_get(&nn->l[k].first, x * f, y * f, z * f);
+        double f2 = f * NZ_INPUT_FACTOR;
+        value += nn->l[k].vf * perlin_get(&nn->l[k].second, x * f2, y * f2, z * f2);
+    }
+    return value;
+}
+
+float nz263_vol(const char *id, int bx, int by, int bz, double xzScale, double yScale, float amp) {
+    NZNoise *nn = get_nz(id);
+    if (!nn) return 0.0f;
+    float value = 0.0f;
+    for (int k = 0; k < nn->n; k++) {
+        double f = nn->l[k].freq;
+        float a = amp * nn->l[k].vf;
+        value += perlin_vol(&nn->l[k].first, bx, by, bz, xzScale * f, yScale * f, a);
+        double f2 = f * NZ_INPUT_FACTOR;
+        value += perlin_vol(&nn->l[k].second, bx, by, bz, xzScale * f2, yScale * f2, a);
+    }
+    return value;
+}
+
+/* ---------------- BlendedNoise (old_blended_noise) ---------------- */
+typedef struct { PNoise p; double freq; float amp; } BLayer;
+typedef struct { int n; BLayer l[32]; } BStack;
+
+static BStack g_bmin, g_bmax, g_bmain;
+static int g_blended_ready = 0;
+
+static void build_fbm(BStack *st, xoroshiro_t *rng, int firstOctave, double smearScaleY, double valueFactor) {
+    int octaves = -firstOctave + 1;
+    double factor = 1.0;
+    valueFactor /= pow(2.0, octaves) - 1.0;
+    st->n = 0;
+    for (int i = octaves - 1; i >= 0; i--) {
+        BLayer *l = &st->l[st->n++];
+        perlin_init(&l->p, rng);
+        /* fudgeYScale is per-layer; stored implicitly by stack: we need it at eval time.
+         * Stash it in a parallel global (fixed: depends on stack). */
+        l->freq = factor;
+        l->amp = (float)valueFactor;
+        factor /= 2.0;
+        valueFactor *= 2.0;
+    }
+}
+
+/* fudge scales are deterministic per stack; recompute from layer index at eval time. */
+static double g_min_fudge0, g_max_fudge0, g_main_fudge0;
+static double g_min_fudge_step = 2.0, g_max_fudge_step = 2.0, g_main_fudge_step = 2.0;
+
+static void build_fbm2(BStack *st, xoroshiro_t *rng, int firstOctave, double smearScaleY, double valueFactor, double *fudgeOut) {
+    int octaves = -firstOctave + 1;
+    double factor = 1.0;
+    valueFactor /= pow(2.0, octaves) - 1.0;
+    st->n = 0;
+    for (int i = octaves - 1; i >= 0; i--) {
+        BLayer *l = &st->l[st->n++];
+        perlin_init(&l->p, rng);
+        fudgeOut[st->n - 1] = smearScaleY * factor;
+        l->freq = factor;
+        l->amp = (float)valueFactor;
+        factor /= 2.0;
+        valueFactor *= 2.0;
+    }
+}
+
+static double g_min_fudge[32], g_max_fudge[32], g_main_fudge[32];
+
+static void blended_init(void) {
+    if (g_blended_ready) return;
+    xoroshiro_t nr;
+    lysh_xr_create_random(&nr, &g_pos_factory, "minecraft:terrain");
+    double xzMult = 684.412 * 0.25;      /* xzMultiplier */
+    double yMult = 684.412 * 0.125;      /* yMultiplier */
+    double limitSmear = yMult * 8.0;      /* yMultiplier * smearScaleMultiplier */
+    double mainSmear = limitSmear / 160.0;
+    build_fbm2(&g_bmin, &nr, -15, limitSmear, 0.99998474, g_min_fudge);
+    build_fbm2(&g_bmax, &nr, -15, limitSmear, 0.99998474, g_max_fudge);
+    build_fbm2(&g_bmain, &nr, -7, mainSmear, 12.75, g_main_fudge);
+    g_min_fudge0 = g_max_fudge0 = g_main_fudge0 = 0;
+    (void)g_min_fudge0; (void)g_max_fudge0; (void)g_main_fudge0;
+    (void)g_min_fudge_step; (void)g_max_fudge_step; (void)g_main_fudge_step;
+    g_blended_ready = 1;
+}
+
+static float stack_get(const BStack *st, const double *fudge, double x, double y, double z) {
+    float v = 0.0f;
+    for (int i = 0; i < st->n; i++) {
+        double f = st->l[i].freq;
+        v += st->l[i].amp * smeared_get(&st->l[i].p, fudge[i], x * f, y * f, z * f);
+    }
+    return v;
+}
+static float stack_vol(const BStack *st, const double *fudge, int bx, int by, int bz,
+                       double xzScale, double yScale) {
+    float v = 0.0f;
+    for (int i = 0; i < st->n; i++) {
+        double f = st->l[i].freq;
+        v += smeared_vol(&st->l[i].p, fudge[i], bx, by, bz, xzScale * f, yScale * f, 1.0f * st->l[i].amp);
+    }
+    return v;
+}
+
+static inline float blend_combine(float mainV, float minV, float maxV) {
+    float choice = mainV + 0.5f;
+    if (choice < 0.0f) choice = 0.0f; else if (choice > 1.0f) choice = 1.0f;
+    if (choice == 0.0f) return minV;
+    if (choice == 1.0f) return maxV;
+    return minV + choice * (maxV - minV);
+}
+
+float blended263_get(int bx, int by, int bz) {
+    blended_init();
+    double xzMult = 684.412 * 0.25, yMult = 684.412 * 0.125;
+    double x = (double)bx * xzMult, y = (double)by * yMult, z = (double)bz * xzMult;
+    float minV = stack_get(&g_bmin, g_min_fudge, x, y, z);
+    float maxV = stack_get(&g_bmax, g_max_fudge, x, y, z);
+    float mainV = stack_get(&g_bmain, g_main_fudge, x * (1.0 / 80.0), y * (1.0 / 160.0), z * (1.0 / 80.0));
+    return blend_combine(mainV, minV, maxV);
+}
+
+float blended263_vol(int bx, int by, int bz) {
+    blended_init();
+    double xzMult = 684.412 * 0.25, yMult = 684.412 * 0.125;
+    float minV = stack_vol(&g_bmin, g_min_fudge, bx, by, bz, xzMult, yMult);
+    float maxV = stack_vol(&g_bmax, g_max_fudge, bx, by, bz, xzMult, yMult);
+    float mainV = stack_vol(&g_bmain, g_main_fudge, bx, by, bz, xzMult / 80.0, yMult / 160.0);
+    return blend_combine(mainV, minV, maxV);
+}

@@ -1,0 +1,174 @@
+// Console probe / regression self-test for the Java 26.3 exact port.
+//
+//   witchfinder_java263_probe --selftest
+//   witchfinder_java263_probe --seed <u64> --chunk <cx> <cz> [--heights file]
+//   witchfinder_java263_probe --seed <u64> --chunk <cx> <cz> --heights file --no-carver --heights-only
+//
+// Self-test evidence:
+//  * target chunk (938,-174), seed -143551518615525778: HPos -54, BB
+//    [15008,-54,-2784,15016,-48,-2778], 256 heights match the tick-frozen
+//    oracle FNV-1a hash bca49f70b85c4815;
+//  * 5 further oracle HPos/BB cases (pair3 / pair2 / third pair / worldA /
+//    partial) pass placement + gate + orientation + HPos;
+//  * a real negative gate candidate (0,8) is rejected.
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+
+#include "java263_predictor.h"
+extern "C" {
+#include "height263.h"
+#include "java263_zoom.h"
+#include "gate263.h"
+}
+
+using witchfinder::java263::HutPrediction;
+using witchfinder::java263::predictSwampHut;
+
+namespace {
+
+constexpr std::uint64_t kSeed = static_cast<std::uint64_t>(-143551518615525778LL);
+
+std::uint64_t fnvHeights(const int h[256]) {
+    std::uint64_t x = 1469598103934665603ULL;
+    for (int i = 0; i < 256; i++) {
+        x ^= static_cast<std::uint32_t>(h[i]);
+        x *= 1099511628211ULL;
+    }
+    return x;
+}
+
+bool writeHeights(const char *path, const int h[256]) {
+    FILE *f = std::fopen(path, "w");
+    if (!f) return false;
+    for (int i = 0; i < 256; i++) std::fprintf(f, "%d\n", h[i]);
+    std::fclose(f);
+    return true;
+}
+
+int failures = 0;
+void check(bool ok, const std::string &what) {
+    if (!ok) {
+        ++failures;
+        std::fprintf(stderr, "FAIL: %s\n", what.c_str());
+    }
+}
+
+void printPrediction(const HutPrediction &p) {
+    std::printf("chunk=%d,%d placement=%d gate=%d start_y=%d orient=%d wide_x=%d bb=[%d,%d,%d,%d,%d,%d] hpos=%d spawn=[%d,%d,%d,%d,%d,%d]\n",
+                p.chunk_x, p.chunk_z, p.placement_candidate ? 1 : 0, p.gate_ok ? 1 : 0,
+                p.start_y, p.orientation_index, p.wide_x ? 1 : 0,
+                p.x0, p.bb_min_y, p.z0, p.x1, p.bb_max_y, p.z1, p.hpos,
+                p.spawn_x0, p.spawn_y0, p.spawn_z0, p.spawn_x1, p.spawn_y1, p.spawn_z1);
+}
+
+int selfTest() {
+    std::printf("== java263 selftest (seed %llu) ==\n", (unsigned long long)kSeed);
+    {
+        HutPrediction p = predictSwampHut(kSeed, 938, -174);
+        check(p.placement_candidate, "target placement candidate");
+        check(p.gate_ok, "target gate");
+        check(p.start_y == -55, "target start_y == -55");
+        check(p.wide_x && p.orientation_index == 1, "target orientation EAST / 9x7");
+        check(p.x0 == 15008 && p.z0 == -2784 && p.x1 == 15016 && p.z1 == -2778, "target BB x/z");
+        check(p.hpos == -54, "target HPos == -54");
+        check(p.bb_min_y == -54 && p.bb_max_y == -48, "target BB y");
+        check(p.spawn_x0 == 15008 && p.spawn_y0 == -54 && p.spawn_z0 == -2784 &&
+              p.spawn_x1 == 15016 && p.spawn_y1 == -48 && p.spawn_z1 == -2778,
+              "target spawn box == piece bbox");
+        java263_ctx *ctx = java263_ctx_create(kSeed);
+        int h[256];
+        java263_eval_chunk(ctx, 938, -174, 1, h);
+        java263_ctx_destroy(ctx);
+        check(fnvHeights(h) == 0xbca49f70b85c4815ULL, "target 256-height oracle hash");
+        check(h[0] == -54 && h[240] == 63 && h[251] == 61 && h[255] == 28, "target sampled heights");
+        std::printf("target: hpos=%d heights_fnv=%016llx\n", p.hpos,
+                    (unsigned long long)fnvHeights(h));
+    }
+    struct Case { int cx, cz, hpos; bool wide; int x0, z0, x1, z1; };
+    const Case cases[] = {
+        {-3326, -2235, 67, false, -53216, -35760, -53210, -35752}, // pair3  (camp Beardifier)
+        {-5307, 5079, 63, true, -84912, 81264, -84904, 81270},      // pair2  (village Beardifier)
+        {-7358, 7978, 73, false, -117728, 127648, -117722, 127656}, // third pair
+        {107, 260, 65, true, 1712, 4160, 1720, 4166},                // world_partial
+    };
+    for (int i = 0; i < 4; i++) {
+        const Case &c = cases[i];
+        HutPrediction p = predictSwampHut(kSeed, c.cx, c.cz);
+        check(p.placement_candidate, "case placement");
+        check(p.gate_ok, "case gate");
+        check(p.wide_x == c.wide, "case orientation");
+        check(p.x0 == c.x0 && p.z0 == c.z0 && p.x1 == c.x1 && p.z1 == c.z1, "case BB x/z");
+        check(p.hpos == c.hpos, "case HPos");
+        std::printf("case %d,%d: hpos=%d orient=%d\n", c.cx, c.cz, p.hpos, p.orientation_index);
+    }
+    {
+        HutPrediction p = predictSwampHut(kSeed, 0, 8);
+        check(p.placement_candidate, "negative candidate placement");
+        check(!p.gate_ok, "negative gate candidate (0,8) rejected");
+    }
+    if (failures == 0) {
+        std::printf("PASS java263_probe_selftest\n");
+        return 0;
+    }
+    std::printf("FAILED: %d checks\n", failures);
+    return 1;
+}
+
+} // namespace
+
+int main(int argc, char **argv) {
+    std::uint64_t seed = kSeed;
+    int cx = 0, cz = 0;
+    bool haveChunk = false, selftest = false, useCarver = true, heightsOnly = false;
+    bool printZoomSeed = false;
+    std::string zoomMaskPath;
+    std::string heightsPath;
+    for (int i = 1; i < argc; i++) {
+        if (std::strcmp(argv[i], "--selftest") == 0) selftest = true;
+        else if (std::strcmp(argv[i], "--seed") == 0 && i + 1 < argc) seed = std::strtoull(argv[++i], nullptr, 10);
+        else if (std::strcmp(argv[i], "--chunk") == 0 && i + 2 < argc) {
+            cx = std::atoi(argv[++i]); cz = std::atoi(argv[++i]); haveChunk = true;
+        } else if (std::strcmp(argv[i], "--heights") == 0 && i + 1 < argc) heightsPath = argv[++i];
+        else if (std::strcmp(argv[i], "--no-carver") == 0) useCarver = false;
+        else if (std::strcmp(argv[i], "--heights-only") == 0) heightsOnly = true;
+        else if (std::strcmp(argv[i], "--zoom-seed") == 0) printZoomSeed = true;
+        else if (std::strcmp(argv[i], "--zoom-mask") == 0 && i + 1 < argc) zoomMaskPath = argv[++i];
+        else { std::fprintf(stderr, "unknown/incomplete arg: %s\n", argv[i]); return 2; }
+    }
+    if (selftest) return selfTest();
+    if (printZoomSeed) {
+        std::printf("zoom_seed=%llu (0x%llx)\n",
+                    (unsigned long long)java263_obfuscate_seed(seed),
+                    (unsigned long long)java263_obfuscate_seed(seed));
+    }
+    if (!haveChunk) {
+        if (printZoomSeed) return 0;
+        std::fprintf(stderr, "usage: %s --selftest | --chunk CX CZ [--seed S] [--heights PATH] [--no-carver] [--heights-only]\n", argv[0]);
+        return 2;
+    }
+    if (!heightsOnly) printPrediction(predictSwampHut(seed, cx, cz));
+    if (!zoomMaskPath.empty()) {
+        gate263_init(seed);
+        unsigned char m[256];
+        java263_zoom_swamp_mask(cx, cz, m);
+        FILE *zf = std::fopen(zoomMaskPath.c_str(), "wb");
+        if (!zf) return 1;
+        std::fwrite(m, 1, 256, zf);
+        std::fclose(zf);
+    }
+    if (!heightsPath.empty()) {
+        java263_ctx *ctx = java263_ctx_create(seed);
+        if (!ctx) { std::fprintf(stderr, "ctx alloc failed\n"); return 1; }
+        int h[256];
+        java263_eval_chunk(ctx, cx, cz, useCarver ? 1 : 0, h);
+        java263_ctx_destroy(ctx);
+        if (!writeHeights(heightsPath.c_str(), h)) { std::fprintf(stderr, "cannot write %s\n", heightsPath.c_str()); return 1; }
+        std::printf("heights=%s fnv=%016llx carver=%d\n", heightsPath.c_str(),
+                    (unsigned long long)fnvHeights(h), useCarver ? 1 : 0);
+    }
+    return 0;
+}
