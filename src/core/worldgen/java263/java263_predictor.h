@@ -7,6 +7,27 @@
 namespace witchfinder {
 namespace java263 {
 
+/* Early-structure / Beardifier risk flags (conservative placement-level gate).
+ * A flagged candidate's exact terrain HPos may be shifted by early block
+ * writes (trial_chambers, mineshaft, abandoned_camp_swamp,
+ * ruined_portal_swamp) or by a Beardifier 24-block kernel.  The flags are
+ * deliberately over-approximate: camp/ruined_portal use the proven 2x2 NW
+ * chunk reach, trial_chambers uses the 4-sample chunk envelope, mineshaft
+ * uses exact piece geometry (mineshaft263 + moveBelowSeaLevel replay), and
+ * village/outpost/trail/ancient-city use coarse placement radii (Beardifier
+ * geometry is not modelled).  Strongholds are not gated. */
+enum : std::uint32_t {
+    kRiskCamp = 1u << 0,
+    kRiskTrialChambers = 1u << 1,
+    kRiskRuinedPortal = 1u << 2,
+    kRiskMineshaftChunk = 1u << 3,     /* some exact piece bbox touches hut chunk */
+    kRiskMineshaftFootprint = 1u << 4, /* exact piece bbox intersects hut footprint */
+    kRiskMineshaftAboveHp = 1u << 5,   /* footprint piece maxY >= terrain HPos */
+    kRiskOtherBeardCoarse = 1u << 6,   /* nearby village/outpost/trail/ancient-city
+                                          placement (coarse radius; beard_thin/bury/
+                                          beard_box geometry NOT modelled) */
+};
+
 /* One swamp-hut start candidate (a chunk that may hold the structure start).
  *
  * Exactness scope: placement candidate, start gate, orientation, 63-column
@@ -32,11 +53,31 @@ struct HutPrediction {
      * effective spawn box is the piece bbox itself (closed interval). */
     int spawn_x0 = 0, spawn_y0 = 0, spawn_z0 = 0;
     int spawn_x1 = 0, spawn_y1 = 0, spawn_z1 = 0;
+    /* Conservative early-structure / Beardifier risk; 0 for the certified
+     * terrain-only HPos.  Bit values kRisk* above.  Only evaluated for
+     * placement candidates whose gate passes. */
+    std::uint32_t earlyRiskFlags = 0;
+    bool earlyRisk() const { return earlyRiskFlags != 0; }
+    /* Risks that can actually change the 63-column HPos: camps/trial/ruined
+     * envelope or a mineshaft piece intersecting the footprint.  Mineshaft
+     * pieces that only touch the chunk but not the footprint write outside
+     * the HPos columns and do not count. */
+    bool hposRisk() const {
+        return (earlyRiskFlags & (kRiskCamp | kRiskTrialChambers | kRiskRuinedPortal |
+                                  kRiskMineshaftFootprint | kRiskOtherBeardCoarse)) != 0;
+    }
 };
 
 /* True iff (cx,cz) is the RandomSpreadStructurePlacement candidate for the
  * swamp_hut set (spacing 32, separation 8, salt 14357620, frequency 1.0). */
 bool isSwampHutPlacementCandidate(std::uint64_t seed, int cx, int cz);
+
+/* Evaluate the conservative early-structure risk flags for any chunk (not
+ * only placement candidates), using the RNG-predicted hut orientation for
+ * the footprint.  If haveHp is true, hp is the terrain HPos used for the
+ * mineshaft "piece maxY >= hp" flag. */
+std::uint32_t evaluateEarlyRisk(std::uint64_t seed, int cx, int cz,
+                                int hp, bool haveHp);
 
 /* Exact 26.3 swamp-hut start prediction for the chunk.  Computes the start
  * gate (getBaseHeight + exact climate/RTree at start_y), the random horizontal
@@ -61,7 +102,7 @@ struct ExactSearchResult {
 ExactSearchResult searchSwampHutExact(std::uint64_t seed,
                                       std::int64_t minX, std::int64_t maxX,
                                       std::int64_t minZ, std::int64_t maxZ,
-                                      int maxY);
+                                      int maxY, bool certifiedOnly = false);
 
 } // namespace java263
 } // namespace witchfinder

@@ -9,6 +9,7 @@ extern "C" {
 #include "rng.h"
 #include "gate263.h"
 #include "height263.h"
+#include "early/java263_early.h"
 }
 
 namespace witchfinder {
@@ -19,8 +20,14 @@ namespace {
 struct JavaRandom {
     lysh_lcg r;
     explicit JavaRandom(std::uint64_t seed) { lysh_lcg_set_seed(&r, seed); }
+    int nextBits(int bits) { return lysh_lcg_next_bits(&r, bits); }
     int nextInt(int bound) { return lysh_lcg_next_int_bound(&r, bound); }
     std::uint64_t nextLong() { return lysh_lcg_next_long(&r); }
+    double nextDouble() {
+        const std::uint64_t a = static_cast<std::uint64_t>(nextBits(26));
+        const std::uint64_t b = static_cast<std::uint64_t>(nextBits(27));
+        return static_cast<double>((a << 27) + b) / 9007199254740992.0;
+    }
 };
 
 JavaRandom largeFeatureSeed(std::uint64_t seed, int cx, int cz) {
@@ -53,7 +60,122 @@ std::pair<int, int> candidateChunk(std::uint64_t seed, std::int64_t gx, std::int
             static_cast<int>(gz * 32 + r.nextInt(24))};
 }
 
+bool isRandomSpreadChunk(std::uint64_t seed, int cx, int cz,
+                         int spacing, int separation, int salt) {
+    const int gx = floorDiv(cx, spacing), gz = floorDiv(cz, spacing);
+    const std::uint64_t s = seed +
+        static_cast<std::uint64_t>(static_cast<std::int64_t>(gx)) * 341873128712ULL +
+        static_cast<std::uint64_t>(static_cast<std::int64_t>(gz)) * 132897987541ULL +
+        static_cast<std::uint64_t>(salt);
+    JavaRandom r(s);
+    const int limit = spacing - separation;
+    return gx * spacing + r.nextInt(limit) == cx &&
+           gz * spacing + r.nextInt(limit) == cz;
+}
+
+bool pillagerOutpostFrequency(std::uint64_t seed, int source_x, int source_z) {
+    // 26.3 legacy_type_1: cx = source_x >> 4; cz = source_z >> 4;
+    // random = JavaRandom(cx ^ (cz << 4) ^ seed); next(32); nextInt(5) == 0.
+    const int cx = source_x >> 4, cz = source_z >> 4;
+    const std::uint64_t s = static_cast<std::uint64_t>(cx) ^
+                            (static_cast<std::uint64_t>(cz) << 4) ^ seed;
+    JavaRandom r(s);
+    (void)r.nextBits(32);
+    return r.nextInt(5) == 0;
+}
+
+bool boxIntersects(int ax0, int az0, int ax1, int az1, int bx0, int bz0, int bx1, int bz1) {
+    return !(ax1 < bx0 || ax0 > bx1 || az1 < bz0 || az0 > bz1);
+}
+
+/* Early-structure / Beardifier risk (see header). */
+std::uint32_t earlyRiskFlagsFor(std::uint64_t seed, int hcx, int hcz,
+                                int fp_x0, int fp_z0, int fp_x1, int fp_z1, int hp) {
+    std::uint32_t flags = 0;
+    // abandoned_camp: total bbox covers exactly its 2x2 NW chunk block, so a
+    // camp whose start is one of these four chunks can reach the hut.
+    const int dx[4] = {0, 1, 0, 1};
+    const int dz[4] = {0, 0, 1, 1};
+    for (int i = 0; i < 4; i++) {
+        const int cx = hcx + dx[i], cz = hcz + dz[i];
+        if (isRandomSpreadChunk(seed, cx, cz, 37, 8, 91231127)) {
+            flags |= kRiskCamp;
+            break;
+        }
+    }
+    // ruined_portal_swamp: same 2x2 NW chunk reach; the placement set also
+    // contains non-swamp ruined portals, so this is an over-approximation.
+    for (int i = 0; i < 4; i++) {
+        const int cx = hcx + dx[i], cz = hcz + dz[i];
+        if (isRandomSpreadChunk(seed, cx, cz, 40, 15, 34222645)) {
+            flags |= kRiskRuinedPortal;
+            break;
+        }
+    }
+    // trial_chambers: no native piece geometry; use the empirical chunk
+    // envelope from the four oracle samples (rel chunk x[-4,4], z[-5,5]).
+    bool trial = false;
+    for (int cx = hcx - 4; cx <= hcx + 4 && !trial; cx++)
+        for (int cz = hcz - 5; cz <= hcz + 5; cz++)
+            if (isRandomSpreadChunk(seed, cx, cz, 34, 12, 94251327)) { trial = true; break; }
+    if (trial) flags |= kRiskTrialChambers;
+    // Other Beardifier-capable structures: coarse placement-radius flags only
+    // (deliberately over-approximate; geometry is not modelled).
+    {
+        bool other = false;
+        for (int cx = hcx - 6; cx <= hcx + 6 && !other; cx++)
+            for (int cz = hcz - 6; cz <= hcz + 6; cz++)
+                if (isRandomSpreadChunk(seed, cx, cz, 34, 8, 10387312)) { other = true; break; } // villages
+        for (int cx = hcx - 6; cx <= hcx + 6 && !other; cx++)
+            for (int cz = hcz - 6; cz <= hcz + 6; cz++)
+                if (isRandomSpreadChunk(seed, cx, cz, 34, 8, 83469867)) { other = true; break; } // trail_ruins
+        for (int cx = hcx - 6; cx <= hcx + 6 && !other; cx++)
+            for (int cz = hcz - 6; cz <= hcz + 6; cz++)
+                if (isRandomSpreadChunk(seed, cx, cz, 32, 8, 165745296) &&
+                    pillagerOutpostFrequency(seed, cx, cz)) { other = true; break; } // outposts
+        for (int cx = hcx - 8; cx <= hcx + 8 && !other; cx++)
+            for (int cz = hcz - 8; cz <= hcz + 8; cz++)
+                if (isRandomSpreadChunk(seed, cx, cz, 24, 8, 20083232)) { other = true; break; } // ancient_cities
+        if (other) flags |= kRiskOtherBeardCoarse;
+    }
+    // mineshaft: exact 26.3 piece geometry.  Placement is frequency 0.004
+    // via legacy_type_3; pieces can reach +-6 chunks around the start.
+    // Flags follow early263 precisely: chunk = any piece bbox intersects the
+    // hut chunk; footprint = any piece bbox intersects the hut footprint;
+    // aboveHp = such a footprint piece has maxY >= terrain HPos.
+    const int chunk_x0 = hcx * 16, chunk_z0 = hcz * 16;
+    for (int cx = hcx - 6; cx <= hcx + 6; cx++)
+        for (int cz = hcz - 6; cz <= hcz + 6; cz++) {
+            JavaRandom r = largeFeatureSeed(seed, cx, cz);
+            Java263PieceBox boxes[1024];
+            int n, i;
+            if (!(r.nextDouble() < 0.004)) continue;
+            n = java263_mineshaft_pieces(seed, cx, cz, boxes, 1024);
+            for (i = 0; i < n; i++) {
+                if (boxIntersects(boxes[i].x0, boxes[i].z0, boxes[i].x1, boxes[i].z1,
+                                  chunk_x0, chunk_z0, chunk_x0 + 15, chunk_z0 + 15))
+                    flags |= kRiskMineshaftChunk;
+                if (boxIntersects(boxes[i].x0, boxes[i].z0, boxes[i].x1, boxes[i].z1,
+                                  fp_x0, fp_z0, fp_x1, fp_z1)) {
+                    flags |= kRiskMineshaftFootprint;
+                    if (boxes[i].y1 >= hp) flags |= kRiskMineshaftAboveHp;
+                }
+            }
+        }
+    return flags;
+}
+
 } // namespace
+
+std::uint32_t evaluateEarlyRisk(std::uint64_t seed, int cx, int cz,
+                                int hp, bool haveHp) {
+    JavaRandom r = largeFeatureSeed(seed, cx, cz);
+    const int orientation = r.nextInt(4);
+    const bool wide_x = orientation == 1 || orientation == 3;
+    const int x0 = cx * 16, z0 = cz * 16;
+    const int x1 = x0 + (wide_x ? 8 : 6), z1 = z0 + (wide_x ? 6 : 8);
+    return earlyRiskFlagsFor(seed, cx, cz, x0, z0, x1, z1, haveHp ? hp : 0x7fffffff);
+}
 
 bool isSwampHutPlacementCandidate(std::uint64_t seed, int cx, int cz) {
     // RandomSpreadStructurePlacement(spacing=32, separation=8, salt=14357620),
@@ -100,13 +222,14 @@ HutPrediction predictSwampHut(std::uint64_t seed, int cx, int cz) {
     p.spawn_x1 = p.x1;
     p.spawn_y1 = p.bb_max_y;
     p.spawn_z1 = p.z1;
+    p.earlyRiskFlags = earlyRiskFlagsFor(seed, cx, cz, p.x0, p.z0, p.x1, p.z1, p.hpos);
     return p;
 }
 
 ExactSearchResult searchSwampHutExact(std::uint64_t seed,
                                       std::int64_t minX, std::int64_t maxX,
                                       std::int64_t minZ, std::int64_t maxZ,
-                                      int maxY) {
+                                      int maxY, bool certifiedOnly) {
     ExactSearchResult result;
     if (minX > maxX || minZ > maxZ) return result;
     const std::int64_t minCx = floorDiv64(minX, 16), maxCx = floorDiv64(maxX, 16);
@@ -124,7 +247,8 @@ ExactSearchResult searchSwampHutExact(std::uint64_t seed,
             HutPrediction p = predictSwampHut(seed, cx, cz);
             ++result.candidates;
             if (p.gate_ok) ++result.gatePasses;
-            if (p.gate_ok && p.hpos <= maxY) result.hits.push_back(p);
+            if (p.gate_ok && p.hpos <= maxY && (!certifiedOnly || !p.hposRisk()))
+                result.hits.push_back(p);
         }
     }
     std::sort(result.hits.begin(), result.hits.end(),

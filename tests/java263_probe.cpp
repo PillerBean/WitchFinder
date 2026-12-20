@@ -24,6 +24,7 @@ extern "C" {
 #include "height263.h"
 #include "java263_zoom.h"
 #include "gate263.h"
+#include "early/java263_early.h"
 }
 
 using witchfinder::java263::HutPrediction;
@@ -59,11 +60,12 @@ void check(bool ok, const std::string &what) {
 }
 
 void printPrediction(const HutPrediction &p) {
-    std::printf("chunk=%d,%d placement=%d gate=%d start_y=%d orient=%d wide_x=%d bb=[%d,%d,%d,%d,%d,%d] hpos=%d spawn=[%d,%d,%d,%d,%d,%d]\n",
+    std::printf("chunk=%d,%d placement=%d gate=%d start_y=%d orient=%d wide_x=%d bb=[%d,%d,%d,%d,%d,%d] hpos=%d spawn=[%d,%d,%d,%d,%d,%d] risk=0x%x\n",
                 p.chunk_x, p.chunk_z, p.placement_candidate ? 1 : 0, p.gate_ok ? 1 : 0,
                 p.start_y, p.orientation_index, p.wide_x ? 1 : 0,
                 p.x0, p.bb_min_y, p.z0, p.x1, p.bb_max_y, p.z1, p.hpos,
-                p.spawn_x0, p.spawn_y0, p.spawn_z0, p.spawn_x1, p.spawn_y1, p.spawn_z1);
+                p.spawn_x0, p.spawn_y0, p.spawn_z0, p.spawn_x1, p.spawn_y1, p.spawn_z1,
+                p.earlyRiskFlags);
 }
 
 int selfTest() {
@@ -80,6 +82,7 @@ int selfTest() {
         check(p.spawn_x0 == 15008 && p.spawn_y0 == -54 && p.spawn_z0 == -2784 &&
               p.spawn_x1 == 15016 && p.spawn_y1 == -48 && p.spawn_z1 == -2778,
               "target spawn box == piece bbox");
+        check(p.earlyRiskFlags == 0, "target is early-risk clean");
         java263_ctx *ctx = java263_ctx_create(kSeed);
         int h[256];
         java263_eval_chunk(ctx, 938, -174, 1, h);
@@ -104,6 +107,15 @@ int selfTest() {
         check(p.wide_x == c.wide, "case orientation");
         check(p.x0 == c.x0 && p.z0 == c.z0 && p.x1 == c.x1 && p.z1 == c.z1, "case BB x/z");
         check(p.hpos == c.hpos, "case HPos");
+        if (c.cx == -3326 && c.cz == -2235)
+            check((p.earlyRiskFlags & 1u) != 0, "pair3 flagged for abandoned_camp");
+        if (c.cx == -5307 && c.cz == 5079)
+            check((p.earlyRiskFlags & 16u) != 0, "pair2 flagged for mineshaft footprint");
+        if (c.cx == -5307 && c.cz == 5079) {
+            check((p.earlyRiskFlags & 8u) != 0, "pair2 flagged for mineshaft chunk");
+            check((p.earlyRiskFlags & 64u) != 0, "pair2 flagged for coarse other beard");
+            check((p.earlyRiskFlags & 32u) == 0, "pair2 mineshaft is not above HPos");
+        }
         std::printf("case %d,%d: hpos=%d orient=%d\n", c.cx, c.cz, p.hpos, p.orientation_index);
     }
     {
@@ -117,6 +129,7 @@ int selfTest() {
             kSeed, 15008 - 1000, 15008 + 1000, -2784 - 1000, -2784 + 1000, -40);
         check(r.hits.size() == 1 && r.hits[0].x0 == 15008 && r.hits[0].hpos == -54 &&
               r.hits[0].z0 == -2784, "exact search small square finds low-Y hit");
+        check(r.hits.size() == 1 && !r.hits[0].earlyRisk(), "exact search hit is early-risk clean");
         check(r.candidates == 17, "exact search candidate enumeration count");
         std::printf("search small square: candidates=%lld gates=%lld hits=%zu\n",
                     (long long)r.candidates, (long long)r.gatePasses, r.hits.size());
@@ -139,6 +152,12 @@ int main(int argc, char **argv) {
     bool doSearch = false;
     long long searchCx = 0, searchCz = 0, searchRadius = 0;
     int searchMaxY = -40;
+    bool searchCertifiedOnly = false;
+    bool dumpMineshaft = false;
+    int msCx = 0, msCz = 0;
+    bool doRisk = false;
+    int riskCx = 0, riskCz = 0, riskHp = 0;
+    bool haveRiskHp = false;
     std::string zoomMaskPath;
     std::string heightsPath;
     for (int i = 1; i < argc; i++) {
@@ -158,23 +177,52 @@ int main(int argc, char **argv) {
             searchMaxY = std::atoi(argv[++i]);
             doSearch = true;
         }
+        else if (std::strcmp(argv[i], "--mineshaft") == 0 && i + 2 < argc) {
+            msCx = std::atoi(argv[++i]); msCz = std::atoi(argv[++i]);
+            dumpMineshaft = true;
+        }
+        else if (std::strcmp(argv[i], "--risk") == 0 && i + 2 < argc) {
+            riskCx = std::atoi(argv[++i]); riskCz = std::atoi(argv[++i]);
+            doRisk = true;
+        }
+        else if (std::strcmp(argv[i], "--hp") == 0 && i + 1 < argc) {
+            riskHp = std::atoi(argv[++i]); haveRiskHp = true;
+        }
+        else if (std::strcmp(argv[i], "--certified-only") == 0) searchCertifiedOnly = true;
         else { std::fprintf(stderr, "unknown/incomplete arg: %s\n", argv[i]); return 2; }
     }
     if (selftest) return selfTest();
+    if (dumpMineshaft) {
+        Java263PieceBox boxes[1024];
+        int n = java263_mineshaft_pieces(seed, msCx, msCz, boxes, 1024);
+        std::printf("mineshaft chunk=%d,%d pieces=%d\n", msCx, msCz, n);
+        for (int i = 0; i < n; i++)
+            std::printf("piece %d bb=%d,%d,%d,%d,%d,%d\n", i,
+                        boxes[i].x0, boxes[i].y0, boxes[i].z0,
+                        boxes[i].x1, boxes[i].y1, boxes[i].z1);
+        return 0;
+    }
+    if (doRisk) {
+        const std::uint32_t f = witchfinder::java263::evaluateEarlyRisk(
+            seed, riskCx, riskCz, riskHp, haveRiskHp);
+        std::printf("chunk=%d,%d early_flags=0x%x\n", riskCx, riskCz, f);
+        return 0;
+    }
     if (doSearch) {
         const auto t0 = std::chrono::steady_clock::now();
         auto result = witchfinder::java263::searchSwampHutExact(
             seed, searchCx - searchRadius, searchCx + searchRadius,
-            searchCz - searchRadius, searchCz + searchRadius, searchMaxY);
+            searchCz - searchRadius, searchCz + searchRadius, searchMaxY,
+            searchCertifiedOnly);
         const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
         std::printf("search center=%lld,%lld radius=%lld maxY=%d candidates=%lld gates=%lld hits=%zu elapsed=%.3fs\n",
                     searchCx, searchCz, searchRadius, searchMaxY,
                     (long long)result.candidates, (long long)result.gatePasses,
                     result.hits.size(), sec);
         for (const auto &h : result.hits)
-            std::printf("hit x=%d y=%d z=%d orient=%d bb=[%d,%d,%d,%d,%d,%d]\n",
+            std::printf("hit x=%d y=%d z=%d orient=%d bb=[%d,%d,%d,%d,%d,%d] risk=0x%x\n",
                         h.x0, h.hpos, h.z0, h.orientation_index,
-                        h.x0, h.bb_min_y, h.z0, h.x1, h.bb_max_y, h.z1);
+                        h.x0, h.bb_min_y, h.z0, h.x1, h.bb_max_y, h.z1, h.earlyRiskFlags);
         return 0;
     }
     if (printZoomSeed) {

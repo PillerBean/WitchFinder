@@ -36,6 +36,11 @@ first non-air column (`MOTION_BLOCKING_NO_LEAVES` terrain-only form).
 (`swamp_hut` monster→witch / creature→cat use `structureHasPieceAt` on the
 piece bbox, closed interval).
 
+`early/mineshaft263.c` is the MIT-licensed cubiomes 26.3 mineshaft generator
+copy from the early263 research line (patched with trailing RNG replay); it
+includes `reference/cubiomes` headers and is used only for the early-risk
+mineshaft piece geometry.  `early/java263_early.c` adds the Y replay.
+
 ## API
 
 ```cpp
@@ -62,7 +67,9 @@ and gate failures skip the heightmap.
 `searchSwampHutExact(seed, minX, maxX, minZ, maxZ, maxY)` in the same header is
 the direct exact search path: enumerate every swamp-hut placement candidate in
 the block rectangle, evaluate the exact start gate and exact HPos, and return
-hits with `hpos <= maxY` sorted by `(hpos, x, z)`. CLI:
+hits with `hpos <= maxY` sorted by `(hpos, x, z)`.  Pass `certifiedOnly=true`
+(CLI `--certified-only`) to drop hits whose terrain HPos could be changed by
+early structures/Beardifier (`HutPrediction::hposRisk()`).  CLI:
 
 ```powershell
 witchfinder_java263_probe --seed -143551518615525778 --search 15008 -2784 1000 -40
@@ -77,26 +84,59 @@ It is a candidate-enumeration path with no phase-1 climate approximation
 ~0.5 s. The default 262144-block search square has ~1.05M placement
 candidates, so it is not yet used as the default `runSearch` dispatch.
 
+### Early-structure / Beardifier risk flags
+
+`HutPrediction::earlyRiskFlags` (also `evaluateEarlyRisk(seed, cx, cz, hp,
+haveHp)` / probe `--risk cx cz [--hp H]`) is the native conservative risk gate:
+
+| bit | meaning |
+|---|---|
+| `1` | abandoned_camp_swamp start in one of the 4 chunks whose 2x2 NW block can touch the hut (proven 336/336 chunk reach; bbox envelope) |
+| `2` | trial_chambers placement within the 4-sample chunk envelope rel x[-4,4], z[-5,5] (not an exact piece test) |
+| `4` | ruined_portal_swamp start in one of the same 4 chunks (2x2 NW template reach) |
+| `8` | mineshaft `mineshaft_chunk`: an **exact** piece bbox touches the hut chunk |
+| `16` | mineshaft `mineshaft_footprint`: an exact piece bbox intersects the 63-column footprint |
+| `32` | mineshaft `mineshaft_above_hp`: a footprint piece has maxY >= terrain HPos |
+| `64` | coarse other-Beardifier placement (`village`/`trail_ruins`/`pillager_outposts` ±6 chunks, `ancient_cities` ±8; geometry not modelled) |
+
+`hposRisk()` = `camp | trial | ruined_portal | mineshaft_footprint |
+other_beard_coarse`; a mineshaft piece that only touches the chunk is safe for
+HPos (writes outside the footprint).  The native mineshaft path now includes
+the exact 26.3 cubiomes piece generator (`early/mineshaft263.c`, normal
+mineshaft only) plus `moveBelowSeaLevel(63, -64, random, 10)` replay:
+**29/29 oracle mineshaft starts match the full piece BB multiset**, and the
+225-chunk box gives `mineshaft_chunk 59` / `mineshaft_footprint 47`, exactly
+the early263 numbers.  Known samples also reproduce early263 flags exactly:
+target `(938,-174)` 0x0, pair3 0x1 (camp), pair2 0x58 (mineshaft chunk+
+footprint + coarse village), third pair / partial 0x0.
+
+Limits: trial_chambers and camp/ruined-portal geometry remain envelopes rather
+than exact jigsaw piece tests; other-Beardifier flags are coarse placement
+radii; strongholds are not gated.  These flags are **not** an exact HPos
+correction — they let the exact evaluator certify clean candidates and exclude
+uncertain ones.
+
 ## Important limits
 
 * **No features/structures/Beardifier in the heightmap.** The port is exact
   for generation-time terrain (no features; structures off). Early structures
-  (`trial_chambers`, `mineshaft`, `abandoned_camp_swamp`, `ruined_portal_swamp`,
-  `stronghold`) and the Beardifier (`terrain_adaptation != NONE`, 24-block
-  kernel) can raise HPos on a candidate. Use the early-structure risk gate
-  (`_scratch/java263/early263/risk_gate.py`) to flag those before treating a
-  candidate as certified low-Y. The 6 HPos oracle cases happened to be
-  unaffected in the integer average.
+  and the Beardifier (`terrain_adaptation != NONE`, 24-block kernel) can raise
+  HPos on a candidate. Native `earlyRiskFlags` covers camp/trial/ruined-portal
+  envelopes, exact mineshaft pieces, and coarse other-Beardifier placement;
+  use `hposRisk()`/`--certified-only` to exclude uncertain candidates, or the
+  scratch `risk_gate.py` for the research-level report. The 6 HPos oracle
+  cases happened to be unaffected in the integer average.
 * **Fluid ticks after generation are not included.** Oracle heightmaps must
   come from a tick-frozen world (`/tick freeze` before force-loading) or be
   saved immediately after generation; ordinary ticking worlds change 29+
   columns of the target chunk through later water flow. HPos is computed at
   FEATURES, before those ticks.
-* **Not yet wired into the default search dispatcher.** `predictSwampHut` is a
-  native evaluator/verifier API and CLI; the existing `runLowyExactSearch`
-  still serves all Java groups through the old LowYSwampHut 2.0.3 core.
-  Search-path integration and early-structure/Beardifier modelling are the
-  remaining steps.
+* **Not yet wired into the default search dispatcher.** `predictSwampHut` and
+  `searchSwampHutExact` are the native evaluator/verifier and bounded search
+  API/CLI; the existing `runLowyExactSearch` still serves all Java groups
+  through the old LowYSwampHut 2.0.3 core. Default-range search integration
+  (phase1 prefilter / threading) and exact Beardifier correction remain
+  future steps.
 * **Single-threaded.** The C port modules use file-scope state (density
   buffers, carver marks, spread region). Calls must be serialized; do not call
   `predictSwampHut` concurrently from multiple threads without adding

@@ -17,8 +17,13 @@ add_library(witchfinder_java263 STATIC
     "${JAVA263_DIR}/java263_zoom.c"
     "${JAVA263_DIR}/height263.c"
     "${JAVA263_DIR}/java263_predictor.cpp"
+    "${JAVA263_DIR}/early/java263_early.c"
+    "${JAVA263_DIR}/early/mineshaft263.c"
 )
 target_include_directories(witchfinder_java263 PUBLIC "${JAVA263_DIR}")
+target_include_directories(witchfinder_java263 PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/reference/cubiomes"
+    "${CMAKE_CURRENT_SOURCE_DIR}/reference/cubiomes/features")
 if(MSVC)
     target_compile_definitions(witchfinder_java263 PRIVATE _CRT_SECURE_NO_WARNINGS)
     target_compile_options(witchfinder_java263 PRIVATE /W0 /O2 /fp:precise /utf-8)
