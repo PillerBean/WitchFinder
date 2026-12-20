@@ -242,3 +242,6 @@
 - 2026-12-20 20:4x：**直接 26.4 mask 探针（round 20）**：真实 carver JSON 重建 26.4 mask；7 点 Java mask
   1001101 = C 0110010 的精确互补；完整 chunk 938 target 0 diff（1610 bits），939,−172 仅 diff 1 bit
   local(15,63,3)（正是残差列）。→ 7 列高度差 = 26.4 mask 与 C mask 的个别边界 bit 差异；下一步定位该 bit 来源。
+- 2026-12-20 20:5x：**差异 bit 来源定位（round 21）**：Java trace 显示 939,−172 的 (15,63,3) 由
+  source 939,−174 cave(ci=0) 设置；C RNG 同 source f=0.09787≤0.15 也 start → 非 start/RNG；差在 cave
+  carve 的 ellipsoid 边界（该 voxel）。下一步逐 voxel 对比 C vs Java。

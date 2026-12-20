@@ -316,3 +316,16 @@ RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判
   （mask=1 即 carve 掉该 top solid → 26.4 更低；7 点同理）。
 - 由于 carver 源码/JSON/Context/RNG 目前看均相同，下一步应定位这 1 bit 来自哪个 source chunk/carver
   （逐 source 累加 mask 或比较 C 的 starting-chunk 判定），确认 26.3→26.4 的细微行为差异后即可修正 C。
+
+
+## Round 21: 差异 bit (15,63,3) 由 source 939,−174 的 cave carver 设置；C 的 start 判定相同
+
+- Java `MaskTrace264` 逐 source/carver 追踪 chunk 939,−172 的差异 bit `(15,63,3)`：
+  **`ci=0`（cave）source chunk 939,−174（dx=0,dz=−2）** 的 `carve` 把它从 0 置 1（之前无其他 source 触及）。
+- C RNG 复算同一 source 的 cave start：`f = 0.0978688002 <= 0.15` → **C 也判定 start**（ci=1/2 false）。
+  → 不是起始概率/RNG 差异；C 的 cave carver 对该 source 执行了，但 ellipsoid 没有置此 bit；
+  Java 26.4 的同一 source/carver 置了（且 26.4 Oracle 该列确实被 carve，top63→62）。
+- 结合之前：chunk 938 target C/Java mask 完全一致（1610 bits）；939,−172 只差这 1 bit。
+  ⇒ 下一步应对比 **C cave carver 对 source 939,−174 的逐 voxel 判定** vs Java（特别是 (15,63,3) 的
+  ellipsoid/float 边界），确认是 C 端口边界误差还是 26.3→26.4 的输入/舍入差异。
+- 另：`aq_c` 工具直接调用 d=0 时未先建 density volume，C 26.3 aq0 值仅供参考；26.4 Java AqDiff 的 AIR 结论仍成立。

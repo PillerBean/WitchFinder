@@ -140,6 +140,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   target 938,−174 C=1610/Java=1610 bits, 0 diffs; chunk 939,−172 C=254 vs Java=255 bits, the single
   differing bit is local (15,63,3) — exactly the first residual height column.
 
+- **Residual mask bit traced to source 939,−174 cave carver (round 21)**: Java MaskTrace264 shows the
+  only differing bit (15,63,3) in chunk 939,−172 is set by cave carver (ci=0) from source chunk
+  939,−174.  C RNG gives the same start decision (f=0.09787 <= 0.15), so the difference is inside the
+  cave carve boundary at that voxel (ellipsoid/float), not start selection.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向
