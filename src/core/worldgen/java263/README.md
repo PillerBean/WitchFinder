@@ -151,7 +151,14 @@ uncertain ones.
   ranges -- including the default 262144-block square (1,050,625 regions) --
   still go through the old LowYSwampHut 2.0.3 tier, because direct exact
   evaluation would cost hours without a new phase-1 prefilter/threading.
-  Exact Beardifier correction also remains future work.
+   **Hybrid refinement:** for those large 26.3 ranges every hit reported by
+   the old tier is re-evaluated by `refineJava263LowyHits` (native
+   `predictSwampHut`: exact placement/gate/exact HPos + risk flags; old-tier
+   false positives are dropped).  Candidate *discovery* is still the old
+   phase-1 enumeration, so old-tier false negatives are not recovered and
+   this is not a complete exact enumeration.  Default-range benchmark:
+   1,050,625 regions, 0.225 s, 1 hit `(15008,-54,-2784)`.
+   Exact Beardifier correction also remains future work.
 * **Single-threaded.** The C port modules use file-scope state (density
   buffers, carver marks, spread region). Calls must be serialized; do not call
   `predictSwampHut` concurrently from multiple threads without adding

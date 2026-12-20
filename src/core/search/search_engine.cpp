@@ -105,7 +105,13 @@ SearchOutcome runSearch(const SearchConfig& config,
         // 1.05M-candidate square is not yet practical without a new phase-1.
         if (config.versionId == 0 && regionCount(config) <= 256)
             return runJava263ExactSearch(config, cancelRequested, onProgress);
-        return runLowyExactSearch(config, cancelRequested, onProgress);
+        SearchOutcome legacy = runLowyExactSearch(config, cancelRequested, onProgress);
+        // Large 26.3 ranges still discover candidates with the old tier, but
+        // every reported hit is then re-evaluated with the native 26.3 exact
+        // predictor (exact HPos + risk flags; old-tier false positives dropped).
+        if (config.versionId == 0)
+            return refineJava263LowyHits(config, std::move(legacy));
+        return legacy;
     }
 
     const BlockBounds bounds = effectiveSearchBounds(config);

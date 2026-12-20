@@ -18,4 +18,13 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
                                     const std::atomic<bool>* cancelRequested = nullptr,
                                     const SearchProgressCallback& onProgress = {});
 
+/// Hybrid refinement for the old LowYSwampHut candidate list on 26.3: replace
+/// every reported hit's old-tier approxY with the native exact HPos, attach
+/// earlyRiskFlags/hposRisk, and drop hits that fail the exact placement/gate/
+/// threshold checks (old-tier false positives).  Candidate discovery remains
+/// the old phase-1 enumeration, so this does not recover old-tier false
+/// negatives and is not a substitute for runJava263ExactSearch.
+SearchOutcome refineJava263LowyHits(const SearchConfig& config,
+                                    SearchOutcome outcome);
+
 } // namespace witchfinder
