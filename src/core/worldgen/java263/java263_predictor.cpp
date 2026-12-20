@@ -1,7 +1,9 @@
 #include "java263_predictor.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <memory>
+#include <utility>
 
 extern "C" {
 #include "rng.h"
@@ -36,6 +38,21 @@ int floorDiv(int a, int b) {
     return q;
 }
 
+std::int64_t floorDiv64(std::int64_t a, std::int64_t b) {
+    std::int64_t q = a / b;
+    if ((a % b != 0) && ((a < 0) != (b < 0))) --q;
+    return q;
+}
+
+std::pair<int, int> candidateChunk(std::uint64_t seed, std::int64_t gx, std::int64_t gz) {
+    const std::uint64_t s = seed +
+        static_cast<std::uint64_t>(gx) * 341873128712ULL +
+        static_cast<std::uint64_t>(gz) * 132897987541ULL + 14357620ULL;
+    JavaRandom r(s);
+    return {static_cast<int>(gx * 32 + r.nextInt(24)),
+            static_cast<int>(gz * 32 + r.nextInt(24))};
+}
+
 } // namespace
 
 bool isSwampHutPlacementCandidate(std::uint64_t seed, int cx, int cz) {
@@ -43,13 +60,8 @@ bool isSwampHutPlacementCandidate(std::uint64_t seed, int cx, int cz) {
     // frequency 1.0; getPotentialStructureChunk on the linear grid.
     const int gx = floorDiv(cx, 32);
     const int gz = floorDiv(cz, 32);
-    const std::uint64_t s = seed +
-        static_cast<std::uint64_t>(static_cast<std::int64_t>(gx)) * 341873128712ULL +
-        static_cast<std::uint64_t>(static_cast<std::int64_t>(gz)) * 132897987541ULL + 14357620ULL;
-    JavaRandom r(s);
-    const int px = gx * 32 + r.nextInt(24);
-    const int pz = gz * 32 + r.nextInt(24);
-    return px == cx && pz == cz;
+    const auto c = candidateChunk(seed, gx, gz);
+    return c.first == cx && c.second == cz;
 }
 
 HutPrediction predictSwampHut(std::uint64_t seed, int cx, int cz) {
@@ -89,6 +101,39 @@ HutPrediction predictSwampHut(std::uint64_t seed, int cx, int cz) {
     p.spawn_y1 = p.bb_max_y;
     p.spawn_z1 = p.z1;
     return p;
+}
+
+ExactSearchResult searchSwampHutExact(std::uint64_t seed,
+                                      std::int64_t minX, std::int64_t maxX,
+                                      std::int64_t minZ, std::int64_t maxZ,
+                                      int maxY) {
+    ExactSearchResult result;
+    if (minX > maxX || minZ > maxZ) return result;
+    const std::int64_t minCx = floorDiv64(minX, 16), maxCx = floorDiv64(maxX, 16);
+    const std::int64_t minCz = floorDiv64(minZ, 16), maxCz = floorDiv64(maxZ, 16);
+    const std::int64_t minGx = floorDiv64(minCx, 32), maxGx = floorDiv64(maxCx, 32);
+    const std::int64_t minGz = floorDiv64(minCz, 32), maxGz = floorDiv64(maxCz, 32);
+    for (std::int64_t gx = minGx; gx <= maxGx; gx++) {
+        for (std::int64_t gz = minGz; gz <= maxGz; gz++) {
+            const auto c = candidateChunk(seed, gx, gz);
+            const int cx = c.first, cz = c.second;
+            if (cx < minCx || cx > maxCx || cz < minCz || cz > maxCz) continue;
+            const std::int64_t ox = static_cast<std::int64_t>(cx) * 16;
+            const std::int64_t oz = static_cast<std::int64_t>(cz) * 16;
+            if (ox < minX || ox > maxX || oz < minZ || oz > maxZ) continue;
+            HutPrediction p = predictSwampHut(seed, cx, cz);
+            ++result.candidates;
+            if (p.gate_ok) ++result.gatePasses;
+            if (p.gate_ok && p.hpos <= maxY) result.hits.push_back(p);
+        }
+    }
+    std::sort(result.hits.begin(), result.hits.end(),
+              [](const HutPrediction &a, const HutPrediction &b) {
+                  if (a.hpos != b.hpos) return a.hpos < b.hpos;
+                  if (a.x0 != b.x0) return a.x0 < b.x0;
+                  return a.z0 < b.z0;
+              });
+    return result;
 }
 
 } // namespace java263

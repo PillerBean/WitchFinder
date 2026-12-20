@@ -2,6 +2,7 @@
 #define JAVA263_PREDICTOR_H
 
 #include <cstdint>
+#include <vector>
 
 namespace witchfinder {
 namespace java263 {
@@ -43,8 +44,24 @@ bool isSwampHutPlacementCandidate(std::uint64_t seed, int cx, int cz);
  * A candidate whose gate fails has gate_ok=false and no HPos. */
 HutPrediction predictSwampHut(std::uint64_t seed, int cx, int cz);
 
-/* One-shot convenience for callers that only have a seed and chunk. */
-struct Java263Runtime;
+/* Direct exact search over a block rectangle: enumerate every swamp-hut
+ * placement candidate whose origin (chunk min corner) lies in
+ * [minX,maxX]x[minZ,maxZ], evaluate the exact start gate and exact HPos, and
+ * return hits with hpos <= maxY sorted by (hpos, x, z).  This is the exact
+ * candidate-enumeration path (no old phase-1 climate approximation).  It is
+ * CPU-bound: each placement candidate costs a getBaseHeight + gate, and each
+ * gate survivor costs a 3x3-chunk heightmap (~0.1 s here).  Not thread-safe
+ * with itself (the C port uses file-scope state). */
+struct ExactSearchResult {
+    std::vector<HutPrediction> hits;
+    std::int64_t candidates = 0;
+    std::int64_t gatePasses = 0;
+};
+
+ExactSearchResult searchSwampHutExact(std::uint64_t seed,
+                                      std::int64_t minX, std::int64_t maxX,
+                                      std::int64_t minZ, std::int64_t maxZ,
+                                      int maxY);
 
 } // namespace java263
 } // namespace witchfinder

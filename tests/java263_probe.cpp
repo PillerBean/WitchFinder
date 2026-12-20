@@ -15,6 +15,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <chrono>
 #include <string>
 #include <vector>
 
@@ -110,6 +111,16 @@ int selfTest() {
         check(p.placement_candidate, "negative candidate placement");
         check(!p.gate_ok, "negative gate candidate (0,8) rejected");
     }
+    {
+        // Exact-search path over a small square must find the known low-Y hut.
+        auto r = witchfinder::java263::searchSwampHutExact(
+            kSeed, 15008 - 1000, 15008 + 1000, -2784 - 1000, -2784 + 1000, -40);
+        check(r.hits.size() == 1 && r.hits[0].x0 == 15008 && r.hits[0].hpos == -54 &&
+              r.hits[0].z0 == -2784, "exact search small square finds low-Y hit");
+        check(r.candidates == 17, "exact search candidate enumeration count");
+        std::printf("search small square: candidates=%lld gates=%lld hits=%zu\n",
+                    (long long)r.candidates, (long long)r.gatePasses, r.hits.size());
+    }
     if (failures == 0) {
         std::printf("PASS java263_probe_selftest\n");
         return 0;
@@ -125,6 +136,9 @@ int main(int argc, char **argv) {
     int cx = 0, cz = 0;
     bool haveChunk = false, selftest = false, useCarver = true, heightsOnly = false;
     bool printZoomSeed = false;
+    bool doSearch = false;
+    long long searchCx = 0, searchCz = 0, searchRadius = 0;
+    int searchMaxY = -40;
     std::string zoomMaskPath;
     std::string heightsPath;
     for (int i = 1; i < argc; i++) {
@@ -137,9 +151,32 @@ int main(int argc, char **argv) {
         else if (std::strcmp(argv[i], "--heights-only") == 0) heightsOnly = true;
         else if (std::strcmp(argv[i], "--zoom-seed") == 0) printZoomSeed = true;
         else if (std::strcmp(argv[i], "--zoom-mask") == 0 && i + 1 < argc) zoomMaskPath = argv[++i];
+        else if (std::strcmp(argv[i], "--search") == 0 && i + 4 < argc) {
+            searchCx = std::strtoll(argv[++i], nullptr, 10);
+            searchCz = std::strtoll(argv[++i], nullptr, 10);
+            searchRadius = std::strtoll(argv[++i], nullptr, 10);
+            searchMaxY = std::atoi(argv[++i]);
+            doSearch = true;
+        }
         else { std::fprintf(stderr, "unknown/incomplete arg: %s\n", argv[i]); return 2; }
     }
     if (selftest) return selfTest();
+    if (doSearch) {
+        const auto t0 = std::chrono::steady_clock::now();
+        auto result = witchfinder::java263::searchSwampHutExact(
+            seed, searchCx - searchRadius, searchCx + searchRadius,
+            searchCz - searchRadius, searchCz + searchRadius, searchMaxY);
+        const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        std::printf("search center=%lld,%lld radius=%lld maxY=%d candidates=%lld gates=%lld hits=%zu elapsed=%.3fs\n",
+                    searchCx, searchCz, searchRadius, searchMaxY,
+                    (long long)result.candidates, (long long)result.gatePasses,
+                    result.hits.size(), sec);
+        for (const auto &h : result.hits)
+            std::printf("hit x=%d y=%d z=%d orient=%d bb=[%d,%d,%d,%d,%d,%d]\n",
+                        h.x0, h.hpos, h.z0, h.orientation_index,
+                        h.x0, h.bb_min_y, h.z0, h.x1, h.bb_max_y, h.z1);
+        return 0;
+    }
     if (printZoomSeed) {
         std::printf("zoom_seed=%llu (0x%llx)\n",
                     (unsigned long long)java263_obfuscate_seed(seed),

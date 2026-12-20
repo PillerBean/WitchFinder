@@ -59,6 +59,24 @@ witchfinder_java263_probe --seed -143551518615525778 --chunk 938 -174 --heights 
 costs about 0.1 s on this machine; placement-candidate rejection is instant
 and gate failures skip the heightmap.
 
+`searchSwampHutExact(seed, minX, maxX, minZ, maxZ, maxY)` in the same header is
+the direct exact search path: enumerate every swamp-hut placement candidate in
+the block rectangle, evaluate the exact start gate and exact HPos, and return
+hits with `hpos <= maxY` sorted by `(hpos, x, z)`. CLI:
+
+```powershell
+witchfinder_java263_probe --seed -143551518615525778 --search 15008 -2784 1000 -40
+# search center=15008,-2784 radius=1000 maxY=-40 candidates=17 gates=6 hits=1
+# hit x=15008 y=-54 z=-2784 orient=1 bb=[15008,-54,-2784,15016,-48,-2778]
+```
+
+It is a candidate-enumeration path with no phase-1 climate approximation
+(placement formula only). Cost per placement candidate is roughly 10–15 ms
+(process-startup included in the probe), and each gate survivor costs a
+3×3-chunk heightmap (~0.1 s); a 2000-block square (~17 candidates) takes
+~0.5 s. The default 262144-block search square has ~1.05M placement
+candidates, so it is not yet used as the default `runSearch` dispatch.
+
 ## Important limits
 
 * **No features/structures/Beardifier in the heightmap.** The port is exact
