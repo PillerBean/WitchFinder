@@ -90,7 +90,8 @@ bool boxIntersects(int ax0, int az0, int ax1, int az1, int bx0, int bz0, int bx1
 
 /* Early-structure / Beardifier risk (see header). */
 std::uint32_t earlyRiskFlagsFor(std::uint64_t seed, int hcx, int hcz,
-                                int fp_x0, int fp_z0, int fp_x1, int fp_z1, int hp) {
+                                int fp_x0, int fp_z0, int fp_x1, int fp_z1, int hp,
+                                const int *heights) {
     std::uint32_t flags = 0;
     // abandoned_camp: total bbox covers exactly its 2x2 NW chunk block, so a
     // camp whose start is one of these four chunks can reach the hut.
@@ -159,6 +160,25 @@ std::uint32_t earlyRiskFlagsFor(std::uint64_t seed, int hcx, int hcz,
                                   fp_x0, fp_z0, fp_x1, fp_z1)) {
                     flags |= kRiskMineshaftFootprint;
                     if (boxes[i].y1 >= hp) flags |= kRiskMineshaftAboveHp;
+                    /* Sound per-column reach test: if the piece stays below
+                     * every column top in its x/z intersection, its writes
+                     * cannot raise the heightmap; otherwise flag it. */
+                    if (!heights) {
+                        flags |= kRiskMineshaftReachesTop;
+                    } else {
+                        const int x0 = std::max(boxes[i].x0, fp_x0);
+                        const int x1 = std::min(boxes[i].x1, fp_x1);
+                        const int z0 = std::max(boxes[i].z0, fp_z0);
+                        const int z1 = std::min(boxes[i].z1, fp_z1);
+                        bool reaches = false;
+                        for (int z = z0; z <= z1 && !reaches; z++)
+                            for (int x = x0; x <= x1; x++)
+                                if (heights[(x & 15) + (z & 15) * 16] <= boxes[i].y1) {
+                                    reaches = true;
+                                    break;
+                                }
+                        if (reaches) flags |= kRiskMineshaftReachesTop;
+                    }
                 }
             }
         }
@@ -174,7 +194,8 @@ std::uint32_t evaluateEarlyRisk(std::uint64_t seed, int cx, int cz,
     const bool wide_x = orientation == 1 || orientation == 3;
     const int x0 = cx * 16, z0 = cz * 16;
     const int x1 = x0 + (wide_x ? 8 : 6), z1 = z0 + (wide_x ? 6 : 8);
-    return earlyRiskFlagsFor(seed, cx, cz, x0, z0, x1, z1, haveHp ? hp : 0x7fffffff);
+    return earlyRiskFlagsFor(seed, cx, cz, x0, z0, x1, z1,
+                             haveHp ? hp : 0x7fffffff, nullptr);
 }
 
 bool isSwampHutPlacementCandidate(std::uint64_t seed, int cx, int cz) {
@@ -222,7 +243,8 @@ HutPrediction predictSwampHut(std::uint64_t seed, int cx, int cz) {
     p.spawn_x1 = p.x1;
     p.spawn_y1 = p.bb_max_y;
     p.spawn_z1 = p.z1;
-    p.earlyRiskFlags = earlyRiskFlagsFor(seed, cx, cz, p.x0, p.z0, p.x1, p.z1, p.hpos);
+    p.earlyRiskFlags = earlyRiskFlagsFor(seed, cx, cz, p.x0, p.z0, p.x1, p.z1,
+                                         p.hpos, heights);
     return p;
 }
 

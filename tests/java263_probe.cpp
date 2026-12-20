@@ -115,6 +115,8 @@ int selfTest() {
             check((p.earlyRiskFlags & 8u) != 0, "pair2 flagged for mineshaft chunk");
             check((p.earlyRiskFlags & 64u) != 0, "pair2 flagged for coarse other beard");
             check((p.earlyRiskFlags & 32u) == 0, "pair2 mineshaft is not above HPos");
+            check((p.earlyRiskFlags & 128u) == 0,
+                  "pair2 mineshaft pieces stay below every footprint column top");
         }
         if (c.cx == -7358 && c.cz == 7978)
             check(p.earlyRiskFlags == 0 && !p.hposRisk(), "third pair is early-risk clean");

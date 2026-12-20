@@ -98,10 +98,11 @@ haveHp)` / probe `--risk cx cz [--hp H]`) is the native conservative risk gate:
 | `16` | mineshaft `mineshaft_footprint`: an exact piece bbox intersects the 63-column footprint |
 | `32` | mineshaft `mineshaft_above_hp`: a footprint piece has maxY >= terrain HPos |
 | `64` | coarse other-Beardifier placement (`village`/`trail_ruins`/`pillager_outposts` ±6 chunks, `ancient_cities` ±8; geometry not modelled) |
+| `128` | mineshaft piece reaches a footprint column top (`piece.maxY >= baseline height[col]` for some column in the piece∩footprint rectangle; sound per-column test) |
 
-`hposRisk()` = `camp | trial | ruined_portal | mineshaft_footprint |
-other_beard_coarse`; a mineshaft piece that only touches the chunk is safe for
-HPos (writes outside the footprint).  The native mineshaft path now includes
+`hposRisk()` = `camp | trial | ruined_portal | mineshaft_reaches_top |
+other_beard_coarse`; a mineshaft piece that only touches the chunk or stays
+below every footprint column top cannot change HPos.  The native mineshaft path now includes
 the exact 26.3 cubiomes piece generator (`early/mineshaft263.c`, normal
 mineshaft only) plus `moveBelowSeaLevel(63, -64, random, 10)` replay:
 **29/29 oracle mineshaft starts match the full piece BB multiset**, and the
@@ -112,6 +113,9 @@ the early263 numbers.  A full 225-chunk flag-by-flag comparison against
 Known samples also reproduce early263 flags exactly:
 target `(938,-174)` 0x0, pair3 0x1 (camp), pair2 0x58 (mineshaft chunk+
 footprint + coarse village), third pair / partial 0x0.
+With the per-column height test, pair2's pieces stay below every footprint
+column top (`kRiskMineshaftReachesTop` clear) while its footprint+coarse-village
+bits remain; the `above_hp` heuristic (32) is also clear, matching early263.
 
 Limits: trial_chambers and camp/ruined-portal geometry remain envelopes rather
 than exact jigsaw piece tests; other-Beardifier flags are coarse placement

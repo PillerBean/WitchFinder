@@ -26,6 +26,9 @@ enum : std::uint32_t {
     kRiskOtherBeardCoarse = 1u << 6,   /* nearby village/outpost/trail/ancient-city
                                           placement (coarse radius; beard_thin/bury/
                                           beard_box geometry NOT modelled) */
+    kRiskMineshaftReachesTop = 1u << 7, /* some footprint mineshaft piece has
+                                           maxY >= a baseline footprint column top
+                                           (sound per-column reach test) */
 };
 
 /* One swamp-hut start candidate (a chunk that may hold the structure start).
@@ -59,12 +62,12 @@ struct HutPrediction {
     std::uint32_t earlyRiskFlags = 0;
     bool earlyRisk() const { return earlyRiskFlags != 0; }
     /* Risks that can actually change the 63-column HPos: camps/trial/ruined
-     * envelope or a mineshaft piece intersecting the footprint.  Mineshaft
-     * pieces that only touch the chunk but not the footprint write outside
-     * the HPos columns and do not count. */
+     * envelope, or a mineshaft piece that actually reaches a footprint
+     * column top (kRiskMineshaftReachesTop).  Mineshaft pieces that only
+     * touch the chunk or stay below every footprint top do not count. */
     bool hposRisk() const {
         return (earlyRiskFlags & (kRiskCamp | kRiskTrialChambers | kRiskRuinedPortal |
-                                  kRiskMineshaftFootprint | kRiskOtherBeardCoarse)) != 0;
+                                  kRiskMineshaftReachesTop | kRiskOtherBeardCoarse)) != 0;
     }
 };
 
