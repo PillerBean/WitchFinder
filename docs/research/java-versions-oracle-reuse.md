@@ -1,0 +1,76 @@
+# 26.3 native terrain 跨版本复用证据（2026-12-20）
+
+重要转折：原先计划假设 1.21–26.2 需要单独 legacy-double 引擎、26.4 需要全新 terrain 引擎。
+实测 tick-freeze Oracle 显示：**26.3 native terrain 高度图对 1.21.5 / 26.2 / 26.4 几乎完全一致**，
+版本差异主要集中在 **RTree/gate/群系**（以及极少数高度列、early risk）。因此不再需要重写 legacy noise/density 引擎；
+应做 **一套共享 terrain 引擎 + 版本 profile（RTree/gate/HPos/early）**，并逐列修正罕见差异。
+
+## Oracle 资产（tick freeze, terrain-only datapack, features removed）
+
+| 版本 | server jar | 世界路径 | 备注 |
+|---|---|---|---|
+| 26.2 | `_scratch/java_versions/26.2/server.jar` | `_scratch/java_versions/26.2/oracle/world_terrain262_frozen` | 6-ary RTree; old SurfaceRules |
+| 1.21.5 | `.../1.21.5/server.jar` | `.../1.21.5/oracle/world_terrain_frozen` | pack_format 71 |
+| 26.4 | `.../26.4/server.jar` | `.../26.4/oracle/world_terrain_frozen` | pack 129 (min_format/max_format) |
+| 26.3 | `_scratch/java263/oracle/world_terrain_frozen` | — | 既有 |
+
+每个版本抽取 5 个 225-chunk 区域（15×15 chunks；tick freeze 后 forceload + save）：
+`target`（931..945,−181..−167 / 低 Y 沼泽 target 区）、`pair3`（−215..−201,−147..−133）、
+`pair2`（−339..−325,310..324）、`far`（2000..2014,−2000..−1986，山地/平原）、
+`dappled`（−1520..−1506,875..889；26.3 的 dappled_forest 带）。
+
+高度图从 region NBT `Heightmaps.MOTION_BLOCKING_NO_LEAVES` 解码（raw 0..384 → Y = raw − 64）；
+与 `witchfinder_java263_probe --heights` 的 26.3 C 引擎输出逐列比较。
+
+## 结果（26.3 C terrain vs Oracle）
+
+| Oracle | chunk | 列 | 完全一致列 | 不一致 | max|diff| |
+|---|---|---|---|---|---|
+| **26.2** | 1125 | 288,000 | **287,999** | 1（far: world 32171,−31886，oracle 69 / 26.3 C 68） | 1 |
+| **1.21.5** | 1125 | 288,000 | **287,999** | 1（同一列） | 1 |
+| **26.4** | 1125 | 288,000 | **287,993** | 7（target 2、pair3 1、pair2 1、far 3；max diff 5 at pair2 −325,318） | 5 |
+
+且 26.2 与 1.21.5 这 5 个区域的 FNV16 完全一致（target `db702826c94fa62f`、pair3 `9c22279b54df6216`、
+pair2 `8fb7351e2a7b3bf2`、far `5b42e6ecc2556083`、dappled `886548c98a8593f5`），1.21.5→26.2 高度图无差；
+26.4 在 dappled 区一致、其余 4 区仅 7 列偏差 → 26.4 并非"terrain 完全不同"，只是 `UpscaleFunction` /
+`ChunkTerrainBuilder` 的罕见边界差异（26.4 agent 的 25% density bits 差只造成 0.0024% 高度列差）。
+
+## RTree / gate 证据
+
+- 26.2 真实 RTree dump：6-ary、**9113 nodes / 7594 leaves**；cubiomes `btree262.h` 只有 7557 leaves → 已用
+  dump 生成 `biome_tree_262_exact.h`（143 params，9113 nodes，DFS 回读 0 mismatch）。
+- `pred_gate_np.csv`：26.3 C `gate263_climate` 对 1125 个 chunk 中心（start_y 取 C 的 `gate263_start_y`）算 np；
+  分别用 26.3 19-ary 树、26.2 6-ary 树查找，与 26.2 / 1.21.5 Oracle NBT 的实际 biome 比较：
+
+| 实际 NBT | 26.3 树 | 26.2 树 |
+|---|---|---|
+| 26.2 | 78/1125 mismatch（dappled ↔ plains） | **0/1125** |
+| 1.21.5 | 78/1125 mismatch（同上） | **0/1125** |
+
+⇒ **26.3 C 的 climate np 在这些样本上逐值等于 26.2/1.21.5 的量化 target**（至少 1125 点），gate 只差 RTree 表；
+使用 26.2 精确树 `biome262_lookup` 后 0 mismatch。1.21.5 在样本上也可用 26.2 树（sulfur 差异未覆盖，仍需自己的
+RTree；cubiomes `btree215` 待验证）。26.3 的 19-ary 树会把 dappled 判给 1.21.5/26.2 的 plains → 必须按版本换树。
+
+## 对实现的影响
+
+1. **不再写 legacy noise/density/carver/SurfaceRules 引擎**；`java263` terrain 直接作为共享引擎。
+2. 新增版本 profile：`{RTree header/order/steps, climate quantize/distance fix, biome names, gate}`；
+   - 26.2: 6-ary exact tree（已有 `biome_tree_262_exact.h`），无 MC-262252 +1；
+   - 1.21.x: 各组 6-ary real tree（b2xx；1.21.5/4/3 混淆 jar 需 remap dump 或用经验证的 cubiomes 表）；
+   - 26.4: `btree264.h`（agent 50k+20k 0 mismatch）+ **distance `+1`（MC-262252）** + ice_caves(189)；
+3. HPos/BB/spawn 逻辑共享；已证 target 26.2/1.21.5/26.4 的 63 列 target HPos 均 = −54（高度图逐列一致，除 26.4 两列
+   不在 target footprint？需再核）；继续用完整小屋 Oracle 验证。
+4. early risk 按版本 profile（abandoned_camp 仅 26.3；trial/mineshaft 等需版本核实）。
+5. 仅剩的高度差异列：26.2/1.21.5 1 列、26.4 7 列；逐列定位（noise ULP / dappled surface / 26.4 upscale）后加
+   profile 修正或确认边界；这是 exact 的最后关口。
+6. 搜索接入可大幅简化：同引擎按 versionId 切树/gate/profile；不必为每版再复制 C 模块。
+
+## 复现脚本（scratch）
+
+- `_scratch/java_versions/26.2/{setup_oracle262.py,oracle_run262.py,extract_heights262.py,extract_more262.py,compare_extra262.py}`
+- `_scratch/java_versions/{setup_oracle_old.py,oracle_run_old.py}`（1.21.5 / 26.4）
+- `_scratch/java_versions/1.21.5/{extract_heights1215.py,extract_more.py,compare_extra.py}`
+- `_scratch/java_versions/26.4/{extract_heights264.py,extract_more264.py,compare_extra264.py}`
+- `_scratch/java_versions/compare_surface_biomes.py`、`compare_trees_to_actual.py`、`pred_gate_np.csv`
+- `_scratch/java_versions/26.2/biome262/{make_exact_tree262.py,biome_tree_262_exact.h}`
+- scratch C：`biome_lookup_262.c/.h`、`gate_np_scan.cpp`（与 tracked 版同逻辑，临时代码）

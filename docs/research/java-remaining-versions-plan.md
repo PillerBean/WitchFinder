@@ -7,6 +7,14 @@
 > 26.3 的完整记录与验收矩阵：[v0.3.3-java-26.3-reverse-engineering.md](v0.3.3-java-26.3-reverse-engineering.md) §10–§12；
 > 模块：[src/core/worldgen/java263/README.md](../../src/core/worldgen/java263/README.md)。
 
+> **2026-12-20 18:xx 重大修正（以最新 Oracle 实测为准）**：不再需要单独重写 legacy-double / 26.4 terrain 引擎。
+> tick-freeze Oracle 证明 **26.3 native terrain 高度图对 1.21.5 / 26.2 / 26.4 几乎逐列一致**：
+> 1.21.5、26.2 各 1125 chunk/288,000 列仅 1 列差 1；26.4 仅 7 列差（最大 5）。
+> 真正的版本差异在 **RTree/gate/群系**：26.3 C 的 climate np 对 26.2/1.21.5 1125 个 chunk 实测与 NBT 群系在
+> 26.2 精确 6 叉树上 **0/1125 mismatch**，而 26.3 19 叉树有 78 个 dappled↔plains mismatch。
+> 因此改为：**一套 `java263` terrain 共享引擎 + 版本 profile（RTree/gate/HPos/early）**；26.4 的 7 列高度差
+> 逐列定位修正即可。详细证据：`_scratch/java_versions/ORACLE_REUSE.md`。下文早期 "legacy 引擎" 规划已被本条取代。
+
 ## 版本清单与顺序
 
 | 顺序 | versionId | 版本组 | 现有 cubiomes 线索 | 初查（jar 对照 26.3） | 状态 |
@@ -146,3 +154,17 @@
     但不作为 native exact 的验证替代。
   - 更新后的实施顺序：**26.2 legacy 引擎（主投资）→ 1.21.6–26.1.2 → 1.21.5 → 1.21.4 → 1.21–1.21.3
     → 26.4 另线**。CPU 优化在各阶段顺手做并记录基线。
+- 2026-12-20 18:1x：**跨版本 Oracle 复用实证**（详见 `_scratch/java_versions/ORACLE_REUSE.md`）：
+  - 建立 26.2 / 1.21.5 / 26.4 的 **tick-freeze terrain-only Oracle**（target / pair3 / pair2 / far / dappled 五区，
+    各 225 chunk×256 列）。26.3 C `--heights` 对拍：
+    * 26.2: 287,999/288,000 列一致（仅 far 1 列 69→68）；
+    * 1.21.5: 287,999/288,000（同一列）；
+    * 26.4: 287,993/288,000（7 列差，max 5 at pair2 −325,318；target 2 列）。
+  - 26.2 与 1.21.5 五区高度 FNV16 完全一致（target `db702826c94fa62f` 等）；26.2 RTree 真实为 6 叉
+    9113 nodes/7594 leaves，已生成 exact 表；
+  - **gate**：26.3 C 的 climate np（1125 chunk 中心）用 26.2 精确 6 叉树查找，对 26.2 与 1.21.5 的 NBT 实际
+    biome 均 **0/1125 mismatch**；用 26.3 19 叉树则两种版本都 78 mismatch（dappled↔plains）。26.2/1.21.5 的
+    quantized target 与 26.3 C 相同；差异主要是 RTree。
+  - **架构修正**：不做 legacy noise/density 重写；`java263` terrain 作为共享引擎；新增 per-version
+    RTree/gate（6-ary/19-ary、MC-262252 +1 for 26.4）、HPos/early 版本 profile；逐列修 1/7 个高度差异。
+    下一轮从 26.2 profile 代码化开始（`biome_tree_262_exact.h` -> tracked、`biome262_lookup`/gate 参数化）。
