@@ -1,4 +1,5 @@
 #include "height263.h"
+#include "wf_tls.h"
 #include "density263.h"
 #include "aquifer263.h"
 #include "carver263.h"
@@ -22,8 +23,8 @@ struct java263_ctx {
     uint8_t pre62[256];
 };
 
-extern uint8_t *crv263_mark_out;
-extern const uint8_t *crv263_biome_swamp;
+extern WF_J263_TLS uint8_t *crv263_mark_out;
+extern WF_J263_TLS const uint8_t *crv263_biome_swamp;
 
 java263_ctx *java263_ctx_create(uint64_t seed)
 {

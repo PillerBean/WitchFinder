@@ -428,12 +428,12 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>All 7 Java groups are supported (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4). 26.4 is 288,000/288,000 Oracle-exact; only the old era retains 1 residual column (see research docs); everything else is Oracle-regressed. Still confirm in-game.</translation>
     </message>
     <message>
-      <source>两档（仅 Java）：原生精准档（默认）用 native qy14 climate 嗅探 + 实际 footprint 中心 baseheight 预筛，再精确重算；速度快但候选发现不保证穷尽。完全穷举档逐个 placement candidate、仅用无损 precheck，不漏候选但慢：默认范围约 15–20 分钟，需打开确认开关；预计超过约 30 分钟的范围被守卫阻止。</source>
-      <translation>Two tiers (Java only): Native fast tier (default) sniffs native qy14 climate plus the actual footprint-centre baseheight, then re-evaluates exactly; fast, but candidate discovery is not exhaustive. Full exhaustive tier visits every placement candidate and uses only the lossless precheck: complete but slow — default range takes about 15–20 minutes and requires the confirmation switch; ranges estimated over ~30 minutes are blocked by the guard.</translation>
+      <source>两档（仅 Java）：原生精准档（默认）用 native qy14 climate 嗅探 + 实际 footprint 中心 baseheight 预筛，再精确重算；速度快但候选发现不保证穷尽。完全穷举档逐个 placement candidate、仅用无损 precheck，不漏候选但慢：默认范围约 4–5 分钟（12 线程；单线程约 15 分钟），需打开确认开关；预计超过约 30 分钟的范围（约 600 万区域）被守卫阻止。</source>
+      <translation>Two tiers (Java only): Native fast tier (default) sniffs native qy14 climate plus the actual footprint-centre baseheight, then re-evaluates exactly; fast, but candidate discovery is not exhaustive. Full exhaustive tier visits every placement candidate and uses only the lossless precheck: complete but slow — default range takes about 4–5 minutes (12 threads; ~15 min single-threaded) and requires the confirmation switch; ranges estimated over ~30 minutes (~6 million regions) are blocked by the guard.</translation>
     </message>
     <message>
-      <source>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，原生精准档为 Y −54，约 17.6 s 单线程；进度与提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 仅保留群系地图与 RTree 数据表用途。</source>
-      <translation>On the default range (seed -143551518615525778, centre 0,0, radius 262,144), native fast gives Y −54 in about 17.6 s single-threaded; progress and early cancel are wired. The LowYSwampHut 2.0.3 engine has been removed; cubiomes remains only for the biome map and RTree data tables.</translation>
+      <source>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，原生精准档为 Y −54，约 0.65 s（12 线程）/3.4 s 单线程（erosion 早退 + final_get 低 Y 代理 + TLS 并行）；进度与提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 仅保留群系地图与 RTree 数据表用途。</source>
+      <translation>On the default range (seed -143551518615525778, centre 0,0, radius 262,144), native fast gives Y −54 in about 0.65 s (12 threads) / 3.4 s single-threaded (erosion early-exit + final_get low-Y proxy + TLS parallelism); progress and early cancel are wired. The LowYSwampHut 2.0.3 engine has been removed; cubiomes remains only for the biome map and RTree data tables.</translation>
     </message>
     <message>
       <source>原生精确档由本地引擎离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。</source>
@@ -1596,6 +1596,18 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>blocks</translation>
     </message>
     <message>
+      <source>Y 下限</source>
+      <translation>Y min</translation>
+    </message>
+    <message>
+      <source>Y 上限</source>
+      <translation>Y max</translation>
+    </message>
+    <message>
+      <source>条</source>
+      <translation>hits</translation>
+    </message>
+    <message>
       <source>范围超出上限 ±30,000,000 格，已自动裁剪为有效范围（见下方）。</source>
       <translation>Range exceeds the ±30,000,000 limit; it was auto-clipped to the effective range (see below).</translation>
     </message>
@@ -1656,24 +1668,12 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Native exact tier: native fast candidate discovery + exact re-evaluation; fast, but candidate discovery is not guaranteed exhaustive.</translation>
     </message>
     <message>
-      <source>完全穷举档预计耗时约 %1（单线程估算；默认范围约 15–20 分钟，仅供小范围使用）。</source>
-      <translation>Full exhaustive tier estimated time ≈ %1 (single-threaded estimate; default range ≈ 15–20 min; intended for small ranges).</translation>
+      <source>完全穷举档预计耗时约 %1（并行估算；默认范围约 4–5 分钟，仍需确认；小范围更合适）。</source>
+      <translation>Full exhaustive tier estimated time ≈ %1 (parallel estimate; default range ≈ 4–5 min; confirmation still required; small ranges are more suitable).</translation>
     </message>
     <message>
       <source>范围较大：请确认已知晓预计耗时；完全穷举档可能运行数分钟至数十分钟。</source>
       <translation>Large range: confirm that you understand the estimated time; the full exhaustive tier may run for minutes to tens of minutes.</translation>
-    </message>
-    <message>
-      <source>Y 下限</source>
-      <translation>Y min</translation>
-    </message>
-    <message>
-      <source>Y 上限</source>
-      <translation>Y max</translation>
-    </message>
-    <message>
-      <source>条</source>
-      <translation>hits</translation>
     </message>
     <message>
       <source>沼泽群系门</source>

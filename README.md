@@ -30,7 +30,7 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake
 >
 > - **Java 低 Y 搜索现为 native-only 两档（all 7 groups / all ranges）**：
 >   - **原生精准档（默认，lossy 候选发现）**：native qy14 climate 嗅探 + 实际 footprint 中心 baseheight
->     预筛，再跑 native exact gate/HPos。快，但**候选发现不保证穷尽**（可能漏候选）；默认范围单线程约 17.6 s。
+>     预筛，再跑 native exact gate/HPos。快，但**候选发现不保证穷尽**（可能漏候选）；默认范围约 0.65 s（12 线程）/3.4 s 单线程（TLS 并行 + erosion 早退 + final_get 低 Y 代理）。
 >   - **完全穷举档（无损，慢）**：枚举全部 placement candidate，仅用 lossless `gate263_precheck` 修枝。
 >     **不会漏候选**，但默认范围需分钟级；全图不可实际完成。
 > - 两档共享同一 native exact 预测器；HPos 为精确 footprint 平均值（含 carver/aquifer/true-biome gate + 版本 RTree）。
@@ -52,9 +52,10 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake
 - **搜索路由（goal round 3）**：**全部 7 组、全部范围的 Java 低 Y 搜索均已改走 native**，不再使用
   LowY/cubiomes 候选发现：原生精准档 = native qy14 climate 嗅探 + 实际 footprint 中心 baseheight
   （lossy，草稿标签“候选发现不保证穷尽”）；完全穷举档 = 逐 placement candidate + 仅 lossless precheck。
-  全部 7 组 target HPos −54；7 组 × 11 公开参考点 trueY **77/77**。默认范围单线程 ~17.6 s（旧 LowY 0.13 s）；
-  进度/取消已接；完全穷举档有 ETA、>60s 需打开确认开关、>200 万区域守卫阻止；默认范围需确认（约 15–20 分钟）。
+  全部 7 组 target HPos −54；7 组 × 11 公开参考点 trueY **77/77**。默认范围 ~0.65 s（12 线程）/3.4 s 单线程（优化前 17.6–22 s，旧 LowY 0.13 s）；
+  进度/取消已接；完全穷举档有 ETA、>60s 需打开确认开关、>600 万区域守卫阻止；默认范围需确认（约 4–5 分钟，12 线程）。
 - **fast vs exhaustive Oracle 对照（goal round 6）**：target r=4096（289 区域）1/1、origin r=10239 highY（1600 区域）33/33、target r=10239（1681 区域）1/1；fast 与完全穷举命中集合逐项一致（含 risk），exhaustive 分别 0.61/2.43/2.16 s。完全穷举档新增 ETA（按 0.9 ms/候选估算）、>60 s 确认开关、>2,000,000 区域守卫。
+- **CPU 优化落地（2026-12-21 round 7）**：native Java 状态全部 thread_local + TLS 并行；fast 档新增 erosion 单字段早退与 final_get 低 Y 代理；默认范围 **21.9 s → 0.65 s（12 线程）/3.4 s（单线程）**，半径 1M（15.27M regions）**9.25 s = 1.65M regions/s** → 全图约 **2.3 h**（此前 ~80 h 单线程）；core 2516 PASS（parallel/Oracle/取消回归）。详见 docs/research/cpu-full-map-limit.md。
 - **LowY 引擎已彻底移除（goal round 5）**：删除 `third_party/lowyswamphut/`、`cmake/LowYSwampHut.cmake`、
   `lowyswamphut_engine.{h,cpp}`、`refineJava263LowyHits` 及其构建目标/测试；core tests 2684 PASS。
 - **高度图跨版本实证**：26.2 / 1.21.3 / 1.21.4 / 1.21.5 / 26.1.2 的 5 区 1125 chunk 高度 287,999/288,000
@@ -120,7 +121,7 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 产物：`dist\WitchFinder\`、`dist\WitchFinder-v<version>-win64.zip`（版本由 `CMakeLists.txt` 解析）。
 构建需要 MSVC（VS 2026）、CMake、Qt 6.11.2 `msvc2022_64`；运行不需要。
 
-- **CPU 全图极限评估（2026-12-21）**：[docs/research/cpu-full-map-limit.md](docs/research/cpu-full-map-limit.md) — 当前 Java 原生路径单线程（`threads` 不生效）：默认范围 21–22 s → 全图 ~80 h；仅并行化 ~10–15 h；分阶段 climate + 低 Y 代理 + 并行 ~1.5–2 h；旧 LowY 级 tiered 预筛 + 12 线程理论 ~4–10 min；完全穷举全图不可行（~129 天单核）。
+- **CPU 全图极限评估与优化（2026-12-21）**：[docs/research/cpu-full-map-limit.md](docs/research/cpu-full-map-limit.md) — 优化前单线程全图 ~80 h；**round 7 已落地 TLS 并行 + erosion 早退 + final_get 低 Y 代理：默认范围 0.65 s（12 线程）/3.4 s（单线程），15.27M regions 9.25 s → 全图约 2.3 h**。旧 LowY 级 tiered 预筛理论 ~4–10 min 仍是下一步目标；完全穷举全图不可行。
 
 ## 已知边界 / 后续方向
 

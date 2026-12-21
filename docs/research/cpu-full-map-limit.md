@@ -1,8 +1,10 @@
 # CPU 全图搜索极限评估（Java 原生精准档）
 
 日期：2026-12-21。机器：AMD Ryzen 5 5600（6 核 / 12 逻辑线程，3.5 GHz 标称）；Windows。
-结论先行：**当前 Java 原生路径是单线程，`threads` 对 Java 不生效** —— 这是 CPU 利用率上不去的直接原因。
-全图（最大范围 30,000,000 格 → 13,733,027,344 placement regions）当前单线程约 **80 小时**。
+
+> **状态说明**：本文件第 1–5 节是优化前的评估基线；**第 6 节是已落地的 round-7 实测结果**。
+> 优化前 Java 原生路径单线程、`threads` 不生效，全图约 **80 小时**；优化后默认范围 **0.65 s（12 线程）**，
+> 15.27M regions **9.25 s（1.65M regions/s）**，全图外推 **约 2.3 小时**。以下 1–5 节保留作对照。
 
 ## 1. 实测输入
 
@@ -103,3 +105,29 @@ CPU 利用率：Java 路径单线程 → 最多 1 个逻辑线程 ≈ 全机 12 
 - `_scratch/climate_stage_bench.cpp`：6 个 climate getter 单次成本、swamp/非 swamp erosion 分布。
 - `_scratch/lowy_proxy_probe.cpp` / `lowy_proxy_full.cpp`：final_get(−40) 代理值与通过率。
 - 旧 LowY 全图 234.74 s 来自本仓历史 README / CHANGELOG（旧引擎已删除，本轮没有重跑）。
+
+
+## 6. 实施结果（2026-12-21，round 7 已落地）
+
+本轮已实施并验证：
+
+- 所有 java263 可变全局改为 `WF_J263_TLS`（`wf_tls.h`；Windows 下 `__declspec(thread)`），
+  d263/noise/aquifer/carver/surface/spread/gate 状态逐线程隔离；每 worker 一个 `java263_ctx`。
+- `searchNativeParallel()`：按 gx 行带分片，线程数 = min(hardware_concurrency(), 24, regions, config.threads)；
+  小范围（<512 regions）单线程回退；主线程串行回调进度；20ms 轮询取消；worker 异常汇总重抛。
+- fast 档：erosion 单字段早退（`d263_erosion_get` in [0.50, 1.30]）→ 完整 climate → qy14 swamp →
+  `final_get(footprintCentre, maxY+8) <= 0` → footprint-centre baseheight ≤ maxY+16 → exact。
+- tests：core **2516 PASS**（~23 s；包含 threads 1/4/12 的 33-hit 一致性、并行 exhaustive Oracle、
+  cancel-before-start/mid-run、throwing callback；Oracle 3 范围 fast=exhaustive 集合一致），
+  probe selftest PASS，UI static **102 PASS**，i18n **25 PASS**，UI smoke initial/done-known 18 checks PASS。
+- 性能（实测）：
+  - 默认范围 1,050,625 regions：threads=1 **3.389 s**；threads=12 **0.648 s**（相对优化前 20.9–22.4 s：
+    单线程 **~6.2×**，12 线程 **~32×**）。
+  - 半径 1,000,000（15,272,464 regions）：threads=12 **9.25 s**，**1.65M regions/s**。
+  - 外推全图 13,733,027,344 regions：**~8,320 s ≈ 2.3 h**（12 线程）；单线程按 3.4 s/1.05M → ~12.4 h。
+  - 并发效率：5.2×（12 逻辑线程 / 6 物理核，SMT 收益有限）；实测 CPU 活跃约 5.2 核，
+    约全机 43%（不再是 1 核）。
+  - 并行 exhaustive：1600-region 范围 0.65 s（单线程约 2.4 s），估计 ~3.5×；UI ETA 已改为按
+    0.9 ms/候选 ÷3.5 估计，默认范围需确认（约 4–5 分钟），hard guard 6,000,000 regions（约 30 分钟）。
+- 仍未达到旧 LowY 级 ~4 分钟全图：当前 ~2.3 h，差距在 erosion 全量噪声与 final_get/baseheight 的成本；
+  下一阶段若要继续压：tiered/预计算 erosion、低 Y 代理进一步降采、或 coarse hierarchical skip。

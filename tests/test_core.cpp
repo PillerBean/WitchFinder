@@ -1213,6 +1213,7 @@ void testFastVsExhaustiveOracle() {
         fast.javaSearchMode = 0;
         SearchConfig exhaustive = fast;
         exhaustive.javaSearchMode = 1;
+        exhaustive.threads = 12;  // parallel exhaustive path (small ranges fall back to 1 thread)
         const SearchOutcome f = runSearch(fast);
         const SearchOutcome e = runSearch(exhaustive);
         EXPECT(f.error == SearchError::None && f.progress.completed);

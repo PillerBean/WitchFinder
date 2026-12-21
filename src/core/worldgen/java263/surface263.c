@@ -1,16 +1,17 @@
 #include "surface263.h"
+#include "wf_tls.h"
 #include "noise263.h"
 
 #include <string.h>
 
-long surface263_dbg_sources = 0, surface263_dbg_spread = 0;
+WF_J263_TLS long surface263_dbg_sources = 0, surface263_dbg_spread = 0;
 
 /* state index of block (x, y, z) inside a 16x384x16 chunk state array */
 static inline long sidx(int x, int y, int z) {
     return ((long)(z * 16 + x) * 384L) + (long)(y + 64);
 }
 
-static uint8_t g_src[256];
+static WF_J263_TLS uint8_t g_src[256];
 
 /* Step 1 (runs at SURFACE time, BEFORE carvers in 26.3 order):
  * material rule: swamp top solid at y=62 with surface_swamp >= 0 -> WATER.

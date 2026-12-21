@@ -6,6 +6,7 @@
  *  - volume may be 16x384x16 (chunk) or 1x384x1 (column).
  */
 #include "aquifer263.h"
+#include "wf_tls.h"
 #include "density263.h"
 #include "noise263.h"
 #include "rng.h"
@@ -34,9 +35,9 @@ static inline int from_gz(int g, int o) { return g * 16 + o; }
 
 /* ---------------- surface level cache ---------------- */
 #define SC_N 2048
-static int64_t sc_key[SC_N];
-static int sc_val[SC_N];
-static int sc_n = 0;
+static WF_J263_TLS int64_t sc_key[SC_N];
+static WF_J263_TLS int sc_val[SC_N];
+static WF_J263_TLS int sc_n = 0;
 
 static void sc_clear(void) { sc_n = 0; }
 static int sc_get(int qx, int qz, int *out) {
@@ -60,15 +61,15 @@ static int aq_surface_level_impl(int bx, int bz) {
 }
 
 /* ---------------- grid state ---------------- */
-static int g_min_gx, g_min_gy, g_min_gz, g_sx, g_sy, g_sz, g_n;
-static int32_t g_level[512];
-static int8_t g_type[512];
-static uint8_t g_valid[512];
-static int64_t g_loc[512];
-static uint64_t g_rand_lo, g_rand_hi;
-static int g_skip;
-static int g_should_schedule;
-static int g_trace = 0;
+static WF_J263_TLS int g_min_gx, g_min_gy, g_min_gz, g_sx, g_sy, g_sz, g_n;
+static WF_J263_TLS int32_t g_level[512];
+static WF_J263_TLS int8_t g_type[512];
+static WF_J263_TLS uint8_t g_valid[512];
+static WF_J263_TLS int64_t g_loc[512];
+static WF_J263_TLS uint64_t g_rand_lo, g_rand_hi;
+static WF_J263_TLS int g_skip;
+static WF_J263_TLS int g_should_schedule;
+static WF_J263_TLS int g_trace = 0;
 void aq263_set_trace(int on){g_trace=on;}
 
 static inline int aq_index(int gx, int gy, int gz) {

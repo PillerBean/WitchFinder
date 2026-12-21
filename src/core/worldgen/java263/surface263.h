@@ -1,6 +1,7 @@
 #ifndef SURFACE263_H
 #define SURFACE263_H
 #include <stdint.h>
+#include "wf_tls.h"
 
 /* Post-carver material / fluid-postprocess effects needed for the heightmap.
  *
@@ -23,5 +24,5 @@ void surface263_apply_swamp(int chunk_x, int chunk_z, uint8_t *state,
 void surface263_material_swamp(int chunk_x, int chunk_z, uint8_t *state,
                                const uint8_t *biome_is_swamp_256);
 void surface263_spread_swamp(uint8_t *state);
-extern long surface263_dbg_sources, surface263_dbg_spread;
+extern WF_J263_TLS long surface263_dbg_sources, surface263_dbg_spread;
 #endif

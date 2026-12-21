@@ -428,12 +428,12 @@
       <translation>支援全部 7 個 Java 組（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 高度已與 Oracle 288,000/288,000 一致；僅舊 era 仍有 1 列殘餘（見研究文件），其餘經 Oracle 迴歸驗證；結果仍建議進遊戲確認。</translation>
     </message>
     <message>
-      <source>两档（仅 Java）：原生精准档（默认）用 native qy14 climate 嗅探 + 实际 footprint 中心 baseheight 预筛，再精确重算；速度快但候选发现不保证穷尽。完全穷举档逐个 placement candidate、仅用无损 precheck，不漏候选但慢：默认范围约 15–20 分钟，需打开确认开关；预计超过约 30 分钟的范围被守卫阻止。</source>
-      <translation>兩檔（僅 Java）：原生精準檔（預設）以 native qy14 climate 嗅探 + 實際 footprint 中心 baseheight 預篩，再精確重算；速度快但候選發現不保證窮盡。完全窮舉檔逐個 placement candidate、僅用無損 precheck，不漏候選但慢：預設範圍約 15–20 分鐘，需開啟確認開關；預計超過約 30 分鐘的範圍會被守衛阻止。</translation>
+      <source>两档（仅 Java）：原生精准档（默认）用 native qy14 climate 嗅探 + 实际 footprint 中心 baseheight 预筛，再精确重算；速度快但候选发现不保证穷尽。完全穷举档逐个 placement candidate、仅用无损 precheck，不漏候选但慢：默认范围约 4–5 分钟（12 线程；单线程约 15 分钟），需打开确认开关；预计超过约 30 分钟的范围（约 600 万区域）被守卫阻止。</source>
+      <translation>兩檔（僅 Java）：原生精準檔（預設）以 native qy14 climate 嗅探 + 實際 footprint 中心 baseheight 預篩，再精確重算；速度快但候選發現不保證窮盡。完全窮舉檔逐個 placement candidate、僅用無損 precheck，不漏候選但慢：預設範圍約 4–5 分鐘（12 執行緒；單執行緒約 15 分鐘），需開啟確認開關；預計超過約 30 分鐘的範圍（約 600 萬區域）會被守衛阻止。</translation>
     </message>
     <message>
-      <source>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，原生精准档为 Y −54，约 17.6 s 单线程；进度与提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 仅保留群系地图与 RTree 数据表用途。</source>
-      <translation>預設範圍（種子 -143551518615525778、中心 0,0、半徑 262,144）下，原生精準檔為 Y −54，約 17.6 秒單執行緒；進度與提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 僅保留群系地圖與 RTree 資料表用途。</translation>
+      <source>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，原生精准档为 Y −54，约 0.65 s（12 线程）/3.4 s 单线程（erosion 早退 + final_get 低 Y 代理 + TLS 并行）；进度与提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 仅保留群系地图与 RTree 数据表用途。</source>
+      <translation>預設範圍（種子 -143551518615525778、中心 0,0、半徑 262,144）下，原生精準檔為 Y −54，約 0.65 秒（12 執行緒）／3.4 秒單執行緒（erosion 早退 + final_get 低 Y 代理 + TLS 並行）；進度與提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 僅保留群系地圖與 RTree 資料表用途。</translation>
     </message>
     <message>
       <source>原生精确档由本地引擎离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。</source>
@@ -1596,6 +1596,18 @@
       <translation>格</translation>
     </message>
     <message>
+      <source>Y 下限</source>
+      <translation>Y 下限</translation>
+    </message>
+    <message>
+      <source>Y 上限</source>
+      <translation>Y 上限</translation>
+    </message>
+    <message>
+      <source>条</source>
+      <translation>條</translation>
+    </message>
+    <message>
       <source>范围超出上限 ±30,000,000 格，已自动裁剪为有效范围（见下方）。</source>
       <translation>範圍超出上限 ±30,000,000 格，已自動裁剪為有效範圍（見下方）。</translation>
     </message>
@@ -1656,24 +1668,12 @@
       <translation>原生精準檔：native 快速候選發現 + 精確重算；速度快，但候選發現不保證窮盡。</translation>
     </message>
     <message>
-      <source>完全穷举档预计耗时约 %1（单线程估算；默认范围约 15–20 分钟，仅供小范围使用）。</source>
-      <translation>完全窮舉檔預計耗時約 %1（單執行緒估算；預設範圍約 15–20 分鐘，僅供小範圍使用）。</translation>
+      <source>完全穷举档预计耗时约 %1（并行估算；默认范围约 4–5 分钟，仍需确认；小范围更合适）。</source>
+      <translation>完全窮舉檔預計耗時約 %1（並行估算；預設範圍約 4–5 分鐘，仍需確認；小範圍更合適）。</translation>
     </message>
     <message>
       <source>范围较大：请确认已知晓预计耗时；完全穷举档可能运行数分钟至数十分钟。</source>
       <translation>範圍較大：請確認已知曉預計耗時；完全窮舉檔可能執行數分鐘至數十分鐘。</translation>
-    </message>
-    <message>
-      <source>Y 下限</source>
-      <translation>Y 下限</translation>
-    </message>
-    <message>
-      <source>Y 上限</source>
-      <translation>Y 上限</translation>
-    </message>
-    <message>
-      <source>条</source>
-      <translation>條</translation>
     </message>
     <message>
       <source>沼泽群系门</source>

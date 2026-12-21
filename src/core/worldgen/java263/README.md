@@ -150,8 +150,7 @@ uncertain ones.
 > every placement candidate, only lossless `gate263_precheck` pruning.  No LowY/cubiomes candidate
 > discovery is used for Java low-Y search; `third_party/lowyswamphut/`, `lowyswamphut_engine.*`,
 > `refineJava263LowyHits` and the `WitchFinderLowYSwampHut` target were **deleted** in round 5.
-> Measured: 11/11 public refs fast (all 6 trees); default range (1,050,625 regions) → 1 hit in ~17.6 s
-> single-thread; progress/cancel callbacks active.  cubiomes remains for the biome map and RTree data tables.
+> Measured after round-7 optimisation: 11/11 public refs pass the new erosion/final_get/baseheight filters on all 6 trees; default range (1,050,625 regions) → 1 hit in ~0.65 s on 12 threads / ~3.4 s single-thread (was ~21 s; 80 h full-map single-thread → ~2.3 h projected at 12 threads).  All mutable java263 state is thread_local (wf_tls.h); bands split by gx rows; progress/cancel callbacks active.  cubiomes remains for the biome map and RTree data tables.  Fast tier now stages erosion -> full climate -> final_get(-32) low-Y proxy -> footprint-centre baseheight; exhaustive tier still only lossless precheck (parallel safe via TLS).
 > Y range is inclusive `[lowYMin, lowYThreshold]` (both editable in the UI, defaults −64/−40); `maxResults` (default 10, 0=unlimited) truncates the sorted list only
 > (`progress.hits` keeps total).  UI: native fast / full exhaustive segmented control; Y-min / Y-max and max-results
 > fields; "显示 N / 共 M".

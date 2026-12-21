@@ -5,6 +5,7 @@
  * Both sampleValue (get) and sampleVolume (addToVolume) paths are modeled separately.
  */
 #include "density263.h"
+#include "wf_tls.h"
 #include "noise263.h"
 #include "spline.h"
 
@@ -366,7 +367,7 @@ float noodle_interp_ridge(int which, int bx, int by, int bz) {
 
 typedef float (*corner_fn_t)(int, int, int, int); /* bx,by,bz,mode */
 
-static int g_upscale_264 = 0;
+static WF_J263_TLS int g_upscale_264 = 0;
 void d263_set_upscale_264(int enabled) { g_upscale_264 = enabled ? 1 : 0; }
 
 /* 26.4 UpscaleFunction.interpolate_linear: x first, then z, coefficients
@@ -466,7 +467,7 @@ void d263_final_chunk(int chunk_x, int chunk_z, float *out) {
             }
         }
     }
-    static float mainA[98304], nA[98304], tA[98304], raA[98304], rbA[98304];
+    static WF_J263_TLS float mainA[98304], nA[98304], tA[98304], raA[98304], rbA[98304];
     if (g_upscale_264) {
         fill_chunk_corners264(mainc, mainA);
         fill_chunk_corners264(nc, nA);
@@ -568,7 +569,7 @@ void d263_final_col(int bx, int bz, float *out) {
         }
     }
     /* combine into out (mainA already in out) */
-    static float m[384];
+    static WF_J263_TLS float m[384];
     memcpy(m, out, sizeof(m));
     for (int i = 0; i < 384; i++) {
         float sq = squeeze263(m[i]);

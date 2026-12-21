@@ -1,4 +1,5 @@
 #include <math.h>
+#include "wf_tls.h"
 #include <string.h>
 #include <stdio.h>
 #include "rng.h"
@@ -7,14 +8,14 @@
 #include "carver263.h"
 #include "noise263.h"
 
-uint8_t *crv263_mark_out = 0;
-const uint8_t *crv263_biome_swamp = 0;
+WF_J263_TLS uint8_t *crv263_mark_out = 0;
+WF_J263_TLS const uint8_t *crv263_biome_swamp = 0;
 
 static inline int imax(int a, int b) { return a > b ? a : b; }
 static inline int imin(int a, int b) { return a < b ? a : b; }
 static inline int jfloor(double d) { return (int)floor(d); }
 
-static int g_crv_mth264 = 0;
+static WF_J263_TLS int g_crv_mth264 = 0;
 void crv263_set_mth_264(int enabled) { g_crv_mth264 = enabled ? 1 : 0; }
 
 /* 26.3 Mth.sin/cos: truncate(a*C); 26.4 changed to trunc(a*C + 0.5) for
@@ -320,11 +321,11 @@ static void set_large_feature_seed(lysh_lcg *r, uint64_t seed, int chunk_x, int 
     lysh_lcg_set_seed(r, res);
 }
 
-long crv263_dbg_mask_count=0, crv263_dbg_starts[3]={0,0,0}, crv263_dbg_writes=0;
-uint8_t *crv263_dbg_mask_ptr = 0;
+WF_J263_TLS long crv263_dbg_mask_count=0, crv263_dbg_starts[3]={0,0,0}, crv263_dbg_writes=0;
+WF_J263_TLS uint8_t *crv263_dbg_mask_ptr = 0;
 
 void crv263_apply(int target_chunk_x, int target_chunk_z, uint64_t world_seed, uint8_t *state) {
-    static uint8_t mask[256 * CARVE_HEIGHT];
+    static WF_J263_TLS uint8_t mask[256 * CARVE_HEIGHT];
     crv263_dbg_mask_ptr = mask;
     memset(mask, 0, sizeof(mask));
     carve_ctx c;
@@ -361,7 +362,7 @@ void crv263_apply(int target_chunk_x, int target_chunk_z, uint64_t world_seed, u
      * air is grass, the 4 solid blocks below it are dirt. (Only grass/dirt distinction is
      * needed for the swamp water rule / hasGrass; other biomes/rules are out of scope.) */
     {
-        static uint8_t isgrass[98304], isdirt[98304];
+        static WF_J263_TLS uint8_t isgrass[98304], isdirt[98304];
         memset(isgrass, 0, sizeof(isgrass));
         memset(isdirt, 0, sizeof(isdirt));
         for (int lx = 0; lx < 16; lx++) {

@@ -14,6 +14,7 @@
  * getNewLiquid: a spread target with >= 2 adjacent source neighbours becomes a source.
  */
 #include "spread263.h"
+#include "wf_tls.h"
 
 #include <string.h>
 
@@ -137,7 +138,7 @@ void spread263_apply(int cx, int cz, uint8_t *state, uint8_t *wsrc, const uint8_
 
 
 /* ---------------- 3x3-region variant for cross-chunk postProcess fluid flow ---------------- */
-static uint8_t *R_ST = 0, *R_WS = 0; /* 9 * 98304: k=(gz>>4)*3+(gx>>4), local idx */
+static WF_J263_TLS uint8_t *R_ST = 0, *R_WS = 0; /* 9 * 98304: k=(gz>>4)*3+(gx>>4), local idx */
 
 static inline int ridx(int gx, int y, int gz) {
     int k = (gz >> 4) * 3 + (gx >> 4);

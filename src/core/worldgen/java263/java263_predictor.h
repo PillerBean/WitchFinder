@@ -88,6 +88,12 @@ bool isSwampHutPlacementCandidate(std::uint64_t seed, int cx, int cz);
  * version tree selected and gate263_init(seed) done (e.g. after ctx_create). */
 int swampHutFootprintCenterBaseY(std::uint64_t seed, int cx, int cz);
 
+/* Fast/lossy low-Y proxy (fast tier only): sample the final terrain density
+ * at the footprint centre at probeY (normally the configured Y maximum);
+ * returns true when that sample is air/water (<= 0).  Callee must have the
+ * version tree selected and gate263_init(seed) done. */
+int swampHutFootprintCenterLowYQuick(std::uint64_t seed, int cx, int cz, int probeY);
+
 /* Evaluate the conservative early-structure risk flags for any chunk (not
  * only placement candidates), using the RNG-predicted hut orientation for
  * the footprint.  If haveHp is true, hp is the terrain HPos used for the

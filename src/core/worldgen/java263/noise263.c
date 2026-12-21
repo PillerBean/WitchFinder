@@ -5,6 +5,7 @@
  *   util/Mth.java (smoothstep/lerp/lerp2/lerp3), world/level/levelgen/XoroshiroRandomSource.java.
  */
 #include "noise263.h"
+#include "wf_tls.h"
 #include "noise_table_263.h"
 #include "rng.h"
 
@@ -192,12 +193,12 @@ typedef struct {
 typedef struct { int n; NZLayer l[NZ_MAX_LAYERS]; int state; } NZNoise; /* state 0=uninit 1=ready */
 
 #define NZ_MAX_NOISES 96
-static NZNoise g_nz[NZ_MAX_NOISES];
-static const char *g_nz_names[NZ_MAX_NOISES];
-static int g_nz_count = 0;
-static xoroshiro_t g_pos_factory; /* XoroshiroPositionalRandomFactory state (lo, hi) */
-static uint64_t g_nz_seed = 0;
-static int g_nz_seed_valid = 0;
+static WF_J263_TLS NZNoise g_nz[NZ_MAX_NOISES];
+static WF_J263_TLS const char *g_nz_names[NZ_MAX_NOISES];
+static WF_J263_TLS int g_nz_count = 0;
+static WF_J263_TLS xoroshiro_t g_pos_factory; /* XoroshiroPositionalRandomFactory state (lo, hi) */
+static WF_J263_TLS uint64_t g_nz_seed = 0;
+static WF_J263_TLS int g_nz_seed_valid = 0;
 
 void nz263_init(uint64_t seed) {
     /* NormalNoise objects only depend on the seed and are read-only after
@@ -292,8 +293,8 @@ float nz263_vol(const char *id, int bx, int by, int bz, double xzScale, double y
 typedef struct { PNoise p; double freq; float amp; } BLayer;
 typedef struct { int n; BLayer l[32]; } BStack;
 
-static BStack g_bmin, g_bmax, g_bmain;
-static int g_blended_ready = 0;
+static WF_J263_TLS BStack g_bmin, g_bmax, g_bmain;
+static WF_J263_TLS int g_blended_ready = 0;
 
 static void build_fbm(BStack *st, xoroshiro_t *rng, int firstOctave, double smearScaleY, double valueFactor) {
     int octaves = -firstOctave + 1;
@@ -313,8 +314,8 @@ static void build_fbm(BStack *st, xoroshiro_t *rng, int firstOctave, double smea
 }
 
 /* fudge scales are deterministic per stack; recompute from layer index at eval time. */
-static double g_min_fudge0, g_max_fudge0, g_main_fudge0;
-static double g_min_fudge_step = 2.0, g_max_fudge_step = 2.0, g_main_fudge_step = 2.0;
+static WF_J263_TLS double g_min_fudge0, g_max_fudge0, g_main_fudge0;
+static WF_J263_TLS double g_min_fudge_step = 2.0, g_max_fudge_step = 2.0, g_main_fudge_step = 2.0;
 
 static void build_fbm2(BStack *st, xoroshiro_t *rng, int firstOctave, double smearScaleY, double valueFactor, double *fudgeOut) {
     int octaves = -firstOctave + 1;
@@ -332,7 +333,7 @@ static void build_fbm2(BStack *st, xoroshiro_t *rng, int firstOctave, double sme
     }
 }
 
-static double g_min_fudge[32], g_max_fudge[32], g_main_fudge[32];
+static WF_J263_TLS double g_min_fudge[32], g_max_fudge[32], g_main_fudge[32];
 
 static void blended_init(void) {
     if (g_blended_ready) return;

@@ -593,9 +593,10 @@ void QmlBridge::setJavaSearchMode(int value) {
 double QmlBridge::exhaustiveEtaSeconds() const {
     if (platform_ != 0 || javaSearchMode_ != 1) return 0.0;
     // Empirical order: lossless gate263_precheck ≈ 0.81 ms/candidate plus
-    // exact gate/HPos for precheck survivors ≈ 0.1 ms amortised.  This is an
-    // estimate for the UI only (single-threaded C engine).
-    return static_cast<double>(regionCount()) * 0.0009;
+    // exact gate/HPos for precheck survivors ≈ 0.1 ms amortised, divided by
+    // the measured ~3.5x parallel speedup of the native exhaustive path on
+    // the default 6C/12T configuration.  This is an estimate for the UI only.
+    return static_cast<double>(regionCount()) * 0.0009 / 3.5;
 }
 
 bool QmlBridge::exhaustiveNeedsAck() const {
@@ -701,7 +702,7 @@ QString QmlBridge::startBlockReason() const {
         if (javaSearchMode_ != 0 && javaSearchMode_ != 1)
             return QStringLiteral("invalidSearchMode");
         if (javaSearchMode_ == 1) {
-            if (regionCount() > 2000000LL) return QStringLiteral("exhaustiveTooLarge");
+            if (regionCount() > 6000000LL) return QStringLiteral("exhaustiveTooLarge");
             if (exhaustiveNeedsAck() && !exhaustiveAck_)
                 return QStringLiteral("exhaustiveAckRequired");
         }

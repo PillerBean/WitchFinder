@@ -1392,7 +1392,7 @@ Item {
                             Text {
                                 visible: backend.javaSearchMode === 1
                                 Layout.fillWidth: true
-                                text: qsTranslate("WitchFinder", "完全穷举档预计耗时约 %1（单线程估算；默认范围约 15–20 分钟，仅供小范围使用）。").arg(page.fmtElapsed(backend.exhaustiveEtaSeconds))
+                                text: qsTranslate("WitchFinder", "完全穷举档预计耗时约 %1（并行估算；默认范围约 4–5 分钟，仍需确认；小范围更合适）。").arg(page.fmtElapsed(backend.exhaustiveEtaSeconds))
                                 color: Theme.amber
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 9

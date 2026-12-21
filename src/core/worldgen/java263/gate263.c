@@ -1,6 +1,7 @@
 /* 26.3 end-to-end swamp-hut biome gate: density getters -> quantize -> exact RTree.
  * Lookup layer only; sampling uses the port/src float32 sampleValue getters. */
 #include "gate263.h"
+#include "wf_tls.h"
 #include "biome_lookup_263.h"
 #include "biome_lookup_262.h"
 #include "biome_lookup_264.h"
@@ -10,9 +11,9 @@
 #include "density263.h"
 #include "aquifer263.h"
 
-static uint64_t g_gate263_seed;
-static int g_gate263_tree_version = GATE263_TREE_263;
-static int (*g_gate263_lookup)(const int64_t np[6]) = biome263_lookup;
+static WF_J263_TLS uint64_t g_gate263_seed;
+static WF_J263_TLS int g_gate263_tree_version = GATE263_TREE_263;
+static WF_J263_TLS int (*g_gate263_lookup)(const int64_t np[6]) = biome263_lookup;
 
 void gate263_set_tree_version(int version)
 {

@@ -204,6 +204,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   into one SlimeFinder-style action bar (idle Start → large percent progress → hover cross-fade to amber
   Cancel → cancelling spinner).  Tests/UI static/i18n updated.
 
+- **CPU parallel + algorithmic speedup (round 7)**: java263 mutable globals are now thread-local
+  (`wf_tls.h`); `searchNativeParallel` splits gx bands across workers, keeps progress serial on the caller
+  thread and cancellation polled.  Fast tier adds erosion-only early gate (1 of 6 climate fields) and a
+  final_get(maxY+8)<=0 low-Y proxy before footprint-centre baseheight.  Measured default range:
+  **3.389 s (1 thread) → 0.648 s (12 threads)** vs 20.9–22.4 s before; radius 1,000,000 (15.27M regions)
+  9.25 s → 1.65M regions/s → **full map ~2.3 h** projected on 12 threads (was ~80 h single-thread).
+  Thread consistency 33 hits (1/4/12), parallel exhaustive oracle, mid-run cancel (0.000 s wait) pass;
+  core tests **2516 PASS** in ~23 s.  ETA/guard updated (default exhaustive ~4–5 min on 12 threads,
+  6M-region hard guard); 11/11 public refs pass new filters on all 6 trees.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

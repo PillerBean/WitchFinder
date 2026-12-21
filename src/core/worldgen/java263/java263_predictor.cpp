@@ -9,6 +9,7 @@ extern "C" {
 #include "rng.h"
 #include "gate263.h"
 #include "height263.h"
+#include "density263.h"
 #include "early/java263_early.h"
 }
 
@@ -234,17 +235,37 @@ bool isSwampHutPlacementCandidate(std::uint64_t seed, int cx, int cz) {
     return c.first == cx && c.second == cz;
 }
 
-int swampHutFootprintCenterBaseY(std::uint64_t seed, int cx, int cz) {
+static void swampHutFootprintCenter(std::uint64_t seed, int cx, int cz, int& bx, int& bz) {
     JavaRandom r = largeFeatureSeed(seed, cx, cz);
     const int orientation = r.nextInt(4);
     const bool wideX = orientation == 1 || orientation == 3;
     const int x0 = cx * 16, z0 = cz * 16;
     const int x1 = x0 + (wideX ? 8 : 6);
     const int z1 = z0 + (wideX ? 6 : 8);
-    return gate263_start_y((x0 + x1) / 2, (z0 + z1) / 2);
+    bx = (x0 + x1) / 2;
+    bz = (z0 + z1) / 2;
+}
+
+int swampHutFootprintCenterBaseY(std::uint64_t seed, int cx, int cz) {
+    int bx = 0, bz = 0;
+    swampHutFootprintCenter(seed, cx, cz, bx, bz);
+    return gate263_start_y(bx, bz);
+}
+
+int swampHutFootprintCenterLowYQuick(std::uint64_t seed, int cx, int cz, int probeY) {
+    int bx = 0, bz = 0;
+    swampHutFootprintCenter(seed, cx, cz, bx, bz);
+    return d263_final_get(bx, probeY, bz) <= 0.0f;
 }
 
 namespace {
+
+// Fast-tier (lossy) erosion screen calibrated across all 6 RTree trees.  The
+// observed swamp erosion values sit in [0.550, 1.184]; using a wider window
+// keeps the oracle/ref recall while rejecting most non-swamp candidates before
+// evaluating the other five climate noise fields.
+constexpr float kFastErosionMin = 0.50f;
+constexpr float kFastErosionMax = 1.30f;
 
 int treeForVersionId(int versionId) {
     switch (versionId) {
@@ -407,9 +428,22 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                 // RNG).  Validated: 11/11 public references pass, default range
                 // keeps only the target among 1,048,576 candidates.  This is
                 // lossy and is never used by the exhaustive tier.
+                const int qx = 4 * cx + 2;
+                const int qz = 4 * cz + 2;
+                // Stage 1: erosion only (one of six y-independent climate
+                // fields).  Reject ~95% of candidates without sampling the
+                // other five fields.
+                const float erosion = d263_erosion_get(qx * 4, 14 * 4, qz * 4);
+                if (erosion < kFastErosionMin || erosion > kFastErosionMax) continue;
                 int64_t np[6];
-                gate263_climate(4 * cx + 2, 14, 4 * cz + 2, np);
+                gate263_climate(qx, 14, qz, np);
                 if (!gate263_bool_is_swamp(np)) continue;
+                // Stage 2: one cheap final-density sample at the footprint
+                // centre rejects ~92% of qy14 swamp candidates before the
+                // expensive baseheight column.  Sample 8 blocks above maxY so
+                // an allowed HPos at/near maxY still sees air above its surface.
+                const int probeY = std::clamp(maxY + 8, -64, 319);
+                if (!swampHutFootprintCenterLowYQuick(seed, cx, cz, probeY)) continue;
                 if (swampHutFootprintCenterBaseY(seed, cx, cz) > maxY + 16) continue;
             }
             HutPrediction p = predictSwampHutTree(seed, cx, cz, versionId, sharedCtx.get(), true);
