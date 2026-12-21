@@ -123,9 +123,9 @@
     "en": "Low-Y Witch Hut Finder",
     "zh_TW": "低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder"
   },
-  "面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.0 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。": {
-    "en": "Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.0 preview: exact results, estimated Y and coverage are not official in-game measurements.",
-    "zh_TW": "面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.0 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。"
+  "面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.1 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。": {
+    "en": "Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.1 preview: exact results, estimated Y and coverage are not official in-game measurements.",
+    "zh_TW": "面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.1 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。"
   },
   "版本": {
     "en": "Version",
@@ -231,29 +231,37 @@
     "en": "GPU and hardware acceleration",
     "zh_TW": "GPU 與硬體加速"
   },
-  "OpenCL GPU 预筛已启用 · CPU 精筛收尾": {
-    "en": "OpenCL GPU prefilter enabled · CPU exact finish",
-    "zh_TW": "OpenCL GPU 預篩已啟用 · CPU 精篩收尾"
+  "OpenCL GPU 预筛已开启 · 搜索时调用": {
+    "en": "OpenCL GPU prefilter on · used when searching",
+    "zh_TW": "OpenCL GPU 預篩已開啟 · 搜尋時呼叫"
   },
-  "OpenCL GPU 预筛可用 · 当前已关闭": {
-    "en": "OpenCL GPU prefilter available · currently off",
-    "zh_TW": "OpenCL GPU 預篩可用 · 目前關閉"
+  "OpenCL GPU 可用 · 当前已关闭": {
+    "en": "OpenCL GPU available · currently off",
+    "zh_TW": "OpenCL GPU 可用 · 目前已關閉"
   },
-  "CPU 多线程搜索 · 未检测到可用 OpenCL GPU": {
-    "en": "CPU multithread search · no usable OpenCL GPU detected",
-    "zh_TW": "CPU 多執行緒搜尋 · 未偵測到可用 OpenCL GPU"
+  "未检测到可用 OpenCL GPU · 使用 CPU": {
+    "en": "No usable OpenCL GPU detected · using CPU",
+    "zh_TW": "未偵測到可用 OpenCL GPU · 使用 CPU"
   },
-  "OpenCL GPU 预筛 + CPU 精筛 · Java 原生精准档 Y ≤ −40 启用 · 其他情况自动回退 CPU": {
-    "en": "OpenCL GPU prefilter + CPU exact finish · enabled for Java native precise mode with Y ≤ −40 · automatic CPU fallback otherwise",
-    "zh_TW": "OpenCL GPU 預篩 + CPU 精篩 · Java 原生精準檔 Y ≤ −40 啟用 · 其他情況自動回退 CPU"
+  "Java 原生精准档启用 GPU 预筛 · Bedrock / 穷举档回退 CPU": {
+    "en": "Java native precise mode uses the GPU prefilter · Bedrock / exhaustive fall back to CPU",
+    "zh_TW": "Java 原生精準檔啟用 GPU 預篩 · Bedrock / 窮舉檔回退 CPU"
   },
   "当前搜索后端": {
     "en": "Current search backend",
     "zh_TW": "當前搜尋後端"
   },
-  "上次搜索使用 GPU 预筛": {
-    "en": "Last search used GPU prefilter",
-    "zh_TW": "上次搜尋使用 GPU 預篩"
+  "本次搜索使用 GPU 预筛": {
+    "en": "This search used the GPU prefilter",
+    "zh_TW": "本次搜尋使用 GPU 預篩"
+  },
+  "本次搜索使用 CPU": {
+    "en": "This search used CPU",
+    "zh_TW": "本次搜尋使用 CPU"
+  },
+  "下次搜索将使用 GPU 预筛": {
+    "en": "Next search will use the GPU prefilter",
+    "zh_TW": "下次搜尋將使用 GPU 預篩"
   },
   "CPU 多线程": {
     "en": "CPU multithread",
@@ -283,13 +291,13 @@
     "en": "GPU acceleration (OpenCL)",
     "zh_TW": "GPU 加速（OpenCL）"
   },
-  "开启后：Java 原生精准档且 Y 上限 ≤ −40 时使用 GPU 预筛；Bedrock、完全穷举档与更高 Y 自动回退 CPU。关闭则全部使用 CPU": {
-    "en": "When on: Java native precise mode with Y max ≤ −40 uses the GPU prefilter; Bedrock, exhaustive mode, and higher Y fall back to CPU automatically. When off, everything uses CPU.",
-    "zh_TW": "開啟後：Java 原生精準檔且 Y 上限 ≤ −40 時使用 GPU 預篩；Bedrock、完全窮舉檔與更高 Y 自動回退 CPU。關閉則全部使用 CPU"
+  "Java 原生精准档搜索时启用；Bedrock、完全穷举档自动回退 CPU。关闭则全部使用 CPU": {
+    "en": "Used for Java native precise search; Bedrock and exhaustive mode fall back to CPU automatically. When off, everything uses CPU.",
+    "zh_TW": "Java 原生精準檔搜尋時啟用；Bedrock、完全窮舉檔自動回退 CPU。關閉則全部使用 CPU"
   },
-  "OpenCL 后端已接入 Java 26.x 原生精准档：GPU 负责候选生成、erosion/climate、swamp 决策树与 high-y entrance 预筛；CPU 负责 PSL、footprint 中心 baseheight、精确 start gate 与 HPos。首次搜索会编译 OpenCL 内核（约 1–2 秒），之后缓存复用。GPU 预筛属于 fast 档 lossy 预筛，最终结果仍由 CPU 精确阶段验证。": {
-    "en": "The OpenCL backend is integrated into Java 26.x native precise mode: the GPU generates placement candidates and runs erosion/climate, the swamp decision tree and high-y entrance prefiltering; the CPU handles PSL, footprint-centre baseheight, the exact start gate and HPos. The first search compiles the OpenCL kernels (about 1–2 seconds) and reuses the cache afterwards. GPU prefiltering is the lossy fast-tier prefilter; final results are still validated by the exact CPU stage.",
-    "zh_TW": "OpenCL 後端已接入 Java 26.x 原生精準檔：GPU 負責候選產生、erosion/climate、swamp 決策樹與 high-y entrance 預篩；CPU 負責 PSL、footprint 中心 baseheight、精確 start gate 與 HPos。首次搜尋會編譯 OpenCL 核心（約 1–2 秒），之後快取重用。GPU 預篩屬於 fast 檔 lossy 預篩，最終結果仍由 CPU 精確階段驗證。"
+  "GPU 负责候选预筛，CPU 负责精确收尾。首次使用会编译或加载 OpenCL 内核（约 1–2 秒），之后复用缓存。": {
+    "en": "The GPU prefilters candidates and the CPU performs the exact finish. The first use compiles or loads the OpenCL kernels (about 1–2 seconds); later searches reuse the cache.",
+    "zh_TW": "GPU 負責候選預篩，CPU 負責精確收尾。首次使用會編譯或載入 OpenCL 核心（約 1–2 秒），之後重用快取。"
   },
   "逻辑核心": {
     "en": "Logical cores",
@@ -331,61 +339,61 @@
     "en": "Backend notes",
     "zh_TW": "後端說明"
   },
-  "GPU 预筛流程：候选生成 → erosion 门 → 完整 climate → swamp 决策树 → 稠密 entrance(y=40..60) 过滤 → 候选压实；CPU 再做 PSL ≥ 56、baseheight 与精确验证。": {
-    "en": "GPU prefilter pipeline: candidate generation → erosion gate → full climate → swamp decision tree → dense entrance(y=40..60) filter → candidate compaction; the CPU then applies PSL ≥ 56, baseheight and exact validation.",
-    "zh_TW": "GPU 預篩流程：候選產生 → erosion 門 → 完整 climate → swamp 決策樹 → 稠密 entrance(y=40..60) 過濾 → 候選壓實；CPU 再做 PSL ≥ 56、baseheight 與精確驗證。"
+  "Y 上限 ≤ −40：GPU 额外做 entrance 低 Y 预筛；更高 Y 仍由 GPU 预筛沼泽候选，再由 CPU 做 baseheight。": {
+    "en": "Y max ≤ −40: the GPU also runs the entrance low-Y prefilter; for higher Y it still prefilters swamp candidates, then the CPU applies baseheight.",
+    "zh_TW": "Y 上限 ≤ −40：GPU 額外做 entrance 低 Y 預篩；更高 Y 仍由 GPU 預篩沼澤候選，再由 CPU 做 baseheight。"
   },
-  "未检测到 OpenCL GPU、驱动/内核失败，或配置为 Bedrock / 完全穷举档 / Y 上限 > −40 时，会自动回退 CPU 多线程搜索。": {
-    "en": "If no OpenCL GPU is detected, the driver/kernel fails, or the configuration is Bedrock / exhaustive mode / Y max > −40, search falls back to CPU multithreading automatically.",
-    "zh_TW": "未偵測到 OpenCL GPU、驅動/核心失敗，或設定為 Bedrock / 完全窮舉檔 / Y 上限 > −40 時，會自動回退 CPU 多執行緒搜尋。"
+  "无可用 OpenCL 或内核失败时自动回退 CPU；Bedrock / 完全穷举档保持 CPU 多线程。": {
+    "en": "If no OpenCL device is available or the kernel fails, search falls back to CPU automatically; Bedrock and exhaustive mode stay on CPU multithreading.",
+    "zh_TW": "無可用 OpenCL 或核心失敗時自動回退 CPU；Bedrock / 完全窮舉檔保持 CPU 多執行緒。"
   },
-  "GPU 预筛 + CPU 精筛中": {
-    "en": "GPU prefilter + CPU exact finishing",
-    "zh_TW": "GPU 預篩 + CPU 精篩中"
+  "GPU 搜索中": {
+    "en": "GPU search running",
+    "zh_TW": "GPU 搜尋中"
   },
   "CPU 计算中": {
     "en": "Computing on CPU",
     "zh_TW": "CPU 計算中"
   },
-  "GPU 预筛已就绪": {
-    "en": "GPU prefilter ready",
-    "zh_TW": "GPU 預篩已就緒"
+  "GPU 预筛已开启": {
+    "en": "GPU prefilter on",
+    "zh_TW": "GPU 預篩已開啟"
   },
   "CPU 模式": {
     "en": "CPU mode",
     "zh_TW": "CPU 模式"
   },
-  "OpenCL GPU 预筛 · CPU 精确收尾": {
-    "en": "OpenCL GPU prefilter · CPU exact finish",
-    "zh_TW": "OpenCL GPU 預篩 · CPU 精確收尾"
+  "OpenCL 预筛 · CPU 收尾": {
+    "en": "OpenCL prefilter · CPU finish",
+    "zh_TW": "OpenCL 預篩 · CPU 收尾"
   },
-  "搜索使用 CPU 多线程": {
-    "en": "Search using CPU multithread",
-    "zh_TW": "搜尋使用 CPU 多執行緒"
+  "CPU 多线程搜索中": {
+    "en": "CPU multithread search running",
+    "zh_TW": "CPU 多執行緒搜尋中"
   },
-  "OpenCL GPU 预筛已启用": {
-    "en": "OpenCL GPU prefilter enabled",
-    "zh_TW": "OpenCL GPU 預篩已啟用"
+  "搜索时调用 OpenCL": {
+    "en": "OpenCL used when searching",
+    "zh_TW": "搜尋時呼叫 OpenCL"
   },
   "OpenCL 不可用 · 自动回退 CPU": {
     "en": "OpenCL unavailable · automatic CPU fallback",
     "zh_TW": "OpenCL 不可用 · 自動回退 CPU"
   },
-  "使用 CPU 搜索 · 空闲": {
-    "en": "CPU search · idle",
-    "zh_TW": "使用 CPU 搜尋 · 空閒"
+  "CPU 多线程 · 空闲": {
+    "en": "CPU multithread · idle",
+    "zh_TW": "CPU 多執行緒 · 閒置"
   },
-  "搜索中 · GPU 预筛 + CPU 精筛": {
-    "en": "Searching · GPU prefilter + CPU exact",
-    "zh_TW": "搜尋中 · GPU 預篩 + CPU 精篩"
+  "搜索中": {
+    "en": "Searching",
+    "zh_TW": "搜尋中"
   },
-  "搜索中 · CPU 多线程": {
-    "en": "Searching · CPU multithread",
-    "zh_TW": "搜尋中 · CPU 多執行緒"
+  "点击切换": {
+    "en": "Click to toggle",
+    "zh_TW": "點擊切換"
   },
-  "点击开关切换 GPU 预筛": {
-    "en": "Click switch to toggle GPU prefilter",
-    "zh_TW": "點擊開關切換 GPU 預篩"
+  "点击开启 GPU 预筛": {
+    "en": "Click to enable GPU prefilter",
+    "zh_TW": "點擊開啟 GPU 預篩"
   },
   "帮助与快速开始": {
     "en": "Help and quick start",
@@ -419,9 +427,9 @@
     "en": "④ Click any row in the results to copy /tp (Bedrock uses ~ for Y); selecting a row highlights the hit / covered huts on the map, and “Verify candidate” opens the verification entry (planned).",
     "zh_TW": "④ 結果中點選任意一行可複製 /tp（Bedrock 的 Y 使用 ~）；選取行後地圖會高亮命中 / 覆蓋小屋，也可用「驗證候選」查看驗證入口（規劃中）。"
   },
-  "当前版本（v0.5.0）提供什么": {
-    "en": "What the current version (v0.5.0) offers",
-    "zh_TW": "當前版本（v0.5.0）提供什麼"
+  "当前版本（v0.5.1）提供什么": {
+    "en": "What the current version (v0.5.1) offers",
+    "zh_TW": "當前版本（v0.5.1）提供什麼"
   },
   "Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。": {
     "en": "Java: formal version groups by biome-algorithm change (full list and current selection in the Search settings dropdown, newest→oldest, default newest 26.4); all 7 groups (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4) use the native exact tier. Only candidates with Y ≤ −40 are kept, ordered Y asc → X asc → Z asc.",
@@ -439,13 +447,13 @@
     "en": "Map: draws real biome colors for the current version, seed, and visible range (y=63 sampling), showing the effective search box, region grid, hit points / coverage shell, covered huts, and biome legend; without a seed or when biomes are unavailable, the purple base map remains.",
     "zh_TW": "地圖：按當前版本、種子與可視範圍繪製真實群系顏色（y=63 取樣），並顯示有效搜尋框、區域網格、命中點 / 覆蓋球殼、覆蓋小屋與群系圖例；無種子或群系不可用時保留紫色底圖。"
   },
-  "种子列表（批量筛选）、农场规划、真实生成验证与范围预设档位目前仍是预览 / 规划中，不会产生结果。OpenCL GPU 预筛已接入 Java 原生精准档（Y 上限 ≤ −40），其他配置自动回退 CPU。": {
-    "en": "Seed lists (batch filtering), farm planning, live-generation verification and range presets are still preview/planned and do not produce results. The OpenCL GPU prefilter is integrated into Java native precise mode (Y max ≤ −40); other configurations fall back to CPU automatically.",
-    "zh_TW": "種子清單（批次篩選）、農場規劃、真實生成驗證與範圍預設檔位目前仍是預覽 / 規劃中，不會產生結果。OpenCL GPU 預篩已接入 Java 原生精準檔（Y 上限 ≤ −40），其他設定自動回退 CPU。"
+  "种子列表（批量筛选）、农场规划、真实生成验证与范围预设档位目前仍是预览 / 规划中，不会产生结果。OpenCL GPU 预筛已接入 Java 原生精准档；Bedrock / 穷举档自动回退 CPU。": {
+    "en": "Seed lists (batch filtering), farm planning, live-generation verification and range presets are still preview/planned and do not produce results. The OpenCL GPU prefilter is integrated into Java native precise mode; Bedrock and exhaustive mode fall back to CPU automatically.",
+    "zh_TW": "種子清單（批次篩選）、農場規劃、真實生成驗證與範圍預設檔位目前仍是預覽 / 規劃中，不會產生結果。OpenCL GPU 預篩已接入 Java 原生精準檔；Bedrock / 窮舉檔自動回退 CPU。"
   },
-  "Java 精度档（v0.5.0）": {
-    "en": "Java accuracy tiers (v0.5.0)",
-    "zh_TW": "Java 精度檔（v0.5.0）"
+  "Java 精度档（v0.5.1）": {
+    "en": "Java accuracy tiers (v0.5.1)",
+    "zh_TW": "Java 精度檔（v0.5.1）"
   },
   "精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。": {
     "en": "Exact tier: WitchFinder native exact engine (version-specific real RTree / biome gate + exact footprint terrain heights + early-structure risk flags). Takes and averages surface heights over the actual 7×9 / 9×7 footprint; both 26.2 and 26.4 match the 11 public reference points at trueY 11/11.",
@@ -1131,13 +1139,9 @@
     "en": "Search in progress · Click “Cancel” to stop early and keep results found so far",
     "zh_TW": "搜尋進行中 · 可點選「取消」提前結束並保留已有結果"
   },
-  "缺少必要信息": {
-    "en": "Missing required info",
-    "zh_TW": "缺少必要資訊"
-  },
-  "请先填写世界种子": {
-    "en": "Enter the world seed first",
-    "zh_TW": "請先填寫世界種子"
+  "请填写世界种子": {
+    "en": "Please enter a world seed",
+    "zh_TW": "請填寫世界種子"
   },
   "种子无效": {
     "en": "Invalid seed",
@@ -1399,9 +1403,9 @@
     "en": "No candidates found with estimated Y ≤ %1.",
     "zh_TW": "沒有找到估算 Y ≤ %1 的候選。"
   },
-  "填写种子并开始搜索后，结果会显示在这里。": {
-    "en": "Enter a seed and start a search; results will appear here.",
-    "zh_TW": "填寫種子並開始搜尋後，結果會顯示在這裡。"
+  "等待开始搜索": {
+    "en": "Waiting to start",
+    "zh_TW": "等待開始搜尋"
   },
   "可建农场评分、覆盖率与 AFK 挂机点规划中；点击左侧「返回低 Y 查找」回到当前可用模式。": {
     "en": "Farm feasibility score, coverage, and AFK spots are planned; click “Back to Low-Y search” on the left to return to the currently available mode.",
@@ -1451,13 +1455,9 @@
     "en": "Enter a valid world seed: an integer from −2^63 to 2^63−1.",
     "zh_TW": "請填寫有效的世界種子：−2^63 到 2^63−1 之間的整數。"
   },
-  "填写世界种子并设置中心与半径后，点击左侧「开始搜索」；Bedrock 会求解覆盖最多小屋的 AFK 中心。": {
-    "en": "Enter the world seed and set the center and radius, then click “Start search” on the left; Bedrock will solve for the AFK center covering the most huts.",
-    "zh_TW": "填寫世界種子並設定中心與半徑後，點選左側「開始搜尋」；Bedrock 會求解覆蓋最多小屋的 AFK 中心。"
-  },
-  "填写世界种子后，点击左侧「开始搜索」；也可以先用示例种子 -143551518615525778 体验。": {
-    "en": "After entering the world seed, click “Start search” on the left; you can also try the sample seed -143551518615525778 first.",
-    "zh_TW": "填寫世界種子後，點選左側「開始搜尋」；也可以先用範例種子 -143551518615525778 體驗。"
+  "填写种子后点击左侧「开始搜索」。": {
+    "en": "Enter a seed, then click Start search on the left.",
+    "zh_TW": "填寫種子後點擊左側「開始搜尋」。"
   },
   "设置种子与搜索范围后点击左侧「开始搜索」，Bedrock 结果会给出覆盖最多小屋的 AFK 中心。": {
     "en": "Set the seed and search range, then click “Start search” on the left; Bedrock results will give the AFK center covering the most huts.",
@@ -1511,29 +1511,21 @@
     "en": "Chunk taxicab ≤ %1",
     "zh_TW": "區塊 taxicab ≤ %1"
   },
-  "设置版本、种子与搜索范围；求解刷怪球壳内覆盖最多小屋的 AFK 中心。": {
-    "en": "Set version, seed, and search range; solve for the AFK center covering the most huts inside the spawn shell.",
-    "zh_TW": "設定版本、種子與搜尋範圍；求解刷怪球殼內覆蓋最多小屋的 AFK 中心。"
+  "选择版本与范围，求解最大覆盖的 AFK 中心。": {
+    "en": "Pick a version and range to solve the best AFK coverage centre.",
+    "zh_TW": "選擇版本與範圍，求解最大覆蓋的 AFK 中心。"
   },
-  "设置版本、种子与搜索范围；找出精确高度较低的沼泽女巫小屋候选。": {
-    "en": "Set version, seed, and search range; find swamp witch hut candidates with lower exact height.",
-    "zh_TW": "設定版本、種子與搜尋範圍；找出精確高度較低的沼澤女巫小屋候選。"
+  "选择版本与范围，筛选低 Y 沼泽女巫小屋候选。": {
+    "en": "Pick a version and range to screen low-Y swamp-hut candidates.",
+    "zh_TW": "選擇版本與範圍，篩選低 Y 沼澤女巫小屋候選。"
   },
-  "设置版本、种子与搜索范围；找出估算高度较低的沼泽女巫小屋候选。": {
-    "en": "Set version, seed, and search range; find swamp witch hut candidates with lower estimated height.",
-    "zh_TW": "設定版本、種子與搜尋範圍；找出估算高度較低的沼澤女巫小屋候選。"
+  "选择版本与范围，筛选估算低 Y 候选。": {
+    "en": "Pick a version and range to screen estimated low-Y candidates.",
+    "zh_TW": "選擇版本與範圍，篩選估算低 Y 候選。"
   },
   "覆盖模型": {
     "en": "Coverage model",
     "zh_TW": "覆蓋模型"
-  },
-  "建议进游戏验证": {
-    "en": "Verify in-game",
-    "zh_TW": "建議進遊戲驗證"
-  },
-  "建议进游戏确认": {
-    "en": "Verify in-game",
-    "zh_TW": "建議進遊戲確認"
   },
   "搜索设置": {
     "en": "Search settings",
@@ -1647,17 +1639,9 @@
     "en": "Block range  X [%1, %2]  ×  Z [%3, %4]",
     "zh_TW": "方塊範圍  X [%1, %2]  ×  Z [%3, %4]"
   },
-  "大小 %1 × %2 格 · %3 个区域": {
-    "en": "Size %1 × %2 blocks · %3 regions",
-    "zh_TW": "大小 %1 × %2 格 · %3 個區域"
-  },
-  "区域 X[%1, %2] × Z[%3, %4]": {
-    "en": "Regions X[%1, %2] × Z[%3, %4]",
-    "zh_TW": "區域 X[%1, %2] × Z[%3, %4]"
-  },
-  "定义：以（中心 X, 中心 Z）为中心、半径 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出范围上限 ±30,000,000 的部分会被裁剪；候选按裁剪后的有效范围枚举。": {
-    "en": "Definition: a square centred at (center X, center Z) with radius R blocks (|x−centerX| ≤ R and |z−centerZ| ≤ R). Parts beyond the ±30,000,000 limit are clipped; candidates are enumerated within the clipped effective range.",
-    "zh_TW": "定義：以（中心 X, 中心 Z）為中心、半徑 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出範圍上限 ±30,000,000 的部分會被裁剪；候選按裁剪後的有效範圍枚舉。"
+  "半径 R 格；超出 ±30,000,000 格的部分自动裁剪。": {
+    "en": "Radius R blocks; parts beyond ±30,000,000 blocks are clipped automatically.",
+    "zh_TW": "半徑 R 格；超出 ±30,000,000 格的部分自動裁剪。"
   },
   "低 Y 筛选": {
     "en": "Low-Y filter",
@@ -1687,14 +1671,6 @@
     "en": "Full exhaustive tier",
     "zh_TW": "完全窮舉檔"
   },
-  "完全穷举档：逐个 placement candidate 做无损修枝后精确计算，不保证速度快；大范围请先确认耗时。": {
-    "en": "Full exhaustive tier: every placement candidate is losslessly pruned then evaluated exactly; it is not fast — confirm the cost for large ranges.",
-    "zh_TW": "完全窮舉檔：逐個 placement candidate 做無損修枝後精確計算，不保證速度快；大範圍請先確認耗時。"
-  },
-  "原生精准档：native 快速候选发现 + 精确重算；速度快，但候选发现不保证穷尽。": {
-    "en": "Native exact tier: native fast candidate discovery + exact re-evaluation; fast, but candidate discovery is not guaranteed exhaustive.",
-    "zh_TW": "原生精準檔：native 快速候選發現 + 精確重算；速度快，但候選發現不保證窮盡。"
-  },
   "完全穷举档预计耗时约 %1（并行估算；默认范围约 4–5 分钟，仍需确认；小范围更合适）。": {
     "en": "Full exhaustive tier estimated time ≈ %1 (parallel estimate; default range ≈ 4–5 min; confirmation still required; small ranges are more suitable).",
     "zh_TW": "完全窮舉檔預計耗時約 %1（並行估算；預設範圍約 4–5 分鐘，仍需確認；小範圍更合適）。"
@@ -1702,30 +1678,6 @@
   "范围较大：请确认已知晓预计耗时；完全穷举档可能运行数分钟至数十分钟。": {
     "en": "Large range: confirm that you understand the estimated time; the full exhaustive tier may run for minutes to tens of minutes.",
     "zh_TW": "範圍較大：請確認已知曉預計耗時；完全窮舉檔可能執行數分鐘至數十分鐘。"
-  },
-  "沼泽群系门": {
-    "en": "Swamp biome gate",
-    "zh_TW": "沼澤群系門"
-  },
-  "精确 footprint 高度 + 含水层/雕刻": {
-    "en": "Exact footprint height + aquifer/carver",
-    "zh_TW": "精確 footprint 高度 + 含水層/雕刻"
-  },
-  "footprint 地形估算": {
-    "en": "Footprint height",
-    "zh_TW": "footprint 地形估算"
-  },
-  "真实生成验证": {
-    "en": "Real generation",
-    "zh_TW": "真實生成驗證"
-  },
-  "可建农场评分": {
-    "en": "Farm score",
-    "zh_TW": "可建農場評分"
-  },
-  "已启用": {
-    "en": "Enabled",
-    "zh_TW": "已啟用"
   },
   "条件说明": {
     "en": "Condition details",
@@ -1806,6 +1758,10 @@
   "开始搜索": {
     "en": "Start search",
     "zh_TW": "開始搜尋"
+  },
+  "缺少必要信息": {
+    "en": "Missing required info",
+    "zh_TW": "缺少必要資訊"
   },
   "取消": {
     "en": "Cancel",
@@ -1910,18 +1866,6 @@
   " · 点击复制": {
     "en": " · click to copy",
     "zh_TW": " · 點選複製"
-  },
-  "球壳覆盖 · 最多覆盖优先": {
-    "en": "Shell coverage · Max coverage first",
-    "zh_TW": "球殼覆蓋 · 最多覆蓋優先"
-  },
-  "精确 Y ≤ %1": {
-    "en": "Exact Y ≤ %1",
-    "zh_TW": "精確 Y ≤ %1"
-  },
-  "估算 Y ≤ %1": {
-    "en": "Estimated Y ≤ %1",
-    "zh_TW": "估算 Y ≤ %1"
   },
   "打开候选验证（规划中）": {
     "en": "Open candidate verification (planned)",
@@ -2239,9 +2183,9 @@
     "en": "Preview",
     "zh_TW": "預覽版"
   },
-  "WitchFinder v0.5.0 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 预筛）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：": {
-    "en": "WitchFinder v0.5.0 supports multi-version Java low-Y filtering (all 7 groups native exact, with OpenCL GPU prefiltering), Bedrock spawn-sphere coverage, adjustable centre/radius and real biome colouring. Current module status:",
-    "zh_TW": "WitchFinder v0.5.0 支援 Java 多版本低 Y 篩選（7 個版本組均為原生精確檔，支援 OpenCL GPU 預篩）、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是目前各模組的開放狀態："
+  "WitchFinder v0.5.1 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 预筛）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：": {
+    "en": "WitchFinder v0.5.1 supports multi-version Java low-Y filtering (all 7 groups native exact, with OpenCL GPU prefiltering), Bedrock spawn-sphere coverage, adjustable centre/radius and real biome colouring. Current module status:",
+    "zh_TW": "WitchFinder v0.5.1 支援 Java 多版本低 Y 篩選（7 個版本組均為原生精確檔，支援 OpenCL GPU 預篩）、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是目前各模組的開放狀態："
   },
   "单种子搜索 · 可用": {
     "en": "Single-seed search · Available",
@@ -2351,33 +2295,37 @@
     "en": "Integrated",
     "zh_TW": "已接入"
   },
-  "OpenCL GPU 预筛 + CPU 精筛（自动回退）": {
-    "en": "OpenCL GPU prefilter + CPU exact finish (automatic fallback)",
-    "zh_TW": "OpenCL GPU 預篩 + CPU 精篩（自動回退）"
+  "OpenCL GPU 预筛 + CPU 精筛": {
+    "en": "OpenCL GPU prefilter + CPU exact finish",
+    "zh_TW": "OpenCL GPU 預篩 + CPU 精篩"
   },
-  "未检测到 OpenCL GPU；自动回退 CPU": {
-    "en": "No OpenCL GPU detected; automatic CPU fallback",
-    "zh_TW": "未偵測到 OpenCL GPU；自動回退 CPU"
+  "未检测到 GPU · 回退 CPU": {
+    "en": "No GPU detected · CPU fallback",
+    "zh_TW": "未偵測到 GPU · 回退 CPU"
   },
-  "Java 原生精准档且 Y 上限 ≤ −40 时启用 GPU 预筛；其他配置自动回退 CPU；关闭则全部用 CPU": {
-    "en": "Enables the GPU prefilter for Java native precise mode with Y max ≤ −40; other configurations fall back to CPU; when off, everything uses CPU",
-    "zh_TW": "Java 原生精準檔且 Y 上限 ≤ −40 時啟用 GPU 預篩；其他設定自動回退 CPU；關閉則全部用 CPU"
+  "Java 原生精准档搜索时启用；Bedrock / 穷举档自动回退 CPU": {
+    "en": "Used for Java native precise search; Bedrock / exhaustive fall back to CPU automatically",
+    "zh_TW": "Java 原生精準檔搜尋時啟用；Bedrock / 窮舉檔自動回退 CPU"
   },
-  "Java 原生精准档 Y ≤ −40：GPU 预筛 + CPU 精筛；Bedrock / 穷举档 / 更高 Y：CPU 多线程": {
-    "en": "Java native precise mode Y ≤ −40: GPU prefilter + CPU exact finish; Bedrock / exhaustive mode / higher Y: CPU multithread",
-    "zh_TW": "Java 原生精準檔 Y ≤ −40：GPU 預篩 + CPU 精篩；Bedrock / 窮舉檔 / 更高 Y：CPU 多執行緒"
+  "搜索运行时显示实际后端；空闲时显示下次搜索将使用的后端": {
+    "en": "Shows the actual backend while running; when idle, the backend the next search will use",
+    "zh_TW": "搜尋執行時顯示實際後端；閒置時顯示下次搜尋將使用的後端"
   },
   "GPU 预筛 + CPU": {
     "en": "GPU prefilter + CPU",
     "zh_TW": "GPU 預篩 + CPU"
   },
+  "GPU 待命": {
+    "en": "GPU ready",
+    "zh_TW": "GPU 待命"
+  },
   "OpenCL GPU 可用": {
     "en": "OpenCL GPU available",
     "zh_TW": "OpenCL GPU 可用"
   },
-  "未检测到可用 GPU；搜索会自动回退 CPU": {
-    "en": "No usable GPU detected; search falls back to CPU automatically",
-    "zh_TW": "未偵測到可用 GPU；搜尋會自動回退 CPU"
+  "未检测到 GPU；搜索自动回退 CPU": {
+    "en": "No GPU detected; search falls back to CPU automatically",
+    "zh_TW": "未偵測到 GPU；搜尋自動回退 CPU"
   },
   "逻辑核心 / 搜索线程": {
     "en": "Logical cores / search threads",
@@ -2495,9 +2443,9 @@
     "en": "WitchFinder command terminal (preview)\nType help to see commands; ↑↓ history, Tab completion.\n",
     "zh_TW": "WitchFinder 命令終端（預覽）\n輸入 help 查看命令；↑↓ 歷史，Tab 補全。\n"
   },
-  "精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags；支持 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）": {
-    "en": "Exact tier: WitchFinder native exact engine (version-specific real RTree / biome gate + exact footprint terrain heights + early-structure risk flags; supports 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4)",
-    "zh_TW": "精確檔：WitchFinder 原生精確引擎（逐版本真實 RTree / 群系門 + 精確 footprint 地形高度 + early-structure risk flags；支援 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）"
+  "精确档：WitchFinder 原生精确引擎（支持 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）": {
+    "en": "Exact tier: WitchFinder native exact engine (supports 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4)",
+    "zh_TW": "精確檔：WitchFinder 原生精確引擎（支援 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）"
   },
   "当前版本 %1 暂无原生精确引擎，仍用近似估算。": {
     "en": "Current version %1 has no native exact engine yet; approximate estimation is used.",

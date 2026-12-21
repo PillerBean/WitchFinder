@@ -272,7 +272,7 @@ Item {
             return backend.cancelling ? qsTranslate("WitchFinder", "正在停止搜索，请稍候…")
                                       : qsTranslate("WitchFinder", "搜索进行中 · 可点击「取消」提前结束并保留已有结果")
         }
-        if (r === "emptySeed") return qsTranslate("WitchFinder", "缺少必要信息") + " · " + qsTranslate("WitchFinder", "请先填写世界种子")
+        if (r === "emptySeed") return qsTranslate("WitchFinder", "请填写世界种子")
         if (r === "invalidSeed") return qsTranslate("WitchFinder", "种子无效") + " · " + qsTranslate("WitchFinder", "请输入 −2^63 到 2^63−1 之间的整数")
         if (r === "invalidCenter") return qsTranslate("WitchFinder", "中心无效") + " · " + qsTranslate("WitchFinder", "请输入整数方块坐标")
         if (r === "centerOutOfRange") return qsTranslate("WitchFinder", "中心超出范围上限") + " · " + qsTranslate("WitchFinder", "X、Z 必须在 ±30,000,000 以内")
@@ -423,7 +423,7 @@ Item {
                     ? qsTranslate("WitchFinder", "没有找到精确 Y ≤ %1 的候选。")
                     : qsTranslate("WitchFinder", "没有找到估算 Y ≤ %1 的候选。")).arg(backend.threshold)
         }
-        return qsTranslate("WitchFinder", "填写种子并开始搜索后，结果会显示在这里。")
+        return qsTranslate("WitchFinder", "等待开始搜索")
     }
 
     function emptySub() {
@@ -454,8 +454,8 @@ Item {
             return qsTranslate("WitchFinder", "请填写有效的世界种子：−2^63 到 2^63−1 之间的整数。")
         if (backend.seed.trim().length === 0) {
             if (page.isBedrock)
-                return qsTranslate("WitchFinder", "填写世界种子并设置中心与半径后，点击左侧「开始搜索」；Bedrock 会求解覆盖最多小屋的 AFK 中心。")
-            return qsTranslate("WitchFinder", "填写世界种子后，点击左侧「开始搜索」；也可以先用示例种子 -143551518615525778 体验。")
+                return qsTranslate("WitchFinder", "填写种子后点击左侧「开始搜索」。")
+            return qsTranslate("WitchFinder", "填写种子后点击左侧「开始搜索」。")
         }
         if (page.isBedrock) return qsTranslate("WitchFinder", "设置种子与搜索范围后点击左侧「开始搜索」，Bedrock 结果会给出覆盖最多小屋的 AFK 中心。")
         return page.javaExact
@@ -608,10 +608,10 @@ Item {
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                     text: page.isBedrock
-                          ? qsTranslate("WitchFinder", "设置版本、种子与搜索范围；求解刷怪球壳内覆盖最多小屋的 AFK 中心。")
+                          ? qsTranslate("WitchFinder", "选择版本与范围，求解最大覆盖的 AFK 中心。")
                           : (page.javaExact
-                             ? qsTranslate("WitchFinder", "设置版本、种子与搜索范围；找出精确高度较低的沼泽女巫小屋候选。")
-                             : qsTranslate("WitchFinder", "设置版本、种子与搜索范围；找出估算高度较低的沼泽女巫小屋候选。"))
+                             ? qsTranslate("WitchFinder", "选择版本与范围，筛选低 Y 沼泽女巫小屋候选。")
+                             : qsTranslate("WitchFinder", "选择版本与范围，筛选估算低 Y 候选。"))
                     color: Theme.muted
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
@@ -624,12 +624,6 @@ Item {
                                         : qsTranslate("WitchFinder", "近似估算"))
                 tone: page.javaExact ? "brand" : "amber"
                 dot: true
-            }
-            Text {
-                text: page.isBedrock ? qsTranslate("WitchFinder", "建议进游戏验证") : qsTranslate("WitchFinder", "建议进游戏确认")
-                color: Theme.faint
-                font.family: Theme.fontFamily
-                font.pixelSize: 10
             }
         }
 
@@ -1283,41 +1277,16 @@ Item {
                                         wrapMode: Text.Wrap
                                         lineHeight: 1.35
                                     }
-                                    Text {
-                                        Layout.fillWidth: true
-                                        visible: page.rangeValid
-                                        text: qsTranslate("WitchFinder", "大小 %1 × %2 格 · %3 个区域")
-                                                .arg(page.fmtInt(backend.searchWidth)).arg(page.fmtInt(backend.searchHeight))
-                                                .arg(page.fmtInt(backend.regionCount))
-                                        color: Theme.muted
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 9
-                                        wrapMode: Text.Wrap
-                                        lineHeight: 1.35
-                                    }
-                                    Text {
-                                        Layout.fillWidth: true
-                                        visible: page.rangeValid
-                                        text: qsTranslate("WitchFinder", "区域 X[%1, %2] × Z[%3, %4]")
-                                                .arg(page.fmtInt(backend.regionMinX)).arg(page.fmtInt(backend.regionMaxX))
-                                                .arg(page.fmtInt(backend.regionMinZ)).arg(page.fmtInt(backend.regionMaxZ))
-                                        color: Theme.muted
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 9
-                                        wrapMode: Text.Wrap
-                                        lineHeight: 1.35
-                                    }
                                 }
                             }
 
                             Text {
                                 Layout.fillWidth: true
-                                text: qsTranslate("WitchFinder", "定义：以（中心 X, 中心 Z）为中心、半径 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出范围上限 ±30,000,000 的部分会被裁剪；候选按裁剪后的有效范围枚举。")
-                                color: Theme.muted
+                                text: qsTranslate("WitchFinder", "半径 R 格；超出 ±30,000,000 格的部分自动裁剪。")
+                                color: Theme.faint
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 9
                                 wrapMode: Text.Wrap
-                                lineHeight: 1.35
                             }
                         }
 
@@ -1378,18 +1347,6 @@ Item {
                             }
 
                             Text {
-                                Layout.fillWidth: true
-                                text: backend.javaSearchMode === 1
-                                      ? qsTranslate("WitchFinder", "完全穷举档：逐个 placement candidate 做无损修枝后精确计算，不保证速度快；大范围请先确认耗时。")
-                                      : qsTranslate("WitchFinder", "原生精准档：native 快速候选发现 + 精确重算；速度快，但候选发现不保证穷尽。")
-                                color: Theme.muted
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 9
-                                wrapMode: Text.Wrap
-                                lineHeight: 1.35
-                            }
-
-                            Text {
                                 visible: backend.javaSearchMode === 1
                                 Layout.fillWidth: true
                                 text: qsTranslate("WitchFinder", "完全穷举档预计耗时约 %1（并行估算；默认范围约 4–5 分钟，仍需确认；小范围更合适）。").arg(page.fmtElapsed(backend.exhaustiveEtaSeconds))
@@ -1431,64 +1388,6 @@ Item {
                                         checked: backend.exhaustiveAck
                                         enabled: !backend.running
                                         onToggled: backend.exhaustiveAck = nextChecked
-                                    }
-                                }
-                            }
-
-                            GridLayout {
-                                Layout.fillWidth: true
-                                // The exact-tier label is long ("精确 footprint 高度 + 含水层/雕刻"),
-                                // so use one column for it (and on narrow sidebars) to avoid elision.
-                                columns: (page.javaExact || page.leftWidth < 330) ? 1 : 2
-                                columnSpacing: 7
-                                rowSpacing: 4
-
-                                Repeater {
-                                    model: [
-                                        { label: qsTranslate("WitchFinder", "沼泽群系门"), on: true },
-                                        { label: page.javaExact
-                                                 ? qsTranslate("WitchFinder", "精确 footprint 高度 + 含水层/雕刻")
-                                                 : qsTranslate("WitchFinder", "footprint 地形估算"), on: true },
-                                        { label: qsTranslate("WitchFinder", "真实生成验证"), on: false },
-                                        { label: qsTranslate("WitchFinder", "可建农场评分"), on: false }
-                                    ]
-                                    delegate: Rectangle {
-                                        Layout.fillWidth: true
-                                        height: 25
-                                        radius: 7
-                                        color: Theme.surface2
-                                        border.width: 1
-                                        border.color: Theme.line
-
-                                        RowLayout {
-                                            anchors.fill: parent
-                                            anchors.leftMargin: 8
-                                            anchors.rightMargin: 8
-                                            spacing: 5
-
-                                            Rectangle {
-                                                width: 5
-                                                height: 5
-                                                radius: 3
-                                                color: modelData.on ? Theme.ok : Theme.amber
-                                                opacity: modelData.on ? 1 : 0.65
-                                            }
-                                            Text {
-                                                Layout.fillWidth: true
-                                                text: modelData.label
-                                                color: Theme.ink2
-                                                font.family: Theme.fontFamily
-                                                font.pixelSize: 10
-                                                elide: Text.ElideRight
-                                            }
-                                            Text {
-                                                text: modelData.on ? qsTranslate("WitchFinder", "已启用") : qsTranslate("WitchFinder", "规划中")
-                                                color: modelData.on ? Theme.ok : Theme.amber
-                                                font.family: Theme.fontFamily
-                                                font.pixelSize: 9
-                                                font.weight: Font.DemiBold
-                                            }
-                                        }
                                     }
                                 }
                             }
@@ -2804,28 +2703,6 @@ Item {
                                     font.pixelSize: 10
                                     wrapMode: Text.Wrap
                                     lineHeight: 1.4
-                                }
-                                Rectangle {
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    visible: backend.phase === "idle" && !(backend.mode === 1 && !page.isBedrock)
-                                    height: 22
-                                    width: idleChip.implicitWidth + 18
-                                    radius: 11
-                                    color: Theme.surface2
-                                    border.width: 1
-                                    border.color: Theme.line
-                                    Text {
-                                        id: idleChip
-                                        anchors.centerIn: parent
-                                        text: page.isBedrock
-                                              ? qsTranslate("WitchFinder", "球壳覆盖 · 最多覆盖优先")
-                                              : (page.javaExact
-                                                 ? qsTranslate("WitchFinder", "精确 Y ≤ %1").arg(backend.threshold)
-                                                 : qsTranslate("WitchFinder", "估算 Y ≤ %1").arg(backend.threshold))
-                                        color: Theme.muted
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 9
-                                    }
                                 }
                             }
                         }

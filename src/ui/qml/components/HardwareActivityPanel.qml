@@ -31,9 +31,10 @@ Rectangle {
         id: animTimer
         interval: 16
         repeat: true
-        running: panel.previewGpu || panel.cpuRunning
+        // Fan spins only while a GPU-backed search is actually running.
+        running: panel.running
         onTriggered: {
-            if (panel.previewGpu) panel.fanAngle = (panel.fanAngle + 22) % 360
+            if (panel.running && backend.searchUsesGpu) panel.fanAngle = (panel.fanAngle + 22) % 360
             if (panel.cpuRunning) panel.heatPhase += 0.08
         }
     }
@@ -233,9 +234,9 @@ Rectangle {
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: panel.running
-                  ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "GPU 预筛 + CPU 精筛中")
+                  ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "GPU 搜索中")
                                            : qsTranslate("WitchFinder", "CPU 计算中"))
-                  : (panel.previewGpu ? qsTranslate("WitchFinder", "GPU 预筛已就绪")
+                  : (panel.previewGpu ? qsTranslate("WitchFinder", "GPU 预筛已开启")
                                       : qsTranslate("WitchFinder", "CPU 模式"))
             color: panel.previewGpu && !panel.running ? Theme.amber : Theme.brand500
             font.family: Theme.fontFamily
@@ -247,12 +248,12 @@ Rectangle {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 1
             text: panel.running
-                  ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "OpenCL GPU 预筛 · CPU 精确收尾")
-                                           : qsTranslate("WitchFinder", "搜索使用 CPU 多线程"))
+                  ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "OpenCL 预筛 · CPU 收尾")
+                                           : qsTranslate("WitchFinder", "CPU 多线程搜索中"))
                   : (panel.selectedGpu
-                     ? (backend.gpuAvailable ? qsTranslate("WitchFinder", "OpenCL GPU 预筛已启用")
+                     ? (backend.gpuAvailable ? qsTranslate("WitchFinder", "搜索时调用 OpenCL")
                                              : qsTranslate("WitchFinder", "OpenCL 不可用 · 自动回退 CPU"))
-                     : qsTranslate("WitchFinder", "使用 CPU 搜索 · 空闲"))
+                     : qsTranslate("WitchFinder", "CPU 多线程 · 空闲"))
             color: Theme.sidebarMuted
             font.family: Theme.fontFamily
             font.pixelSize: panel.compact ? 8 : 9
@@ -312,9 +313,9 @@ Rectangle {
         Text {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 3
-            text: panel.running ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "搜索中 · GPU 预筛 + CPU 精筛")
-                                                         : qsTranslate("WitchFinder", "搜索中 · CPU 多线程"))
-                                : qsTranslate("WitchFinder", "点击开关切换 GPU 预筛")
+            text: panel.running ? qsTranslate("WitchFinder", "搜索中")
+                                : (panel.selectedGpu ? qsTranslate("WitchFinder", "点击切换")
+                                                     : qsTranslate("WitchFinder", "点击开启 GPU 预筛"))
             color: Theme.sidebarFaint
             font.family: Theme.fontFamily
             font.pixelSize: 8

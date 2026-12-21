@@ -128,8 +128,8 @@
       <translation>低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.0 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.0 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.1 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.1 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。</translation>
     </message>
     <message>
       <source>版本</source>
@@ -240,28 +240,36 @@
       <translation>GPU 與硬體加速</translation>
     </message>
     <message>
-      <source>OpenCL GPU 预筛已启用 · CPU 精筛收尾</source>
-      <translation>OpenCL GPU 預篩已啟用 · CPU 精篩收尾</translation>
+      <source>OpenCL GPU 预筛已开启 · 搜索时调用</source>
+      <translation>OpenCL GPU 預篩已開啟 · 搜尋時呼叫</translation>
     </message>
     <message>
-      <source>OpenCL GPU 预筛可用 · 当前已关闭</source>
-      <translation>OpenCL GPU 預篩可用 · 目前關閉</translation>
+      <source>OpenCL GPU 可用 · 当前已关闭</source>
+      <translation>OpenCL GPU 可用 · 目前已關閉</translation>
     </message>
     <message>
-      <source>CPU 多线程搜索 · 未检测到可用 OpenCL GPU</source>
-      <translation>CPU 多執行緒搜尋 · 未偵測到可用 OpenCL GPU</translation>
+      <source>未检测到可用 OpenCL GPU · 使用 CPU</source>
+      <translation>未偵測到可用 OpenCL GPU · 使用 CPU</translation>
     </message>
     <message>
-      <source>OpenCL GPU 预筛 + CPU 精筛 · Java 原生精准档 Y ≤ −40 启用 · 其他情况自动回退 CPU</source>
-      <translation>OpenCL GPU 預篩 + CPU 精篩 · Java 原生精準檔 Y ≤ −40 啟用 · 其他情況自動回退 CPU</translation>
+      <source>Java 原生精准档启用 GPU 预筛 · Bedrock / 穷举档回退 CPU</source>
+      <translation>Java 原生精準檔啟用 GPU 預篩 · Bedrock / 窮舉檔回退 CPU</translation>
     </message>
     <message>
       <source>当前搜索后端</source>
       <translation>當前搜尋後端</translation>
     </message>
     <message>
-      <source>上次搜索使用 GPU 预筛</source>
-      <translation>上次搜尋使用 GPU 預篩</translation>
+      <source>本次搜索使用 GPU 预筛</source>
+      <translation>本次搜尋使用 GPU 預篩</translation>
+    </message>
+    <message>
+      <source>本次搜索使用 CPU</source>
+      <translation>本次搜尋使用 CPU</translation>
+    </message>
+    <message>
+      <source>下次搜索将使用 GPU 预筛</source>
+      <translation>下次搜尋將使用 GPU 預篩</translation>
     </message>
     <message>
       <source>CPU 多线程</source>
@@ -292,12 +300,12 @@
       <translation>GPU 加速（OpenCL）</translation>
     </message>
     <message>
-      <source>开启后：Java 原生精准档且 Y 上限 ≤ −40 时使用 GPU 预筛；Bedrock、完全穷举档与更高 Y 自动回退 CPU。关闭则全部使用 CPU</source>
-      <translation>開啟後：Java 原生精準檔且 Y 上限 ≤ −40 時使用 GPU 預篩；Bedrock、完全窮舉檔與更高 Y 自動回退 CPU。關閉則全部使用 CPU</translation>
+      <source>Java 原生精准档搜索时启用；Bedrock、完全穷举档自动回退 CPU。关闭则全部使用 CPU</source>
+      <translation>Java 原生精準檔搜尋時啟用；Bedrock、完全窮舉檔自動回退 CPU。關閉則全部使用 CPU</translation>
     </message>
     <message>
-      <source>OpenCL 后端已接入 Java 26.x 原生精准档：GPU 负责候选生成、erosion/climate、swamp 决策树与 high-y entrance 预筛；CPU 负责 PSL、footprint 中心 baseheight、精确 start gate 与 HPos。首次搜索会编译 OpenCL 内核（约 1–2 秒），之后缓存复用。GPU 预筛属于 fast 档 lossy 预筛，最终结果仍由 CPU 精确阶段验证。</source>
-      <translation>OpenCL 後端已接入 Java 26.x 原生精準檔：GPU 負責候選產生、erosion/climate、swamp 決策樹與 high-y entrance 預篩；CPU 負責 PSL、footprint 中心 baseheight、精確 start gate 與 HPos。首次搜尋會編譯 OpenCL 核心（約 1–2 秒），之後快取重用。GPU 預篩屬於 fast 檔 lossy 預篩，最終結果仍由 CPU 精確階段驗證。</translation>
+      <source>GPU 负责候选预筛，CPU 负责精确收尾。首次使用会编译或加载 OpenCL 内核（约 1–2 秒），之后复用缓存。</source>
+      <translation>GPU 負責候選預篩，CPU 負責精確收尾。首次使用會編譯或載入 OpenCL 核心（約 1–2 秒），之後重用快取。</translation>
     </message>
     <message>
       <source>逻辑核心</source>
@@ -340,60 +348,60 @@
       <translation>後端說明</translation>
     </message>
     <message>
-      <source>GPU 预筛流程：候选生成 → erosion 门 → 完整 climate → swamp 决策树 → 稠密 entrance(y=40..60) 过滤 → 候选压实；CPU 再做 PSL ≥ 56、baseheight 与精确验证。</source>
-      <translation>GPU 預篩流程：候選產生 → erosion 門 → 完整 climate → swamp 決策樹 → 稠密 entrance(y=40..60) 過濾 → 候選壓實；CPU 再做 PSL ≥ 56、baseheight 與精確驗證。</translation>
+      <source>Y 上限 ≤ −40：GPU 额外做 entrance 低 Y 预筛；更高 Y 仍由 GPU 预筛沼泽候选，再由 CPU 做 baseheight。</source>
+      <translation>Y 上限 ≤ −40：GPU 額外做 entrance 低 Y 預篩；更高 Y 仍由 GPU 預篩沼澤候選，再由 CPU 做 baseheight。</translation>
     </message>
     <message>
-      <source>未检测到 OpenCL GPU、驱动/内核失败，或配置为 Bedrock / 完全穷举档 / Y 上限 &gt; −40 时，会自动回退 CPU 多线程搜索。</source>
-      <translation>未偵測到 OpenCL GPU、驅動/核心失敗，或設定為 Bedrock / 完全窮舉檔 / Y 上限 &gt; −40 時，會自動回退 CPU 多執行緒搜尋。</translation>
+      <source>无可用 OpenCL 或内核失败时自动回退 CPU；Bedrock / 完全穷举档保持 CPU 多线程。</source>
+      <translation>無可用 OpenCL 或核心失敗時自動回退 CPU；Bedrock / 完全窮舉檔保持 CPU 多執行緒。</translation>
     </message>
     <message>
-      <source>GPU 预筛 + CPU 精筛中</source>
-      <translation>GPU 預篩 + CPU 精篩中</translation>
+      <source>GPU 搜索中</source>
+      <translation>GPU 搜尋中</translation>
     </message>
     <message>
       <source>CPU 计算中</source>
       <translation>CPU 計算中</translation>
     </message>
     <message>
-      <source>GPU 预筛已就绪</source>
-      <translation>GPU 預篩已就緒</translation>
+      <source>GPU 预筛已开启</source>
+      <translation>GPU 預篩已開啟</translation>
     </message>
     <message>
       <source>CPU 模式</source>
       <translation>CPU 模式</translation>
     </message>
     <message>
-      <source>OpenCL GPU 预筛 · CPU 精确收尾</source>
-      <translation>OpenCL GPU 預篩 · CPU 精確收尾</translation>
+      <source>OpenCL 预筛 · CPU 收尾</source>
+      <translation>OpenCL 預篩 · CPU 收尾</translation>
     </message>
     <message>
-      <source>搜索使用 CPU 多线程</source>
-      <translation>搜尋使用 CPU 多執行緒</translation>
+      <source>CPU 多线程搜索中</source>
+      <translation>CPU 多執行緒搜尋中</translation>
     </message>
     <message>
-      <source>OpenCL GPU 预筛已启用</source>
-      <translation>OpenCL GPU 預篩已啟用</translation>
+      <source>搜索时调用 OpenCL</source>
+      <translation>搜尋時呼叫 OpenCL</translation>
     </message>
     <message>
       <source>OpenCL 不可用 · 自动回退 CPU</source>
       <translation>OpenCL 不可用 · 自動回退 CPU</translation>
     </message>
     <message>
-      <source>使用 CPU 搜索 · 空闲</source>
-      <translation>使用 CPU 搜尋 · 空閒</translation>
+      <source>CPU 多线程 · 空闲</source>
+      <translation>CPU 多執行緒 · 閒置</translation>
     </message>
     <message>
-      <source>搜索中 · GPU 预筛 + CPU 精筛</source>
-      <translation>搜尋中 · GPU 預篩 + CPU 精篩</translation>
+      <source>搜索中</source>
+      <translation>搜尋中</translation>
     </message>
     <message>
-      <source>搜索中 · CPU 多线程</source>
-      <translation>搜尋中 · CPU 多執行緒</translation>
+      <source>点击切换</source>
+      <translation>點擊切換</translation>
     </message>
     <message>
-      <source>点击开关切换 GPU 预筛</source>
-      <translation>點擊開關切換 GPU 預篩</translation>
+      <source>点击开启 GPU 预筛</source>
+      <translation>點擊開啟 GPU 預篩</translation>
     </message>
     <message>
       <source>帮助与快速开始</source>
@@ -428,8 +436,8 @@
       <translation>④ 結果中點選任意一行可複製 /tp（Bedrock 的 Y 使用 ~）；選取行後地圖會高亮命中 / 覆蓋小屋，也可用「驗證候選」查看驗證入口（規劃中）。</translation>
     </message>
     <message>
-      <source>当前版本（v0.5.0）提供什么</source>
-      <translation>當前版本（v0.5.0）提供什麼</translation>
+      <source>当前版本（v0.5.1）提供什么</source>
+      <translation>當前版本（v0.5.1）提供什麼</translation>
     </message>
     <message>
       <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
@@ -448,12 +456,12 @@
       <translation>地圖：按當前版本、種子與可視範圍繪製真實群系顏色（y=63 取樣），並顯示有效搜尋框、區域網格、命中點 / 覆蓋球殼、覆蓋小屋與群系圖例；無種子或群系不可用時保留紫色底圖。</translation>
     </message>
     <message>
-      <source>种子列表（批量筛选）、农场规划、真实生成验证与范围预设档位目前仍是预览 / 规划中，不会产生结果。OpenCL GPU 预筛已接入 Java 原生精准档（Y 上限 ≤ −40），其他配置自动回退 CPU。</source>
-      <translation>種子清單（批次篩選）、農場規劃、真實生成驗證與範圍預設檔位目前仍是預覽 / 規劃中，不會產生結果。OpenCL GPU 預篩已接入 Java 原生精準檔（Y 上限 ≤ −40），其他設定自動回退 CPU。</translation>
+      <source>种子列表（批量筛选）、农场规划、真实生成验证与范围预设档位目前仍是预览 / 规划中，不会产生结果。OpenCL GPU 预筛已接入 Java 原生精准档；Bedrock / 穷举档自动回退 CPU。</source>
+      <translation>種子清單（批次篩選）、農場規劃、真實生成驗證與範圍預設檔位目前仍是預覽 / 規劃中，不會產生結果。OpenCL GPU 預篩已接入 Java 原生精準檔；Bedrock / 窮舉檔自動回退 CPU。</translation>
     </message>
     <message>
-      <source>Java 精度档（v0.5.0）</source>
-      <translation>Java 精度檔（v0.5.0）</translation>
+      <source>Java 精度档（v0.5.1）</source>
+      <translation>Java 精度檔（v0.5.1）</translation>
     </message>
     <message>
       <source>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。</source>
@@ -1140,12 +1148,8 @@
       <translation>搜尋進行中 · 可點選「取消」提前結束並保留已有結果</translation>
     </message>
     <message>
-      <source>缺少必要信息</source>
-      <translation>缺少必要資訊</translation>
-    </message>
-    <message>
-      <source>请先填写世界种子</source>
-      <translation>請先填寫世界種子</translation>
+      <source>请填写世界种子</source>
+      <translation>請填寫世界種子</translation>
     </message>
     <message>
       <source>种子无效</source>
@@ -1408,8 +1412,8 @@
       <translation>沒有找到估算 Y ≤ %1 的候選。</translation>
     </message>
     <message>
-      <source>填写种子并开始搜索后，结果会显示在这里。</source>
-      <translation>填寫種子並開始搜尋後，結果會顯示在這裡。</translation>
+      <source>等待开始搜索</source>
+      <translation>等待開始搜尋</translation>
     </message>
     <message>
       <source>可建农场评分、覆盖率与 AFK 挂机点规划中；点击左侧「返回低 Y 查找」回到当前可用模式。</source>
@@ -1460,12 +1464,8 @@
       <translation>請填寫有效的世界種子：−2^63 到 2^63−1 之間的整數。</translation>
     </message>
     <message>
-      <source>填写世界种子并设置中心与半径后，点击左侧「开始搜索」；Bedrock 会求解覆盖最多小屋的 AFK 中心。</source>
-      <translation>填寫世界種子並設定中心與半徑後，點選左側「開始搜尋」；Bedrock 會求解覆蓋最多小屋的 AFK 中心。</translation>
-    </message>
-    <message>
-      <source>填写世界种子后，点击左侧「开始搜索」；也可以先用示例种子 -143551518615525778 体验。</source>
-      <translation>填寫世界種子後，點選左側「開始搜尋」；也可以先用範例種子 -143551518615525778 體驗。</translation>
+      <source>填写种子后点击左侧「开始搜索」。</source>
+      <translation>填寫種子後點擊左側「開始搜尋」。</translation>
     </message>
     <message>
       <source>设置种子与搜索范围后点击左侧「开始搜索」，Bedrock 结果会给出覆盖最多小屋的 AFK 中心。</source>
@@ -1520,28 +1520,20 @@
       <translation>區塊 taxicab ≤ %1</translation>
     </message>
     <message>
-      <source>设置版本、种子与搜索范围；求解刷怪球壳内覆盖最多小屋的 AFK 中心。</source>
-      <translation>設定版本、種子與搜尋範圍；求解刷怪球殼內覆蓋最多小屋的 AFK 中心。</translation>
+      <source>选择版本与范围，求解最大覆盖的 AFK 中心。</source>
+      <translation>選擇版本與範圍，求解最大覆蓋的 AFK 中心。</translation>
     </message>
     <message>
-      <source>设置版本、种子与搜索范围；找出精确高度较低的沼泽女巫小屋候选。</source>
-      <translation>設定版本、種子與搜尋範圍；找出精確高度較低的沼澤女巫小屋候選。</translation>
+      <source>选择版本与范围，筛选低 Y 沼泽女巫小屋候选。</source>
+      <translation>選擇版本與範圍，篩選低 Y 沼澤女巫小屋候選。</translation>
     </message>
     <message>
-      <source>设置版本、种子与搜索范围；找出估算高度较低的沼泽女巫小屋候选。</source>
-      <translation>設定版本、種子與搜尋範圍；找出估算高度較低的沼澤女巫小屋候選。</translation>
+      <source>选择版本与范围，筛选估算低 Y 候选。</source>
+      <translation>選擇版本與範圍，篩選估算低 Y 候選。</translation>
     </message>
     <message>
       <source>覆盖模型</source>
       <translation>覆蓋模型</translation>
-    </message>
-    <message>
-      <source>建议进游戏验证</source>
-      <translation>建議進遊戲驗證</translation>
-    </message>
-    <message>
-      <source>建议进游戏确认</source>
-      <translation>建議進遊戲確認</translation>
     </message>
     <message>
       <source>搜索设置</source>
@@ -1656,16 +1648,8 @@
       <translation>方塊範圍  X [%1, %2]  ×  Z [%3, %4]</translation>
     </message>
     <message>
-      <source>大小 %1 × %2 格 · %3 个区域</source>
-      <translation>大小 %1 × %2 格 · %3 個區域</translation>
-    </message>
-    <message>
-      <source>区域 X[%1, %2] × Z[%3, %4]</source>
-      <translation>區域 X[%1, %2] × Z[%3, %4]</translation>
-    </message>
-    <message>
-      <source>定义：以（中心 X, 中心 Z）为中心、半径 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出范围上限 ±30,000,000 的部分会被裁剪；候选按裁剪后的有效范围枚举。</source>
-      <translation>定義：以（中心 X, 中心 Z）為中心、半徑 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出範圍上限 ±30,000,000 的部分會被裁剪；候選按裁剪後的有效範圍枚舉。</translation>
+      <source>半径 R 格；超出 ±30,000,000 格的部分自动裁剪。</source>
+      <translation>半徑 R 格；超出 ±30,000,000 格的部分自動裁剪。</translation>
     </message>
     <message>
       <source>低 Y 筛选</source>
@@ -1696,44 +1680,12 @@
       <translation>完全窮舉檔</translation>
     </message>
     <message>
-      <source>完全穷举档：逐个 placement candidate 做无损修枝后精确计算，不保证速度快；大范围请先确认耗时。</source>
-      <translation>完全窮舉檔：逐個 placement candidate 做無損修枝後精確計算，不保證速度快；大範圍請先確認耗時。</translation>
-    </message>
-    <message>
-      <source>原生精准档：native 快速候选发现 + 精确重算；速度快，但候选发现不保证穷尽。</source>
-      <translation>原生精準檔：native 快速候選發現 + 精確重算；速度快，但候選發現不保證窮盡。</translation>
-    </message>
-    <message>
       <source>完全穷举档预计耗时约 %1（并行估算；默认范围约 4–5 分钟，仍需确认；小范围更合适）。</source>
       <translation>完全窮舉檔預計耗時約 %1（並行估算；預設範圍約 4–5 分鐘，仍需確認；小範圍更合適）。</translation>
     </message>
     <message>
       <source>范围较大：请确认已知晓预计耗时；完全穷举档可能运行数分钟至数十分钟。</source>
       <translation>範圍較大：請確認已知曉預計耗時；完全窮舉檔可能執行數分鐘至數十分鐘。</translation>
-    </message>
-    <message>
-      <source>沼泽群系门</source>
-      <translation>沼澤群系門</translation>
-    </message>
-    <message>
-      <source>精确 footprint 高度 + 含水层/雕刻</source>
-      <translation>精確 footprint 高度 + 含水層/雕刻</translation>
-    </message>
-    <message>
-      <source>footprint 地形估算</source>
-      <translation>footprint 地形估算</translation>
-    </message>
-    <message>
-      <source>真实生成验证</source>
-      <translation>真實生成驗證</translation>
-    </message>
-    <message>
-      <source>可建农场评分</source>
-      <translation>可建農場評分</translation>
-    </message>
-    <message>
-      <source>已启用</source>
-      <translation>已啟用</translation>
     </message>
     <message>
       <source>条件说明</source>
@@ -1814,6 +1766,10 @@
     <message>
       <source>开始搜索</source>
       <translation>開始搜尋</translation>
+    </message>
+    <message>
+      <source>缺少必要信息</source>
+      <translation>缺少必要資訊</translation>
     </message>
     <message>
       <source>取消</source>
@@ -1918,18 +1874,6 @@
     <message>
       <source> · 点击复制</source>
       <translation> · 點選複製</translation>
-    </message>
-    <message>
-      <source>球壳覆盖 · 最多覆盖优先</source>
-      <translation>球殼覆蓋 · 最多覆蓋優先</translation>
-    </message>
-    <message>
-      <source>精确 Y ≤ %1</source>
-      <translation>精確 Y ≤ %1</translation>
-    </message>
-    <message>
-      <source>估算 Y ≤ %1</source>
-      <translation>估算 Y ≤ %1</translation>
     </message>
     <message>
       <source>打开候选验证（规划中）</source>
@@ -2254,8 +2198,8 @@
       <translation>預覽版</translation>
     </message>
     <message>
-      <source>WitchFinder v0.5.0 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 预筛）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
-      <translation>WitchFinder v0.5.0 支援 Java 多版本低 Y 篩選（7 個版本組均為原生精確檔，支援 OpenCL GPU 預篩）、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是目前各模組的開放狀態：</translation>
+      <source>WitchFinder v0.5.1 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 预筛）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
+      <translation>WitchFinder v0.5.1 支援 Java 多版本低 Y 篩選（7 個版本組均為原生精確檔，支援 OpenCL GPU 預篩）、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是目前各模組的開放狀態：</translation>
     </message>
     <message>
       <source>单种子搜索 · 可用</source>
@@ -2366,32 +2310,36 @@
       <translation>已接入</translation>
     </message>
     <message>
-      <source>OpenCL GPU 预筛 + CPU 精筛（自动回退）</source>
-      <translation>OpenCL GPU 預篩 + CPU 精篩（自動回退）</translation>
+      <source>OpenCL GPU 预筛 + CPU 精筛</source>
+      <translation>OpenCL GPU 預篩 + CPU 精篩</translation>
     </message>
     <message>
-      <source>未检测到 OpenCL GPU；自动回退 CPU</source>
-      <translation>未偵測到 OpenCL GPU；自動回退 CPU</translation>
+      <source>未检测到 GPU · 回退 CPU</source>
+      <translation>未偵測到 GPU · 回退 CPU</translation>
     </message>
     <message>
-      <source>Java 原生精准档且 Y 上限 ≤ −40 时启用 GPU 预筛；其他配置自动回退 CPU；关闭则全部用 CPU</source>
-      <translation>Java 原生精準檔且 Y 上限 ≤ −40 時啟用 GPU 預篩；其他設定自動回退 CPU；關閉則全部用 CPU</translation>
+      <source>Java 原生精准档搜索时启用；Bedrock / 穷举档自动回退 CPU</source>
+      <translation>Java 原生精準檔搜尋時啟用；Bedrock / 窮舉檔自動回退 CPU</translation>
     </message>
     <message>
-      <source>Java 原生精准档 Y ≤ −40：GPU 预筛 + CPU 精筛；Bedrock / 穷举档 / 更高 Y：CPU 多线程</source>
-      <translation>Java 原生精準檔 Y ≤ −40：GPU 預篩 + CPU 精篩；Bedrock / 窮舉檔 / 更高 Y：CPU 多執行緒</translation>
+      <source>搜索运行时显示实际后端；空闲时显示下次搜索将使用的后端</source>
+      <translation>搜尋執行時顯示實際後端；閒置時顯示下次搜尋將使用的後端</translation>
     </message>
     <message>
       <source>GPU 预筛 + CPU</source>
       <translation>GPU 預篩 + CPU</translation>
     </message>
     <message>
+      <source>GPU 待命</source>
+      <translation>GPU 待命</translation>
+    </message>
+    <message>
       <source>OpenCL GPU 可用</source>
       <translation>OpenCL GPU 可用</translation>
     </message>
     <message>
-      <source>未检测到可用 GPU；搜索会自动回退 CPU</source>
-      <translation>未偵測到可用 GPU；搜尋會自動回退 CPU</translation>
+      <source>未检测到 GPU；搜索自动回退 CPU</source>
+      <translation>未偵測到 GPU；搜尋自動回退 CPU</translation>
     </message>
     <message>
       <source>逻辑核心 / 搜索线程</source>
@@ -2514,8 +2462,8 @@
 </translation>
     </message>
     <message>
-      <source>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags；支持 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）</source>
-      <translation>精確檔：WitchFinder 原生精確引擎（逐版本真實 RTree / 群系門 + 精確 footprint 地形高度 + early-structure risk flags；支援 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）</translation>
+      <source>精确档：WitchFinder 原生精确引擎（支持 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）</source>
+      <translation>精確檔：WitchFinder 原生精確引擎（支援 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）</translation>
     </message>
     <message>
       <source>当前版本 %1 暂无原生精确引擎，仍用近似估算。</source>

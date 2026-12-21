@@ -508,7 +508,7 @@ void testSeedParsingAndConfig() {
     EXPECT(tpCommand(hit) == "/tp 15008 -55 -2784");
     SearchHit neg{-5, -12, 34};
     EXPECT(tpCommand(neg) == "/tp -12 -5 34");
-    EXPECT(std::string(kAppVersion) == "0.5.0");
+    EXPECT(std::string(kAppVersion) == "0.5.1");
 }
 
 // ---------------------------------------------------------------------------
@@ -1301,18 +1301,32 @@ void testGpuFastPath() {
     }
     EXPECT(rangeIdentical);
 
-    // Ineligible configurations must transparently stay on CPU (no forced GPU).
+    // Y max > -40 must also use GPU (generic swamp prefilter + CPU final_get).
     SearchConfig highY = cfg;
     highY.lowYThreshold = -30;
     const SearchOutcome highYOut = runSearch(highY);
-    EXPECT(!highYOut.usedGpu);
+    EXPECT(highYOut.usedGpu);
     EXPECT_EQ(highYOut.hits.size(), 1u);
+    // High-Y oracle range: GPU fast must still yield the 33 known hits.
+    SearchConfig highOracle = defaultSearchConfig();
+    highOracle.seed = kKnownSeed;
+    highOracle.centerX = 0;
+    highOracle.centerZ = 0;
+    highOracle.radius = 10239;
+    highOracle.lowYThreshold = 320;
+    highOracle.threads = 12;
+    highOracle.maxResults = 0;
+    highOracle.gpuAccel = true;
+    const SearchOutcome highOracleOut = runSearch(highOracle);
+    EXPECT(highOracleOut.usedGpu);
+    EXPECT_EQ(highOracleOut.hits.size(), 33u);
+    // Only exhaustive mode / Bedrock remain CPU-only.
     SearchConfig exhaustive = cfg;
     exhaustive.javaSearchMode = 1;
     const SearchOutcome exhaustiveOut = runSearch(exhaustive);
     EXPECT(!exhaustiveOut.usedGpu);
     EXPECT_EQ(exhaustiveOut.hits.size(), 1u);
-    std::printf("GPU fast path: oracle+default range match CPU; high-Y/exhaustive CPU fallback ok\n");
+    std::printf("GPU fast path: oracle+default range match CPU; high-Y GPU + exhaustive CPU fallback ok\n");
 }
 
 void testBedrockSpawnModel() {

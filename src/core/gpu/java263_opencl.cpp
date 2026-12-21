@@ -525,7 +525,8 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
                                       std::int64_t minGx, std::int64_t maxGx,
                                       std::int64_t minGz, std::int64_t maxGz,
                                       const std::atomic<bool>* cancelRequested,
-                                      const ProgressFn& onProgress) {
+                                      const ProgressFn& onProgress,
+                                      bool applyEntranceFilter) {
     ScreenResult out;
     if (minGx > maxGx || minGz > maxGz) {
         out.ok = true;
@@ -569,6 +570,7 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
         WF_CLCHK(e);
 
     const std::uint64_t seedArg = seed;
+    const cl_int applyEntranceArg = applyEntranceFilter ? 1 : 0;
     int localX = 4, localY = 8;
     if (const char* localEnv = std::getenv("WF_GPU_LOCAL")) {
         int lx = 0, ly = 0;
@@ -626,14 +628,16 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
                 WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 2, sizeof(gzi), &gzi));
                 WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 3, sizeof(cw), &cw));
                 WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 4, sizeof(nSwamp), &nSwamp));
-                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 5, sizeof(cl_mem), &bufs.swampIdx));
-                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 6, sizeof(cl_mem), &bufs.cavePerm));
-                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 7, sizeof(cl_mem), &bufs.caveOff));
-                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 8, sizeof(cl_mem), &bufs.caveFreq));
-                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 9, sizeof(cl_mem), &bufs.caveVf));
-                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 10, sizeof(cl_mem), &bufs.caveCounts));
-                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 11, sizeof(cl_mem), &bufs.pairs));
-                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 12, sizeof(cl_mem), &bufs.pairCount));
+                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 5, sizeof(applyEntranceArg),
+                                          &applyEntranceArg));
+                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 6, sizeof(cl_mem), &bufs.swampIdx));
+                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 7, sizeof(cl_mem), &bufs.cavePerm));
+                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 8, sizeof(cl_mem), &bufs.caveOff));
+                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 9, sizeof(cl_mem), &bufs.caveFreq));
+                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 10, sizeof(cl_mem), &bufs.caveVf));
+                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 11, sizeof(cl_mem), &bufs.caveCounts));
+                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 12, sizeof(cl_mem), &bufs.pairs));
+                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 13, sizeof(cl_mem), &bufs.pairCount));
                 const size_t nRounded = (static_cast<size_t>(nSwamp) + 63) / 64 * 64;
                 size_t gd[1] = {nRounded};
                 size_t ld[1] = {64};

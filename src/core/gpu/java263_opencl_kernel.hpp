@@ -318,6 +318,7 @@ kernel void swamp_indices(ulong seed, int gxMin, int gzMin, uint width, uint hei
 
 
 kernel void entrance_dense_collect(ulong seed, int gxMin, int gzMin, uint width, uint n,
+                                   int applyEntrance,
                                    __global const uint *idx,
                                    __global const uchar *cperm, __global const double *coff,
                                    __global const double *cfreq, __global const float *cvf,
@@ -333,27 +334,32 @@ kernel void entrance_dense_collect(ulong seed, int gxMin, int gzMin, uint width,
     ulong st = (s ^ 0x5DEECE66DUL) & 0xFFFFFFFFFFFFUL;
     int cx = gx * 32 + next_int(&st, 24);
     int cz = gz * 32 + next_int(&st, 24);
-    ulong rs2 = (seed ^ 0x5DEECE66DUL) & 0xFFFFFFFFFFFFUL;
-    ulong hiA = (ulong)(uint)next_bits(&rs2, 32);
-    long loA = (long)(int)next_bits(&rs2, 32);
-    ulong A = (hiA << 32) + (ulong)loA;
-    ulong hiB = (ulong)(uint)next_bits(&rs2, 32);
-    long loB = (long)(int)next_bits(&rs2, 32);
-    ulong B = (hiB << 32) + (ulong)loB;
-    ulong fseed = A * (ulong)(long)cx ^ B * (ulong)(long)cz ^ seed;
-    ulong fr = (fseed ^ 0x5DEECE66DUL) & 0xFFFFFFFFFFFFUL;
-    int ori = (int)(next_bits(&fr, 31) >> 29);
-    int wide = (ori == 1 || ori == 3);
-    int fx0 = cx * 16, fz0 = cz * 16;
-    int fx1 = fx0 + (wide ? 8 : 6), fz1 = fz0 + (wide ? 6 : 8);
-    int bxI = (fx0 + fx1) / 2, bzI = (fz0 + fz1) / 2;
-    const int ys[5] = {40, 45, 50, 55, 60};
-    const float thr[5] = {0.02181167f, 0.01153287f, -0.000595f, -0.01999721f, -0.04002222f};
-    for (int q = 0; q < 5; q++) {
-        float e = entrance_at(cperm, coff, cfreq, cvf, ccounts, bxI, ys[q], bzI);
-        // Most swamp candidates already fail the y=40 probe; reject early so
-        // the remaining y levels do not pay for 7 more NormalNoise samples.
-        if (e > thr[q]) return;
+    // For y-max > -40 the high-y entrance proxy is not valid: skip it and
+    // return every swamp candidate, letting CPU apply its generic final_get
+    // low-Y proxy + baseheight.  For y-max <= -40 apply the tuned proxy.
+    if (applyEntrance != 0) {
+        ulong rs2 = (seed ^ 0x5DEECE66DUL) & 0xFFFFFFFFFFFFUL;
+        ulong hiA = (ulong)(uint)next_bits(&rs2, 32);
+        long loA = (long)(int)next_bits(&rs2, 32);
+        ulong A = (hiA << 32) + (ulong)loA;
+        ulong hiB = (ulong)(uint)next_bits(&rs2, 32);
+        long loB = (long)(int)next_bits(&rs2, 32);
+        ulong B = (hiB << 32) + (ulong)loB;
+        ulong fseed = A * (ulong)(long)cx ^ B * (ulong)(long)cz ^ seed;
+        ulong fr = (fseed ^ 0x5DEECE66DUL) & 0xFFFFFFFFFFFFUL;
+        int ori = (int)(next_bits(&fr, 31) >> 29);
+        int wide = (ori == 1 || ori == 3);
+        int fx0 = cx * 16, fz0 = cz * 16;
+        int fx1 = fx0 + (wide ? 8 : 6), fz1 = fz0 + (wide ? 6 : 8);
+        int bxI = (fx0 + fx1) / 2, bzI = (fz0 + fz1) / 2;
+        const int ys[5] = {40, 45, 50, 55, 60};
+        const float thr[5] = {0.02181167f, 0.01153287f, -0.000595f, -0.01999721f, -0.04002222f};
+        for (int q = 0; q < 5; q++) {
+            float e = entrance_at(cperm, coff, cfreq, cvf, ccounts, bxI, ys[q], bzI);
+            // Most swamp candidates already fail the y=40 probe; reject early so
+            // the remaining y levels do not pay for 7 more NormalNoise samples.
+            if (e > thr[q]) return;
+        }
     }
     uint pos = atomic_inc(passCount);
     outPairs[pos * 2 + 0] = (uint)cx;

@@ -6,16 +6,18 @@ AppModal {
     id: root
 
     function pct(v) { return v >= 0 ? v + "%" : "—" }
+    readonly property bool gpuNext: backend.platform === 0 && backend.javaSearchMode === 0 &&
+                                   backend.gpuEnabled && backend.gpuAvailable
 
     title: qsTranslate("WitchFinder", "GPU 与硬件加速")
     subtitle: backend.gpuAvailable
-              ? (backend.gpuEnabled ? qsTranslate("WitchFinder", "OpenCL GPU 预筛已启用 · CPU 精筛收尾")
-                                    : qsTranslate("WitchFinder", "OpenCL GPU 预筛可用 · 当前已关闭"))
-              : qsTranslate("WitchFinder", "CPU 多线程搜索 · 未检测到可用 OpenCL GPU")
+              ? (backend.gpuEnabled ? qsTranslate("WitchFinder", "OpenCL GPU 预筛已开启 · 搜索时调用")
+                                    : qsTranslate("WitchFinder", "OpenCL GPU 可用 · 当前已关闭"))
+              : qsTranslate("WitchFinder", "未检测到可用 OpenCL GPU · 使用 CPU")
     iconName: "target"
     cardWidth: 640
-    cardHeight: 740
-    footerHint: qsTranslate("WitchFinder", "OpenCL GPU 预筛 + CPU 精筛 · Java 原生精准档 Y ≤ −40 启用 · 其他情况自动回退 CPU")
+    cardHeight: 690
+    footerHint: qsTranslate("WitchFinder", "Java 原生精准档启用 GPU 预筛 · Bedrock / 穷举档回退 CPU")
 
     Rectangle {
         Layout.fillWidth: true
@@ -42,15 +44,18 @@ AppModal {
                 RowLayout {
                     spacing: 7
                     Text {
-                        text: backend.searchUsesGpu ? "GPU + CPU" : "CPU"
+                        text: (backend.running ? backend.searchUsesGpu : root.gpuNext) ? "GPU + CPU" : "CPU"
                         color: Theme.ink
                         font.family: Theme.monoFamily
                         font.pixelSize: 16
                         font.weight: Font.DemiBold
                     }
                     StatusPill {
-                        text: backend.searchUsesGpu ? qsTranslate("WitchFinder", "上次搜索使用 GPU 预筛")
-                                                    : qsTranslate("WitchFinder", "CPU 多线程")
+                        text: backend.running
+                              ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "本次搜索使用 GPU 预筛")
+                                                       : qsTranslate("WitchFinder", "本次搜索使用 CPU"))
+                              : (root.gpuNext ? qsTranslate("WitchFinder", "下次搜索将使用 GPU 预筛")
+                                              : qsTranslate("WitchFinder", "CPU 多线程"))
                         tone: "ok"
                         dot: true
                     }
@@ -89,7 +94,7 @@ AppModal {
 
     SettingsRow {
         title: qsTranslate("WitchFinder", "GPU 加速（OpenCL）")
-        hint: qsTranslate("WitchFinder", "开启后：Java 原生精准档且 Y 上限 ≤ −40 时使用 GPU 预筛；Bedrock、完全穷举档与更高 Y 自动回退 CPU。关闭则全部使用 CPU")
+        hint: qsTranslate("WitchFinder", "Java 原生精准档搜索时启用；Bedrock、完全穷举档自动回退 CPU。关闭则全部使用 CPU")
         AppSwitch {
             checked: backend.gpuEnabled
             enabled: !backend.running
@@ -99,7 +104,7 @@ AppModal {
 
     Text {
         Layout.fillWidth: true
-        text: qsTranslate("WitchFinder", "OpenCL 后端已接入 Java 26.x 原生精准档：GPU 负责候选生成、erosion/climate、swamp 决策树与 high-y entrance 预筛；CPU 负责 PSL、footprint 中心 baseheight、精确 start gate 与 HPos。首次搜索会编译 OpenCL 内核（约 1–2 秒），之后缓存复用。GPU 预筛属于 fast 档 lossy 预筛，最终结果仍由 CPU 精确阶段验证。")
+        text: qsTranslate("WitchFinder", "GPU 负责候选预筛，CPU 负责精确收尾。首次使用会编译或加载 OpenCL 内核（约 1–2 秒），之后复用缓存。")
         color: Theme.ink2
         font.family: Theme.fontFamily
         font.pixelSize: 10
@@ -157,8 +162,8 @@ AppModal {
     InfoSection {
         heading: qsTranslate("WitchFinder", "后端说明")
         lines: [
-            qsTranslate("WitchFinder", "GPU 预筛流程：候选生成 → erosion 门 → 完整 climate → swamp 决策树 → 稠密 entrance(y=40..60) 过滤 → 候选压实；CPU 再做 PSL ≥ 56、baseheight 与精确验证。"),
-            qsTranslate("WitchFinder", "未检测到 OpenCL GPU、驱动/内核失败，或配置为 Bedrock / 完全穷举档 / Y 上限 > −40 时，会自动回退 CPU 多线程搜索。")
+            qsTranslate("WitchFinder", "Y 上限 ≤ −40：GPU 额外做 entrance 低 Y 预筛；更高 Y 仍由 GPU 预筛沼泽候选，再由 CPU 做 baseheight。"),
+            qsTranslate("WitchFinder", "无可用 OpenCL 或内核失败时自动回退 CPU；Bedrock / 完全穷举档保持 CPU 多线程。")
         ]
     }
 }

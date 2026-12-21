@@ -3,6 +3,29 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.1] - 2026-12-21
+
+### Fixed / Changed
+
+- **GPU mode now actually runs GPU for every Java fast-tier Y threshold**: removed the
+  `lowYThreshold <= -40` gate in `QmlBridge::buildConfig()` and `runJava263ExactSearch()`.
+  For Y max ≤ −40 the validated entrance+PSL low-Y proxy is unchanged; for Y max > −40 the
+  OpenCL kernel now skips the entrance filter (`applyEntrance=0`) and compacts all qy14 swamp
+  candidates, while CPU applies the existing `final_get(probeY)` + baseheight low-Y proxy.
+  Verified threshold −30/−10 default range (hits=1, GPU used) and High-Y oracle (0,0) r=10239
+  threshold 320 → 33/33 hits. Bedrock / exhaustive remain CPU-only.
+- **Sidebar GPU fan only spins while a GPU-backed search is running**: timer condition changed
+  from pre-search `previewGpu` to `running`; pre-search/finished states are static. Status copy now
+  says「GPU 预筛已开启 · 搜索时调用 OpenCL」; GPU overlay/settings show next-search GPU standby
+  instead of implying CPU while enabled.
+- **Main UI simplified on top of the original QML**: removed the long range definition, mode
+  description paragraph, four static status pills, idle threshold chip, header disclaimer and
+  duplicate missing-info hint; shortened the precision hint, empty state and sidebar/GPU/settings
+  copy. Detailed explanations remain in「条件说明」and help overlays. Core functions unchanged.
+- i18n now 668 messages (removed obsolete verbose strings, added 34 translations).
+- Validation: core **2523 PASS** (incl. high-Y GPU + 320-oracle GPU match); UI static 102 PASS;
+  i18n 25 PASS; UI smoke initial/GPU overlay PASS; dist v0.5.1 repacked with `.sha256` sidecar.
+
 ## [0.5.0] - 2026-12-21
 
 ### Release summary (2026-12-21)

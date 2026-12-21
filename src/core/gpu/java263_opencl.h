@@ -58,6 +58,7 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
                                       std::int64_t minGx, std::int64_t maxGx,
                                       std::int64_t minGz, std::int64_t maxGz,
                                       const std::atomic<bool>* cancelRequested,
-                                      const ProgressFn& onProgress);
+                                      const ProgressFn& onProgress,
+                                      bool applyEntranceFilter = true);
 
 } // namespace witchfinder::java263::gpu

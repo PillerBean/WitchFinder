@@ -90,6 +90,12 @@ int main(int argc, char** argv) {
     if (qEnvironmentVariableIsSet("WITCHFINDER_RADIUS")) {
         bridge.setRadius(qEnvironmentVariable("WITCHFINDER_RADIUS"));
     }
+    if (qEnvironmentVariableIsSet("WITCHFINDER_LOWY_MIN")) {
+        bridge.setLowYMin(qEnvironmentVariable("WITCHFINDER_LOWY_MIN"));
+    }
+    if (qEnvironmentVariableIsSet("WITCHFINDER_LOWY_MAX")) {
+        bridge.setLowYMax(qEnvironmentVariable("WITCHFINDER_LOWY_MAX"));
+    }
     if (qEnvironmentVariableIsSet("WITCHFINDER_SIM_DISTANCE")) {
         bridge.setBedrockSimDistance(qEnvironmentVariableIntValue("WITCHFINDER_SIM_DISTANCE"));
     }

@@ -272,3 +272,17 @@ entrance=657,173，gatePasses=81，hits=11（显示 maxResults 截断为 10）�
 
 全图计数保持：swamp 183,643,907 → entrance 657,173 → PSL 105,552 → base 127 →
 gatePasses 81 → hits 11（显示 10）。全图 rawScreen 33.36s + CPU 尾部 ~0.46s。
+
+## 10. v0.5.1 修复：GPU 启用条件扩展到所有 Y 上限
+
+- 问题：v0.5.0 只在 `lowYThreshold <= -40` 时把 `gpuAccel` 传给搜索；Y 上限设为 −10 等值时，
+  GPU 开关虽开启但实际走 CPU（界面仍显示“GPU 预筛已就绪”，容易误判）。
+- 修复：Java 原生精准档（fast 档）启用 GPU 时，任意 Y 上限均使用 OpenCL 候选预筛。
+  - Y 上限 ≤ −40：沿用 entrance(y=40..60) 低 Y 预筛 + CPU PSL≥56/baseheight（结果与 v0.5.0 一致）。
+  - Y 上限 > −40：`entrance_dense_collect` 新增 `applyEntrance=0` 模式，跳过 entrance 探针，
+    直接输出全部 qy14 swamp 候选；CPU 沿用 `final_get(probeY)` + baseheight 低 Y 代理。
+  - Bedrock / 完全穷举档仍 CPU-only；无 OpenCL / 内核失败自动回退。
+- 验证：默认范围 threshold −30 / −10：GPU 实际运行（pipeline 调试计数 entrance=swamp=13951，
+  final_get 代理后 hits=1）；High-Y oracle（中心 0/0, r=10239, threshold 320）GPU fast 结果
+  **33/33 hits**，与 exhaustive 一致。`testGpuFastPath` 已加入上述断言。
+- 侧栏 GPU 风扇计时器改为仅 `running` 时启动；搜索前/完成后静止。空态、主界面说明文案同步精简。

@@ -128,8 +128,8 @@
       <translation>Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.0 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.0 preview: exact results, estimated Y and coverage are not official in-game measurements.</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.1 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.1 preview: exact results, estimated Y and coverage are not official in-game measurements.</translation>
     </message>
     <message>
       <source>版本</source>
@@ -240,28 +240,36 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>GPU and hardware acceleration</translation>
     </message>
     <message>
-      <source>OpenCL GPU 预筛已启用 · CPU 精筛收尾</source>
-      <translation>OpenCL GPU prefilter enabled · CPU exact finish</translation>
+      <source>OpenCL GPU 预筛已开启 · 搜索时调用</source>
+      <translation>OpenCL GPU prefilter on · used when searching</translation>
     </message>
     <message>
-      <source>OpenCL GPU 预筛可用 · 当前已关闭</source>
-      <translation>OpenCL GPU prefilter available · currently off</translation>
+      <source>OpenCL GPU 可用 · 当前已关闭</source>
+      <translation>OpenCL GPU available · currently off</translation>
     </message>
     <message>
-      <source>CPU 多线程搜索 · 未检测到可用 OpenCL GPU</source>
-      <translation>CPU multithread search · no usable OpenCL GPU detected</translation>
+      <source>未检测到可用 OpenCL GPU · 使用 CPU</source>
+      <translation>No usable OpenCL GPU detected · using CPU</translation>
     </message>
     <message>
-      <source>OpenCL GPU 预筛 + CPU 精筛 · Java 原生精准档 Y ≤ −40 启用 · 其他情况自动回退 CPU</source>
-      <translation>OpenCL GPU prefilter + CPU exact finish · enabled for Java native precise mode with Y ≤ −40 · automatic CPU fallback otherwise</translation>
+      <source>Java 原生精准档启用 GPU 预筛 · Bedrock / 穷举档回退 CPU</source>
+      <translation>Java native precise mode uses the GPU prefilter · Bedrock / exhaustive fall back to CPU</translation>
     </message>
     <message>
       <source>当前搜索后端</source>
       <translation>Current search backend</translation>
     </message>
     <message>
-      <source>上次搜索使用 GPU 预筛</source>
-      <translation>Last search used GPU prefilter</translation>
+      <source>本次搜索使用 GPU 预筛</source>
+      <translation>This search used the GPU prefilter</translation>
+    </message>
+    <message>
+      <source>本次搜索使用 CPU</source>
+      <translation>This search used CPU</translation>
+    </message>
+    <message>
+      <source>下次搜索将使用 GPU 预筛</source>
+      <translation>Next search will use the GPU prefilter</translation>
     </message>
     <message>
       <source>CPU 多线程</source>
@@ -292,12 +300,12 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>GPU acceleration (OpenCL)</translation>
     </message>
     <message>
-      <source>开启后：Java 原生精准档且 Y 上限 ≤ −40 时使用 GPU 预筛；Bedrock、完全穷举档与更高 Y 自动回退 CPU。关闭则全部使用 CPU</source>
-      <translation>When on: Java native precise mode with Y max ≤ −40 uses the GPU prefilter; Bedrock, exhaustive mode, and higher Y fall back to CPU automatically. When off, everything uses CPU.</translation>
+      <source>Java 原生精准档搜索时启用；Bedrock、完全穷举档自动回退 CPU。关闭则全部使用 CPU</source>
+      <translation>Used for Java native precise search; Bedrock and exhaustive mode fall back to CPU automatically. When off, everything uses CPU.</translation>
     </message>
     <message>
-      <source>OpenCL 后端已接入 Java 26.x 原生精准档：GPU 负责候选生成、erosion/climate、swamp 决策树与 high-y entrance 预筛；CPU 负责 PSL、footprint 中心 baseheight、精确 start gate 与 HPos。首次搜索会编译 OpenCL 内核（约 1–2 秒），之后缓存复用。GPU 预筛属于 fast 档 lossy 预筛，最终结果仍由 CPU 精确阶段验证。</source>
-      <translation>The OpenCL backend is integrated into Java 26.x native precise mode: the GPU generates placement candidates and runs erosion/climate, the swamp decision tree and high-y entrance prefiltering; the CPU handles PSL, footprint-centre baseheight, the exact start gate and HPos. The first search compiles the OpenCL kernels (about 1–2 seconds) and reuses the cache afterwards. GPU prefiltering is the lossy fast-tier prefilter; final results are still validated by the exact CPU stage.</translation>
+      <source>GPU 负责候选预筛，CPU 负责精确收尾。首次使用会编译或加载 OpenCL 内核（约 1–2 秒），之后复用缓存。</source>
+      <translation>The GPU prefilters candidates and the CPU performs the exact finish. The first use compiles or loads the OpenCL kernels (about 1–2 seconds); later searches reuse the cache.</translation>
     </message>
     <message>
       <source>逻辑核心</source>
@@ -340,60 +348,60 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Backend notes</translation>
     </message>
     <message>
-      <source>GPU 预筛流程：候选生成 → erosion 门 → 完整 climate → swamp 决策树 → 稠密 entrance(y=40..60) 过滤 → 候选压实；CPU 再做 PSL ≥ 56、baseheight 与精确验证。</source>
-      <translation>GPU prefilter pipeline: candidate generation → erosion gate → full climate → swamp decision tree → dense entrance(y=40..60) filter → candidate compaction; the CPU then applies PSL ≥ 56, baseheight and exact validation.</translation>
+      <source>Y 上限 ≤ −40：GPU 额外做 entrance 低 Y 预筛；更高 Y 仍由 GPU 预筛沼泽候选，再由 CPU 做 baseheight。</source>
+      <translation>Y max ≤ −40: the GPU also runs the entrance low-Y prefilter; for higher Y it still prefilters swamp candidates, then the CPU applies baseheight.</translation>
     </message>
     <message>
-      <source>未检测到 OpenCL GPU、驱动/内核失败，或配置为 Bedrock / 完全穷举档 / Y 上限 &gt; −40 时，会自动回退 CPU 多线程搜索。</source>
-      <translation>If no OpenCL GPU is detected, the driver/kernel fails, or the configuration is Bedrock / exhaustive mode / Y max &gt; −40, search falls back to CPU multithreading automatically.</translation>
+      <source>无可用 OpenCL 或内核失败时自动回退 CPU；Bedrock / 完全穷举档保持 CPU 多线程。</source>
+      <translation>If no OpenCL device is available or the kernel fails, search falls back to CPU automatically; Bedrock and exhaustive mode stay on CPU multithreading.</translation>
     </message>
     <message>
-      <source>GPU 预筛 + CPU 精筛中</source>
-      <translation>GPU prefilter + CPU exact finishing</translation>
+      <source>GPU 搜索中</source>
+      <translation>GPU search running</translation>
     </message>
     <message>
       <source>CPU 计算中</source>
       <translation>Computing on CPU</translation>
     </message>
     <message>
-      <source>GPU 预筛已就绪</source>
-      <translation>GPU prefilter ready</translation>
+      <source>GPU 预筛已开启</source>
+      <translation>GPU prefilter on</translation>
     </message>
     <message>
       <source>CPU 模式</source>
       <translation>CPU mode</translation>
     </message>
     <message>
-      <source>OpenCL GPU 预筛 · CPU 精确收尾</source>
-      <translation>OpenCL GPU prefilter · CPU exact finish</translation>
+      <source>OpenCL 预筛 · CPU 收尾</source>
+      <translation>OpenCL prefilter · CPU finish</translation>
     </message>
     <message>
-      <source>搜索使用 CPU 多线程</source>
-      <translation>Search using CPU multithread</translation>
+      <source>CPU 多线程搜索中</source>
+      <translation>CPU multithread search running</translation>
     </message>
     <message>
-      <source>OpenCL GPU 预筛已启用</source>
-      <translation>OpenCL GPU prefilter enabled</translation>
+      <source>搜索时调用 OpenCL</source>
+      <translation>OpenCL used when searching</translation>
     </message>
     <message>
       <source>OpenCL 不可用 · 自动回退 CPU</source>
       <translation>OpenCL unavailable · automatic CPU fallback</translation>
     </message>
     <message>
-      <source>使用 CPU 搜索 · 空闲</source>
-      <translation>CPU search · idle</translation>
+      <source>CPU 多线程 · 空闲</source>
+      <translation>CPU multithread · idle</translation>
     </message>
     <message>
-      <source>搜索中 · GPU 预筛 + CPU 精筛</source>
-      <translation>Searching · GPU prefilter + CPU exact</translation>
+      <source>搜索中</source>
+      <translation>Searching</translation>
     </message>
     <message>
-      <source>搜索中 · CPU 多线程</source>
-      <translation>Searching · CPU multithread</translation>
+      <source>点击切换</source>
+      <translation>Click to toggle</translation>
     </message>
     <message>
-      <source>点击开关切换 GPU 预筛</source>
-      <translation>Click switch to toggle GPU prefilter</translation>
+      <source>点击开启 GPU 预筛</source>
+      <translation>Click to enable GPU prefilter</translation>
     </message>
     <message>
       <source>帮助与快速开始</source>
@@ -428,8 +436,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>④ Click any row in the results to copy /tp (Bedrock uses ~ for Y); selecting a row highlights the hit / covered huts on the map, and “Verify candidate” opens the verification entry (planned).</translation>
     </message>
     <message>
-      <source>当前版本（v0.5.0）提供什么</source>
-      <translation>What the current version (v0.5.0) offers</translation>
+      <source>当前版本（v0.5.1）提供什么</source>
+      <translation>What the current version (v0.5.1) offers</translation>
     </message>
     <message>
       <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
@@ -448,12 +456,12 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Map: draws real biome colors for the current version, seed, and visible range (y=63 sampling), showing the effective search box, region grid, hit points / coverage shell, covered huts, and biome legend; without a seed or when biomes are unavailable, the purple base map remains.</translation>
     </message>
     <message>
-      <source>种子列表（批量筛选）、农场规划、真实生成验证与范围预设档位目前仍是预览 / 规划中，不会产生结果。OpenCL GPU 预筛已接入 Java 原生精准档（Y 上限 ≤ −40），其他配置自动回退 CPU。</source>
-      <translation>Seed lists (batch filtering), farm planning, live-generation verification and range presets are still preview/planned and do not produce results. The OpenCL GPU prefilter is integrated into Java native precise mode (Y max ≤ −40); other configurations fall back to CPU automatically.</translation>
+      <source>种子列表（批量筛选）、农场规划、真实生成验证与范围预设档位目前仍是预览 / 规划中，不会产生结果。OpenCL GPU 预筛已接入 Java 原生精准档；Bedrock / 穷举档自动回退 CPU。</source>
+      <translation>Seed lists (batch filtering), farm planning, live-generation verification and range presets are still preview/planned and do not produce results. The OpenCL GPU prefilter is integrated into Java native precise mode; Bedrock and exhaustive mode fall back to CPU automatically.</translation>
     </message>
     <message>
-      <source>Java 精度档（v0.5.0）</source>
-      <translation>Java accuracy tiers (v0.5.0)</translation>
+      <source>Java 精度档（v0.5.1）</source>
+      <translation>Java accuracy tiers (v0.5.1)</translation>
     </message>
     <message>
       <source>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。</source>
@@ -1140,12 +1148,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Search in progress · Click “Cancel” to stop early and keep results found so far</translation>
     </message>
     <message>
-      <source>缺少必要信息</source>
-      <translation>Missing required info</translation>
-    </message>
-    <message>
-      <source>请先填写世界种子</source>
-      <translation>Enter the world seed first</translation>
+      <source>请填写世界种子</source>
+      <translation>Please enter a world seed</translation>
     </message>
     <message>
       <source>种子无效</source>
@@ -1408,8 +1412,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>No candidates found with estimated Y ≤ %1.</translation>
     </message>
     <message>
-      <source>填写种子并开始搜索后，结果会显示在这里。</source>
-      <translation>Enter a seed and start a search; results will appear here.</translation>
+      <source>等待开始搜索</source>
+      <translation>Waiting to start</translation>
     </message>
     <message>
       <source>可建农场评分、覆盖率与 AFK 挂机点规划中；点击左侧「返回低 Y 查找」回到当前可用模式。</source>
@@ -1460,12 +1464,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Enter a valid world seed: an integer from −2^63 to 2^63−1.</translation>
     </message>
     <message>
-      <source>填写世界种子并设置中心与半径后，点击左侧「开始搜索」；Bedrock 会求解覆盖最多小屋的 AFK 中心。</source>
-      <translation>Enter the world seed and set the center and radius, then click “Start search” on the left; Bedrock will solve for the AFK center covering the most huts.</translation>
-    </message>
-    <message>
-      <source>填写世界种子后，点击左侧「开始搜索」；也可以先用示例种子 -143551518615525778 体验。</source>
-      <translation>After entering the world seed, click “Start search” on the left; you can also try the sample seed -143551518615525778 first.</translation>
+      <source>填写种子后点击左侧「开始搜索」。</source>
+      <translation>Enter a seed, then click Start search on the left.</translation>
     </message>
     <message>
       <source>设置种子与搜索范围后点击左侧「开始搜索」，Bedrock 结果会给出覆盖最多小屋的 AFK 中心。</source>
@@ -1520,28 +1520,20 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Chunk taxicab ≤ %1</translation>
     </message>
     <message>
-      <source>设置版本、种子与搜索范围；求解刷怪球壳内覆盖最多小屋的 AFK 中心。</source>
-      <translation>Set version, seed, and search range; solve for the AFK center covering the most huts inside the spawn shell.</translation>
+      <source>选择版本与范围，求解最大覆盖的 AFK 中心。</source>
+      <translation>Pick a version and range to solve the best AFK coverage centre.</translation>
     </message>
     <message>
-      <source>设置版本、种子与搜索范围；找出精确高度较低的沼泽女巫小屋候选。</source>
-      <translation>Set version, seed, and search range; find swamp witch hut candidates with lower exact height.</translation>
+      <source>选择版本与范围，筛选低 Y 沼泽女巫小屋候选。</source>
+      <translation>Pick a version and range to screen low-Y swamp-hut candidates.</translation>
     </message>
     <message>
-      <source>设置版本、种子与搜索范围；找出估算高度较低的沼泽女巫小屋候选。</source>
-      <translation>Set version, seed, and search range; find swamp witch hut candidates with lower estimated height.</translation>
+      <source>选择版本与范围，筛选估算低 Y 候选。</source>
+      <translation>Pick a version and range to screen estimated low-Y candidates.</translation>
     </message>
     <message>
       <source>覆盖模型</source>
       <translation>Coverage model</translation>
-    </message>
-    <message>
-      <source>建议进游戏验证</source>
-      <translation>Verify in-game</translation>
-    </message>
-    <message>
-      <source>建议进游戏确认</source>
-      <translation>Verify in-game</translation>
     </message>
     <message>
       <source>搜索设置</source>
@@ -1656,16 +1648,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Block range  X [%1, %2]  ×  Z [%3, %4]</translation>
     </message>
     <message>
-      <source>大小 %1 × %2 格 · %3 个区域</source>
-      <translation>Size %1 × %2 blocks · %3 regions</translation>
-    </message>
-    <message>
-      <source>区域 X[%1, %2] × Z[%3, %4]</source>
-      <translation>Regions X[%1, %2] × Z[%3, %4]</translation>
-    </message>
-    <message>
-      <source>定义：以（中心 X, 中心 Z）为中心、半径 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出范围上限 ±30,000,000 的部分会被裁剪；候选按裁剪后的有效范围枚举。</source>
-      <translation>Definition: a square centred at (center X, center Z) with radius R blocks (|x−centerX| ≤ R and |z−centerZ| ≤ R). Parts beyond the ±30,000,000 limit are clipped; candidates are enumerated within the clipped effective range.</translation>
+      <source>半径 R 格；超出 ±30,000,000 格的部分自动裁剪。</source>
+      <translation>Radius R blocks; parts beyond ±30,000,000 blocks are clipped automatically.</translation>
     </message>
     <message>
       <source>低 Y 筛选</source>
@@ -1696,44 +1680,12 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Full exhaustive tier</translation>
     </message>
     <message>
-      <source>完全穷举档：逐个 placement candidate 做无损修枝后精确计算，不保证速度快；大范围请先确认耗时。</source>
-      <translation>Full exhaustive tier: every placement candidate is losslessly pruned then evaluated exactly; it is not fast — confirm the cost for large ranges.</translation>
-    </message>
-    <message>
-      <source>原生精准档：native 快速候选发现 + 精确重算；速度快，但候选发现不保证穷尽。</source>
-      <translation>Native exact tier: native fast candidate discovery + exact re-evaluation; fast, but candidate discovery is not guaranteed exhaustive.</translation>
-    </message>
-    <message>
       <source>完全穷举档预计耗时约 %1（并行估算；默认范围约 4–5 分钟，仍需确认；小范围更合适）。</source>
       <translation>Full exhaustive tier estimated time ≈ %1 (parallel estimate; default range ≈ 4–5 min; confirmation still required; small ranges are more suitable).</translation>
     </message>
     <message>
       <source>范围较大：请确认已知晓预计耗时；完全穷举档可能运行数分钟至数十分钟。</source>
       <translation>Large range: confirm that you understand the estimated time; the full exhaustive tier may run for minutes to tens of minutes.</translation>
-    </message>
-    <message>
-      <source>沼泽群系门</source>
-      <translation>Swamp biome gate</translation>
-    </message>
-    <message>
-      <source>精确 footprint 高度 + 含水层/雕刻</source>
-      <translation>Exact footprint height + aquifer/carver</translation>
-    </message>
-    <message>
-      <source>footprint 地形估算</source>
-      <translation>Footprint height</translation>
-    </message>
-    <message>
-      <source>真实生成验证</source>
-      <translation>Real generation</translation>
-    </message>
-    <message>
-      <source>可建农场评分</source>
-      <translation>Farm score</translation>
-    </message>
-    <message>
-      <source>已启用</source>
-      <translation>Enabled</translation>
     </message>
     <message>
       <source>条件说明</source>
@@ -1814,6 +1766,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>开始搜索</source>
       <translation>Start search</translation>
+    </message>
+    <message>
+      <source>缺少必要信息</source>
+      <translation>Missing required info</translation>
     </message>
     <message>
       <source>取消</source>
@@ -1918,18 +1874,6 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source> · 点击复制</source>
       <translation> · click to copy</translation>
-    </message>
-    <message>
-      <source>球壳覆盖 · 最多覆盖优先</source>
-      <translation>Shell coverage · Max coverage first</translation>
-    </message>
-    <message>
-      <source>精确 Y ≤ %1</source>
-      <translation>Exact Y ≤ %1</translation>
-    </message>
-    <message>
-      <source>估算 Y ≤ %1</source>
-      <translation>Estimated Y ≤ %1</translation>
     </message>
     <message>
       <source>打开候选验证（规划中）</source>
@@ -2254,8 +2198,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Preview</translation>
     </message>
     <message>
-      <source>WitchFinder v0.5.0 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 预筛）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
-      <translation>WitchFinder v0.5.0 supports multi-version Java low-Y filtering (all 7 groups native exact, with OpenCL GPU prefiltering), Bedrock spawn-sphere coverage, adjustable centre/radius and real biome colouring. Current module status:</translation>
+      <source>WitchFinder v0.5.1 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 预筛）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
+      <translation>WitchFinder v0.5.1 supports multi-version Java low-Y filtering (all 7 groups native exact, with OpenCL GPU prefiltering), Bedrock spawn-sphere coverage, adjustable centre/radius and real biome colouring. Current module status:</translation>
     </message>
     <message>
       <source>单种子搜索 · 可用</source>
@@ -2366,32 +2310,36 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Integrated</translation>
     </message>
     <message>
-      <source>OpenCL GPU 预筛 + CPU 精筛（自动回退）</source>
-      <translation>OpenCL GPU prefilter + CPU exact finish (automatic fallback)</translation>
+      <source>OpenCL GPU 预筛 + CPU 精筛</source>
+      <translation>OpenCL GPU prefilter + CPU exact finish</translation>
     </message>
     <message>
-      <source>未检测到 OpenCL GPU；自动回退 CPU</source>
-      <translation>No OpenCL GPU detected; automatic CPU fallback</translation>
+      <source>未检测到 GPU · 回退 CPU</source>
+      <translation>No GPU detected · CPU fallback</translation>
     </message>
     <message>
-      <source>Java 原生精准档且 Y 上限 ≤ −40 时启用 GPU 预筛；其他配置自动回退 CPU；关闭则全部用 CPU</source>
-      <translation>Enables the GPU prefilter for Java native precise mode with Y max ≤ −40; other configurations fall back to CPU; when off, everything uses CPU</translation>
+      <source>Java 原生精准档搜索时启用；Bedrock / 穷举档自动回退 CPU</source>
+      <translation>Used for Java native precise search; Bedrock / exhaustive fall back to CPU automatically</translation>
     </message>
     <message>
-      <source>Java 原生精准档 Y ≤ −40：GPU 预筛 + CPU 精筛；Bedrock / 穷举档 / 更高 Y：CPU 多线程</source>
-      <translation>Java native precise mode Y ≤ −40: GPU prefilter + CPU exact finish; Bedrock / exhaustive mode / higher Y: CPU multithread</translation>
+      <source>搜索运行时显示实际后端；空闲时显示下次搜索将使用的后端</source>
+      <translation>Shows the actual backend while running; when idle, the backend the next search will use</translation>
     </message>
     <message>
       <source>GPU 预筛 + CPU</source>
       <translation>GPU prefilter + CPU</translation>
     </message>
     <message>
+      <source>GPU 待命</source>
+      <translation>GPU ready</translation>
+    </message>
+    <message>
       <source>OpenCL GPU 可用</source>
       <translation>OpenCL GPU available</translation>
     </message>
     <message>
-      <source>未检测到可用 GPU；搜索会自动回退 CPU</source>
-      <translation>No usable GPU detected; search falls back to CPU automatically</translation>
+      <source>未检测到 GPU；搜索自动回退 CPU</source>
+      <translation>No GPU detected; search falls back to CPU automatically</translation>
     </message>
     <message>
       <source>逻辑核心 / 搜索线程</source>
@@ -2514,8 +2462,8 @@ Type help to see commands; ↑↓ history, Tab completion.
 </translation>
     </message>
     <message>
-      <source>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags；支持 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）</source>
-      <translation>Exact tier: WitchFinder native exact engine (version-specific real RTree / biome gate + exact footprint terrain heights + early-structure risk flags; supports 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4)</translation>
+      <source>精确档：WitchFinder 原生精确引擎（支持 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）</source>
+      <translation>Exact tier: WitchFinder native exact engine (supports 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4)</translation>
     </message>
     <message>
       <source>当前版本 %1 暂无原生精确引擎，仍用近似估算。</source>

@@ -216,6 +216,10 @@ java263::ExactSearchResult searchNativeGpu(
         if (v >= 1 && v <= 64) postThreadCount = v;
     }
     constexpr int kPslMin = 56;
+    // High-y entrance proxy is calibrated for Y max <= -40.  For higher Y
+    // limits GPU still does the swamp/candidate prefilter, but returns every
+    // swamp candidate and CPU applies the generic final_get low-Y proxy.
+    const bool useEntranceFilter = maxY <= -40;
     const auto started = Clock::now();
     double rawScreenSeconds = 0.0;
     std::int64_t rawSwamp = 0;
@@ -280,13 +284,28 @@ java263::ExactSearchResult searchNativeGpu(
                             if (idx >= pending.cands.size()) break;
                             const int cx = pending.cands[idx].first;
                             const int cz = pending.cands[idx].second;
-                            const int psl = java263::swampHutFootprintCenterPsl(seed, cx, cz);
-                            if (psl < kPslMin) continue;
-                            pending.pslPasses.fetch_add(1, std::memory_order_relaxed);
-                            const int base =
-                                java263::swampHutFootprintCenterBaseY(seed, cx, cz);
-                            if (base > maxY + 16) continue;
-                            pending.basePasses.fetch_add(1, std::memory_order_relaxed);
+                            if (useEntranceFilter) {
+                                const int psl =
+                                    java263::swampHutFootprintCenterPsl(seed, cx, cz);
+                                if (psl < kPslMin) continue;
+                                pending.pslPasses.fetch_add(1, std::memory_order_relaxed);
+                                const int base =
+                                    java263::swampHutFootprintCenterBaseY(seed, cx, cz);
+                                if (base > maxY + 16) continue;
+                                pending.basePasses.fetch_add(1, std::memory_order_relaxed);
+                            } else {
+                                // Generic fast low-Y proxy for Y max > -40: GPU only
+                                // prefilters qy14 swamp candidates; CPU keeps the
+                                // existing final_get(probeY) + baseheight behaviour.
+                                const int probeY = std::clamp(maxY + 8, -64, 319);
+                                if (!java263::swampHutFootprintCenterLowYQuick(
+                                        seed, cx, cz, probeY))
+                                    continue;
+                                const int base =
+                                    java263::swampHutFootprintCenterBaseY(seed, cx, cz);
+                                if (base > maxY + 16) continue;
+                                pending.basePasses.fetch_add(1, std::memory_order_relaxed);
+                            }
                             auto p = java263::predictSwampHutWithContext(
                                 seed, cx, cz, versionId, guard.c);
                             if (p.gate_ok) pending.gatePasses.fetch_add(1, std::memory_order_relaxed);
@@ -336,7 +355,8 @@ java263::ExactSearchResult searchNativeGpu(
             [&](std::int64_t done, std::int64_t) {
                 result.processed = std::min(scannedBase + done, totalGrid);
                 if (onProgress) onProgress(result.processed, totalGrid);
-            });
+            },
+            useEntranceFilter);
         if (!screen.ok) {
             joinPending();
             return result; // caller falls back to CPU
@@ -451,8 +471,7 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
 
     java263::ExactSearchResult result;
     const int threadCount = resolveJavaThreadCount(config.threads, total);
-    const bool gpuEligible = config.gpuAccel && config.javaSearchMode != 1 &&
-                             config.lowYThreshold <= -40;
+    const bool gpuEligible = config.gpuAccel && config.javaSearchMode != 1;
     bool ranGpu = false;
     auto lastReport = Clock::now();
     try {
