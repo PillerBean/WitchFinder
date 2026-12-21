@@ -144,3 +144,77 @@ CPU：Ryzen 5 5600（6C/12T）。目标：GPU 参与 Java 搜索，尽量把**�
 3. 流式管线：GPU 分块输出 swamp→entrance/PSL 通过候选；CPU 线程并做 baseheight+exact；
    集成 app（GPU 开关、进度、取消、CPU fallback）。
 4. 最后再做端到端全图实测（目标 <60s；若 >60s，按实测报告）。
+
+
+## 8. 生产接入完成：OpenCL GPU 预筛已进入 Java 原生精准档
+
+### 8.1 实现结构
+
+- `src/core/gpu/java263_opencl.{h,cpp}`：动态加载 `OpenCL.dll`（不需要 import lib/SDK；
+  `third_party/opencl/CL` 仅 compile-time 头文件），启动缓存 context/program/kernel，
+  每次 seed 导出 climate(6 noise) + cave(7 noise) 的 NormalNoise 层并上传。
+- `src/core/gpu/java263_opencl_kernel.hpp`：精简生产内核：
+  1. `swamp_indices`：candidateChunk → erosion gate [0.50,1.30] → 6 字段 climate →
+     9 叶/17 节点 swamp 决策树（6 tree union 训练）→ 压实 swamp 候选 index。
+  2. `entrance_dense_collect`：稠密处理压实后的 swamp 候选（消除 1.34% 分支的 warp
+     发散），计算 footprint 中心的 entrance(y=40,45,50,55,60)，阈值 = 11 refs 最大值+0.005，
+     压实 entrance 通过者 (cx,cz)。内核使用 `-cl-fast-relaxed-math -cl-mad-enable`。
+- `src/core/search/java263_search.cpp::searchNativeGpu`：
+  - 全图/大范围按 16 个 gz band 运行 GPU 扫描；band i 的 CPU 后处理（PSL≥56 →
+    baseheight≤maxY+16 → `predictSwampHutWithContext` 精确 start gate/HPos）与 band i+1 的
+    GPU 扫描重叠（8-band/4-band 对比后选 16-band；小范围单 band）。
+  - CPU 后处理每线程独立 `java263_ctx`；hits 汇总排序与 CPU 路径一致；取消在 band 与
+    候选间轮询。
+- 接入条件（fast 档 lossy prefilter，语义与原 CPU fast 档一致）：
+  `config.gpuAccel && javaSearchMode==0 && lowYThreshold <= -40`。
+  Bedrock、完全穷举档（javaSearchMode=1）、Y 上限 > -40 一律保持原 CPU 路径。
+- 失败回退：无 OpenCL/platform/GPU、内核编译失败、buffer/cl 错误 → `gpuOk=false`，
+  `runJava263ExactSearch` 自动调用原 `searchNativeParallel` CPU 路径（`WF_GPU_DISABLE=1`
+  可在测试中强制模拟不可用）。
+- `SearchConfig::gpuAccel` 新字段；`SearchOutcome::usedGpu` 报告实际后端。
+- QmlBridge：`gpuAvailable/gpuProbing/searchUsesGpu/gpuDeviceName` 变为真实值；
+  `search/gpuEnabled` 默认开启（fresh profile），关闭则纯 CPU；`buildConfig()` 在
+  Java fast & Y≤-40 时传 `gpuAccel`；进度/完成日志提示 “OpenCL GPU 预筛 · CPU 精确收尾”
+  或 “GPU 预筛不可用，已自动回退 CPU 多线程搜索”。GPU overlay / Settings / 侧栏 /
+  Help 文案已更新；新增 37 条 en/zh_TW 翻译。
+- GPU 目标配置：Java 26.4（versionId 6）/ 原生精准档 / Y≤-40 / 12 线程；另对全部 7 个
+  Java 版本组做了默认范围 CPU vs GPU hits 对拍。
+
+### 8.2 端到端实测（RX 6750 GRE 10GB，Ryzen 5 5600 12T，Windows）
+
+| 场景 | CPU | GPU 首次（含内核编译） | GPU 缓存后 |
+|---|---:|---:|---:|
+| 默认范围 1,050,625 区域 | 0.614 s | 1.733 s | **0.060 s（约 10×）** |
+| 全图 13,733,027,344 区域 | 约 2.3 h（外推） | — | **56.814 s** |
+
+全图 56.814s 的分段（此前独立运行）：GPU screen ~55.9s（climate+swamp ~48.4s + dense
+entrance ~3.3s + chunk/band 开销），CPU post ~12.6s 与 GPU 重叠，尾部约 1.6s；不重叠时为
+70.4s（48.4s screen + 12.6s CPU post + 首段缓冲）。全图计数：swamp=183,643,907，
+entrance=657,173，gatePasses=81，hits=11（显示 maxResults 截断为 10）。
+`-cl-fast-relaxed-math` 与普通构建在全图上的 swamp/entrance/gate/hit 计数完全一致；
+64×64 与 128×128 对拍 maxdiff≤2.6e-6。
+
+### 8.3 验证清单
+
+- core：**2529 PASS**（新增 `testGpuFastPath`：GPU vs CPU oracle/default range hits 完全
+  一致、`usedGpu` 正确、高 Y/穷举档 CPU 回退；无 GPU 环境下回退分支）。
+- 11/11 公开参考点（version 1，r=0）：CPU fast 与 GPU fast 均精确命中（Y 一致）。
+- oracle 范围 `(15008,-2784) r=4096/-40`、`r=10239/-40`：GPU hits=1 与 CPU 一致；
+  `threshold=320` 因 Y>-40 自动回退 CPU（33 hits 测试保持原语义）。
+- 7 个版本组默认范围：GPU hits=1 与 CPU 一致；-54/-55 阈值 hits 一致；-30/-39/-55
+  不满足 GPU 条件时均 CPU 回退且结果一致。
+- UI static **102 PASS**；i18n **25 PASS**（681 消息，37 条新增中英繁）；
+  UI smoke（dist 新包，initial/done-known/settings/overlay-gpu）**32 checks PASS**，
+  GPU overlay 截图检查（卡片高度 740，避免内容裁切）。
+- dist 已重新打包（`dist/WitchFinder` + zip）。
+
+### 8.4 边界与后续可选优化
+
+- 全图 <1min 达标基于当前目标机（RX 6750 GRE）实测 56.8s，余量约 3s；更慢 GPU/CPU
+  可能超过 60s（仍远快于 CPU 2.3h）。首次搜索 1.7s 内核编译成本对短搜索不划算（小范围
+  CPU 更快）；可后续做磁盘 kernel binary cache 或 warm-start。
+- GPU 只加速 Java 原生精准档 Y≤-40 的 fast 预筛；穷举档/Bedrock/更高 Y 仍 CPU。
+- GPU fast 预筛是 lossy（沿用 fast 档语义）；公开 refs/oracle 已对拍，但任意 seed 不保证
+  与穷举逐个相同。
+- CPU 后处理主要成本是 baseheight（约 90k 全图候选）；后续可用更紧的 GPU 代理或 GPU
+  baseheight 进一步降低，但当前已满足 1 分钟目标。

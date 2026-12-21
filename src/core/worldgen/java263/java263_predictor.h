@@ -4,7 +4,10 @@
 #include <cstdint>
 #include <atomic>
 #include <functional>
+#include <utility>
 #include <vector>
+
+struct java263_ctx;
 
 namespace witchfinder {
 namespace java263 {
@@ -87,6 +90,22 @@ bool isSwampHutPlacementCandidate(std::uint64_t seed, int cx, int cz);
  * centre (orientation/BB from largeFeatureSeed).  Caller must have the
  * version tree selected and gate263_init(seed) done (e.g. after ctx_create). */
 int swampHutFootprintCenterBaseY(std::uint64_t seed, int cx, int cz);
+/* Footprint-centre PSL (fast-tier low-Y proxy, validated against public refs). */
+int swampHutFootprintCenterPsl(std::uint64_t seed, int cx, int cz);
+
+/* Placement candidate chunk for a 32x32 region grid cell (gx, gz), exposed
+ * for the GPU prefilter so it does not duplicate the RandomSpread logic. */
+std::pair<int, int> swampHutPlacementCandidateChunk(std::uint64_t seed,
+                                                    std::int64_t gx,
+                                                    std::int64_t gz);
+
+/* RTree profile selected by a Java version registry id (-1 if unsupported). */
+int gateTreeForVersion(int versionId);
+
+/* Fast exact-prediction helper for GPU-selected candidates: caller must have
+ * selected the version tree and created `ctx` on the current thread. */
+HutPrediction predictSwampHutWithContext(std::uint64_t seed, int cx, int cz,
+                                         int versionId, java263_ctx* ctx);
 
 /* Fast/lossy low-Y proxy (fast tier only): sample the final terrain density
  * at the footprint centre at probeY (normally the configured Y maximum);

@@ -23,6 +23,7 @@
 #include <thread>
 
 #include "core/search/bedrock_mechanics.h"
+#include "core/gpu/java263_opencl.h"
 #include "core/worldgen/biome_map.h"
 #include "core/worldgen/version_registry.h"
 #include "ui/i18n.h"
@@ -143,7 +144,16 @@ QmlBridge::QmlBridge(QObject* parent) : QObject(parent) {
     QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
     dark_ = settings.value(QStringLiteral("ui/theme"), QStringLiteral("light")).toString() ==
             QStringLiteral("dark");
-    gpuEnabled_ = settings.value(QStringLiteral("preview/gpuEnabled"), false).toBool();
+    // Real OpenCL fast prefilter (with CPU fallback). Fresh profiles default to
+    // on; an unavailable device simply falls back to the CPU path.
+    gpuEnabled_ = settings.value(QStringLiteral("search/gpuEnabled"), true).toBool();
+    gpuProbing_ = true;
+    {
+        const java263::gpu::DeviceInfo info = java263::gpu::probeDevice();
+        gpuAvailable_ = info.available;
+        gpuDeviceName_ = info.available ? QString::fromStdString(info.name) : QString();
+    }
+    gpuProbing_ = false;
 
     // The saved UI language is applied before QML is loaded (main calls
     // I18n::initialize first). A missing/corrupt catalog silently keeps the
@@ -734,6 +744,7 @@ SearchConfig QmlBridge::buildConfig(bool* ok) const {
         if (parseHumanInt(lowYMax_, ymax)) c.lowYThreshold = static_cast<int>(ymax);
         if (parseHumanInt(maxResults_, maxres)) c.maxResults = static_cast<int>(maxres);
         c.javaSearchMode = javaSearchMode_;
+        c.gpuAccel = gpuEnabled_ && c.javaSearchMode == 0 && c.lowYThreshold <= -40;
     }
     std::string reason;
     if (!validateSearchConfig(c, &reason)) return c;
@@ -756,6 +767,10 @@ void QmlBridge::resetSession() {
     lastLogMilestone_ = -1;
     lastCoveragePhase_ = false;
     lastSearchedSeed_.clear();
+    if (searchUsesGpu_) {
+        searchUsesGpu_ = false;
+        emit gpuChanged();
+    }
     const VersionInfo* vi = findVersion(versionId_);
     const BedrockSpawnModel model = resolveBedrockSpawnModel(vi, bedrockSimDistance_);
     coverage_ = defaultCoverageMap(model, versionLabel());
@@ -808,6 +823,8 @@ void QmlBridge::start() {
     liveHits_ = 0;
     total_ = countRegions(effectiveSearchBounds(config));
     hits_.clear();
+    searchUsesGpu_ = config.gpuAccel && gpuAvailable_;
+    emit gpuChanged();
 
     const VersionInfo* info = findVersion(config.versionId);
     const bool bedrock = config.platform == Platform::Bedrock;
@@ -978,11 +995,22 @@ void QmlBridge::pollJob() {
                     ? 1.0
                     : (total_ > 0 ? std::clamp(static_cast<double>(processed_) / static_cast<double>(total_), 0.0, 1.0) : 0.0);
     lastCoveragePhase_ = false;
+    if (searchUsesGpu_ != outcome.usedGpu) {
+        searchUsesGpu_ = outcome.usedGpu;
+        emit gpuChanged();
+    }
 
     hits_.clear();
     QVariantMap newCoverage;
     const VersionInfo* info = findVersion(versionId_);
     const bool bedrock = platform_ == 1;
+    if (!bedrock && outcome.error == SearchError::None) {
+        if (outcome.usedGpu) {
+            appendProgressLog(I18n::t("加速后端：OpenCL GPU 预筛 · CPU 精确收尾（PSL / baseheight / HPos）"));
+        } else if (outcome.config.gpuAccel) {
+            appendProgressLog(I18n::t("GPU 预筛不可用，已自动回退到 CPU 多线程搜索"));
+        }
+    }
     if (bedrock) {
         newCoverage = coverageToVariant(outcome.coverage);
     } else {
@@ -1136,7 +1164,7 @@ bool QmlBridge::setLocale(const QString& locale) {
 void QmlBridge::resetPreferences() {
     if (running_ || cancelling_) return;
     setDark(false);
-    setGpuEnabled(false);
+    setGpuEnabled(true);
     platform_ = 0;
     versionIdJava_ = defaultVersionId(Platform::Java);
     versionIdBedrock_ = defaultVersionId(Platform::Bedrock);
@@ -1271,7 +1299,7 @@ void QmlBridge::setGpuEnabled(bool value) {
     if (gpuEnabled_ == value) return;
     gpuEnabled_ = value;
     QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
-    settings.setValue(QStringLiteral("preview/gpuEnabled"), gpuEnabled_);
+    settings.setValue(QStringLiteral("search/gpuEnabled"), gpuEnabled_);
     emit gpuChanged();
 }
 

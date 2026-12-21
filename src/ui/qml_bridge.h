@@ -102,11 +102,12 @@ class QmlBridge : public QObject {
     Q_PROPERTY(QString logText READ logText NOTIFY logTextChanged)
     Q_PROPERTY(QString terminalBuffer READ terminalBuffer NOTIFY terminalBufferChanged)
 
-    // ---- GPU / hardware panel (OpenCL backend is preview-only) ----
+    // ---- GPU / hardware panel (OpenCL fast prefilter, CPU fallback) ----
     Q_PROPERTY(bool gpuEnabled READ gpuEnabled WRITE setGpuEnabled NOTIFY gpuChanged)
     Q_PROPERTY(bool gpuProbing READ gpuProbing NOTIFY gpuChanged)
     Q_PROPERTY(bool gpuAvailable READ gpuAvailable NOTIFY gpuChanged)
     Q_PROPERTY(bool searchUsesGpu READ searchUsesGpu NOTIFY gpuChanged)
+    Q_PROPERTY(QString gpuDeviceName READ gpuDeviceName NOTIFY gpuChanged)
     Q_PROPERTY(QString resourceText READ resourceText NOTIFY resourcesChanged)
     Q_PROPERTY(int cpuPercent READ cpuPercent NOTIFY resourcesChanged)
     Q_PROPERTY(int gpuPercent READ gpuPercent NOTIFY resourcesChanged)
@@ -211,9 +212,10 @@ public:
     // -- GPU / hardware --
     bool gpuEnabled() const { return gpuEnabled_; }
     void setGpuEnabled(bool value);
-    bool gpuProbing() const { return false; }
-    bool gpuAvailable() const { return false; }
-    bool searchUsesGpu() const { return false; }
+    bool gpuProbing() const { return gpuProbing_; }
+    bool gpuAvailable() const { return gpuAvailable_; }
+    bool searchUsesGpu() const { return searchUsesGpu_; }
+    QString gpuDeviceName() const { return gpuDeviceName_; }
     QString resourceText() const { return resourceText_; }
     int cpuPercent() const { return cpuPercent_; }
     int gpuPercent() const { return gpuPercent_; }
@@ -316,6 +318,10 @@ private:
 
     bool dark_ = false;
     bool gpuEnabled_ = false;
+    bool gpuProbing_ = false;
+    bool gpuAvailable_ = false;
+    bool searchUsesGpu_ = false;
+    QString gpuDeviceName_;
 
     QString progressLog_;
     QString feedbackLog_;

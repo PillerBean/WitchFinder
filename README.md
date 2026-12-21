@@ -123,7 +123,7 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 
 - **CPU 全图极限评估与优化（2026-12-21）**：[docs/research/cpu-full-map-limit.md](docs/research/cpu-full-map-limit.md) — 优化前单线程全图 ~80 h；**round 7 已落地 TLS 并行 + erosion 早退 + final_get 低 Y 代理：默认范围 0.65 s（12 线程）/3.4 s（单线程），15.27M regions 9.25 s → 全图约 2.3 h**。旧 LowY 级 tiered 预筛理论 ~4–10 min 仍是下一步目标；完全穷举全图不可行。
 
-- **OpenCL GPU 开发中（2026-12-21）**：[docs/research/opencl-gpu-feasibility.md](docs/research/opencl-gpu-feasibility.md) — RX 6750 GRE 原型：erosion GPU **559M cand/s**（全图 ~24.6 s），erosion+完整 climate **277–313M/s**（全图 ~44–50 s）；GPU RTree 已被 9 叶决策树替代（100% 独立验证召回，276M/s；全图 swamp 筛选 ~44–50 s）；低 Y 用 high-y entrances+PSL 代理可压到 7–8/13,888 swamp 候选。全图 <1 min 进入可行预算，但 entrances GPU port 与流式集成尚未完成（尚未接入应用）。
+- **OpenCL GPU 预筛已接入（2026-12-21）**：[docs/research/opencl-gpu-feasibility.md](docs/research/opencl-gpu-feasibility.md) — Java 原生精准档（Y ≤ −40）自动使用 OpenCL：GPU 候选/erosion/climate/9 叶 swamp 决策树/high-y entrance 预筛 + CPU PSL/baseheight/精确验证，16-band GPU/CPU 流水重叠。RX 6750 GRE 10GB 实测：默认 1,050,625 区域 **0.060 s**（CPU 0.614 s，约 10×；首次含内核编译 1.73 s）；**全图 13.73B 区域 56.8 s**（CPU 外推约 2.3 h）。11/11 参考点 GPU exact、7 版本组 CPU/GPU hits 一致；Bedrock / 穷举档 / Y > −40 自动回退 CPU。UI GPU 开关/状态/文案与 i18n 已接入。
 
 ## 已知边界 / 后续方向
 

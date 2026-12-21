@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import WitchFinder
 
-// Sidebar hardware panel. CPU is the real search backend; GPU/OpenCL is a
-// preview-only toggle (gpuEnabled persists, but search always runs on CPU).
+// Sidebar hardware panel. Java fast search can use the OpenCL prefilter (with
+// CPU post-filter/fallback); other paths remain CPU-only.
 Rectangle {
     id: panel
 
@@ -16,7 +16,7 @@ Rectangle {
 
     readonly property bool running: backend.searchRunning
     readonly property bool selectedGpu: backend.gpuEnabled
-    readonly property bool previewGpu: selectedGpu && !running
+    readonly property bool previewGpu: selectedGpu && backend.gpuAvailable
     readonly property bool cpuRunning: running
     readonly property bool compact: height < 184
 
@@ -233,10 +233,11 @@ Rectangle {
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: panel.running
-                  ? qsTranslate("WitchFinder", "CPU 计算中")
-                  : (panel.selectedGpu ? qsTranslate("WitchFinder", "GPU 预览 · 评估中")
-                                       : qsTranslate("WitchFinder", "CPU 模式"))
-            color: panel.selectedGpu && !panel.running ? Theme.amber : Theme.brand500
+                  ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "GPU 预筛 + CPU 精筛中")
+                                           : qsTranslate("WitchFinder", "CPU 计算中"))
+                  : (panel.previewGpu ? qsTranslate("WitchFinder", "GPU 预筛已就绪")
+                                      : qsTranslate("WitchFinder", "CPU 模式"))
+            color: panel.previewGpu && !panel.running ? Theme.amber : Theme.brand500
             font.family: Theme.fontFamily
             font.pixelSize: panel.compact ? 10 : 12
             font.weight: Font.DemiBold
@@ -246,9 +247,12 @@ Rectangle {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 1
             text: panel.running
-                  ? qsTranslate("WitchFinder", "搜索使用 CPU · GPU 尚未接入")
-                  : (panel.selectedGpu ? qsTranslate("WitchFinder", "OpenCL 尚未接入 · 仅界面预览")
-                                       : qsTranslate("WitchFinder", "使用 CPU 搜索 · 空闲"))
+                  ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "OpenCL GPU 预筛 · CPU 精确收尾")
+                                           : qsTranslate("WitchFinder", "搜索使用 CPU 多线程"))
+                  : (panel.selectedGpu
+                     ? (backend.gpuAvailable ? qsTranslate("WitchFinder", "OpenCL GPU 预筛已启用")
+                                             : qsTranslate("WitchFinder", "OpenCL 不可用 · 自动回退 CPU"))
+                     : qsTranslate("WitchFinder", "使用 CPU 搜索 · 空闲"))
             color: Theme.sidebarMuted
             font.family: Theme.fontFamily
             font.pixelSize: panel.compact ? 8 : 9
@@ -308,8 +312,9 @@ Rectangle {
         Text {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 3
-            text: panel.running ? qsTranslate("WitchFinder", "搜索中 · 模式已锁定为 CPU")
-                                : qsTranslate("WitchFinder", "点击开关预览 GPU 状态")
+            text: panel.running ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "搜索中 · GPU 预筛 + CPU 精筛")
+                                                         : qsTranslate("WitchFinder", "搜索中 · CPU 多线程"))
+                                : qsTranslate("WitchFinder", "点击开关切换 GPU 预筛")
             color: Theme.sidebarFaint
             font.family: Theme.fontFamily
             font.pixelSize: 8

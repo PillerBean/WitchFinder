@@ -67,8 +67,10 @@ add_library(witchfinder_core STATIC
   src/core/search/bedrock_coverage.cpp
   src/core/search/java263_search.cpp
   src/core/search/search_engine.cpp
+  src/core/gpu/java263_opencl.cpp
 )
 target_include_directories(witchfinder_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_include_directories(witchfinder_core PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/opencl")
 target_link_libraries(witchfinder_core PUBLIC
   witchfinder_cubiomes_port
   WitchFinderBedrock

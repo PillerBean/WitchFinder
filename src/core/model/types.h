@@ -46,6 +46,7 @@ struct SearchConfig {
     int maxResults = 10;               ///< Java only; 0 = unlimited display cap (after sorting)
     int javaSearchMode = 0;            ///< Java only: 0 = native fast, 1 = exhaustive (lossless pruning)
     int threads = 0;                   ///< 0 => hardware concurrency
+    bool gpuAccel = false;             ///< Java fast only: use OpenCL prefilter when available (CPU fallback)
     int bedrockSimDistance = kDefaultBedrockSimDistance;
 };
 
@@ -118,6 +119,7 @@ struct SearchOutcome {
     SearchProgress progress;
     SearchError error = SearchError::None;
     bool cancelled = false;
+    bool usedGpu = false;             ///< Java fast search actually used the OpenCL prefilter
     double elapsedSeconds = 0.0;
 };
 

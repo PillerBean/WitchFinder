@@ -239,6 +239,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (~44s GPU + few s entrances + ~15s CPU baseheight for ~105k passers), but entrances GPU port and
   streaming/app integration are still pending — not yet reached/claimed.
 
+- **OpenCL GPU prefilter integrated + full-map <60s (2026-12-21)**: new `src/core/gpu/java263_opencl.*`
+  (dynamic OpenCL.dll loader; production kernels: swamp decision tree + compacted dense entrance
+  probes), `SearchConfig::gpuAccel`, `SearchOutcome::usedGpu`, GPU fast path with CPU post-filter
+  overlap (16 bands), automatic CPU fallback for unavailable GPU / Bedrock / exhaustive / Y>-40.
+  Measured RX 6750 GRE 10GB: default range (1,050,625) 0.060s cached (CPU 0.614s, ~10x; first
+  1.73s incl. kernel compile); **full map 13,733,027,344 regions 56.814s** (hits=10, gatePasses=81;
+  CPU estimate ~2.3h). Correctness: core 2529 PASS incl. GPU/CPU oracle+default range match and
+  fallback; 11/11 public refs GPU exact Y; 7 Java version groups default-range hits match CPU.
+  UI: real gpuAvailable/gpuProbing/searchUsesGpu/gpuDeviceName, GPU enabled by default for fresh
+  profiles (persisted under search/gpuEnabled), updated GpuOverlay/Settings/sidebar/Help text and
+  37 en/zh_TW translations; UI static 102 PASS, i18n 25 PASS, UI smoke 32 checks PASS; dist repacked.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

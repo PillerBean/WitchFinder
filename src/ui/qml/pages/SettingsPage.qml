@@ -290,7 +290,7 @@ Item {
                                 StatusPill { text: qsTranslate("WitchFinder", "种子列表 · 预览"); tone: "amber" }
                                 StatusPill { text: qsTranslate("WitchFinder", "农场规划 · 预览"); tone: "amber" }
                                 StatusPill { text: qsTranslate("WitchFinder", "真实生成验证 · 规划中"); tone: "amber" }
-                                StatusPill { text: qsTranslate("WitchFinder", "GPU / OpenCL · 评估中"); tone: "amber" }
+                                StatusPill { text: qsTranslate("WitchFinder", "GPU / OpenCL · 已接入"); tone: "ok" }
                             }
                         }
                         Text {
@@ -401,12 +401,13 @@ Item {
                         Layout.fillWidth: true
                         visible: page.category === 2
                         title: qsTranslate("WitchFinder", "后端与 GPU")
-                        tag: qsTranslate("WitchFinder", "预览")
-                        hint: qsTranslate("WitchFinder", "OpenCL 评估中")
+                        tag: qsTranslate("WitchFinder", "已接入")
+                        hint: backend.gpuAvailable ? qsTranslate("WitchFinder", "OpenCL GPU 预筛 + CPU 精筛（自动回退）")
+                                                   : qsTranslate("WitchFinder", "未检测到 OpenCL GPU；自动回退 CPU")
 
                         SettingsRow {
-                            title: qsTranslate("WitchFinder", "GPU 预览开关")
-                            hint: qsTranslate("WitchFinder", "仅保存界面预览状态；搜索始终使用 CPU，不会改变结果或速度")
+                            title: qsTranslate("WitchFinder", "GPU 加速（OpenCL）")
+                            hint: qsTranslate("WitchFinder", "Java 原生精准档且 Y 上限 ≤ −40 时启用 GPU 预筛；其他配置自动回退 CPU；关闭则全部用 CPU")
                             AppSwitch {
                                 checked: backend.gpuEnabled
                                 enabled: !backend.running
@@ -415,13 +416,21 @@ Item {
                         }
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "当前搜索后端")
-                            hint: qsTranslate("WitchFinder", "多线程 CPU，自动选择线程数；搜索中模式锁定为 CPU")
-                            StatusPill { text: qsTranslate("WitchFinder", "CPU 使用中"); tone: "ok"; dot: true }
+                            hint: qsTranslate("WitchFinder", "Java 原生精准档 Y ≤ −40：GPU 预筛 + CPU 精筛；Bedrock / 穷举档 / 更高 Y：CPU 多线程")
+                            StatusPill {
+                                text: backend.searchUsesGpu ? qsTranslate("WitchFinder", "GPU 预筛 + CPU") : qsTranslate("WitchFinder", "CPU 多线程")
+                                tone: "ok"
+                                dot: true
+                            }
                         }
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "OpenCL / GPU 加速")
-                            hint: qsTranslate("WitchFinder", "尚未接入；当前不影响搜索结果与速度")
-                            StatusPill { text: qsTranslate("WitchFinder", "评估中"); tone: "amber" }
+                            hint: backend.gpuAvailable ? (backend.gpuDeviceName || qsTranslate("WitchFinder", "OpenCL GPU 可用"))
+                                                       : qsTranslate("WitchFinder", "未检测到可用 GPU；搜索会自动回退 CPU")
+                            StatusPill {
+                                text: backend.gpuAvailable ? qsTranslate("WitchFinder", "可用") : qsTranslate("WitchFinder", "不可用")
+                                tone: backend.gpuAvailable ? "ok" : "amber"
+                            }
                         }
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "逻辑核心 / 搜索线程")

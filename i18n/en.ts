@@ -240,48 +240,64 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>GPU and hardware acceleration</translation>
     </message>
     <message>
-      <source>CPU 搜索已可用 · OpenCL / GPU 加速仍在评估中</source>
-      <translation>CPU search is available · OpenCL / GPU acceleration is still under evaluation</translation>
+      <source>OpenCL GPU 预筛已启用 · CPU 精筛收尾</source>
+      <translation>OpenCL GPU prefilter enabled · CPU exact finish</translation>
     </message>
     <message>
-      <source>OpenCL / GPU 加速 · 评估中 · 搜索当前始终使用 CPU</source>
-      <translation>OpenCL / GPU acceleration · Evaluating · Search always uses CPU for now</translation>
+      <source>OpenCL GPU 预筛可用 · 当前已关闭</source>
+      <translation>OpenCL GPU prefilter available · currently off</translation>
+    </message>
+    <message>
+      <source>CPU 多线程搜索 · 未检测到可用 OpenCL GPU</source>
+      <translation>CPU multithread search · no usable OpenCL GPU detected</translation>
+    </message>
+    <message>
+      <source>OpenCL GPU 预筛 + CPU 精筛 · Java 原生精准档 Y ≤ −40 启用 · 其他情况自动回退 CPU</source>
+      <translation>OpenCL GPU prefilter + CPU exact finish · enabled for Java native precise mode with Y ≤ −40 · automatic CPU fallback otherwise</translation>
     </message>
     <message>
       <source>当前搜索后端</source>
       <translation>Current search backend</translation>
     </message>
     <message>
-      <source>使用中</source>
-      <translation>In use</translation>
+      <source>上次搜索使用 GPU 预筛</source>
+      <translation>Last search used GPU prefilter</translation>
+    </message>
+    <message>
+      <source>CPU 多线程</source>
+      <translation>CPU multithread</translation>
     </message>
     <message>
       <source>OpenCL / GPU 加速</source>
       <translation>OpenCL / GPU acceleration</translation>
     </message>
     <message>
+      <source>探测中</source>
+      <translation>Probing</translation>
+    </message>
+    <message>
       <source>可用</source>
       <translation>Available</translation>
     </message>
     <message>
-      <source>未接入</source>
-      <translation>Not integrated</translation>
+      <source>未检测到 GPU</source>
+      <translation>No GPU detected</translation>
     </message>
     <message>
-      <source>评估中</source>
-      <translation>Evaluating</translation>
+      <source>不可用</source>
+      <translation>Unavailable</translation>
     </message>
     <message>
-      <source>GPU 预览开关</source>
-      <translation>GPU preview switch</translation>
+      <source>GPU 加速（OpenCL）</source>
+      <translation>GPU acceleration (OpenCL)</translation>
     </message>
     <message>
-      <source>仅保存界面预览状态；搜索始终使用 CPU，不会改变结果或速度</source>
-      <translation>Only saves the UI preview state; search always uses CPU, so results and speed are unaffected</translation>
+      <source>开启后：Java 原生精准档且 Y 上限 ≤ −40 时使用 GPU 预筛；Bedrock、完全穷举档与更高 Y 自动回退 CPU。关闭则全部使用 CPU</source>
+      <translation>When on: Java native precise mode with Y max ≤ −40 uses the GPU prefilter; Bedrock, exhaustive mode, and higher Y fall back to CPU automatically. When off, everything uses CPU.</translation>
     </message>
     <message>
-      <source>v0.3 的 Java 与 Bedrock 搜索都使用 CPU 多线程；OpenCL 后端尚未移植，GPU 开关不会启用任何 GPU 计算。待准确性里程碑完成后再评估 GPU 加速。</source>
-      <translation>Both Java and Bedrock searches in v0.3 use multi-threaded CPU; the OpenCL backend has not been ported yet, so the GPU switch will not enable any GPU compute. GPU acceleration will be evaluated after the accuracy milestone is complete.</translation>
+      <source>OpenCL 后端已接入 Java 26.x 原生精准档：GPU 负责候选生成、erosion/climate、swamp 决策树与 high-y entrance 预筛；CPU 负责 PSL、footprint 中心 baseheight、精确 start gate 与 HPos。首次搜索会编译 OpenCL 内核（约 1–2 秒），之后缓存复用。GPU 预筛属于 fast 档 lossy 预筛，最终结果仍由 CPU 精确阶段验证。</source>
+      <translation>The OpenCL backend is integrated into Java 26.x native precise mode: the GPU generates placement candidates and runs erosion/climate, the swamp decision tree and high-y entrance prefiltering; the CPU handles PSL, footprint-centre baseheight, the exact start gate and HPos. The first search compiles the OpenCL kernels (about 1–2 seconds) and reuses the cache afterwards. GPU prefiltering is the lossy fast-tier prefilter; final results are still validated by the exact CPU stage.</translation>
     </message>
     <message>
       <source>逻辑核心</source>
@@ -290,6 +306,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>搜索线程</source>
       <translation>Search threads</translation>
+    </message>
+    <message>
+      <source>GPU 设备</source>
+      <translation>GPU device</translation>
     </message>
     <message>
       <source>CPU 占用</source>
@@ -316,48 +336,64 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Idle</translation>
     </message>
     <message>
-      <source>规划路线</source>
-      <translation>Roadmap</translation>
+      <source>后端说明</source>
+      <translation>Backend notes</translation>
     </message>
     <message>
-      <source>OpenCL 设备探测与能力评估 → 搜索内核移植 → 与 CPU 结果逐位对拍 → 提供可切换的 GPU 后端。</source>
-      <translation>OpenCL device probing and capability assessment → search kernel port → bit-for-bit comparison with CPU results → switchable GPU backend.</translation>
+      <source>GPU 预筛流程：候选生成 → erosion 门 → 完整 climate → swamp 决策树 → 稠密 entrance(y=40..60) 过滤 → 候选压实；CPU 再做 PSL ≥ 56、baseheight 与精确验证。</source>
+      <translation>GPU prefilter pipeline: candidate generation → erosion gate → full climate → swamp decision tree → dense entrance(y=40..60) filter → candidate compaction; the CPU then applies PSL ≥ 56, baseheight and exact validation.</translation>
     </message>
     <message>
-      <source>在接入并验证之前，界面会一直标注「评估中 / 预览」；硬件面板与 GPU 状态页仅展示当前状态。</source>
-      <translation>Until integrated and validated, the UI will keep showing “Evaluating / Preview”; the hardware panel and GPU status page only show the current state.</translation>
+      <source>未检测到 OpenCL GPU、驱动/内核失败，或配置为 Bedrock / 完全穷举档 / Y 上限 &gt; −40 时，会自动回退 CPU 多线程搜索。</source>
+      <translation>If no OpenCL GPU is detected, the driver/kernel fails, or the configuration is Bedrock / exhaustive mode / Y max &gt; −40, search falls back to CPU multithreading automatically.</translation>
+    </message>
+    <message>
+      <source>GPU 预筛 + CPU 精筛中</source>
+      <translation>GPU prefilter + CPU exact finishing</translation>
     </message>
     <message>
       <source>CPU 计算中</source>
       <translation>Computing on CPU</translation>
     </message>
     <message>
-      <source>GPU 预览 · 评估中</source>
-      <translation>GPU preview · Evaluating</translation>
+      <source>GPU 预筛已就绪</source>
+      <translation>GPU prefilter ready</translation>
     </message>
     <message>
       <source>CPU 模式</source>
       <translation>CPU mode</translation>
     </message>
     <message>
-      <source>搜索使用 CPU · GPU 尚未接入</source>
-      <translation>Search uses CPU · GPU not integrated yet</translation>
+      <source>OpenCL GPU 预筛 · CPU 精确收尾</source>
+      <translation>OpenCL GPU prefilter · CPU exact finish</translation>
     </message>
     <message>
-      <source>OpenCL 尚未接入 · 仅界面预览</source>
-      <translation>OpenCL not integrated yet · UI preview only</translation>
+      <source>搜索使用 CPU 多线程</source>
+      <translation>Search using CPU multithread</translation>
+    </message>
+    <message>
+      <source>OpenCL GPU 预筛已启用</source>
+      <translation>OpenCL GPU prefilter enabled</translation>
+    </message>
+    <message>
+      <source>OpenCL 不可用 · 自动回退 CPU</source>
+      <translation>OpenCL unavailable · automatic CPU fallback</translation>
     </message>
     <message>
       <source>使用 CPU 搜索 · 空闲</source>
       <translation>CPU search · idle</translation>
     </message>
     <message>
-      <source>搜索中 · 模式已锁定为 CPU</source>
-      <translation>Searching · Mode locked to CPU</translation>
+      <source>搜索中 · GPU 预筛 + CPU 精筛</source>
+      <translation>Searching · GPU prefilter + CPU exact</translation>
     </message>
     <message>
-      <source>点击开关预览 GPU 状态</source>
-      <translation>Click the switch to preview GPU status</translation>
+      <source>搜索中 · CPU 多线程</source>
+      <translation>Searching · CPU multithread</translation>
+    </message>
+    <message>
+      <source>点击开关切换 GPU 预筛</source>
+      <translation>Click switch to toggle GPU prefilter</translation>
     </message>
     <message>
       <source>帮助与快速开始</source>
@@ -412,8 +448,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Map: draws real biome colors for the current version, seed, and visible range (y=63 sampling), showing the effective search box, region grid, hit points / coverage shell, covered huts, and biome legend; without a seed or when biomes are unavailable, the purple base map remains.</translation>
     </message>
     <message>
-      <source>种子列表（批量筛选）、农场规划、真实生成验证、OpenCL 加速与范围预设档位目前仍是预览 / 规划中，不会产生结果。</source>
-      <translation>The seed list (batch filtering), farm planning, real generation verification, OpenCL acceleration, and range presets are still preview / planned and will not produce results.</translation>
+      <source>种子列表（批量筛选）、农场规划、真实生成验证与范围预设档位目前仍是预览 / 规划中，不会产生结果。OpenCL GPU 预筛已接入 Java 原生精准档（Y 上限 ≤ −40），其他配置自动回退 CPU。</source>
+      <translation>Seed lists (batch filtering), farm planning, live-generation verification and range presets are still preview/planned and do not produce results. The OpenCL GPU prefilter is integrated into Java native precise mode (Y max ≤ −40); other configurations fall back to CPU automatically.</translation>
     </message>
     <message>
       <source>Java 精度档（v0.4.0）</source>
@@ -2250,8 +2286,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Real generation verification · Planned</translation>
     </message>
     <message>
-      <source>GPU / OpenCL · 评估中</source>
-      <translation>GPU / OpenCL · Evaluating</translation>
+      <source>GPU / OpenCL · 已接入</source>
+      <translation>GPU / OpenCL · Integrated</translation>
     </message>
     <message>
       <source>Java 的 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档：逐版本 RTree / 群系门 + 精确地形高度 + early-structure risk flags（26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 1 列残余，见研究文档）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。</source>
@@ -2326,20 +2362,36 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Search parameters are set live in “Search workbench” for the current platform / version / range; this page shows current values and fixed conventions. More editing options (range presets, thread count, etc.) are planned.</translation>
     </message>
     <message>
-      <source>OpenCL 评估中</source>
-      <translation>OpenCL under evaluation</translation>
+      <source>已接入</source>
+      <translation>Integrated</translation>
     </message>
     <message>
-      <source>多线程 CPU，自动选择线程数；搜索中模式锁定为 CPU</source>
-      <translation>Multi-threaded CPU with automatic thread selection; mode is locked to CPU during search</translation>
+      <source>OpenCL GPU 预筛 + CPU 精筛（自动回退）</source>
+      <translation>OpenCL GPU prefilter + CPU exact finish (automatic fallback)</translation>
     </message>
     <message>
-      <source>CPU 使用中</source>
-      <translation>CPU in use</translation>
+      <source>未检测到 OpenCL GPU；自动回退 CPU</source>
+      <translation>No OpenCL GPU detected; automatic CPU fallback</translation>
     </message>
     <message>
-      <source>尚未接入；当前不影响搜索结果与速度</source>
-      <translation>Not integrated yet; does not currently affect search results or speed</translation>
+      <source>Java 原生精准档且 Y 上限 ≤ −40 时启用 GPU 预筛；其他配置自动回退 CPU；关闭则全部用 CPU</source>
+      <translation>Enables the GPU prefilter for Java native precise mode with Y max ≤ −40; other configurations fall back to CPU; when off, everything uses CPU</translation>
+    </message>
+    <message>
+      <source>Java 原生精准档 Y ≤ −40：GPU 预筛 + CPU 精筛；Bedrock / 穷举档 / 更高 Y：CPU 多线程</source>
+      <translation>Java native precise mode Y ≤ −40: GPU prefilter + CPU exact finish; Bedrock / exhaustive mode / higher Y: CPU multithread</translation>
+    </message>
+    <message>
+      <source>GPU 预筛 + CPU</source>
+      <translation>GPU prefilter + CPU</translation>
+    </message>
+    <message>
+      <source>OpenCL GPU 可用</source>
+      <translation>OpenCL GPU available</translation>
+    </message>
+    <message>
+      <source>未检测到可用 GPU；搜索会自动回退 CPU</source>
+      <translation>No usable GPU detected; search falls back to CPU automatically</translation>
     </message>
     <message>
       <source>逻辑核心 / 搜索线程</source>
@@ -2548,6 +2600,14 @@ Type help to see commands; ↑↓ history, Tab completion.
     <message>
       <source>进度 %1% · 已扫描 %2 / %3 个区域 · 命中 %4</source>
       <translation>Progress %1% · scanned %2 / %3 regions · hits %4</translation>
+    </message>
+    <message>
+      <source>加速后端：OpenCL GPU 预筛 · CPU 精确收尾（PSL / baseheight / HPos）</source>
+      <translation>Acceleration backend: OpenCL GPU prefilter · CPU exact finish (PSL / baseheight / HPos)</translation>
+    </message>
+    <message>
+      <source>GPU 预筛不可用，已自动回退到 CPU 多线程搜索</source>
+      <translation>GPU prefilter unavailable; automatically fell back to CPU multithread search</translation>
     </message>
     <message>
       <source>搜索已停止 · 已扫描 %1 / %2 个区域 · 已找到小屋 %3 座 · 用时 %4 s</source>

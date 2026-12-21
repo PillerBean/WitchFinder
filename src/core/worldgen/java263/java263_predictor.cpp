@@ -258,6 +258,18 @@ int swampHutFootprintCenterLowYQuick(std::uint64_t seed, int cx, int cz, int pro
     return d263_final_get(bx, probeY, bz) <= 0.0f;
 }
 
+int swampHutFootprintCenterPsl(std::uint64_t seed, int cx, int cz) {
+    int bx = 0, bz = 0;
+    swampHutFootprintCenter(seed, cx, cz, bx, bz);
+    return static_cast<int>(d263_psl_get(bx, bz));
+}
+
+std::pair<int, int> swampHutPlacementCandidateChunk(std::uint64_t seed,
+                                                    std::int64_t gx,
+                                                    std::int64_t gz) {
+    return candidateChunk(seed, gx, gz);
+}
+
 namespace {
 
 // Fast-tier (lossy) erosion screen calibrated across all 6 RTree trees.  The
@@ -358,6 +370,15 @@ HutPrediction predictSwampHutVersion(std::uint64_t seed, int cx, int cz,
     HutPrediction p = predictSwampHutTree(seed, cx, cz, versionId);
     gate263_set_tree_version(previous);
     return p;
+}
+
+int gateTreeForVersion(int versionId) {
+    return treeForVersionId(versionId);
+}
+
+HutPrediction predictSwampHutWithContext(std::uint64_t seed, int cx, int cz,
+                                         int versionId, java263_ctx* ctx) {
+    return predictSwampHutTree(seed, cx, cz, versionId, ctx, true);
 }
 
 ExactSearchResult searchSwampHutExact(std::uint64_t seed,

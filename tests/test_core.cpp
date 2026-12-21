@@ -28,6 +28,7 @@
 #include "core/search/bedrock_coverage.h"
 #include "core/search/bedrock_mechanics.h"
 #include "core/search/search_engine.h"
+#include "core/gpu/java263_opencl.h"
 #include "core/worldgen/bedrock_adapter.h"
 #include "core/worldgen/biome_map.h"
 #include "core/worldgen/biome_palette.h"
@@ -1237,6 +1238,83 @@ void testFastVsExhaustiveOracle() {
 // ---------------------------------------------------------------------------
 // Bedrock spawn-shell model rules
 // ---------------------------------------------------------------------------
+void testGpuFastPath() {
+    const auto info = witchfinder::java263::gpu::probeDevice();
+    SearchConfig cfg = defaultSearchConfig();
+    cfg.seed = kKnownSeed;
+    cfg.centerX = 15008;
+    cfg.centerZ = -2784;
+    cfg.radius = 4096;
+    cfg.lowYThreshold = -40;
+    cfg.maxResults = 0;
+    cfg.threads = 12;
+    cfg.gpuAccel = true;
+    if (!info.available) {
+        const SearchOutcome o = runSearch(cfg);
+        EXPECT(o.error == SearchError::None && o.progress.completed);
+        EXPECT(!o.usedGpu);
+        EXPECT_EQ(o.hits.size(), 1u);
+        std::printf("GPU fast path: no usable OpenCL GPU -> automatic CPU fallback ok\n");
+        return;
+    }
+
+    // Small oracle range: GPU fast must match CPU fast exactly.
+    SearchConfig cpuCfg = cfg;
+    cpuCfg.gpuAccel = false;
+    const SearchOutcome cpu = runSearch(cpuCfg);
+    const SearchOutcome gpu = runSearch(cfg);
+    EXPECT(gpu.error == SearchError::None && gpu.progress.completed);
+    EXPECT(gpu.usedGpu);
+    EXPECT_EQ(gpu.hits.size(), 1u);
+    EXPECT_EQ(gpu.hits.size(), cpu.hits.size());
+    bool identical = gpu.hits.size() == cpu.hits.size();
+    for (std::size_t i = 0; identical && i < gpu.hits.size(); ++i) {
+        identical = gpu.hits[i].approxY == cpu.hits[i].approxY &&
+                    gpu.hits[i].x == cpu.hits[i].x && gpu.hits[i].z == cpu.hits[i].z &&
+                    gpu.hits[i].earlyRiskFlags == cpu.hits[i].earlyRiskFlags &&
+                    gpu.hits[i].hposRisk == cpu.hits[i].hposRisk;
+    }
+    EXPECT(identical);
+    EXPECT_EQ(gpu.progress.processedRegions, gpu.progress.totalRegions);
+
+    // Default range: GPU fast vs CPU fast hit sets must be identical.
+    SearchConfig range = defaultSearchConfig();
+    range.seed = kKnownSeed;
+    range.centerX = 0;
+    range.centerZ = 0;
+    range.radius = 262144;
+    range.lowYThreshold = -40;
+    range.threads = 12;
+    range.maxResults = 0;
+    range.gpuAccel = true;
+    SearchConfig rangeCpu = range;
+    rangeCpu.gpuAccel = false;
+    const SearchOutcome cpuRange = runSearch(rangeCpu);
+    const SearchOutcome gpuRange = runSearch(range);
+    EXPECT(gpuRange.usedGpu);
+    EXPECT_EQ(gpuRange.hits.size(), cpuRange.hits.size());
+    bool rangeIdentical = gpuRange.hits.size() == cpuRange.hits.size();
+    for (std::size_t i = 0; rangeIdentical && i < gpuRange.hits.size(); ++i) {
+        rangeIdentical = gpuRange.hits[i].approxY == cpuRange.hits[i].approxY &&
+                         gpuRange.hits[i].x == cpuRange.hits[i].x &&
+                         gpuRange.hits[i].z == cpuRange.hits[i].z;
+    }
+    EXPECT(rangeIdentical);
+
+    // Ineligible configurations must transparently stay on CPU (no forced GPU).
+    SearchConfig highY = cfg;
+    highY.lowYThreshold = -30;
+    const SearchOutcome highYOut = runSearch(highY);
+    EXPECT(!highYOut.usedGpu);
+    EXPECT_EQ(highYOut.hits.size(), 1u);
+    SearchConfig exhaustive = cfg;
+    exhaustive.javaSearchMode = 1;
+    const SearchOutcome exhaustiveOut = runSearch(exhaustive);
+    EXPECT(!exhaustiveOut.usedGpu);
+    EXPECT_EQ(exhaustiveOut.hits.size(), 1u);
+    std::printf("GPU fast path: oracle+default range match CPU; high-Y/exhaustive CPU fallback ok\n");
+}
+
 void testBedrockSpawnModel() {
     // Modern, D=4: 24..44, no chunk constraint.
     for (int d : {4, 5, 8, 12}) {
@@ -2818,6 +2896,8 @@ int main(int argc, char** argv) {
                 config.bedrockSimDistance = std::atoi(value());
             } else if (std::strcmp(opt, "--repeat") == 0) {
                 repeat = std::atoi(value());
+            } else if (std::strcmp(opt, "--gpu") == 0) {
+                config.gpuAccel = true;
             } else if (std::strcmp(opt, "--dump") == 0) {
                 dump = true;
             } else {
@@ -2906,6 +2986,7 @@ int main(int argc, char** argv) {
     testThreadConsistencyAndSorting();
     testJavaRangeModesAndLimits();
     testFastVsExhaustiveOracle();
+    testGpuFastPath();
     testBedrockSpawnModel();
     testBedrockAdapterVectors();
     testBedrockWindowVectors();

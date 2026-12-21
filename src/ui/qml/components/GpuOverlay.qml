@@ -8,11 +8,14 @@ AppModal {
     function pct(v) { return v >= 0 ? v + "%" : "—" }
 
     title: qsTranslate("WitchFinder", "GPU 与硬件加速")
-    subtitle: qsTranslate("WitchFinder", "CPU 搜索已可用 · OpenCL / GPU 加速仍在评估中")
+    subtitle: backend.gpuAvailable
+              ? (backend.gpuEnabled ? qsTranslate("WitchFinder", "OpenCL GPU 预筛已启用 · CPU 精筛收尾")
+                                    : qsTranslate("WitchFinder", "OpenCL GPU 预筛可用 · 当前已关闭"))
+              : qsTranslate("WitchFinder", "CPU 多线程搜索 · 未检测到可用 OpenCL GPU")
     iconName: "target"
     cardWidth: 640
-    cardHeight: 620
-    footerHint: qsTranslate("WitchFinder", "OpenCL / GPU 加速 · 评估中 · 搜索当前始终使用 CPU")
+    cardHeight: 740
+    footerHint: qsTranslate("WitchFinder", "OpenCL GPU 预筛 + CPU 精筛 · Java 原生精准档 Y ≤ −40 启用 · 其他情况自动回退 CPU")
 
     Rectangle {
         Layout.fillWidth: true
@@ -39,13 +42,18 @@ AppModal {
                 RowLayout {
                     spacing: 7
                     Text {
-                        text: "CPU"
+                        text: backend.searchUsesGpu ? "GPU + CPU" : "CPU"
                         color: Theme.ink
                         font.family: Theme.monoFamily
                         font.pixelSize: 16
                         font.weight: Font.DemiBold
                     }
-                    StatusPill { text: qsTranslate("WitchFinder", "使用中"); tone: "ok"; dot: true }
+                    StatusPill {
+                        text: backend.searchUsesGpu ? qsTranslate("WitchFinder", "上次搜索使用 GPU 预筛")
+                                                    : qsTranslate("WitchFinder", "CPU 多线程")
+                        tone: "ok"
+                        dot: true
+                    }
                 }
             }
             Rectangle { width: 1; height: 38; color: Theme.line }
@@ -60,13 +68,19 @@ AppModal {
                 RowLayout {
                     spacing: 7
                     Text {
-                        text: backend.gpuAvailable ? qsTranslate("WitchFinder", "可用") : qsTranslate("WitchFinder", "未接入")
+                        text: backend.gpuProbing ? qsTranslate("WitchFinder", "探测中")
+                                                 : (backend.gpuAvailable ? (backend.gpuDeviceName || qsTranslate("WitchFinder", "可用"))
+                                                                         : qsTranslate("WitchFinder", "未检测到 GPU"))
                         color: Theme.ink
                         font.family: Theme.monoFamily
                         font.pixelSize: 16
                         font.weight: Font.DemiBold
                     }
-                    StatusPill { text: qsTranslate("WitchFinder", "评估中"); tone: "amber" }
+                    StatusPill {
+                        text: backend.gpuAvailable ? qsTranslate("WitchFinder", "可用")
+                                                   : qsTranslate("WitchFinder", "不可用")
+                        tone: backend.gpuAvailable ? "ok" : "amber"
+                    }
                 }
             }
             Item { Layout.fillWidth: true }
@@ -74,8 +88,8 @@ AppModal {
     }
 
     SettingsRow {
-        title: qsTranslate("WitchFinder", "GPU 预览开关")
-        hint: qsTranslate("WitchFinder", "仅保存界面预览状态；搜索始终使用 CPU，不会改变结果或速度")
+        title: qsTranslate("WitchFinder", "GPU 加速（OpenCL）")
+        hint: qsTranslate("WitchFinder", "开启后：Java 原生精准档且 Y 上限 ≤ −40 时使用 GPU 预筛；Bedrock、完全穷举档与更高 Y 自动回退 CPU。关闭则全部使用 CPU")
         AppSwitch {
             checked: backend.gpuEnabled
             enabled: !backend.running
@@ -85,7 +99,7 @@ AppModal {
 
     Text {
         Layout.fillWidth: true
-        text: qsTranslate("WitchFinder", "v0.3 的 Java 与 Bedrock 搜索都使用 CPU 多线程；OpenCL 后端尚未移植，GPU 开关不会启用任何 GPU 计算。待准确性里程碑完成后再评估 GPU 加速。")
+        text: qsTranslate("WitchFinder", "OpenCL 后端已接入 Java 26.x 原生精准档：GPU 负责候选生成、erosion/climate、swamp 决策树与 high-y entrance 预筛；CPU 负责 PSL、footprint 中心 baseheight、精确 start gate 与 HPos。首次搜索会编译 OpenCL 内核（约 1–2 秒），之后缓存复用。GPU 预筛属于 fast 档 lossy 预筛，最终结果仍由 CPU 精确阶段验证。")
         color: Theme.ink2
         font.family: Theme.fontFamily
         font.pixelSize: 10
@@ -103,6 +117,7 @@ AppModal {
             model: [
                 { k: qsTranslate("WitchFinder", "逻辑核心"), v: String(backend.hardwareThreads) },
                 { k: qsTranslate("WitchFinder", "搜索线程"), v: String(backend.threadCount) },
+                { k: qsTranslate("WitchFinder", "GPU 设备"), v: backend.gpuAvailable ? backend.gpuDeviceName : "—" },
                 { k: qsTranslate("WitchFinder", "CPU 占用"), v: root.pct(backend.cpuPercent) },
                 { k: qsTranslate("WitchFinder", "GPU 占用"), v: root.pct(backend.gpuPercent) },
                 { k: qsTranslate("WitchFinder", "内存占用"), v: root.pct(backend.ramPercent) },
@@ -140,10 +155,10 @@ AppModal {
     }
 
     InfoSection {
-        heading: qsTranslate("WitchFinder", "规划路线")
+        heading: qsTranslate("WitchFinder", "后端说明")
         lines: [
-            qsTranslate("WitchFinder", "OpenCL 设备探测与能力评估 → 搜索内核移植 → 与 CPU 结果逐位对拍 → 提供可切换的 GPU 后端。"),
-            qsTranslate("WitchFinder", "在接入并验证之前，界面会一直标注「评估中 / 预览」；硬件面板与 GPU 状态页仅展示当前状态。")
+            qsTranslate("WitchFinder", "GPU 预筛流程：候选生成 → erosion 门 → 完整 climate → swamp 决策树 → 稠密 entrance(y=40..60) 过滤 → 候选压实；CPU 再做 PSL ≥ 56、baseheight 与精确验证。"),
+            qsTranslate("WitchFinder", "未检测到 OpenCL GPU、驱动/内核失败，或配置为 Bedrock / 完全穷举档 / Y 上限 > −40 时，会自动回退 CPU 多线程搜索。")
         ]
     }
 }
