@@ -9,10 +9,10 @@ namespace witchfinder {
 constexpr const char* kAppVersion = "0.4.0";
 
 /// Java-sized border used for both editions: Java's actual world border is at
-/// +/-29,999,984 (the hard world limit is 30,000,000). Bedrock searches are
+/// +/-30,000,000 (user-facing range input limit). Bedrock searches are
 /// capped far below this, but the same clipping keeps every query inside the
 /// world. The square bounds are inclusive block coordinates.
-constexpr int kWorldBorder = 29999984;
+constexpr int kWorldBorder = 30000000;
 constexpr int kWorldRegionMin = -58594;
 constexpr int kWorldRegionMax = 58593;
 
@@ -43,7 +43,7 @@ struct SearchConfig {
     std::int64_t radius = kDefaultRadius;
     int lowYThreshold = -40;           ///< Java only
     int lowYMin = -64;                 ///< Java only; inclusive lower Y bound
-    int maxResults = 500;              ///< Java only; 0 = unlimited display cap (after sorting)
+    int maxResults = 10;               ///< Java only; 0 = unlimited display cap (after sorting)
     int javaSearchMode = 0;            ///< Java only: 0 = native fast, 1 = exhaustive (lossless pruning)
     int threads = 0;                   ///< 0 => hardware concurrency
     int bedrockSimDistance = kDefaultBedrockSimDistance;

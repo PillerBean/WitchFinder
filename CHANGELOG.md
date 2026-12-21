@@ -196,6 +196,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   1681→1/1) identical incl. risk flags; exhaustive 0.61/2.43/2.16 s.  core tests **2699 PASS**;
   UI static 97, i18n 25, selftest PASS.
 
+- **UX fixes (user feedback round)**: made Y range fully editable (Y-min and Y-max fields; upper bound now
+  drives `lowYThreshold`/threshold display, defaults −64/−40), max results default **10** (0=unlimited),
+  clicking a result row now only selects/views it (no implicit /tp copy; only copy buttons / copy-selected
+  write clipboard), world/input limit raised to **30,000,000** (was 29,999,984) with copy updated, result-row
+  hover ColorAnimation now starts from the card surface colour, and the start/cancel controls are unified
+  into one SlimeFinder-style action bar (idle Start → large percent progress → hover cross-fade to amber
+  Cancel → cancelling spinner).  Tests/UI static/i18n updated.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

@@ -218,8 +218,15 @@ void QmlBridge::loadScope() {
         settings.value(QStringLiteral("search/bedrockSimDistance"), kDefaultBedrockSimDistance).toInt(),
         kMinBedrockSimDistance, kMaxBedrockSimDistance);
     lowYMin_ = settings.value(QStringLiteral("search/lowYMin"), QStringLiteral("-64")).toString();
-    maxResults_ = settings.value(QStringLiteral("search/maxResults"), QStringLiteral("500")).toString();
+    lowYMax_ = settings.value(QStringLiteral("search/lowYMax"), QStringLiteral("-40")).toString();
+    maxResults_ = settings.value(QStringLiteral("search/maxResults"), QStringLiteral("10")).toString();
     javaSearchMode_ = std::clamp(settings.value(QStringLiteral("search/javaSearchMode"), 0).toInt(), 0, 1);
+    // One-time migration: earlier builds persisted the old default "500".
+    // Existing users should get the new default 10 unless they choose otherwise.
+    if (!settings.value(QStringLiteral("search/uxRound7Migrated"), false).toBool()) {
+        if (maxResults_ == QStringLiteral("500")) maxResults_ = QStringLiteral("10");
+        settings.setValue(QStringLiteral("search/uxRound7Migrated"), true);
+    }
 
     // Repair corrupt/out-of-range saved scope instead of blocking startup.
     qint64 cx = 0, cz = 0, rad = 0;
@@ -231,11 +238,17 @@ void QmlBridge::loadScope() {
         centerZ_ = QStringLiteral("0");
         radius_ = QString::number(kDefaultRadius);
     }
-    qint64 ymin = 0, maxres = 0;
+    qint64 ymin = 0, ymax = 0, maxres = 0;
     if (!parseHumanInt(lowYMin_, ymin) || ymin < -64 || ymin > 320)
         lowYMin_ = QStringLiteral("-64");
+    if (!parseHumanInt(lowYMax_, ymax) || ymax < -64 || ymax > 320)
+        lowYMax_ = QStringLiteral("-40");
     if (!parseHumanInt(maxResults_, maxres) || maxres < 0 || maxres > 1000000)
-        maxResults_ = QStringLiteral("500");
+        maxResults_ = QStringLiteral("10");
+    if (parseHumanInt(lowYMin_, ymin) && parseHumanInt(lowYMax_, ymax) && ymin > ymax) {
+        lowYMin_ = QStringLiteral("-64");
+        lowYMax_ = QStringLiteral("-40");
+    }
 }
 
 void QmlBridge::persistScope() {
@@ -248,6 +261,7 @@ void QmlBridge::persistScope() {
                       radius_);
     settings.setValue(QStringLiteral("search/bedrockSimDistance"), bedrockSimDistance_);
     settings.setValue(QStringLiteral("search/lowYMin"), lowYMin_);
+    settings.setValue(QStringLiteral("search/lowYMax"), lowYMax_);
     settings.setValue(QStringLiteral("search/maxResults"), maxResults_);
     settings.setValue(QStringLiteral("search/javaSearchMode"), javaSearchMode_);
     settings.setValue(QStringLiteral("ui/versionJava"), versionIdJava_);
@@ -331,6 +345,9 @@ QString QmlBridge::javaPrecisionHint() const {
 }
 
 int QmlBridge::threshold() const {
+    qint64 ymax = 0;
+    if (parseHumanInt(lowYMax_, ymax) && ymax >= -64 && ymax <= 320)
+        return static_cast<int>(ymax);
     return defaultSearchConfig().lowYThreshold;
 }
 
@@ -537,6 +554,17 @@ void QmlBridge::setLowYMin(const QString& value) {
     emit stateChanged();
 }
 
+void QmlBridge::setLowYMax(const QString& value) {
+    if (running_ || cancelling_) return;
+    if (lowYMax_ == value) return;
+    lowYMax_ = value;
+    clearExhaustiveAck();
+    resetSession();
+    persistScope();
+    emit rangeChanged();
+    emit stateChanged();
+}
+
 void QmlBridge::setMaxResults(const QString& value) {
     if (running_ || cancelling_) return;
     if (maxResults_ == value) return;
@@ -662,10 +690,12 @@ QString QmlBridge::startBlockReason() const {
     if (!effectiveSearchBounds(c).valid()) return QStringLiteral("emptyScope");
     if (platform == Platform::Java && mode_ == 1) return QStringLiteral("farmMode");
     if (platform == Platform::Java) {
-        qint64 ymin = 0, maxres = 0;
+        qint64 ymin = 0, ymax = 0, maxres = 0;
         if (!parseHumanInt(lowYMin_, ymin) || ymin < -64 || ymin > 320)
             return QStringLiteral("invalidLowYMin");
-        if (ymin > defaultSearchConfig().lowYThreshold) return QStringLiteral("lowYRange");
+        if (!parseHumanInt(lowYMax_, ymax) || ymax < -64 || ymax > 320)
+            return QStringLiteral("invalidLowYMax");
+        if (ymin > ymax) return QStringLiteral("lowYRange");
         if (!parseHumanInt(maxResults_, maxres) || maxres < 0 || maxres > 1000000)
             return QStringLiteral("invalidMaxResults");
         if (javaSearchMode_ != 0 && javaSearchMode_ != 1)
@@ -697,10 +727,10 @@ SearchConfig QmlBridge::buildConfig(bool* ok) const {
     c.centerZ = cz;
     c.radius = rad;
     c.bedrockSimDistance = bedrockSimDistance_;
-    c.lowYThreshold = defaultSearchConfig().lowYThreshold;
     if (c.platform == Platform::Java) {
-        qint64 ymin = 0, maxres = 0;
+        qint64 ymin = 0, ymax = 0, maxres = 0;
         if (parseHumanInt(lowYMin_, ymin)) c.lowYMin = static_cast<int>(ymin);
+        if (parseHumanInt(lowYMax_, ymax)) c.lowYThreshold = static_cast<int>(ymax);
         if (parseHumanInt(maxResults_, maxres)) c.maxResults = static_cast<int>(maxres);
         c.javaSearchMode = javaSearchMode_;
     }

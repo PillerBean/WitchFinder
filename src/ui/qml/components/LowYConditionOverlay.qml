@@ -94,7 +94,7 @@ AppModal {
             anchors.rightMargin: 10
             anchors.topMargin: 8
             text: qsTranslate("WitchFinder", "当前有效范围：") + backend.scopeSummary
-                  + qsTranslate("WitchFinder", "（单位：格；超出世界边界 ±29,999,984 的部分会裁剪）")
+                  + qsTranslate("WitchFinder", "（单位：格；超出世界边界 ±30,000,000 的部分会裁剪）")
             color: Theme.muted
             font.family: Theme.fontFamily
             font.pixelSize: 9
@@ -121,8 +121,8 @@ AppModal {
         heading: qsTranslate("WitchFinder", "当前公式（精确档）")
         lines: [
             qsTranslate("WitchFinder", "按实际朝向取 footprint：南 / 北 → 7×9，东 / 西 → 9×7（X×Z，共 63 列）。"),
-            qsTranslate("WitchFinder", "对 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，得到「精确 Y」（HPos）；再通过真实沼泽群系门，并按闭区间 [Y下限, Y上限] 过滤（默认 [−64, −40]）。"),
-            qsTranslate("WitchFinder", "结果按精确 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。最大结果数仅截断排序后的显示列表（0=不限）：先全量搜索 → 排序 → 截断显示，进度/总数保留全量命中数，界面显示「显示 N / 共 M」。")
+            qsTranslate("WitchFinder", "对 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，得到「精确 Y」（HPos）；再通过真实沼泽群系门，并按闭区间 [Y下限, Y上限] 过滤（默认 [−64, −40]，两栏均可填写）。"),
+            qsTranslate("WitchFinder", "结果按精确 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。最大结果数仅截断排序后的显示列表（默认 10，0=不限）：先全量搜索 → 排序 → 截断显示，进度/总数保留全量命中数，界面显示「显示 N / 共 M」。")
         ]
     }
 

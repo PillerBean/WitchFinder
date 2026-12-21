@@ -380,8 +380,8 @@
       <translation>① 在「搜尋設定」選擇平臺（Java / 基岩版）與遊戲版本；平臺切換後版本清單與預設版本會自動切換。</translation>
     </message>
     <message>
-      <source>② 填写世界种子（例如 -143551518615525778），在「搜索范围」设置中心 X / Z 与半径 R；超出世界边界 ±29,999,984 的部分会自动裁剪。</source>
-      <translation>② 填寫世界種子（例如 -143551518615525778），在「搜尋範圍」設定中心 X / Z 與半徑 R；超出世界邊界 ±29,999,984 的部分會自動裁切。</translation>
+      <source>② 填写世界种子（例如 -143551518615525778），在「搜索范围」设置中心 X / Z 与半径 R；超出范围上限 ±30,000,000 的部分会自动裁剪。</source>
+      <translation>② 填寫世界種子（例如 -143551518615525778），在「搜尋範圍」設定中心 X / Z 與半徑 R；超出範圍上限 ±30,000,000 的部分會自動裁剪。</translation>
     </message>
     <message>
       <source>③ 点击「开始搜索」：Java 按 Y 门槛筛选低 Y 候选（精度说明见下方「Java 精度档」）；Bedrock 在「Bedrock 覆盖搜索」中设置模拟距离，求解覆盖最多小屋的 AFK 中心。</source>
@@ -528,8 +528,8 @@
       <translation>當前有效範圍：</translation>
     </message>
     <message>
-      <source>（单位：格；超出世界边界 ±29,999,984 的部分会裁剪）</source>
-      <translation>（單位：格；超出世界邊界 ±29,999,984 的部分會裁切）</translation>
+      <source>（单位：格；超出世界边界 ±30,000,000 的部分会裁剪）</source>
+      <translation>（單位：格；超出世界邊界 ±30,000,000 的部分會裁剪）</translation>
     </message>
     <message>
       <source>当前公式（精确档）</source>
@@ -540,12 +540,12 @@
       <translation>按實際朝向取 footprint：南 / 北 → 7×9，東 / 西 → 9×7（X×Z，共 63 欄）。</translation>
     </message>
     <message>
-      <source>对 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，得到「精确 Y」（HPos）；再通过真实沼泽群系门，并按闭区间 [Y下限, Y上限] 过滤（默认 [−64, −40]）。</source>
-      <translation>對 footprint 計算精確地表高度（含含水層與雕刻層）並取平均，得到「精確 Y」（HPos）；再通過真實沼澤群系門，並依閉區間 [Y下限, Y上限] 過濾（預設 [−64, −40]）。</translation>
+      <source>对 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，得到「精确 Y」（HPos）；再通过真实沼泽群系门，并按闭区间 [Y下限, Y上限] 过滤（默认 [−64, −40]，两栏均可填写）。</source>
+      <translation>對 footprint 計算精確地表高度（含含水層與雕刻層）並取平均，得到「精確 Y」（HPos）；再通過真實沼澤群系門，並依閉區間 [Y下限, Y上限] 過濾（預設 [−64, −40]，兩欄均可填寫）。</translation>
     </message>
     <message>
-      <source>结果按精确 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。最大结果数仅截断排序后的显示列表（0=不限）：先全量搜索 → 排序 → 截断显示，进度/总数保留全量命中数，界面显示「显示 N / 共 M」。</source>
-      <translation>結果依精確 Y 升序、再依 X 與 Z 升序輸出；「距中心」為小屋到搜尋中心（中心X、中心Z）的水平距離。最大結果數僅截斷排序後的顯示清單（0=不限）：先全量搜尋 → 排序 → 截斷顯示，進度／總數保留全量命中數，介面顯示「顯示 N / 共 M」。</translation>
+      <source>结果按精确 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。最大结果数仅截断排序后的显示列表（默认 10，0=不限）：先全量搜索 → 排序 → 截断显示，进度/总数保留全量命中数，界面显示「显示 N / 共 M」。</source>
+      <translation>結果依精確 Y 升序、再依 X 與 Z 升序輸出；「距中心」為小屋到搜尋中心（中心X、中心Z）的水平距離。最大結果數僅截斷排序後的顯示清單（預設 10，0=不限）：先全量搜尋 → 排序 → 截斷顯示，進度／總數保留全量命中數，介面顯示「顯示 N / 共 M」。</translation>
     </message>
     <message>
       <source>不包含什么 / 规划中（精确档）</source>
@@ -1032,8 +1032,8 @@
       <translation>中心座標無效：請輸入整數方塊座標（X / Z）。</translation>
     </message>
     <message>
-      <source>中心超出世界边界：X、Z 必须在 ±29,999,984 以内。</source>
-      <translation>中心超出世界邊界：X、Z 必須在 ±29,999,984 以內。</translation>
+      <source>中心超出范围上限：X、Z 必须在 ±30,000,000 以内。</source>
+      <translation>中心超出範圍上限：X、Z 必須在 ±30,000,000 以內。</translation>
     </message>
     <message>
       <source>半径无效：请输入非负整数（单位：格）。</source>
@@ -1056,8 +1056,12 @@
       <translation>Y 下限無效：請輸入 −64 到 320 之間的整數。</translation>
     </message>
     <message>
-      <source>Y 下限不能大于 Y 上限（−40）。</source>
-      <translation>Y 下限不能大於 Y 上限（−40）。</translation>
+      <source>Y 上限无效：请输入 −64 到 320 之间的整数。</source>
+      <translation>Y 上限無效：請輸入 −64 到 320 之間的整數。</translation>
+    </message>
+    <message>
+      <source>Y 下限不能大于 Y 上限。</source>
+      <translation>Y 下限不能大於 Y 上限。</translation>
     </message>
     <message>
       <source>最大结果数无效：请输入 0（不限）到 1,000,000 之间的整数。</source>
@@ -1124,12 +1128,12 @@
       <translation>請輸入整數方塊座標</translation>
     </message>
     <message>
-      <source>中心超出世界边界</source>
-      <translation>中心超出世界邊界</translation>
+      <source>中心超出范围上限</source>
+      <translation>中心超出範圍上限</translation>
     </message>
     <message>
-      <source>X、Z 必须在 ±29,999,984 以内</source>
-      <translation>X、Z 必須在 ±29,999,984 以內</translation>
+      <source>X、Z 必须在 ±30,000,000 以内</source>
+      <translation>X、Z 必須在 ±30,000,000 以內</translation>
     </message>
     <message>
       <source>半径无效</source>
@@ -1168,12 +1172,16 @@
       <translation>請輸入 −64..320 的整數</translation>
     </message>
     <message>
+      <source>Y 上限无效</source>
+      <translation>Y 上限無效</translation>
+    </message>
+    <message>
       <source>Y 范围无效</source>
       <translation>Y 範圍無效</translation>
     </message>
     <message>
-      <source>下限不能大于上限 −40</source>
-      <translation>下限不能大於上限 −40</translation>
+      <source>下限不能大于上限</source>
+      <translation>下限不能大於上限</translation>
     </message>
     <message>
       <source>最大结果数无效</source>
@@ -1260,8 +1268,8 @@
       <translation>已掃描 </translation>
     </message>
     <message>
-      <source>点击行复制 /tp（Y 用 ~）</source>
-      <translation>點選行複製 /tp（Y 用 ~）</translation>
+      <source>点击行查看，点击复制按钮复制 /tp（Y 用 ~）</source>
+      <translation>點擊列查看，點擊複製按鈕複製 /tp（Y 用 ~）</translation>
     </message>
     <message>
       <source>正在求解最佳覆盖…</source>
@@ -1280,8 +1288,8 @@
       <translation>農場規劃 · 預覽</translation>
     </message>
     <message>
-      <source>点击行复制 /tp 命令</source>
-      <translation>點選行復制 /tp 命令</translation>
+      <source>点击行查看，点击复制按钮复制 /tp 命令</source>
+      <translation>點擊列查看，點擊複製按鈕複製 /tp 指令</translation>
     </message>
     <message>
       <source>求解中…</source>
@@ -1588,8 +1596,8 @@
       <translation>格</translation>
     </message>
     <message>
-      <source>范围超出世界边界 ±29,999,984 格，已自动裁剪为有效范围（见下方）。</source>
-      <translation>範圍超出世界邊界 ±29,999,984 格，已自動裁切為有效範圍（見下方）。</translation>
+      <source>范围超出上限 ±30,000,000 格，已自动裁剪为有效范围（见下方）。</source>
+      <translation>範圍超出上限 ±30,000,000 格，已自動裁剪為有效範圍（見下方）。</translation>
     </message>
     <message>
       <source>搜索范围参数无效；修正后将显示有效范围。</source>
@@ -1608,8 +1616,8 @@
       <translation>區域 X[%1, %2] × Z[%3, %4]</translation>
     </message>
     <message>
-      <source>定义：以（中心 X, 中心 Z）为中心、半径 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出世界边界 ±29,999,984 的部分会被裁剪；候选按裁剪后的有效范围枚举。</source>
-      <translation>定義：以（中心 X, 中心 Z）為中心、半徑 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出世界邊界 ±29,999,984 的部分會被裁切；候選按裁切後的有效範圍列舉。</translation>
+      <source>定义：以（中心 X, 中心 Z）为中心、半径 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出范围上限 ±30,000,000 的部分会被裁剪；候选按裁剪后的有效范围枚举。</source>
+      <translation>定義：以（中心 X, 中心 Z）為中心、半徑 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出範圍上限 ±30,000,000 的部分會被裁剪；候選按裁剪後的有效範圍枚舉。</translation>
     </message>
     <message>
       <source>低 Y 筛选</source>
@@ -1658,6 +1666,10 @@
     <message>
       <source>Y 下限</source>
       <translation>Y 下限</translation>
+    </message>
+    <message>
+      <source>Y 上限</source>
+      <translation>Y 上限</translation>
     </message>
     <message>
       <source>条</source>
@@ -1764,16 +1776,16 @@
       <translation>關閉錯誤提示</translation>
     </message>
     <message>
-      <source>正在取消…</source>
-      <translation>正在取消…</translation>
+      <source>开始搜索</source>
+      <translation>開始搜尋</translation>
     </message>
     <message>
       <source>取消</source>
       <translation>取消</translation>
     </message>
     <message>
-      <source>开始搜索</source>
-      <translation>開始搜尋</translation>
+      <source>正在取消中…</source>
+      <translation>正在取消中…</translation>
     </message>
     <message>
       <source>地图</source>

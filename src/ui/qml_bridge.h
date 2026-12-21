@@ -38,7 +38,8 @@ class QmlBridge : public QObject {
     Q_PROPERTY(bool javaExact READ javaExact NOTIFY versionChanged)
     Q_PROPERTY(QString javaPrecisionHint READ javaPrecisionHint NOTIFY rangeChanged)
     Q_PROPERTY(int mode READ mode WRITE setMode NOTIFY modeChanged)  // 0 low-Y/coverage, 1 farm planning preview (Java)
-    Q_PROPERTY(int threshold READ threshold CONSTANT)
+    Q_PROPERTY(int threshold READ threshold NOTIFY rangeChanged)
+    Q_PROPERTY(QString lowYMax READ lowYMax WRITE setLowYMax NOTIFY rangeChanged)
     Q_PROPERTY(QString lowYMin READ lowYMin WRITE setLowYMin NOTIFY rangeChanged)
     Q_PROPERTY(QString maxResults READ maxResults WRITE setMaxResults NOTIFY rangeChanged)
     Q_PROPERTY(int javaSearchMode READ javaSearchMode WRITE setJavaSearchMode NOTIFY javaSearchModeChanged)
@@ -135,6 +136,8 @@ public:
     int mode() const { return mode_; }
     void setMode(int value);
     int threshold() const;
+    QString lowYMax() const { return lowYMax_; }
+    void setLowYMax(const QString& value);
     QString lowYMin() const { return lowYMin_; }
     QString maxResults() const { return maxResults_; }
     void setLowYMin(const QString& value);
@@ -293,7 +296,8 @@ private:
     QString centerZ_ = QStringLiteral("0");
     QString radius_ = QStringLiteral("262144");
     QString lowYMin_ = QStringLiteral("-64");
-    QString maxResults_ = QStringLiteral("500");
+    QString maxResults_ = QStringLiteral("10");
+    QString lowYMax_ = QStringLiteral("-40");
     int javaSearchMode_ = 0;
     bool exhaustiveAck_ = false;
     void clearExhaustiveAck();

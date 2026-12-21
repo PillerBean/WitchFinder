@@ -135,7 +135,6 @@ Item {
     function activateRow(index) {
         if (index < 0 || index >= page.rowCount) return
         page.selectedIndex = index
-        page.copyRow(page.rowForIndex(index))
     }
 
     function selectFromMap(index) {
@@ -206,7 +205,7 @@ Item {
     function isRangeError(r) {
         return r === "invalidCenter" || r === "centerOutOfRange" || r === "invalidRadius"
                 || r === "radiusTooLarge" || r === "emptyScope"
-                || r === "invalidLowYMin" || r === "lowYRange"
+                || r === "invalidLowYMin" || r === "invalidLowYMax" || r === "lowYRange"
                 || r === "invalidMaxResults" || r === "invalidSearchMode"
                 || r === "exhaustiveAckRequired" || r === "exhaustiveTooLarge"
     }
@@ -215,12 +214,13 @@ Item {
         const _l = backend.locale
         const r = backend.startBlockReason
         if (r === "invalidCenter") return qsTranslate("WitchFinder", "中心坐标无效：请输入整数方块坐标（X / Z）。")
-        if (r === "centerOutOfRange") return qsTranslate("WitchFinder", "中心超出世界边界：X、Z 必须在 ±29,999,984 以内。")
+        if (r === "centerOutOfRange") return qsTranslate("WitchFinder", "中心超出范围上限：X、Z 必须在 ±30,000,000 以内。")
         if (r === "invalidRadius") return qsTranslate("WitchFinder", "半径无效：请输入非负整数（单位：格）。")
         if (r === "radiusTooLarge") return qsTranslate("WitchFinder", "半径超出当前平台上限：") + page.fmtInt(backend.radiusMax) + qsTranslate("WitchFinder", " 格。")
         if (r === "emptyScope") return qsTranslate("WitchFinder", "有效搜索范围为空：请检查中心与半径。")
         if (r === "invalidLowYMin") return qsTranslate("WitchFinder", "Y 下限无效：请输入 −64 到 320 之间的整数。")
-        if (r === "lowYRange") return qsTranslate("WitchFinder", "Y 下限不能大于 Y 上限（−40）。")
+        if (r === "invalidLowYMax") return qsTranslate("WitchFinder", "Y 上限无效：请输入 −64 到 320 之间的整数。")
+        if (r === "lowYRange") return qsTranslate("WitchFinder", "Y 下限不能大于 Y 上限。")
         if (r === "invalidMaxResults") return qsTranslate("WitchFinder", "最大结果数无效：请输入 0（不限）到 1,000,000 之间的整数。")
         if (r === "invalidSearchMode") return qsTranslate("WitchFinder", "搜索档位无效，请重新选择。")
         if (r === "exhaustiveAckRequired") return qsTranslate("WitchFinder", "完全穷举档大范围搜索：请先打开“我已知晓预计耗时”确认开关。")
@@ -241,6 +241,11 @@ Item {
     function yMinInvalid() {
         const r = backend.startBlockReason
         return r === "invalidLowYMin" || r === "lowYRange"
+    }
+
+    function yMaxInvalid() {
+        const r = backend.startBlockReason
+        return r === "invalidLowYMax" || r === "lowYRange"
     }
 
     function maxResultsInvalid() {
@@ -270,12 +275,13 @@ Item {
         if (r === "emptySeed") return qsTranslate("WitchFinder", "缺少必要信息") + " · " + qsTranslate("WitchFinder", "请先填写世界种子")
         if (r === "invalidSeed") return qsTranslate("WitchFinder", "种子无效") + " · " + qsTranslate("WitchFinder", "请输入 −2^63 到 2^63−1 之间的整数")
         if (r === "invalidCenter") return qsTranslate("WitchFinder", "中心无效") + " · " + qsTranslate("WitchFinder", "请输入整数方块坐标")
-        if (r === "centerOutOfRange") return qsTranslate("WitchFinder", "中心超出世界边界") + " · " + qsTranslate("WitchFinder", "X、Z 必须在 ±29,999,984 以内")
+        if (r === "centerOutOfRange") return qsTranslate("WitchFinder", "中心超出范围上限") + " · " + qsTranslate("WitchFinder", "X、Z 必须在 ±30,000,000 以内")
         if (r === "invalidRadius") return qsTranslate("WitchFinder", "半径无效") + " · " + qsTranslate("WitchFinder", "请输入非负整数（格）")
         if (r === "radiusTooLarge") return qsTranslate("WitchFinder", "半径超出上限") + " · " + qsTranslate("WitchFinder", "当前上限 ") + page.fmtInt(backend.radiusMax) + qsTranslate("WitchFinder", " 格")
         if (r === "emptyScope") return qsTranslate("WitchFinder", "有效范围为空") + " · " + qsTranslate("WitchFinder", "请检查中心与半径")
         if (r === "invalidLowYMin") return qsTranslate("WitchFinder", "Y 下限无效") + " · " + qsTranslate("WitchFinder", "请输入 −64..320 的整数")
-        if (r === "lowYRange") return qsTranslate("WitchFinder", "Y 范围无效") + " · " + qsTranslate("WitchFinder", "下限不能大于上限 −40")
+        if (r === "invalidLowYMax") return qsTranslate("WitchFinder", "Y 上限无效") + " · " + qsTranslate("WitchFinder", "请输入 −64..320 的整数")
+        if (r === "lowYRange") return qsTranslate("WitchFinder", "Y 范围无效") + " · " + qsTranslate("WitchFinder", "下限不能大于上限")
         if (r === "invalidMaxResults") return qsTranslate("WitchFinder", "最大结果数无效") + " · " + qsTranslate("WitchFinder", "请输入 0..1,000,000 的整数")
         if (r === "invalidSearchMode") return qsTranslate("WitchFinder", "搜索档位无效") + " · " + qsTranslate("WitchFinder", "请重新选择")
         if (r === "exhaustiveAckRequired") return qsTranslate("WitchFinder", "完全穷举档待确认") + " · " + qsTranslate("WitchFinder", "请先确认预计耗时")
@@ -327,13 +333,13 @@ Item {
     function resultsHint() {
         const _localeTag = backend.locale
         if (page.isBedrock) {
-            if (page.covValid) return qsTranslate("WitchFinder", "点击行复制 /tp（Y 用 ~）")
+            if (page.covValid) return qsTranslate("WitchFinder", "点击行查看，点击复制按钮复制 /tp（Y 用 ~）")
             if (backend.running) return backend.phase === "coverage" ? qsTranslate("WitchFinder", "正在求解最佳覆盖…")
                                                                      : qsTranslate("WitchFinder", "查找中…")
             return qsTranslate("WitchFinder", "还没有结果")
         }
         if (backend.mode === 1) return qsTranslate("WitchFinder", "农场规划 · 预览")
-        if (page.hitCount > 0) return qsTranslate("WitchFinder", "点击行复制 /tp 命令")
+        if (page.hitCount > 0) return qsTranslate("WitchFinder", "点击行查看，点击复制按钮复制 /tp 命令")
         return qsTranslate("WitchFinder", "还没有结果")
     }
 
@@ -1116,6 +1122,60 @@ Item {
                                 onTextChanged: if (text !== backend.radius) backend.radius = text
                             }
 
+                            // Java Y range + display cap: kept directly under the
+                            // centre/radius fields so they are visible without scrolling.
+                            ColumnLayout {
+                                visible: !page.isBedrock
+                                Layout.fillWidth: true
+                                spacing: 8
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 8
+
+                                    Field {
+                                        id: yMinField
+                                        Layout.fillWidth: true
+                                        label: qsTranslate("WitchFinder", "Y 下限")
+                                        placeholder: "−64"
+                                        unit: "Y"
+                                        mono: true
+                                        inputHeight: 34
+                                        invalid: page.yMinInvalid()
+                                        enabled: !backend.running
+                                        text: backend.lowYMin
+                                        onTextChanged: if (text !== backend.lowYMin) backend.lowYMin = text
+                                    }
+                                    Field {
+                                        id: yMaxField
+                                        Layout.fillWidth: true
+                                        label: qsTranslate("WitchFinder", "Y 上限")
+                                        placeholder: "−40"
+                                        unit: "Y"
+                                        mono: true
+                                        inputHeight: 34
+                                        invalid: page.yMaxInvalid()
+                                        enabled: !backend.running
+                                        text: backend.lowYMax
+                                        onTextChanged: if (text !== backend.lowYMax) backend.lowYMax = text
+                                    }
+                                }
+
+                                Field {
+                                    id: maxResultsField
+                                    Layout.fillWidth: true
+                                    label: qsTranslate("WitchFinder", "最大结果数")
+                                    placeholder: "10"
+                                    unit: qsTranslate("WitchFinder", "条")
+                                    mono: true
+                                    inputHeight: 34
+                                    invalid: page.maxResultsInvalid()
+                                    enabled: !backend.running
+                                    text: backend.maxResults
+                                    onTextChanged: if (text !== backend.maxResults) backend.maxResults = text
+                                }
+                            }
+
                             // inline validation error from backend.startBlockReason
                             Rectangle {
                                 Layout.fillWidth: true
@@ -1168,7 +1228,7 @@ Item {
                                     AppIcon { name: "info"; iconSize: 13; tone: "auto"; Layout.alignment: Qt.AlignTop; Layout.topMargin: 1 }
                                     Text {
                                         Layout.fillWidth: true
-                                        text: qsTranslate("WitchFinder", "范围超出世界边界 ±29,999,984 格，已自动裁剪为有效范围（见下方）。")
+                                        text: qsTranslate("WitchFinder", "范围超出上限 ±30,000,000 格，已自动裁剪为有效范围（见下方）。")
                                         color: Theme.ink2
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 10
@@ -1252,7 +1312,7 @@ Item {
 
                             Text {
                                 Layout.fillWidth: true
-                                text: qsTranslate("WitchFinder", "定义：以（中心 X, 中心 Z）为中心、半径 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出世界边界 ±29,999,984 的部分会被裁剪；候选按裁剪后的有效范围枚举。")
+                                text: qsTranslate("WitchFinder", "定义：以（中心 X, 中心 Z）为中心、半径 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出范围上限 ±30,000,000 的部分会被裁剪；候选按裁剪后的有效范围枚举。")
                                 color: Theme.muted
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 9
@@ -1372,38 +1432,6 @@ Item {
                                         enabled: !backend.running
                                         onToggled: backend.exhaustiveAck = nextChecked
                                     }
-                                }
-                            }
-
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 8
-
-                                Field {
-                                    id: yMinField
-                                    Layout.fillWidth: true
-                                    label: qsTranslate("WitchFinder", "Y 下限")
-                                    placeholder: "−64"
-                                    unit: "Y"
-                                    mono: true
-                                    inputHeight: 34
-                                    invalid: page.yMinInvalid()
-                                    enabled: !backend.running
-                                    text: backend.lowYMin
-                                    onTextChanged: if (text !== backend.lowYMin) backend.lowYMin = text
-                                }
-                                Field {
-                                    id: maxResultsField
-                                    Layout.fillWidth: true
-                                    label: qsTranslate("WitchFinder", "最大结果数")
-                                    placeholder: "500"
-                                    unit: qsTranslate("WitchFinder", "条")
-                                    mono: true
-                                    inputHeight: 34
-                                    invalid: page.maxResultsInvalid()
-                                    enabled: !backend.running
-                                    text: backend.maxResults
-                                    onTextChanged: if (text !== backend.maxResults) backend.maxResults = text
                                 }
                             }
 
@@ -1712,72 +1740,140 @@ Item {
                         }
                     }
 
-                    // running: progress-filled button + cancel
+                    // Unified action bar (SlimeFinder-style): ONE button.
+                    // idle Start -> progress-filled percentage -> hover becomes Cancel -> cancelling.
                     Rectangle {
-                        visible: backend.running
+                        id: actionBar
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 44
+                        Layout.preferredHeight: 50
                         radius: 10
                         clip: true
-                        color: Theme.brand800
-                        border.width: 1
-                        border.color: Theme.brand700
+                        color: backend.running ? Theme.brand800
+                               : (backend.canStart
+                                  ? (actionMouse.containsMouse ? Theme.brand800 : Theme.brand700)
+                                  : Theme.surface2)
+                        border.width: (backend.running || backend.canStart) ? 0 : 1
+                        border.color: Theme.line
+                        Behavior on color { ColorAnimation { duration: Theme.motionFast } }
 
+                        // Determinate progress fill.
                         Rectangle {
+                            visible: backend.running
                             height: parent.height
                             width: parent.width * Math.max(0, Math.min(1, backend.progress))
-                            radius: 10
+                            radius: actionBar.radius
                             gradient: Gradient {
-                                GradientStop { position: 0.0; color: backend.cancelling ? "#7C5A28" : Theme.brand700 }
-                                GradientStop { position: 1.0; color: backend.cancelling ? "#B88B44" : Theme.brand500 }
+                                GradientStop { position: 0.0; color: Theme.brand700 }
+                                GradientStop { position: 1.0; color: Theme.brand500 }
                             }
-                            Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                            Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                         }
-                        RowLayout {
+
+                        // SlimeFinder determinate state: large two-decimal percent in the centre.
+                        Text {
+                            visible: backend.running && !backend.cancelling
                             anchors.centerIn: parent
-                            spacing: 7
+                            z: 4
+                            text: (Math.max(0, Math.min(1, backend.progress)) * 100).toFixed(2) + "%"
+                            color: "#FFFFFF"
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 24
+                            font.weight: Font.Light
+                        }
+
+                        // Idle layer.
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 15
+                            anchors.rightMargin: 15
+                            spacing: 10
+                            visible: !backend.running
+                            z: 3
                             AppIcon {
-                                name: (backend.cancelling || backend.phase === "coverage") ? "refresh" : "search"
-                                iconSize: 14
-                                tone: "white"
-                                RotationAnimator on rotation {
-                                    from: 0
-                                    to: 360
-                                    duration: 900
-                                    loops: Animation.Infinite
-                                    running: backend.running
-                                }
+                                name: "search"
+                                tone: backend.canStart ? "white" : "muted"
+                                iconSize: 17
                             }
                             Text {
-                                text: page.runningLabel()
-                                color: "#FFFFFF"
+                                Layout.fillWidth: true
+                                text: backend.canStart ? qsTranslate("WitchFinder", "开始搜索")
+                                                       : qsTranslate("WitchFinder", "缺少必要信息")
+                                color: backend.canStart ? "#FFFFFF" : Theme.muted
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 11
+                                font.pixelSize: 13
                                 font.weight: Font.DemiBold
                             }
                         }
-                    }
 
-                    AppButton {
-                        visible: backend.running
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 36
-                        text: backend.cancelling ? qsTranslate("WitchFinder", "正在取消…") : qsTranslate("WitchFinder", "取消")
-                        iconName: "stop"
-                        danger: true
-                        enabled: !backend.cancelling
-                        onClicked: backend.cancel()
-                    }
+                        // Running + hover: the whole bar cross-fades to amber Cancel.
+                        Rectangle {
+                            anchors.fill: parent
+                            z: 8
+                            radius: actionBar.radius
+                            color: Theme.amber
+                            opacity: backend.running && actionMouse.containsMouse && !backend.cancelling ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: 120 } }
+                            RowLayout {
+                                anchors.centerIn: parent
+                                spacing: 8
+                                AppIcon { name: "stop"; tone: "white"; iconSize: 15 }
+                                Text {
+                                    text: qsTranslate("WitchFinder", "取消")
+                                    color: "#FFFFFF"
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 14
+                                    font.weight: Font.DemiBold
+                                }
+                            }
+                        }
 
-                    AppButton {
-                        visible: !backend.running
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 42
-                        text: qsTranslate("WitchFinder", "开始搜索")
-                        iconName: "play"
-                        primary: true
-                        enabled: backend.canStart
-                        onClicked: backend.start()
+                        // Cancel requested but engine not stopped yet.
+                        Rectangle {
+                            anchors.fill: parent
+                            z: 9
+                            radius: actionBar.radius
+                            visible: backend.running && backend.cancelling
+                            color: Theme.amber
+                            RowLayout {
+                                anchors.centerIn: parent
+                                spacing: 9
+                                AppIcon {
+                                    name: "refresh"
+                                    tone: "white"
+                                    iconSize: 15
+                                    RotationAnimator on rotation {
+                                        from: 0
+                                        to: 360
+                                        duration: 900
+                                        loops: Animation.Infinite
+                                        running: backend.running && backend.cancelling
+                                    }
+                                }
+                                Text {
+                                    text: qsTranslate("WitchFinder", "正在取消中…")
+                                    color: "#FFFFFF"
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 14
+                                    font.weight: Font.DemiBold
+                                }
+                            }
+                        }
+
+                        MouseArea {
+                            id: actionMouse
+                            anchors.fill: parent
+                            z: 100
+                            hoverEnabled: true
+                            cursorShape: (backend.running || backend.canStart) ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onClicked: {
+                                if (backend.running) {
+                                    if (backend.cancelling) return
+                                    backend.cancel()
+                                } else if (backend.canStart) {
+                                    backend.start()
+                                }
+                            }
+                        }
                     }
 
                     Text {
@@ -2315,7 +2411,7 @@ Item {
                                 height: 40
                                 radius: 8
                                 color: index === page.selectedIndex ? Theme.brand50
-                                                                    : (rowMouse.containsMouse ? Theme.surface2 : "transparent")
+                                                                    : (rowMouse.containsMouse ? Theme.surface2 : Theme.surface)
                                 Behavior on color { ColorAnimation { duration: Theme.motionFast } }
 
                                 Rectangle {
@@ -2515,7 +2611,7 @@ Item {
                                 height: 40
                                 radius: 8
                                 color: index === page.selectedIndex ? Theme.brand50
-                                                                    : (brMouse.containsMouse ? Theme.surface2 : "transparent")
+                                                                    : (brMouse.containsMouse ? Theme.surface2 : Theme.surface)
                                 Behavior on color { ColorAnimation { duration: Theme.motionFast } }
 
                                 Rectangle {

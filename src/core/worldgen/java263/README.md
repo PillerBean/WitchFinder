@@ -152,8 +152,8 @@ uncertain ones.
 > `refineJava263LowyHits` and the `WitchFinderLowYSwampHut` target were **deleted** in round 5.
 > Measured: 11/11 public refs fast (all 6 trees); default range (1,050,625 regions) → 1 hit in ~17.6 s
 > single-thread; progress/cancel callbacks active.  cubiomes remains for the biome map and RTree data tables.
-> Y range is inclusive `[lowYMin, lowYThreshold]`; `maxResults` truncates the sorted list only
-> (`progress.hits` keeps total).  UI: native fast / full exhaustive segmented control; Y-min and max-results
+> Y range is inclusive `[lowYMin, lowYThreshold]` (both editable in the UI, defaults −64/−40); `maxResults` (default 10, 0=unlimited) truncates the sorted list only
+> (`progress.hits` keeps total).  UI: native fast / full exhaustive segmented control; Y-min / Y-max and max-results
 > fields; "显示 N / 共 M".
 * **Single-threaded.** The C port modules use file-scope state (density
   buffers, carver marks, spread region). Calls must be serialized; do not call

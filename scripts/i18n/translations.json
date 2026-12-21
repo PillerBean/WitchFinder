@@ -371,9 +371,9 @@
     "en": "① In “Search settings”, choose the platform (Java / Bedrock Edition) and game version; switching platforms automatically switches the version list and default version.",
     "zh_TW": "① 在「搜尋設定」選擇平臺（Java / 基岩版）與遊戲版本；平臺切換後版本清單與預設版本會自動切換。"
   },
-  "② 填写世界种子（例如 -143551518615525778），在「搜索范围」设置中心 X / Z 与半径 R；超出世界边界 ±29,999,984 的部分会自动裁剪。": {
-    "en": "② Enter the world seed (e.g. -143551518615525778), then set center X / Z and radius R in “Search range”; parts beyond the world border ±29,999,984 are clipped automatically.",
-    "zh_TW": "② 填寫世界種子（例如 -143551518615525778），在「搜尋範圍」設定中心 X / Z 與半徑 R；超出世界邊界 ±29,999,984 的部分會自動裁切。"
+  "② 填写世界种子（例如 -143551518615525778），在「搜索范围」设置中心 X / Z 与半径 R；超出范围上限 ±30,000,000 的部分会自动裁剪。": {
+    "en": "② Enter the world seed (e.g. -143551518615525778) and set centre X / Z and radius R under “Search range”; parts beyond the ±30,000,000 range limit are clipped automatically.",
+    "zh_TW": "② 填寫世界種子（例如 -143551518615525778），在「搜尋範圍」設定中心 X / Z 與半徑 R；超出範圍上限 ±30,000,000 的部分會自動裁剪。"
   },
   "③ 点击「开始搜索」：Java 按 Y 门槛筛选低 Y 候选（精度说明见下方「Java 精度档」）；Bedrock 在「Bedrock 覆盖搜索」中设置模拟距离，求解覆盖最多小屋的 AFK 中心。": {
     "en": "③ Click \"Start search\": Java filters low-Y candidates by Y threshold (see \"Java accuracy tiers\" below); Bedrock sets simulation distance in \"Bedrock coverage search\" to find the AFK centre covering the most huts.",
@@ -519,9 +519,9 @@
     "en": "Current effective range: ",
     "zh_TW": "當前有效範圍："
   },
-  "（单位：格；超出世界边界 ±29,999,984 的部分会裁剪）": {
-    "en": " (blocks; parts beyond the world border ±29,999,984 are clipped)",
-    "zh_TW": "（單位：格；超出世界邊界 ±29,999,984 的部分會裁切）"
+  "（单位：格；超出世界边界 ±30,000,000 的部分会裁剪）": {
+    "en": "(blocks; parts beyond the ±30,000,000 world limit are clipped)",
+    "zh_TW": "（單位：格；超出世界邊界 ±30,000,000 的部分會裁剪）"
   },
   "当前公式（精确档）": {
     "en": "Current formula (exact tier)",
@@ -531,13 +531,13 @@
     "en": "Take the footprint by actual orientation: south / north → 7×9, east / west → 9×7 (X×Z, 63 columns total).",
     "zh_TW": "按實際朝向取 footprint：南 / 北 → 7×9，東 / 西 → 9×7（X×Z，共 63 欄）。"
   },
-  "对 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，得到「精确 Y」（HPos）；再通过真实沼泽群系门，并按闭区间 [Y下限, Y上限] 过滤（默认 [−64, −40]）。": {
-    "en": "Compute the exact surface height (including aquifers and carvers) over the footprint and average it to obtain exact Y (HPos); apply the true swamp biome gate and filter by the inclusive range [Y min, Y max] (default [−64, −40]).",
-    "zh_TW": "對 footprint 計算精確地表高度（含含水層與雕刻層）並取平均，得到「精確 Y」（HPos）；再通過真實沼澤群系門，並依閉區間 [Y下限, Y上限] 過濾（預設 [−64, −40]）。"
+  "对 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，得到「精确 Y」（HPos）；再通过真实沼泽群系门，并按闭区间 [Y下限, Y上限] 过滤（默认 [−64, −40]，两栏均可填写）。": {
+    "en": "Compute the exact surface height (including aquifers and carvers) over the footprint and average it to obtain exact Y (HPos); apply the true swamp biome gate and filter by the inclusive range [Y min, Y max] (default [−64, −40]; both fields are editable).",
+    "zh_TW": "對 footprint 計算精確地表高度（含含水層與雕刻層）並取平均，得到「精確 Y」（HPos）；再通過真實沼澤群系門，並依閉區間 [Y下限, Y上限] 過濾（預設 [−64, −40]，兩欄均可填寫）。"
   },
-  "结果按精确 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。最大结果数仅截断排序后的显示列表（0=不限）：先全量搜索 → 排序 → 截断显示，进度/总数保留全量命中数，界面显示「显示 N / 共 M」。": {
-    "en": "Results are ordered by exact Y, then X and Z; distance to centre is horizontal distance to the search centre (centre X, centre Z). Maximum results truncates only the sorted display list (0 = unlimited): full search → sort → truncate display; progress/total keep the full hit count and the UI shows “Showing N / total M”.",
-    "zh_TW": "結果依精確 Y 升序、再依 X 與 Z 升序輸出；「距中心」為小屋到搜尋中心（中心X、中心Z）的水平距離。最大結果數僅截斷排序後的顯示清單（0=不限）：先全量搜尋 → 排序 → 截斷顯示，進度／總數保留全量命中數，介面顯示「顯示 N / 共 M」。"
+  "结果按精确 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。最大结果数仅截断排序后的显示列表（默认 10，0=不限）：先全量搜索 → 排序 → 截断显示，进度/总数保留全量命中数，界面显示「显示 N / 共 M」。": {
+    "en": "Results are ordered by exact Y, then X and Z; distance to centre is horizontal distance to the search centre (centre X, centre Z). Maximum results truncates only the sorted display list (default 10; 0 = unlimited): full search → sort → truncate display; progress/total keep the full hit count and the UI shows “Showing N / total M”.",
+    "zh_TW": "結果依精確 Y 升序、再依 X 與 Z 升序輸出；「距中心」為小屋到搜尋中心（中心X、中心Z）的水平距離。最大結果數僅截斷排序後的顯示清單（預設 10，0=不限）：先全量搜尋 → 排序 → 截斷顯示，進度／總數保留全量命中數，介面顯示「顯示 N / 共 M」。"
   },
   "不包含什么 / 规划中（精确档）": {
     "en": "Not included / Planned (exact tier)",
@@ -1023,9 +1023,9 @@
     "en": "Invalid center: enter integer block coordinates (X / Z).",
     "zh_TW": "中心座標無效：請輸入整數方塊座標（X / Z）。"
   },
-  "中心超出世界边界：X、Z 必须在 ±29,999,984 以内。": {
-    "en": "Center outside the world border: X and Z must be within ±29,999,984.",
-    "zh_TW": "中心超出世界邊界：X、Z 必須在 ±29,999,984 以內。"
+  "中心超出范围上限：X、Z 必须在 ±30,000,000 以内。": {
+    "en": "Center exceeds the range limit: X and Z must be within ±30,000,000.",
+    "zh_TW": "中心超出範圍上限：X、Z 必須在 ±30,000,000 以內。"
   },
   "半径无效：请输入非负整数（单位：格）。": {
     "en": "Invalid radius: enter a non-negative integer (blocks).",
@@ -1047,9 +1047,13 @@
     "en": "Invalid Y minimum: enter an integer from −64 to 320.",
     "zh_TW": "Y 下限無效：請輸入 −64 到 320 之間的整數。"
   },
-  "Y 下限不能大于 Y 上限（−40）。": {
-    "en": "Y minimum cannot be greater than the Y maximum (−40).",
-    "zh_TW": "Y 下限不能大於 Y 上限（−40）。"
+  "Y 上限无效：请输入 −64 到 320 之间的整数。": {
+    "en": "Invalid Y maximum: enter an integer from −64 to 320.",
+    "zh_TW": "Y 上限無效：請輸入 −64 到 320 之間的整數。"
+  },
+  "Y 下限不能大于 Y 上限。": {
+    "en": "Y minimum cannot be greater than Y maximum.",
+    "zh_TW": "Y 下限不能大於 Y 上限。"
   },
   "最大结果数无效：请输入 0（不限）到 1,000,000 之间的整数。": {
     "en": "Invalid maximum results: enter an integer from 0 (unlimited) to 1,000,000.",
@@ -1115,13 +1119,13 @@
     "en": "Enter integer block coordinates",
     "zh_TW": "請輸入整數方塊座標"
   },
-  "中心超出世界边界": {
-    "en": "Center outside world border",
-    "zh_TW": "中心超出世界邊界"
+  "中心超出范围上限": {
+    "en": "Center exceeds the range limit",
+    "zh_TW": "中心超出範圍上限"
   },
-  "X、Z 必须在 ±29,999,984 以内": {
-    "en": "X and Z must be within ±29,999,984",
-    "zh_TW": "X、Z 必須在 ±29,999,984 以內"
+  "X、Z 必须在 ±30,000,000 以内": {
+    "en": "X and Z must be within ±30,000,000",
+    "zh_TW": "X、Z 必須在 ±30,000,000 以內"
   },
   "半径无效": {
     "en": "Invalid radius",
@@ -1159,13 +1163,17 @@
     "en": "Enter an integer −64..320",
     "zh_TW": "請輸入 −64..320 的整數"
   },
+  "Y 上限无效": {
+    "en": "Invalid Y maximum",
+    "zh_TW": "Y 上限無效"
+  },
   "Y 范围无效": {
     "en": "Invalid Y range",
     "zh_TW": "Y 範圍無效"
   },
-  "下限不能大于上限 −40": {
-    "en": "Minimum cannot exceed maximum −40",
-    "zh_TW": "下限不能大於上限 −40"
+  "下限不能大于上限": {
+    "en": "Minimum cannot exceed maximum",
+    "zh_TW": "下限不能大於上限"
   },
   "最大结果数无效": {
     "en": "Invalid maximum results",
@@ -1251,9 +1259,9 @@
     "en": "scanned ",
     "zh_TW": "已掃描 "
   },
-  "点击行复制 /tp（Y 用 ~）": {
-    "en": "Click a row to copy /tp (Y uses ~)",
-    "zh_TW": "點選行複製 /tp（Y 用 ~）"
+  "点击行查看，点击复制按钮复制 /tp（Y 用 ~）": {
+    "en": "Click a row to view it; use the copy button to copy /tp (Y uses ~)",
+    "zh_TW": "點擊列查看，點擊複製按鈕複製 /tp（Y 用 ~）"
   },
   "正在求解最佳覆盖…": {
     "en": "Solving best coverage…",
@@ -1271,9 +1279,9 @@
     "en": "Farm planning · Preview",
     "zh_TW": "農場規劃 · 預覽"
   },
-  "点击行复制 /tp 命令": {
-    "en": "Click a row to copy the /tp command",
-    "zh_TW": "點選行復制 /tp 命令"
+  "点击行查看，点击复制按钮复制 /tp 命令": {
+    "en": "Click a row to view it; use the copy button to copy /tp",
+    "zh_TW": "點擊列查看，點擊複製按鈕複製 /tp 指令"
   },
   "求解中…": {
     "en": "Solving…",
@@ -1579,9 +1587,9 @@
     "en": "blocks",
     "zh_TW": "格"
   },
-  "范围超出世界边界 ±29,999,984 格，已自动裁剪为有效范围（见下方）。": {
-    "en": "Range extends beyond the world border ±29,999,984 blocks and has been clipped to the effective range (see below).",
-    "zh_TW": "範圍超出世界邊界 ±29,999,984 格，已自動裁切為有效範圍（見下方）。"
+  "范围超出上限 ±30,000,000 格，已自动裁剪为有效范围（见下方）。": {
+    "en": "Range exceeds the ±30,000,000 limit; it was auto-clipped to the effective range (see below).",
+    "zh_TW": "範圍超出上限 ±30,000,000 格，已自動裁剪為有效範圍（見下方）。"
   },
   "搜索范围参数无效；修正后将显示有效范围。": {
     "en": "Invalid search range parameters; the effective range will appear after they are fixed.",
@@ -1599,9 +1607,9 @@
     "en": "Regions X[%1, %2] × Z[%3, %4]",
     "zh_TW": "區域 X[%1, %2] × Z[%3, %4]"
   },
-  "定义：以（中心 X, 中心 Z）为中心、半径 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出世界边界 ±29,999,984 的部分会被裁剪；候选按裁剪后的有效范围枚举。": {
-    "en": "Definition: a square centered on (center X, center Z) with radius R blocks (|x−centerX| ≤ R and |z−centerZ| ≤ R); parts beyond the world border ±29,999,984 are clipped, and candidates are enumerated within the clipped effective range.",
-    "zh_TW": "定義：以（中心 X, 中心 Z）為中心、半徑 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出世界邊界 ±29,999,984 的部分會被裁切；候選按裁切後的有效範圍列舉。"
+  "定义：以（中心 X, 中心 Z）为中心、半径 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出范围上限 ±30,000,000 的部分会被裁剪；候选按裁剪后的有效范围枚举。": {
+    "en": "Definition: a square centred at (center X, center Z) with radius R blocks (|x−centerX| ≤ R and |z−centerZ| ≤ R). Parts beyond the ±30,000,000 limit are clipped; candidates are enumerated within the clipped effective range.",
+    "zh_TW": "定義：以（中心 X, 中心 Z）為中心、半徑 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出範圍上限 ±30,000,000 的部分會被裁剪；候選按裁剪後的有效範圍枚舉。"
   },
   "低 Y 筛选": {
     "en": "Low-Y filter",
@@ -1650,6 +1658,10 @@
   "Y 下限": {
     "en": "Y min",
     "zh_TW": "Y 下限"
+  },
+  "Y 上限": {
+    "en": "Y max",
+    "zh_TW": "Y 上限"
   },
   "条": {
     "en": "hits",
@@ -1755,17 +1767,17 @@
     "en": "Close error message",
     "zh_TW": "關閉錯誤提示"
   },
-  "正在取消…": {
-    "en": "Cancelling…",
-    "zh_TW": "正在取消…"
+  "开始搜索": {
+    "en": "Start search",
+    "zh_TW": "開始搜尋"
   },
   "取消": {
     "en": "Cancel",
     "zh_TW": "取消"
   },
-  "开始搜索": {
-    "en": "Start search",
-    "zh_TW": "開始搜尋"
+  "正在取消中…": {
+    "en": "Cancelling…",
+    "zh_TW": "正在取消中…"
   },
   "地图": {
     "en": "Map",

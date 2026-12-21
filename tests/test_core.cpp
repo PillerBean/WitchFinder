@@ -228,7 +228,7 @@ void testSeedParsingAndConfig() {
 
     // parseBlockInt accepts the same integer grammar (used for centre/radius).
     std::int64_t block = 0;
-    EXPECT(parseBlockInt("-29999984", block) && block == -29999984);
+    EXPECT(parseBlockInt("-30000000", block) && block == -30000000);
     EXPECT(parseBlockInt("+262144", block) && block == 262144);
     EXPECT(!parseBlockInt("1.5", block));
     EXPECT(!parseBlockInt("", block));
@@ -322,10 +322,10 @@ void testSeedParsingAndConfig() {
         c.radius = kJavaMaxRadius;
         EXPECT(validateSearchConfig(c));
         const BlockBounds b = effectiveSearchBounds(c);
-        EXPECT_EQ(b.minX, -29999984);
-        EXPECT_EQ(b.maxX, 29999984);
-        EXPECT_EQ(b.minZ, -29999984);
-        EXPECT_EQ(b.maxZ, 29999984);
+        EXPECT_EQ(b.minX, -30000000);
+        EXPECT_EQ(b.maxX, 30000000);
+        EXPECT_EQ(b.minZ, -30000000);
+        EXPECT_EQ(b.maxZ, 30000000);
         EXPECT_EQ(regionCount(c), 13733027344LL);
         int mnx = 0, mxx = 0, mnz = 0, mxz = 0;
         computeRegionBounds(b, mnx, mxx, mnz, mxz);
@@ -341,11 +341,11 @@ void testSeedParsingAndConfig() {
         corner.radius = kJavaMaxRadius;
         EXPECT(validateSearchConfig(corner));
         const BlockBounds cb = effectiveSearchBounds(corner);
-        EXPECT_EQ(cb.minX, -29999984);
-        EXPECT_EQ(cb.maxX, 16);
-        EXPECT_EQ(cb.minZ, -16);
-        EXPECT_EQ(cb.maxZ, 29999984);
-        EXPECT_EQ(regionCount(corner), 3433374025LL);
+        EXPECT_EQ(cb.minX, -30000000);
+        EXPECT_EQ(cb.maxX, 0);
+        EXPECT_EQ(cb.minZ, 0);
+        EXPECT_EQ(cb.maxZ, 30000000);
+        EXPECT_EQ(regionCount(corner), 3433315430LL);
     }
 
     // ---- Bedrock maximum radius (2,097,152) --------------------------------
@@ -377,10 +377,10 @@ void testSeedParsingAndConfig() {
         c.radius = 100;
         EXPECT(validateSearchConfig(c));
         const BlockBounds b = effectiveSearchBounds(c);
-        EXPECT_EQ(b.minX, 29999884);
-        EXPECT_EQ(b.maxX, 29999984);
-        EXPECT_EQ(b.minZ, -29999984);
-        EXPECT_EQ(b.maxZ, -29999884);
+        EXPECT_EQ(b.minX, 29999900);
+        EXPECT_EQ(b.maxX, 30000000);
+        EXPECT_EQ(b.minZ, -30000000);
+        EXPECT_EQ(b.maxZ, -29999900);
         EXPECT_EQ(regionCount(c), 1LL);
     }
     {
@@ -389,8 +389,8 @@ void testSeedParsingAndConfig() {
         c.radius = 5000;
         EXPECT(validateSearchConfig(c));
         const BlockBounds b = effectiveSearchBounds(c);
-        EXPECT_EQ(b.minX, 29993984);
-        EXPECT_EQ(b.maxX, 29999984);
+        EXPECT_EQ(b.minX, 29994000);
+        EXPECT_EQ(b.maxX, 30000000);
         EXPECT_EQ(b.minZ, -5000);
         EXPECT_EQ(b.maxZ, 5000);
         EXPECT_EQ(regionCount(c), 240LL);
@@ -984,6 +984,7 @@ void testThreadConsistencyAndSorting() {
     base.centerZ = 0;
     base.radius = 10239;  // blocks -> regions -20..19 (1,600)
     base.lowYThreshold = 320;
+    base.maxResults = 0;  // this test expects all 33 hits
     EXPECT_EQ(regionCount(base), 1600LL);
 
     const int threadCounts[3] = {1, 4, 12};
@@ -1126,6 +1127,31 @@ void testJavaRangeModesAndLimits() {
         if (!o2.hits.empty()) EXPECT_EQ(o2.hits[0].approxY, -54);
     }
 
+    // Y upper bound is inclusive and editable (default -40; target HPos is -54)
+    {
+        SearchConfig c = base;
+        c.lowYThreshold = -55;
+        EXPECT(validateSearchConfig(c));
+        const SearchOutcome o = runSearch(c);
+        EXPECT(o.error == SearchError::None && o.progress.completed);
+        EXPECT(o.hits.empty());
+        c.lowYThreshold = -54;
+        const SearchOutcome o2 = runSearch(c);
+        EXPECT_EQ(o2.hits.size(), 1);
+        if (!o2.hits.empty()) EXPECT_EQ(o2.hits[0].approxY, -54);
+        c = defaultSearchConfig();
+        c.lowYThreshold = -65;
+        EXPECT(!validateSearchConfig(c));
+        c = defaultSearchConfig();
+        c.lowYThreshold = 321;
+        EXPECT(!validateSearchConfig(c));
+        c = defaultSearchConfig();
+        c.lowYMin = -30;
+        c.lowYThreshold = -35;
+        EXPECT(!validateSearchConfig(c));
+        EXPECT_EQ(defaultSearchConfig().maxResults, 10);
+    }
+
     // Exhaustive mode: single region runs through the lossless precheck path.
     {
         SearchConfig c = base;
@@ -1183,6 +1209,7 @@ void testFastVsExhaustiveOracle() {
         fast.radius = r.radius;
         fast.lowYThreshold = r.threshold;
         fast.threads = 1;
+        fast.maxResults = 0;
         fast.javaSearchMode = 0;
         SearchConfig exhaustive = fast;
         exhaustive.javaSearchMode = 1;
@@ -1973,7 +2000,7 @@ void testBiomePaletteAndGrid() {
         EXPECT(!b2.error.empty());
         const BiomeGrid b3 = sampleBiomeGrid(js, 0, 0, 10, 10, 257, 2);
         EXPECT(!b3.ok);
-        const BiomeGrid b4 = sampleBiomeGrid(js, -30000000, 0, 0, 10, 2, 2);
+        const BiomeGrid b4 = sampleBiomeGrid(js, -30000001, 0, 0, 10, 2, 2);
         EXPECT(!b4.ok);
         EXPECT(!b4.error.empty());
         const BiomeGrid b5 = sampleBiomeGrid(js, 0, 0, 10, 10, 2, 0);

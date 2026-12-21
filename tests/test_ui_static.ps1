@@ -21,7 +21,7 @@
         version options come from the registry; the biome map uses biomeGrid();
       * copy /tp logic: tpOfRow() uses the bridge-provided hit.tp (built from
         tpCommand()) or the Bedrock /tp x ~ z form; copyRow()/copyAfkCenter()
-        call backend.copyText(); row clicks and copy chips call copyRow();
+        call backend.copyText(); copy chips call copyRow(), row clicks only select;
       * the command terminal implements all nine documented commands;
       * all documented WITCHFINDER_* env hooks exist in src/main.cpp;
  * version is 0.3.2 in types.h / CMakeLists / CMake project;
@@ -200,7 +200,7 @@ Check ($searchText -match 'function copyRow\(row\)[\s\S]{0,220}backend\.copyText
 Check ($searchText -match 'function tpAfk\(\)[\s\S]{0,200}"/tp " \+ c\.centerX \+ " ~ " \+ c\.centerZ') "Bedrock AFK copy uses the coverage center (/tp x ~ z)"
 Check ($bridgeText -match 'item\.insert\(QStringLiteral\("tp"\), QString::fromStdString\(tpCommand\(h\)\)\)') "QmlBridge builds hit.tp with tpCommand(h)"
 Check (([regex]::Matches($searchText, 'page\.selectedIndex = index\s*page\.copyRow\(modelData\)')).Count -ge 2) "both Java and Bedrock row copy chips call copyRow(modelData)"
-Check ($searchText -match 'onClicked: page\.activateRow\(index\)' -and $searchText -match 'function activateRow\(index\)[\s\S]{0,220}page\.copyRow\(page\.rowForIndex\(index\)\)') "clicking a result row selects it and copies /tp (Java + Bedrock rowForIndex)"
+Check ($searchText -match 'onClicked: page\.activateRow\(index\)' -and $searchText -match 'function activateRow\(index\)[\s\S]{0,160}page\.selectedIndex = index' -and $searchText -notmatch 'function activateRow\(index\)[\s\S]{0,220}page\.copyRow') "clicking a result row only selects/views it; copy happens only via explicit copy controls"
 Check ($bridgeText -match 'clipboard\(\)\)\s*clipboard->setText\(text\)') "QmlBridge::copyText writes to QGuiApplication::clipboard()"
 Check ($searchText -notmatch 'copyText\("') "QML never calls copyText with a hard-coded command"
 
@@ -249,6 +249,11 @@ Check ($searchText -match '\u6ca1\u6709\u627e\u5230\u7cbe\u786e Y \u2264 %1 \u76
 Check ($searchText -match 'backend\.lowYMin' -and $searchText -match 'backend\.maxResults' -and $searchText -match 'backend\.javaSearchMode') "SearchPage exposes Y-min, max-results and Java two-tier controls"
 Check ($searchText -match 'backend\.exhaustiveEtaSeconds' -and $searchText -match 'backend\.exhaustiveNeedsAck' -and $searchText -match 'backend\.exhaustiveAck' -and $searchText -match 'exhaustiveTooLarge' -and $searchText -match 'exhaustiveAckRequired') "full exhaustive tier has ETA, large-range confirmation switch and guard errors"
 Check ($bridgeText -match 'exhaustiveEtaSeconds\(\) const' -and $bridgeText -match 'exhaustiveNeedsAck\(\) const' -and $bridgeText -match 'exhaustiveAck_') "QmlBridge implements exhaustive ETA / ack / guard state"
+Check ($searchText -match 'backend\.lowYMax' -and $headerText -match 'Q_PROPERTY\(QString lowYMax READ lowYMax WRITE setLowYMax NOTIFY rangeChanged\)' -and $headerText -match 'Q_PROPERTY\(int threshold READ threshold NOTIFY rangeChanged\)') "Y upper bound is editable and threshold updates dynamically"
+Check ($typesText -match 'int maxResults = 10;' -and $bridgeText -match 'QStringLiteral\("search/maxResults"\), QStringLiteral\("10"\)' -and $searchText -match 'placeholder: "10"') "default max results is 10 (core, saved-setting default and UI placeholder)"
+Check ($typesText -match 'constexpr int kWorldBorder = 30000000;' -and $searchText -notmatch '29,999,984' -and $searchText -match '\u00b130,000,000') "range input cap is 30,000,000 (not 29,999,984) in core and UI copy"
+Check ($searchText -match 'rowMouse\.containsMouse \? Theme\.surface2 : Theme\.surface' -and $searchText -match 'brMouse\.containsMouse \? Theme\.surface2 : Theme\.surface') "result-row hover ColorAnimation starts from the card surface colour (no transparent flash)"
+Check ($searchText -match 'id: actionBar' -and $searchText -match 'backend\.running && actionMouse\.containsMouse && !backend\.cancelling \? 1 : 0' -and $searchText -match 'text: qsTranslate\("WitchFinder", "\u6b63\u5728\u53d6\u6d88\u4e2d\u2026"\)' -and $searchText -match 'onClicked: \{\s*if \(backend\.running\)') "unified SlimeFinder-style action bar: idle start/progress/hover-cancel/cancelling in one button"
 Check ($engineText -match 'config\.platform == Platform::Java' -and $engineText -match 'runJava263ExactSearch\(config, cancelRequested, onProgress\)' -and $engineText -notmatch 'runLowyExactSearch\(config, cancelRequested, onProgress\)' -and $engineText -notmatch 'lowyExactSupported') "runSearch dispatches every Java group to native search (no LowY/cubiomes low-Y search branch)"
 Check ($mapText -match 'readonly property real plotX: 0\.0' -and $mapText -match 'readonly property real plotY: 4\.0' -and $mapText -match 'readonly property real plotW: Math\.max\(1, root\.width\)' -and $mapText -match 'readonly property real plotH: Math\.max\(1, root\.height - 8\)') "MapPanel uses the rectangular plot rect (plotX=0, plotY=4, plotW=width, plotH=height-8)"
 Check ($mapText -match 'return root\.plotX \+ root\.plotW / 2 \+ \(wx - root\.curCX\) \* root\.pxPerBlock' -and $mapText -match 'return root\.plotY \+ root\.plotH / 2 \+ \(wz - root\.curCZ\) \* root\.pxPerBlock') "worldToX/worldToY map through the rectangular plot rect and pxPerBlock"

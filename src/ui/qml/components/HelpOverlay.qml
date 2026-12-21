@@ -16,7 +16,7 @@ AppModal {
         heading: qsTranslate("WitchFinder", "快速开始")
         lines: [
             qsTranslate("WitchFinder", "① 在「搜索设置」选择平台（Java / 基岩版）与游戏版本；平台切换后版本列表与默认版本会自动切换。"),
-            qsTranslate("WitchFinder", "② 填写世界种子（例如 -143551518615525778），在「搜索范围」设置中心 X / Z 与半径 R；超出世界边界 ±29,999,984 的部分会自动裁剪。"),
+            qsTranslate("WitchFinder", "② 填写世界种子（例如 -143551518615525778），在「搜索范围」设置中心 X / Z 与半径 R；超出范围上限 ±30,000,000 的部分会自动裁剪。"),
             qsTranslate("WitchFinder", "③ 点击「开始搜索」：Java 按 Y 门槛筛选低 Y 候选（精度说明见下方「Java 精度档」）；Bedrock 在「Bedrock 覆盖搜索」中设置模拟距离，求解覆盖最多小屋的 AFK 中心。"),
             qsTranslate("WitchFinder", "④ 结果中点击任意一行可复制 /tp（Bedrock 的 Y 使用 ~）；选中行后地图会高亮命中 / 覆盖小屋，也可用「验证候选」查看验证入口（规划中）。")
         ]

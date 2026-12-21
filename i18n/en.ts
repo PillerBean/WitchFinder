@@ -380,8 +380,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>① In “Search settings”, choose the platform (Java / Bedrock Edition) and game version; switching platforms automatically switches the version list and default version.</translation>
     </message>
     <message>
-      <source>② 填写世界种子（例如 -143551518615525778），在「搜索范围」设置中心 X / Z 与半径 R；超出世界边界 ±29,999,984 的部分会自动裁剪。</source>
-      <translation>② Enter the world seed (e.g. -143551518615525778), then set center X / Z and radius R in “Search range”; parts beyond the world border ±29,999,984 are clipped automatically.</translation>
+      <source>② 填写世界种子（例如 -143551518615525778），在「搜索范围」设置中心 X / Z 与半径 R；超出范围上限 ±30,000,000 的部分会自动裁剪。</source>
+      <translation>② Enter the world seed (e.g. -143551518615525778) and set centre X / Z and radius R under “Search range”; parts beyond the ±30,000,000 range limit are clipped automatically.</translation>
     </message>
     <message>
       <source>③ 点击「开始搜索」：Java 按 Y 门槛筛选低 Y 候选（精度说明见下方「Java 精度档」）；Bedrock 在「Bedrock 覆盖搜索」中设置模拟距离，求解覆盖最多小屋的 AFK 中心。</source>
@@ -528,8 +528,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Current effective range: </translation>
     </message>
     <message>
-      <source>（单位：格；超出世界边界 ±29,999,984 的部分会裁剪）</source>
-      <translation> (blocks; parts beyond the world border ±29,999,984 are clipped)</translation>
+      <source>（单位：格；超出世界边界 ±30,000,000 的部分会裁剪）</source>
+      <translation>(blocks; parts beyond the ±30,000,000 world limit are clipped)</translation>
     </message>
     <message>
       <source>当前公式（精确档）</source>
@@ -540,12 +540,12 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Take the footprint by actual orientation: south / north → 7×9, east / west → 9×7 (X×Z, 63 columns total).</translation>
     </message>
     <message>
-      <source>对 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，得到「精确 Y」（HPos）；再通过真实沼泽群系门，并按闭区间 [Y下限, Y上限] 过滤（默认 [−64, −40]）。</source>
-      <translation>Compute the exact surface height (including aquifers and carvers) over the footprint and average it to obtain exact Y (HPos); apply the true swamp biome gate and filter by the inclusive range [Y min, Y max] (default [−64, −40]).</translation>
+      <source>对 footprint 计算精确地表高度（含含水层与雕刻层）并取平均，得到「精确 Y」（HPos）；再通过真实沼泽群系门，并按闭区间 [Y下限, Y上限] 过滤（默认 [−64, −40]，两栏均可填写）。</source>
+      <translation>Compute the exact surface height (including aquifers and carvers) over the footprint and average it to obtain exact Y (HPos); apply the true swamp biome gate and filter by the inclusive range [Y min, Y max] (default [−64, −40]; both fields are editable).</translation>
     </message>
     <message>
-      <source>结果按精确 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。最大结果数仅截断排序后的显示列表（0=不限）：先全量搜索 → 排序 → 截断显示，进度/总数保留全量命中数，界面显示「显示 N / 共 M」。</source>
-      <translation>Results are ordered by exact Y, then X and Z; distance to centre is horizontal distance to the search centre (centre X, centre Z). Maximum results truncates only the sorted display list (0 = unlimited): full search → sort → truncate display; progress/total keep the full hit count and the UI shows “Showing N / total M”.</translation>
+      <source>结果按精确 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。最大结果数仅截断排序后的显示列表（默认 10，0=不限）：先全量搜索 → 排序 → 截断显示，进度/总数保留全量命中数，界面显示「显示 N / 共 M」。</source>
+      <translation>Results are ordered by exact Y, then X and Z; distance to centre is horizontal distance to the search centre (centre X, centre Z). Maximum results truncates only the sorted display list (default 10; 0 = unlimited): full search → sort → truncate display; progress/total keep the full hit count and the UI shows “Showing N / total M”.</translation>
     </message>
     <message>
       <source>不包含什么 / 规划中（精确档）</source>
@@ -1032,8 +1032,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Invalid center: enter integer block coordinates (X / Z).</translation>
     </message>
     <message>
-      <source>中心超出世界边界：X、Z 必须在 ±29,999,984 以内。</source>
-      <translation>Center outside the world border: X and Z must be within ±29,999,984.</translation>
+      <source>中心超出范围上限：X、Z 必须在 ±30,000,000 以内。</source>
+      <translation>Center exceeds the range limit: X and Z must be within ±30,000,000.</translation>
     </message>
     <message>
       <source>半径无效：请输入非负整数（单位：格）。</source>
@@ -1056,8 +1056,12 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Invalid Y minimum: enter an integer from −64 to 320.</translation>
     </message>
     <message>
-      <source>Y 下限不能大于 Y 上限（−40）。</source>
-      <translation>Y minimum cannot be greater than the Y maximum (−40).</translation>
+      <source>Y 上限无效：请输入 −64 到 320 之间的整数。</source>
+      <translation>Invalid Y maximum: enter an integer from −64 to 320.</translation>
+    </message>
+    <message>
+      <source>Y 下限不能大于 Y 上限。</source>
+      <translation>Y minimum cannot be greater than Y maximum.</translation>
     </message>
     <message>
       <source>最大结果数无效：请输入 0（不限）到 1,000,000 之间的整数。</source>
@@ -1124,12 +1128,12 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Enter integer block coordinates</translation>
     </message>
     <message>
-      <source>中心超出世界边界</source>
-      <translation>Center outside world border</translation>
+      <source>中心超出范围上限</source>
+      <translation>Center exceeds the range limit</translation>
     </message>
     <message>
-      <source>X、Z 必须在 ±29,999,984 以内</source>
-      <translation>X and Z must be within ±29,999,984</translation>
+      <source>X、Z 必须在 ±30,000,000 以内</source>
+      <translation>X and Z must be within ±30,000,000</translation>
     </message>
     <message>
       <source>半径无效</source>
@@ -1168,12 +1172,16 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Enter an integer −64..320</translation>
     </message>
     <message>
+      <source>Y 上限无效</source>
+      <translation>Invalid Y maximum</translation>
+    </message>
+    <message>
       <source>Y 范围无效</source>
       <translation>Invalid Y range</translation>
     </message>
     <message>
-      <source>下限不能大于上限 −40</source>
-      <translation>Minimum cannot exceed maximum −40</translation>
+      <source>下限不能大于上限</source>
+      <translation>Minimum cannot exceed maximum</translation>
     </message>
     <message>
       <source>最大结果数无效</source>
@@ -1260,8 +1268,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>scanned </translation>
     </message>
     <message>
-      <source>点击行复制 /tp（Y 用 ~）</source>
-      <translation>Click a row to copy /tp (Y uses ~)</translation>
+      <source>点击行查看，点击复制按钮复制 /tp（Y 用 ~）</source>
+      <translation>Click a row to view it; use the copy button to copy /tp (Y uses ~)</translation>
     </message>
     <message>
       <source>正在求解最佳覆盖…</source>
@@ -1280,8 +1288,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Farm planning · Preview</translation>
     </message>
     <message>
-      <source>点击行复制 /tp 命令</source>
-      <translation>Click a row to copy the /tp command</translation>
+      <source>点击行查看，点击复制按钮复制 /tp 命令</source>
+      <translation>Click a row to view it; use the copy button to copy /tp</translation>
     </message>
     <message>
       <source>求解中…</source>
@@ -1588,8 +1596,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>blocks</translation>
     </message>
     <message>
-      <source>范围超出世界边界 ±29,999,984 格，已自动裁剪为有效范围（见下方）。</source>
-      <translation>Range extends beyond the world border ±29,999,984 blocks and has been clipped to the effective range (see below).</translation>
+      <source>范围超出上限 ±30,000,000 格，已自动裁剪为有效范围（见下方）。</source>
+      <translation>Range exceeds the ±30,000,000 limit; it was auto-clipped to the effective range (see below).</translation>
     </message>
     <message>
       <source>搜索范围参数无效；修正后将显示有效范围。</source>
@@ -1608,8 +1616,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Regions X[%1, %2] × Z[%3, %4]</translation>
     </message>
     <message>
-      <source>定义：以（中心 X, 中心 Z）为中心、半径 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出世界边界 ±29,999,984 的部分会被裁剪；候选按裁剪后的有效范围枚举。</source>
-      <translation>Definition: a square centered on (center X, center Z) with radius R blocks (|x−centerX| ≤ R and |z−centerZ| ≤ R); parts beyond the world border ±29,999,984 are clipped, and candidates are enumerated within the clipped effective range.</translation>
+      <source>定义：以（中心 X, 中心 Z）为中心、半径 R 格的正方形（|x−中心X| ≤ R 且 |z−中心Z| ≤ R），超出范围上限 ±30,000,000 的部分会被裁剪；候选按裁剪后的有效范围枚举。</source>
+      <translation>Definition: a square centred at (center X, center Z) with radius R blocks (|x−centerX| ≤ R and |z−centerZ| ≤ R). Parts beyond the ±30,000,000 limit are clipped; candidates are enumerated within the clipped effective range.</translation>
     </message>
     <message>
       <source>低 Y 筛选</source>
@@ -1658,6 +1666,10 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>Y 下限</source>
       <translation>Y min</translation>
+    </message>
+    <message>
+      <source>Y 上限</source>
+      <translation>Y max</translation>
     </message>
     <message>
       <source>条</source>
@@ -1764,16 +1776,16 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Close error message</translation>
     </message>
     <message>
-      <source>正在取消…</source>
-      <translation>Cancelling…</translation>
+      <source>开始搜索</source>
+      <translation>Start search</translation>
     </message>
     <message>
       <source>取消</source>
       <translation>Cancel</translation>
     </message>
     <message>
-      <source>开始搜索</source>
-      <translation>Start search</translation>
+      <source>正在取消中…</source>
+      <translation>Cancelling…</translation>
     </message>
     <message>
       <source>地图</source>
