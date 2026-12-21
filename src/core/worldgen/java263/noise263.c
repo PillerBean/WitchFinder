@@ -199,6 +199,7 @@ static WF_J263_TLS int g_nz_count = 0;
 static WF_J263_TLS xoroshiro_t g_pos_factory; /* XoroshiroPositionalRandomFactory state (lo, hi) */
 static WF_J263_TLS uint64_t g_nz_seed = 0;
 static WF_J263_TLS int g_nz_seed_valid = 0;
+static WF_J263_TLS int g_blended_ready = 0;
 
 void nz263_init(uint64_t seed) {
     /* NormalNoise objects only depend on the seed and are read-only after
@@ -213,6 +214,10 @@ void nz263_init(uint64_t seed) {
     g_pos_factory.hi = lysh_xr_next_long(&root);
     memset(g_nz, 0, sizeof(g_nz));
     g_nz_count = 0;
+    /* The BlendedNoise octave stacks also derive from the seed; invalidate
+     * them so a different seed in the same thread rebuilds them (the export
+     * in nz263_export_blended and the CPU blended263_* getters share this). */
+    g_blended_ready = 0;
     g_nz_seed = seed;
     g_nz_seed_valid = 1;
 }
@@ -313,7 +318,6 @@ typedef struct { PNoise p; double freq; float amp; } BLayer;
 typedef struct { int n; BLayer l[32]; } BStack;
 
 static WF_J263_TLS BStack g_bmin, g_bmax, g_bmain;
-static WF_J263_TLS int g_blended_ready = 0;
 
 static void build_fbm(BStack *st, xoroshiro_t *rng, int firstOctave, double smearScaleY, double valueFactor) {
     int octaves = -firstOctave + 1;
@@ -414,4 +418,31 @@ float blended263_vol(int bx, int by, int bz) {
     float maxV = stack_vol(&g_bmax, g_max_fudge, bx, by, bz, xzMult, yMult);
     float mainV = stack_vol(&g_bmain, g_main_fudge, bx, by, bz, xzMult / 80.0, yMult / 160.0);
     return blend_combine(mainV, minV, maxV);
+}
+
+int nz263_export_blended(uint64_t seed, int maxLayers, int *stackStart,
+                         int *stackCount, unsigned char *perm, double *off,
+                         double *freq, float *amp, double *fudge) {
+    nz263_init(seed);
+    blended_init();
+    const BStack *st[3] = {&g_bmin, &g_bmax, &g_bmain};
+    const double *fu[3] = {g_min_fudge, g_max_fudge, g_main_fudge};
+    int idx = 0;
+    for (int s = 0; s < 3; ++s) {
+        stackStart[s] = idx;
+        stackCount[s] = st[s]->n;
+        for (int i = 0; i < st[s]->n; ++i) {
+            if (idx >= maxLayers) return -1;
+            const BLayer *l = &st[s]->l[i];
+            memcpy(perm + (size_t)idx * 256, l->p.perm, 256);
+            off[(size_t)idx * 3 + 0] = l->p.ox;
+            off[(size_t)idx * 3 + 1] = l->p.oy;
+            off[(size_t)idx * 3 + 2] = l->p.oz;
+            freq[idx] = l->freq;
+            amp[idx] = l->amp;
+            fudge[idx] = fu[s][i];
+            ++idx;
+        }
+    }
+    return idx;
 }

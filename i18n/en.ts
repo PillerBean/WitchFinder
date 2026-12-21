@@ -128,8 +128,8 @@
       <translation>Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.2 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.2 preview: exact results, estimated Y and coverage are not official in-game measurements.</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.3 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.3 preview: exact results, estimated Y and coverage are not official in-game measurements.</translation>
     </message>
     <message>
       <source>版本</source>
@@ -240,36 +240,48 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>GPU and hardware acceleration</translation>
     </message>
     <message>
-      <source>OpenCL GPU 预筛已开启 · 搜索时调用</source>
-      <translation>OpenCL GPU prefilter on · used when searching</translation>
+      <source>正在检测 GPU…</source>
+      <translation>Detecting GPU…</translation>
+    </message>
+    <message>
+      <source>OpenCL GPU 全程搜索已开启</source>
+      <translation>OpenCL GPU full search enabled</translation>
+    </message>
+    <message>
+      <source>当前档位不支持 GPU 搜索</source>
+      <translation>GPU search is not supported in this mode</translation>
     </message>
     <message>
       <source>OpenCL GPU 可用 · 当前已关闭</source>
       <translation>OpenCL GPU available · currently off</translation>
     </message>
     <message>
-      <source>未检测到可用 OpenCL GPU · 使用 CPU</source>
-      <translation>No usable OpenCL GPU detected · using CPU</translation>
+      <source>GPU 不可用 · 仅可使用 CPU（GPU 开关已禁用）</source>
+      <translation>GPU unavailable · CPU only (GPU switch disabled)</translation>
     </message>
     <message>
-      <source>Java 原生精准档启用 GPU 预筛 · Bedrock / 穷举档回退 CPU</source>
-      <translation>Java native precise mode uses the GPU prefilter · Bedrock / exhaustive fall back to CPU</translation>
+      <source>GPU 全程搜索仅支持 Java 原生精准档 · 完全穷举档 / Bedrock 仅 CPU</source>
+      <translation>GPU full search supports Java native precise mode only · exhaustive / Bedrock use CPU only</translation>
     </message>
     <message>
       <source>当前搜索后端</source>
       <translation>Current search backend</translation>
     </message>
     <message>
-      <source>本次搜索使用 GPU 预筛</source>
-      <translation>This search used the GPU prefilter</translation>
+      <source>本次搜索使用 GPU（全程）</source>
+      <translation>This search used GPU (full pipeline)</translation>
     </message>
     <message>
       <source>本次搜索使用 CPU</source>
       <translation>This search used CPU</translation>
     </message>
     <message>
-      <source>下次搜索将使用 GPU 预筛</source>
-      <translation>Next search will use the GPU prefilter</translation>
+      <source>下次搜索将使用 GPU（全程）</source>
+      <translation>Next search will use GPU (full pipeline)</translation>
+    </message>
+    <message>
+      <source>当前档位不支持 GPU</source>
+      <translation>GPU is not supported in this mode</translation>
     </message>
     <message>
       <source>CPU 多线程</source>
@@ -300,12 +312,12 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>GPU acceleration (OpenCL)</translation>
     </message>
     <message>
-      <source>Java 原生精准档搜索时启用；Bedrock、完全穷举档自动回退 CPU。关闭则全部使用 CPU</source>
-      <translation>Used for Java native precise search; Bedrock and exhaustive mode fall back to CPU automatically. When off, everything uses CPU.</translation>
+      <source>仅 Java 原生精准档支持 GPU 全程搜索；完全穷举档与 Bedrock 不使用 GPU；关闭后仅使用 CPU</source>
+      <translation>Only Java native precise mode supports GPU full search; exhaustive mode and Bedrock do not use GPU; when off, CPU only</translation>
     </message>
     <message>
-      <source>GPU 负责候选预筛，CPU 负责精确收尾。首次使用会编译或加载 OpenCL 内核（约 1–2 秒），之后复用缓存。</source>
-      <translation>The GPU prefilters candidates and the CPU performs the exact finish. The first use compiles or loads the OpenCL kernels (about 1–2 seconds); later searches reuse the cache.</translation>
+      <source>GPU 负责候选预筛与收尾（全程 GPU，不把逐候选收尾交给 CPU）。首次使用会编译或加载 OpenCL 内核（约 1–2 秒），之后复用缓存。</source>
+      <translation>The GPU owns candidate prefiltering and finalization (the whole pipeline runs on the GPU; no per-candidate finish is handed back to CPU). First use compiles or loads the OpenCL kernels (about 1–2 seconds); later searches reuse the cache.</translation>
     </message>
     <message>
       <source>逻辑核心</source>
@@ -348,12 +360,12 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Backend notes</translation>
     </message>
     <message>
-      <source>Y 上限 ≤ 0：GPU 完成完整低 Y 预筛；更高 Y 由 GPU 预筛沼泽候选，再由 CPU 做 baseheight。</source>
-      <translation>Y max ≤ 0: the GPU runs the full low-Y prefilter; for higher Y it prefilters swamp candidates and the CPU applies baseheight.</translation>
+      <source>GPU 不可用或当前档位不支持时，GPU 开关被禁用且不能开始 GPU 搜索；不会在搜索中降级为 CPU。</source>
+      <translation>When the GPU is unavailable or the current mode is unsupported, the GPU switch is disabled and a GPU search cannot start; it never downgrades to CPU mid-search.</translation>
     </message>
     <message>
-      <source>无可用 OpenCL 或内核失败时自动回退 CPU；Bedrock / 完全穷举档保持 CPU 多线程。</source>
-      <translation>If no OpenCL device is available or the kernel fails, search falls back to CPU automatically; Bedrock and exhaustive mode stay on CPU multithreading.</translation>
+      <source>搜索中 GPU/OpenCL 出错会直接报错终止，不静默回退 CPU；完全穷举档与 Bedrock 仅使用 CPU。</source>
+      <translation>Any GPU/OpenCL error during a search aborts with an explicit error; there is no silent CPU fallback. Exhaustive mode and Bedrock use CPU only.</translation>
     </message>
     <message>
       <source>GPU 搜索中</source>
@@ -364,28 +376,36 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Computing on CPU</translation>
     </message>
     <message>
-      <source>GPU 预筛已开启</source>
-      <translation>GPU prefilter on</translation>
+      <source>GPU 检测中…</source>
+      <translation>Detecting GPU…</translation>
+    </message>
+    <message>
+      <source>GPU 全程加速已开启</source>
+      <translation>GPU full acceleration on</translation>
     </message>
     <message>
       <source>CPU 模式</source>
       <translation>CPU mode</translation>
     </message>
     <message>
-      <source>OpenCL 预筛 · CPU 收尾</source>
-      <translation>OpenCL prefilter · CPU finish</translation>
+      <source>OpenCL 全程计算（预筛 + 收尾）</source>
+      <translation>OpenCL full pipeline (prefilter + finalize)</translation>
     </message>
     <message>
       <source>CPU 多线程搜索中</source>
       <translation>CPU multithread search running</translation>
     </message>
     <message>
-      <source>搜索时调用 OpenCL</source>
-      <translation>OpenCL used when searching</translation>
+      <source>正在编译或加载 OpenCL 内核</source>
+      <translation>Compiling or loading OpenCL kernels</translation>
     </message>
     <message>
-      <source>OpenCL 不可用 · 自动回退 CPU</source>
-      <translation>OpenCL unavailable · automatic CPU fallback</translation>
+      <source>请切回原生精准档或关闭 GPU</source>
+      <translation>Switch back to native precise mode or turn GPU off</translation>
+    </message>
+    <message>
+      <source>GPU 负责预筛与收尾</source>
+      <translation>GPU handles prefilter and finalize</translation>
     </message>
     <message>
       <source>CPU 多线程 · 空闲</source>
@@ -400,8 +420,12 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Click to toggle</translation>
     </message>
     <message>
-      <source>点击开启 GPU 预筛</source>
-      <translation>Click to enable GPU prefilter</translation>
+      <source>点击开启 GPU 加速</source>
+      <translation>Click to enable GPU acceleration</translation>
+    </message>
+    <message>
+      <source>GPU 不可用</source>
+      <translation>GPU unavailable</translation>
     </message>
     <message>
       <source>帮助与快速开始</source>
@@ -436,8 +460,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>④ Click any row in the results to copy /tp (Bedrock uses ~ for Y); selecting a row highlights the hit / covered huts on the map, and “Verify candidate” opens the verification entry (planned).</translation>
     </message>
     <message>
-      <source>当前版本（v0.5.2）提供什么</source>
-      <translation>What the current version (v0.5.2) offers</translation>
+      <source>当前版本（v0.5.3）提供什么</source>
+      <translation>What the current version (v0.5.3) offers</translation>
     </message>
     <message>
       <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
@@ -456,12 +480,12 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Map: draws real biome colors for the current version, seed, and visible range (y=63 sampling), showing the effective search box, region grid, hit points / coverage shell, covered huts, and biome legend; without a seed or when biomes are unavailable, the purple base map remains.</translation>
     </message>
     <message>
-      <source>种子列表（批量筛选）、农场规划、真实生成验证与范围预设档位目前仍是预览 / 规划中，不会产生结果。OpenCL GPU 预筛已接入 Java 原生精准档；Bedrock / 穷举档自动回退 CPU。</source>
-      <translation>Seed lists (batch filtering), farm planning, live-generation verification and range presets are still preview/planned and do not produce results. The OpenCL GPU prefilter is integrated into Java native precise mode; Bedrock and exhaustive mode fall back to CPU automatically.</translation>
+      <source>种子列表（批量筛选）、农场规划、真实生成验证与范围预设档位目前仍是预览 / 规划中，不会产生结果。OpenCL GPU 全程搜索已接入 Java 原生精准档（预筛与收尾均在 GPU）；完全穷举档与 Bedrock 仅使用 CPU；GPU 不可用或不受支持时无法选择/开始 GPU 搜索。</source>
+      <translation>Seed lists (batch filtering), farm planning, live-generation verification and range presets are still preview/planned and do not produce results. OpenCL GPU full search is integrated into Java native precise mode (prefilter and finalize both on GPU); exhaustive mode and Bedrock use CPU only; when the GPU is unavailable or unsupported, GPU search cannot be selected or started.</translation>
     </message>
     <message>
-      <source>Java 精度档（v0.5.2）</source>
-      <translation>Java accuracy tiers (v0.5.2)</translation>
+      <source>Java 精度档（v0.5.3）</source>
+      <translation>Java accuracy tiers (v0.5.3)</translation>
     </message>
     <message>
       <source>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。</source>
@@ -1124,12 +1148,36 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Full exhaustive range is too large (estimated over ~30 minutes): shrink the range or switch to the native fast tier.</translation>
     </message>
     <message>
+      <source>正在检测 GPU，请稍候。</source>
+      <translation>Detecting GPU, please wait.</translation>
+    </message>
+    <message>
+      <source>GPU 不可用：请关闭 GPU 加速，或修复 OpenCL 环境后重启。</source>
+      <translation>GPU unavailable: turn GPU acceleration off, or fix the OpenCL environment and restart.</translation>
+    </message>
+    <message>
+      <source>GPU 搜索不支持完全穷举档：请切回原生精准档，或关闭 GPU 加速。</source>
+      <translation>GPU search does not support exhaustive mode: switch back to native precise mode or turn GPU acceleration off.</translation>
+    </message>
+    <message>
+      <source>GPU 搜索在 Y 上限 &gt; 0 时仅支持小范围：请缩小范围、调整 Y 上限，或关闭 GPU 加速。</source>
+      <translation>With Y max &gt; 0, GPU search supports small ranges only: shrink the range, adjust Y max, or turn GPU acceleration off.</translation>
+    </message>
+    <message>
       <source>种子无效：请输入 −2^63 到 2^63−1 之间的整数。</source>
       <translation>Invalid seed: enter an integer between −2^63 and 2^63−1.</translation>
     </message>
     <message>
       <source>搜索失败：内部错误，请重试或查看活动栏。</source>
       <translation>Search failed: internal error. Try again or check the activity dock.</translation>
+    </message>
+    <message>
+      <source>GPU 搜索失败：未回退到 CPU。请查看活动栏或 GPU 状态后重试。</source>
+      <translation>GPU search failed: no CPU fallback was performed. Check the activity log or GPU status, then retry.</translation>
+    </message>
+    <message>
+      <source>GPU 不可用：请关闭 GPU 加速后重试，或修复 OpenCL 环境。</source>
+      <translation>GPU unavailable: turn GPU acceleration off and retry, or fix the OpenCL environment.</translation>
     </message>
     <message>
       <source>界面语言加载失败：已保留当前语言。</source>
@@ -1254,6 +1302,26 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>请缩小范围或改用原生精准档</source>
       <translation>Shrink the range or use the native fast tier</translation>
+    </message>
+    <message>
+      <source>请关闭 GPU 或修复 OpenCL</source>
+      <translation>Turn GPU off or fix OpenCL</translation>
+    </message>
+    <message>
+      <source>GPU 不支持穷举档</source>
+      <translation>GPU does not support exhaustive mode</translation>
+    </message>
+    <message>
+      <source>请切换档位或关闭 GPU</source>
+      <translation>Switch search tier or turn GPU off</translation>
+    </message>
+    <message>
+      <source>GPU 大范围仅支持 Y 上限 ≤ 0</source>
+      <translation>Large-range GPU supports Y max ≤ 0 only</translation>
+    </message>
+    <message>
+      <source>请缩小范围或关闭 GPU</source>
+      <translation>Shrink the range or turn GPU off</translation>
     </message>
     <message>
       <source>版本无效</source>
@@ -2074,8 +2142,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Default settings restored</translation>
     </message>
     <message>
-      <source>浅色主题 · GPU 预览关闭 · 系统语言</source>
-      <translation>Light theme · GPU preview off · System language</translation>
+      <source>浅色主题 · GPU 默认设置 · 系统语言</source>
+      <translation>Light theme · default GPU setting · system language</translation>
     </message>
     <message>
       <source>主题、语言与实验性功能；部分设置将在后续版本开放。</source>
@@ -2174,8 +2242,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Preview</translation>
     </message>
     <message>
-      <source>WitchFinder v0.5.2 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 预筛）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
-      <translation>WitchFinder v0.5.2 supports multi-version Java low-Y filtering (all 7 groups native exact, with OpenCL GPU prefiltering), Bedrock spawn-sphere coverage, adjustable centre/radius and real biome colouring. Current module status:</translation>
+      <source>WitchFinder v0.5.3 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 全程搜索）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
+      <translation>WitchFinder v0.5.3 supports multi-version Java low-Y screening (all 7 version groups use the native precise tier, with OpenCL GPU full search), Bedrock spawn-shell coverage, adjustable centre/radius and a real biome-coloured map. Here is each module's current status:</translation>
     </message>
     <message>
       <source>单种子搜索 · 可用</source>
@@ -2286,24 +2354,24 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Integrated</translation>
     </message>
     <message>
-      <source>OpenCL GPU 预筛 + CPU 精筛</source>
-      <translation>OpenCL GPU prefilter + CPU exact finish</translation>
+      <source>OpenCL GPU 全程搜索（预筛 + 收尾）</source>
+      <translation>OpenCL GPU full search (prefilter + finalize)</translation>
     </message>
     <message>
-      <source>未检测到 GPU · 回退 CPU</source>
-      <translation>No GPU detected · CPU fallback</translation>
+      <source>GPU 不可用 · 仅可使用 CPU</source>
+      <translation>GPU unavailable · CPU only</translation>
     </message>
     <message>
-      <source>Java 原生精准档搜索时启用；Bedrock / 穷举档自动回退 CPU</source>
-      <translation>Used for Java native precise search; Bedrock / exhaustive fall back to CPU automatically</translation>
+      <source>仅 Java 原生精准档支持；GPU 负责预筛与收尾；完全穷举档 / Bedrock 不使用 GPU</source>
+      <translation>Java native precise mode only; the GPU handles prefilter and finalize; exhaustive mode / Bedrock do not use GPU</translation>
     </message>
     <message>
       <source>搜索运行时显示实际后端；空闲时显示下次搜索将使用的后端</source>
       <translation>Shows the actual backend while running; when idle, the backend the next search will use</translation>
     </message>
     <message>
-      <source>GPU 预筛 + CPU</source>
-      <translation>GPU prefilter + CPU</translation>
+      <source>GPU 全程搜索</source>
+      <translation>GPU full search</translation>
     </message>
     <message>
       <source>GPU 待命</source>
@@ -2312,10 +2380,6 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     <message>
       <source>OpenCL GPU 可用</source>
       <translation>OpenCL GPU available</translation>
-    </message>
-    <message>
-      <source>未检测到 GPU；搜索自动回退 CPU</source>
-      <translation>No GPU detected; search falls back to CPU automatically</translation>
     </message>
     <message>
       <source>逻辑核心 / 搜索线程</source>
@@ -2402,8 +2466,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Configuration storage</translation>
     </message>
     <message>
-      <source>仅用本机 QSettings 保存主题、语言、平台、版本、搜索范围与 GPU 预览开关</source>
-      <translation>Only local QSettings is used to store the theme, language, platform, version, search range, and GPU preview switch</translation>
+      <source>仅用本机 QSettings 保存主题、语言、平台、版本、搜索范围与 GPU 加速开关</source>
+      <translation>Only local QSettings; stores theme, language, platform, version, search range and the GPU acceleration switch</translation>
     </message>
     <message>
       <source>本地</source>
@@ -2422,12 +2486,12 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Does not affect current search results</translation>
     </message>
     <message>
-      <source>恢复浅色主题、关闭 GPU 预览并恢复系统语言；不会清空当前搜索结果或中断正在进行的搜索。</source>
-      <translation>Restores the light theme, turns off GPU preview, and restores the system language; it will not clear current search results or interrupt a search in progress.</translation>
+      <source>恢复浅色主题、默认 GPU 设置（有可用 GPU 时开启）并恢复系统语言；不会清空当前搜索结果或中断正在进行的搜索。</source>
+      <translation>Restore light theme, the default GPU setting (on when a usable GPU exists) and the system language; current results and a running search are not cleared or interrupted.</translation>
     </message>
     <message>
-      <source>主题 · GPU 预览 · 界面语言</source>
-      <translation>Theme · GPU preview · Interface language</translation>
+      <source>主题 · GPU 加速 · 界面语言</source>
+      <translation>Theme · GPU acceleration · UI language</translation>
     </message>
     <message>
       <source>WitchFinder 命令终端（预览）
@@ -2526,12 +2590,12 @@ Type help to see commands; ↑↓ history, Tab completion.
       <translation>Progress %1% · scanned %2 / %3 regions · hits %4</translation>
     </message>
     <message>
-      <source>加速后端：OpenCL GPU 预筛 · CPU 精确收尾（PSL / baseheight / HPos）</source>
-      <translation>Acceleration backend: OpenCL GPU prefilter · CPU exact finish (PSL / baseheight / HPos)</translation>
+      <source>加速后端：OpenCL GPU 全程搜索（预筛 + 收尾）</source>
+      <translation>Acceleration backend: OpenCL GPU full search (prefilter + finalize)</translation>
     </message>
     <message>
-      <source>GPU 预筛不可用，已自动回退到 CPU 多线程搜索</source>
-      <translation>GPU prefilter unavailable; automatically fell back to CPU multithread search</translation>
+      <source>GPU 搜索失败：本次未回退到 CPU；请检查 GPU 状态后重试，或主动关闭 GPU 后改用 CPU 搜索。</source>
+      <translation>GPU search failed: this run did not fall back to CPU. Check GPU status and retry, or explicitly turn GPU off to use CPU search.</translation>
     </message>
     <message>
       <source>搜索已停止 · 已扫描 %1 / %2 个区域 · 已找到小屋 %3 座 · 用时 %4 s</source>
@@ -2618,6 +2682,22 @@ The command terminal is currently a UI preview; the basic commands above are ava
     <message>
       <source>无法开始：当前版本无效。</source>
       <translation>Cannot start: the current version is invalid.</translation>
+    </message>
+    <message>
+      <source>无法开始：正在检测 GPU，请稍候。</source>
+      <translation>Cannot start: GPU is still being probed, please wait.</translation>
+    </message>
+    <message>
+      <source>无法开始：GPU 不可用，请关闭 GPU 加速或修复 OpenCL 环境。</source>
+      <translation>Cannot start: GPU unavailable. Turn GPU acceleration off or fix the OpenCL environment.</translation>
+    </message>
+    <message>
+      <source>无法开始：GPU 搜索不支持完全穷举档，请切回原生精准档或关闭 GPU。</source>
+      <translation>Cannot start: GPU search does not support exhaustive mode. Switch back to native precise mode or turn GPU off.</translation>
+    </message>
+    <message>
+      <source>无法开始：GPU 在 Y 上限 &gt; 0 时仅支持小范围；请缩小范围、调整 Y 上限或关闭 GPU。</source>
+      <translation>Cannot start: with Y max &gt; 0, GPU search supports small ranges only. Shrink the range, adjust Y max or turn GPU off.</translation>
     </message>
     <message>
       <source>无法开始：当前搜索范围无效。</source>

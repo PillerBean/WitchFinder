@@ -144,16 +144,31 @@ QmlBridge::QmlBridge(QObject* parent) : QObject(parent) {
     QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
     dark_ = settings.value(QStringLiteral("ui/theme"), QStringLiteral("light")).toString() ==
             QStringLiteral("dark");
-    // Real OpenCL fast prefilter (with CPU fallback). Fresh profiles default to
-    // on; an unavailable device simply falls back to the CPU path.
-    gpuEnabled_ = settings.value(QStringLiteral("search/gpuEnabled"), true).toBool();
+    // Hard GPU policy: the GPU is selectable only after a complete startup
+    // preflight (device + context + compiled/linked kernels).  The preflight
+    // runs asynchronously so first-time kernel compilation does not freeze the
+    // UI; until it finishes a saved GPU preference keeps the start blocked
+    // (gpuProbing) instead of running CPU.  When it fails the effective choice
+    // is forced off and the switch is disabled (saved preference preserved for
+    // a later launch on a working device).
+    const bool gpuPreferred =
+        settings.value(QStringLiteral("search/gpuEnabled"), true).toBool();
+    gpuEnabled_ = gpuPreferred;
     gpuProbing_ = true;
-    {
-        const java263::gpu::DeviceInfo info = java263::gpu::probeDevice();
-        gpuAvailable_ = info.available;
-        gpuDeviceName_ = info.available ? QString::fromStdString(info.name) : QString();
-    }
-    gpuProbing_ = false;
+    gpuProbeThread_ = std::thread([this]() {
+        const java263::gpu::DeviceInfo info = java263::gpu::probe();
+        const bool available = info.available;
+        const QString name = available ? QString::fromStdString(info.name) : QString();
+        QString error = available ? QString()
+                                  : QString::fromStdString(info.error).trimmed();
+        if (!available && error.isEmpty())
+            error = QStringLiteral("OpenCL preflight failed");
+        QMetaObject::invokeMethod(
+            this, [this, available, name, error]() {
+                finishGpuProbe(available, name, error);
+            },
+            Qt::QueuedConnection);
+    });
 
     // The saved UI language is applied before QML is loaded (main calls
     // I18n::initialize first). A missing/corrupt catalog silently keeps the
@@ -189,6 +204,7 @@ QmlBridge::QmlBridge(QObject* parent) : QObject(parent) {
 }
 
 QmlBridge::~QmlBridge() {
+    if (gpuProbeThread_.joinable()) gpuProbeThread_.join();
     if (pollTimer_) pollTimer_->stop();
     if (resourceTimer_) resourceTimer_->stop();
     if (running_ || job_.isRunning()) {
@@ -711,6 +727,12 @@ QString QmlBridge::startBlockReason() const {
             return QStringLiteral("invalidMaxResults");
         if (javaSearchMode_ != 0 && javaSearchMode_ != 1)
             return QStringLiteral("invalidSearchMode");
+        if (gpuProbing_ && gpuEnabled_) return QStringLiteral("gpuProbing");
+        if (gpuEnabled_ && !gpuAvailable_) return QStringLiteral("gpuUnavailable");
+        if (gpuEnabled_ && javaSearchMode_ == 1)
+            return QStringLiteral("gpuUnsupportedMode");
+        if (gpuEnabled_ && ymax > 0 && regionCount() > kGpuGenericMaxRegions)
+            return QStringLiteral("gpuUnsupportedY");
         if (javaSearchMode_ == 1) {
             if (regionCount() > 6000000LL) return QStringLiteral("exhaustiveTooLarge");
             if (exhaustiveNeedsAck() && !exhaustiveAck_)
@@ -744,7 +766,10 @@ SearchConfig QmlBridge::buildConfig(bool* ok) const {
         if (parseHumanInt(lowYMax_, ymax)) c.lowYThreshold = static_cast<int>(ymax);
         if (parseHumanInt(maxResults_, maxres)) c.maxResults = static_cast<int>(maxres);
         c.javaSearchMode = javaSearchMode_;
-        c.gpuAccel = gpuEnabled_ && c.javaSearchMode == 0;
+        // Do not silently clear a GPU request for exhaustive mode: start() is
+        // blocked up-front (gpuUnsupportedMode) and the core validator rejects
+        // gpuAccel + exhaustive as InvalidConfiguration.
+        c.gpuAccel = gpuEnabled_;
     }
     std::string reason;
     if (!validateSearchConfig(c, &reason)) return c;
@@ -823,7 +848,9 @@ void QmlBridge::start() {
     liveHits_ = 0;
     total_ = countRegions(effectiveSearchBounds(config));
     hits_.clear();
-    searchUsesGpu_ = config.gpuAccel && gpuAvailable_;
+    // The job is already gated: if config.gpuAccel is true this run is a GPU
+    // run.  Never downgrade this flag from a fallback path.
+    searchUsesGpu_ = config.gpuAccel;
     emit gpuChanged();
 
     const VersionInfo* info = findVersion(config.versionId);
@@ -995,10 +1022,12 @@ void QmlBridge::pollJob() {
                     ? 1.0
                     : (total_ > 0 ? std::clamp(static_cast<double>(processed_) / static_cast<double>(total_), 0.0, 1.0) : 0.0);
     lastCoveragePhase_ = false;
-    if (searchUsesGpu_ != outcome.usedGpu) {
-        searchUsesGpu_ = outcome.usedGpu;
-        emit gpuChanged();
-    }
+    // Hard GPU contract: searchUsesGpu_ is the mode selected before start and
+    // is never flipped to CPU during/after the run.  A mismatch between the
+    // requested mode and outcome.usedGpu is a failed GPU run, not a fallback.
+    const bool gpuRun = outcome.config.gpuAccel;
+    const bool gpuContractBroken = gpuRun && outcome.error == SearchError::None &&
+                                   !outcome.cancelled && !outcome.usedGpu;
 
     hits_.clear();
     QVariantMap newCoverage;
@@ -1006,9 +1035,7 @@ void QmlBridge::pollJob() {
     const bool bedrock = platform_ == 1;
     if (!bedrock && outcome.error == SearchError::None) {
         if (outcome.usedGpu) {
-            appendProgressLog(I18n::t("加速后端：OpenCL GPU 预筛 · CPU 精确收尾（PSL / baseheight / HPos）"));
-        } else if (outcome.config.gpuAccel) {
-            appendProgressLog(I18n::t("GPU 预筛不可用，已自动回退到 CPU 多线程搜索"));
+            appendProgressLog(I18n::t("加速后端：OpenCL GPU 全程搜索（预筛 + 收尾）"));
         }
     }
     if (bedrock) {
@@ -1032,10 +1059,21 @@ void QmlBridge::pollJob() {
         }
     }
 
-    if (outcome.error != SearchError::None) {
+    if (outcome.error != SearchError::None || gpuContractBroken) {
         phase_ = QStringLiteral("failed");
-        errorKind_ = QStringLiteral("internal");
-        appendProgressLog(I18n::t("搜索失败：内部错误。"));
+        if (gpuRun || outcome.error == SearchError::GpuUnavailable ||
+            outcome.error == SearchError::GpuFailure) {
+            errorKind_ = outcome.error == SearchError::GpuUnavailable
+                             ? QStringLiteral("gpuUnavailable")
+                             : QStringLiteral("gpuFailed");
+            appendProgressLog(I18n::t("GPU 搜索失败：本次未回退到 CPU；请检查 GPU 状态后重试，或主动关闭 GPU 后改用 CPU 搜索。"));
+            if (!outcome.errorDetail.empty())
+                appendProgressLog(QStringLiteral("GPU detail: ") +
+                                  QString::fromStdString(outcome.errorDetail));
+        } else {
+            errorKind_ = QStringLiteral("internal");
+            appendProgressLog(I18n::t("搜索失败：内部错误。"));
+        }
     } else if (outcome.cancelled) {
         phase_ = QStringLiteral("cancelled");
         if (bedrock) {
@@ -1164,12 +1202,15 @@ bool QmlBridge::setLocale(const QString& locale) {
 void QmlBridge::resetPreferences() {
     if (running_ || cancelling_) return;
     setDark(false);
-    setGpuEnabled(true);
     platform_ = 0;
     versionIdJava_ = defaultVersionId(Platform::Java);
     versionIdBedrock_ = defaultVersionId(Platform::Bedrock);
     versionId_ = versionIdJava_;
     mode_ = 0;
+    javaSearchMode_ = 0;
+    // Restore the preferred GPU choice only when the full preflight succeeded
+    // and the reset mode/platform supports GPU; never enable it otherwise.
+    if (gpuAvailable_) setGpuEnabled(true);
     centerX_ = QStringLiteral("0");
     centerZ_ = QStringLiteral("0");
     radius_ = QString::number(kDefaultRadius);
@@ -1295,12 +1336,38 @@ QVariantMap QmlBridge::biomeGrid(int x0, int z0, int x1, int z1, int cols, int r
 // GPU / hardware panel
 // ---------------------------------------------------------------------------
 
+bool QmlBridge::gpuSelectable() const {
+    if (gpuProbing_ || !gpuAvailable_) return false;
+    if (platform_ != 0 || mode_ != 0) return false;
+    // GPU is a Java native-fast-mode backend only.  Exhaustive mode keeps the
+    // request visible and blocks start instead of silently clearing it.
+    return javaSearchMode_ == 0;
+}
+
+bool QmlBridge::gpuActive() const {
+    return gpuEnabled_ && gpuSelectable();
+}
+
+void QmlBridge::finishGpuProbe(bool available, const QString& name, const QString& error) {
+    if (!gpuProbing_) return;
+    gpuProbing_ = false;
+    gpuAvailable_ = available;
+    gpuDeviceName_ = available ? name : QString();
+    gpuProbeError_ = available ? QString() : error;
+    if (!available) gpuEnabled_ = false;
+    emit gpuChanged();
+    emit stateChanged();
+}
+
 void QmlBridge::setGpuEnabled(bool value) {
+    if (running_ || cancelling_ || gpuProbing_) return;
+    if (value && !gpuSelectable()) return;
     if (gpuEnabled_ == value) return;
     gpuEnabled_ = value;
     QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
     settings.setValue(QStringLiteral("search/gpuEnabled"), gpuEnabled_);
     emit gpuChanged();
+    emit stateChanged();
 }
 
 void QmlBridge::updateResourceUsage() {
@@ -1507,6 +1574,10 @@ QString QmlBridge::runCommand(const QString& rawLine) {
             if (block == QStringLiteral("invalidRadius")) return I18n::t("无法开始：半径不是有效的非负整数。");
             if (block == QStringLiteral("radiusTooLarge")) return I18n::t("无法开始：半径超过当前平台上限。");
             if (block == QStringLiteral("invalidVersion")) return I18n::t("无法开始：当前版本无效。");
+            if (block == QStringLiteral("gpuProbing")) return I18n::t("无法开始：正在检测 GPU，请稍候。");
+            if (block == QStringLiteral("gpuUnavailable")) return I18n::t("无法开始：GPU 不可用，请关闭 GPU 加速或修复 OpenCL 环境。");
+            if (block == QStringLiteral("gpuUnsupportedMode")) return I18n::t("无法开始：GPU 搜索不支持完全穷举档，请切回原生精准档或关闭 GPU。");
+            if (block == QStringLiteral("gpuUnsupportedY")) return I18n::t("无法开始：GPU 在 Y 上限 > 0 时仅支持小范围；请缩小范围、调整 Y 上限或关闭 GPU。");
             return I18n::t("无法开始：当前搜索范围无效。");
         }
         start();

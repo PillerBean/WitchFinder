@@ -123,9 +123,9 @@
     "en": "Low-Y Witch Hut Finder",
     "zh_TW": "低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder"
   },
-  "面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.2 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。": {
-    "en": "Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.2 preview: exact results, estimated Y and coverage are not official in-game measurements.",
-    "zh_TW": "面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.2 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。"
+  "面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.3 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。": {
+    "en": "Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.3 preview: exact results, estimated Y and coverage are not official in-game measurements.",
+    "zh_TW": "面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.3 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。"
   },
   "版本": {
     "en": "Version",
@@ -231,37 +231,49 @@
     "en": "GPU and hardware acceleration",
     "zh_TW": "GPU 與硬體加速"
   },
-  "OpenCL GPU 预筛已开启 · 搜索时调用": {
-    "en": "OpenCL GPU prefilter on · used when searching",
-    "zh_TW": "OpenCL GPU 預篩已開啟 · 搜尋時呼叫"
+  "正在检测 GPU…": {
+    "en": "Detecting GPU…",
+    "zh_TW": "正在偵測 GPU…"
+  },
+  "OpenCL GPU 全程搜索已开启": {
+    "en": "OpenCL GPU full search enabled",
+    "zh_TW": "OpenCL GPU 全程搜尋已開啟"
+  },
+  "当前档位不支持 GPU 搜索": {
+    "en": "GPU search is not supported in this mode",
+    "zh_TW": "目前檔位不支援 GPU 搜尋"
   },
   "OpenCL GPU 可用 · 当前已关闭": {
     "en": "OpenCL GPU available · currently off",
     "zh_TW": "OpenCL GPU 可用 · 目前已關閉"
   },
-  "未检测到可用 OpenCL GPU · 使用 CPU": {
-    "en": "No usable OpenCL GPU detected · using CPU",
-    "zh_TW": "未偵測到可用 OpenCL GPU · 使用 CPU"
+  "GPU 不可用 · 仅可使用 CPU（GPU 开关已禁用）": {
+    "en": "GPU unavailable · CPU only (GPU switch disabled)",
+    "zh_TW": "GPU 不可用 · 僅可使用 CPU（GPU 開關已停用）"
   },
-  "Java 原生精准档启用 GPU 预筛 · Bedrock / 穷举档回退 CPU": {
-    "en": "Java native precise mode uses the GPU prefilter · Bedrock / exhaustive fall back to CPU",
-    "zh_TW": "Java 原生精準檔啟用 GPU 預篩 · Bedrock / 窮舉檔回退 CPU"
+  "GPU 全程搜索仅支持 Java 原生精准档 · 完全穷举档 / Bedrock 仅 CPU": {
+    "en": "GPU full search supports Java native precise mode only · exhaustive / Bedrock use CPU only",
+    "zh_TW": "GPU 全程搜尋僅支援 Java 原生精準檔 · 完全窮舉檔 / Bedrock 僅 CPU"
   },
   "当前搜索后端": {
     "en": "Current search backend",
     "zh_TW": "當前搜尋後端"
   },
-  "本次搜索使用 GPU 预筛": {
-    "en": "This search used the GPU prefilter",
-    "zh_TW": "本次搜尋使用 GPU 預篩"
+  "本次搜索使用 GPU（全程）": {
+    "en": "This search used GPU (full pipeline)",
+    "zh_TW": "本次搜尋使用 GPU（全程）"
   },
   "本次搜索使用 CPU": {
     "en": "This search used CPU",
     "zh_TW": "本次搜尋使用 CPU"
   },
-  "下次搜索将使用 GPU 预筛": {
-    "en": "Next search will use the GPU prefilter",
-    "zh_TW": "下次搜尋將使用 GPU 預篩"
+  "下次搜索将使用 GPU（全程）": {
+    "en": "Next search will use GPU (full pipeline)",
+    "zh_TW": "下次搜尋將使用 GPU（全程）"
+  },
+  "当前档位不支持 GPU": {
+    "en": "GPU is not supported in this mode",
+    "zh_TW": "目前檔位不支援 GPU"
   },
   "CPU 多线程": {
     "en": "CPU multithread",
@@ -291,13 +303,13 @@
     "en": "GPU acceleration (OpenCL)",
     "zh_TW": "GPU 加速（OpenCL）"
   },
-  "Java 原生精准档搜索时启用；Bedrock、完全穷举档自动回退 CPU。关闭则全部使用 CPU": {
-    "en": "Used for Java native precise search; Bedrock and exhaustive mode fall back to CPU automatically. When off, everything uses CPU.",
-    "zh_TW": "Java 原生精準檔搜尋時啟用；Bedrock、完全窮舉檔自動回退 CPU。關閉則全部使用 CPU"
+  "仅 Java 原生精准档支持 GPU 全程搜索；完全穷举档与 Bedrock 不使用 GPU；关闭后仅使用 CPU": {
+    "en": "Only Java native precise mode supports GPU full search; exhaustive mode and Bedrock do not use GPU; when off, CPU only",
+    "zh_TW": "僅 Java 原生精準檔支援 GPU 全程搜尋；完全窮舉檔與 Bedrock 不使用 GPU；關閉後僅使用 CPU"
   },
-  "GPU 负责候选预筛，CPU 负责精确收尾。首次使用会编译或加载 OpenCL 内核（约 1–2 秒），之后复用缓存。": {
-    "en": "The GPU prefilters candidates and the CPU performs the exact finish. The first use compiles or loads the OpenCL kernels (about 1–2 seconds); later searches reuse the cache.",
-    "zh_TW": "GPU 負責候選預篩，CPU 負責精確收尾。首次使用會編譯或載入 OpenCL 核心（約 1–2 秒），之後重用快取。"
+  "GPU 负责候选预筛与收尾（全程 GPU，不把逐候选收尾交给 CPU）。首次使用会编译或加载 OpenCL 内核（约 1–2 秒），之后复用缓存。": {
+    "en": "The GPU owns candidate prefiltering and finalization (the whole pipeline runs on the GPU; no per-candidate finish is handed back to CPU). First use compiles or loads the OpenCL kernels (about 1–2 seconds); later searches reuse the cache.",
+    "zh_TW": "GPU 負責候選預篩與收尾（全程 GPU，不把逐候選收尾交給 CPU）。首次使用會編譯或載入 OpenCL 核心（約 1–2 秒），之後重用快取。"
   },
   "逻辑核心": {
     "en": "Logical cores",
@@ -339,13 +351,13 @@
     "en": "Backend notes",
     "zh_TW": "後端說明"
   },
-  "Y 上限 ≤ 0：GPU 完成完整低 Y 预筛；更高 Y 由 GPU 预筛沼泽候选，再由 CPU 做 baseheight。": {
-    "en": "Y max ≤ 0: the GPU runs the full low-Y prefilter; for higher Y it prefilters swamp candidates and the CPU applies baseheight.",
-    "zh_TW": "Y 上限 ≤ 0：GPU 完成完整低 Y 預篩；更高 Y 由 GPU 預篩沼澤候選，再由 CPU 做 baseheight。"
+  "GPU 不可用或当前档位不支持时，GPU 开关被禁用且不能开始 GPU 搜索；不会在搜索中降级为 CPU。": {
+    "en": "When the GPU is unavailable or the current mode is unsupported, the GPU switch is disabled and a GPU search cannot start; it never downgrades to CPU mid-search.",
+    "zh_TW": "GPU 不可用或目前檔位不支援時，GPU 開關被停用且不能開始 GPU 搜尋；不會在搜尋中降級為 CPU。"
   },
-  "无可用 OpenCL 或内核失败时自动回退 CPU；Bedrock / 完全穷举档保持 CPU 多线程。": {
-    "en": "If no OpenCL device is available or the kernel fails, search falls back to CPU automatically; Bedrock and exhaustive mode stay on CPU multithreading.",
-    "zh_TW": "無可用 OpenCL 或核心失敗時自動回退 CPU；Bedrock / 完全窮舉檔保持 CPU 多執行緒。"
+  "搜索中 GPU/OpenCL 出错会直接报错终止，不静默回退 CPU；完全穷举档与 Bedrock 仅使用 CPU。": {
+    "en": "Any GPU/OpenCL error during a search aborts with an explicit error; there is no silent CPU fallback. Exhaustive mode and Bedrock use CPU only.",
+    "zh_TW": "搜尋中 GPU/OpenCL 出錯會直接報錯終止，不靜默回退 CPU；完全窮舉檔與 Bedrock 僅使用 CPU。"
   },
   "GPU 搜索中": {
     "en": "GPU search running",
@@ -355,29 +367,37 @@
     "en": "Computing on CPU",
     "zh_TW": "CPU 計算中"
   },
-  "GPU 预筛已开启": {
-    "en": "GPU prefilter on",
-    "zh_TW": "GPU 預篩已開啟"
+  "GPU 检测中…": {
+    "en": "Detecting GPU…",
+    "zh_TW": "GPU 檢測中…"
+  },
+  "GPU 全程加速已开启": {
+    "en": "GPU full acceleration on",
+    "zh_TW": "GPU 全程加速已開啟"
   },
   "CPU 模式": {
     "en": "CPU mode",
     "zh_TW": "CPU 模式"
   },
-  "OpenCL 预筛 · CPU 收尾": {
-    "en": "OpenCL prefilter · CPU finish",
-    "zh_TW": "OpenCL 預篩 · CPU 收尾"
+  "OpenCL 全程计算（预筛 + 收尾）": {
+    "en": "OpenCL full pipeline (prefilter + finalize)",
+    "zh_TW": "OpenCL 全程運算（預篩 + 收尾）"
   },
   "CPU 多线程搜索中": {
     "en": "CPU multithread search running",
     "zh_TW": "CPU 多執行緒搜尋中"
   },
-  "搜索时调用 OpenCL": {
-    "en": "OpenCL used when searching",
-    "zh_TW": "搜尋時呼叫 OpenCL"
+  "正在编译或加载 OpenCL 内核": {
+    "en": "Compiling or loading OpenCL kernels",
+    "zh_TW": "正在編譯或載入 OpenCL 核心"
   },
-  "OpenCL 不可用 · 自动回退 CPU": {
-    "en": "OpenCL unavailable · automatic CPU fallback",
-    "zh_TW": "OpenCL 不可用 · 自動回退 CPU"
+  "请切回原生精准档或关闭 GPU": {
+    "en": "Switch back to native precise mode or turn GPU off",
+    "zh_TW": "請切回原生精準檔或關閉 GPU"
+  },
+  "GPU 负责预筛与收尾": {
+    "en": "GPU handles prefilter and finalize",
+    "zh_TW": "GPU 負責預篩與收尾"
   },
   "CPU 多线程 · 空闲": {
     "en": "CPU multithread · idle",
@@ -391,9 +411,13 @@
     "en": "Click to toggle",
     "zh_TW": "點擊切換"
   },
-  "点击开启 GPU 预筛": {
-    "en": "Click to enable GPU prefilter",
-    "zh_TW": "點擊開啟 GPU 預篩"
+  "点击开启 GPU 加速": {
+    "en": "Click to enable GPU acceleration",
+    "zh_TW": "點擊開啟 GPU 加速"
+  },
+  "GPU 不可用": {
+    "en": "GPU unavailable",
+    "zh_TW": "GPU 不可用"
   },
   "帮助与快速开始": {
     "en": "Help and quick start",
@@ -427,9 +451,9 @@
     "en": "④ Click any row in the results to copy /tp (Bedrock uses ~ for Y); selecting a row highlights the hit / covered huts on the map, and “Verify candidate” opens the verification entry (planned).",
     "zh_TW": "④ 結果中點選任意一行可複製 /tp（Bedrock 的 Y 使用 ~）；選取行後地圖會高亮命中 / 覆蓋小屋，也可用「驗證候選」查看驗證入口（規劃中）。"
   },
-  "当前版本（v0.5.2）提供什么": {
-    "en": "What the current version (v0.5.2) offers",
-    "zh_TW": "當前版本（v0.5.2）提供什麼"
+  "当前版本（v0.5.3）提供什么": {
+    "en": "What the current version (v0.5.3) offers",
+    "zh_TW": "當前版本（v0.5.3）提供什麼"
   },
   "Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。": {
     "en": "Java: formal version groups by biome-algorithm change (full list and current selection in the Search settings dropdown, newest→oldest, default newest 26.4); all 7 groups (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4) use the native exact tier. Only candidates with Y ≤ −40 are kept, ordered Y asc → X asc → Z asc.",
@@ -447,13 +471,13 @@
     "en": "Map: draws real biome colors for the current version, seed, and visible range (y=63 sampling), showing the effective search box, region grid, hit points / coverage shell, covered huts, and biome legend; without a seed or when biomes are unavailable, the purple base map remains.",
     "zh_TW": "地圖：按當前版本、種子與可視範圍繪製真實群系顏色（y=63 取樣），並顯示有效搜尋框、區域網格、命中點 / 覆蓋球殼、覆蓋小屋與群系圖例；無種子或群系不可用時保留紫色底圖。"
   },
-  "种子列表（批量筛选）、农场规划、真实生成验证与范围预设档位目前仍是预览 / 规划中，不会产生结果。OpenCL GPU 预筛已接入 Java 原生精准档；Bedrock / 穷举档自动回退 CPU。": {
-    "en": "Seed lists (batch filtering), farm planning, live-generation verification and range presets are still preview/planned and do not produce results. The OpenCL GPU prefilter is integrated into Java native precise mode; Bedrock and exhaustive mode fall back to CPU automatically.",
-    "zh_TW": "種子清單（批次篩選）、農場規劃、真實生成驗證與範圍預設檔位目前仍是預覽 / 規劃中，不會產生結果。OpenCL GPU 預篩已接入 Java 原生精準檔；Bedrock / 窮舉檔自動回退 CPU。"
+  "种子列表（批量筛选）、农场规划、真实生成验证与范围预设档位目前仍是预览 / 规划中，不会产生结果。OpenCL GPU 全程搜索已接入 Java 原生精准档（预筛与收尾均在 GPU）；完全穷举档与 Bedrock 仅使用 CPU；GPU 不可用或不受支持时无法选择/开始 GPU 搜索。": {
+    "en": "Seed lists (batch filtering), farm planning, live-generation verification and range presets are still preview/planned and do not produce results. OpenCL GPU full search is integrated into Java native precise mode (prefilter and finalize both on GPU); exhaustive mode and Bedrock use CPU only; when the GPU is unavailable or unsupported, GPU search cannot be selected or started.",
+    "zh_TW": "種子清單（批次篩選）、農場規劃、真實生成驗證與範圍預設檔位目前仍是預覽 / 規劃中，不會產生結果。OpenCL GPU 全程搜尋已接入 Java 原生精準檔（預篩與收尾均在 GPU）；完全窮舉檔與 Bedrock 僅使用 CPU；GPU 不可用或不受支援時無法選擇/開始 GPU 搜尋。"
   },
-  "Java 精度档（v0.5.2）": {
-    "en": "Java accuracy tiers (v0.5.2)",
-    "zh_TW": "Java 精度檔（v0.5.2）"
+  "Java 精度档（v0.5.3）": {
+    "en": "Java accuracy tiers (v0.5.3)",
+    "zh_TW": "Java 精度檔（v0.5.3）"
   },
   "精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。": {
     "en": "Exact tier: WitchFinder native exact engine (version-specific real RTree / biome gate + exact footprint terrain heights + early-structure risk flags). Takes and averages surface heights over the actual 7×9 / 9×7 footprint; both 26.2 and 26.4 match the 11 public reference points at trueY 11/11.",
@@ -1115,6 +1139,22 @@
     "en": "Full exhaustive range is too large (estimated over ~30 minutes): shrink the range or switch to the native fast tier.",
     "zh_TW": "完全窮舉檔範圍過大（預計超過約 30 分鐘）：請縮小範圍或改用原生精準檔。"
   },
+  "正在检测 GPU，请稍候。": {
+    "en": "Detecting GPU, please wait.",
+    "zh_TW": "正在偵測 GPU，請稍候。"
+  },
+  "GPU 不可用：请关闭 GPU 加速，或修复 OpenCL 环境后重启。": {
+    "en": "GPU unavailable: turn GPU acceleration off, or fix the OpenCL environment and restart.",
+    "zh_TW": "GPU 不可用：請關閉 GPU 加速，或修復 OpenCL 環境後重新啟動。"
+  },
+  "GPU 搜索不支持完全穷举档：请切回原生精准档，或关闭 GPU 加速。": {
+    "en": "GPU search does not support exhaustive mode: switch back to native precise mode or turn GPU acceleration off.",
+    "zh_TW": "GPU 搜尋不支援完全窮舉檔：請切回原生精準檔，或關閉 GPU 加速。"
+  },
+  "GPU 搜索在 Y 上限 > 0 时仅支持小范围：请缩小范围、调整 Y 上限，或关闭 GPU 加速。": {
+    "en": "With Y max > 0, GPU search supports small ranges only: shrink the range, adjust Y max, or turn GPU acceleration off.",
+    "zh_TW": "GPU 搜尋在 Y 上限 > 0 時僅支援小範圍：請縮小範圍、調整 Y 上限，或關閉 GPU 加速。"
+  },
   "种子无效：请输入 −2^63 到 2^63−1 之间的整数。": {
     "en": "Invalid seed: enter an integer between −2^63 and 2^63−1.",
     "zh_TW": "種子無效：請輸入 −2^63 到 2^63−1 之間的整數。"
@@ -1122,6 +1162,14 @@
   "搜索失败：内部错误，请重试或查看活动栏。": {
     "en": "Search failed: internal error. Try again or check the activity dock.",
     "zh_TW": "搜尋失敗：內部錯誤，請重試或查看活動欄。"
+  },
+  "GPU 搜索失败：未回退到 CPU。请查看活动栏或 GPU 状态后重试。": {
+    "en": "GPU search failed: no CPU fallback was performed. Check the activity log or GPU status, then retry.",
+    "zh_TW": "GPU 搜尋失敗：未回退到 CPU。請查看活動列或 GPU 狀態後重試。"
+  },
+  "GPU 不可用：请关闭 GPU 加速后重试，或修复 OpenCL 环境。": {
+    "en": "GPU unavailable: turn GPU acceleration off and retry, or fix the OpenCL environment.",
+    "zh_TW": "GPU 不可用：請關閉 GPU 加速後重試，或修復 OpenCL 環境。"
   },
   "界面语言加载失败：已保留当前语言。": {
     "en": "Failed to load the interface language; keeping the current language.",
@@ -1246,6 +1294,26 @@
   "请缩小范围或改用原生精准档": {
     "en": "Shrink the range or use the native fast tier",
     "zh_TW": "請縮小範圍或改用原生精準檔"
+  },
+  "请关闭 GPU 或修复 OpenCL": {
+    "en": "Turn GPU off or fix OpenCL",
+    "zh_TW": "請關閉 GPU 或修復 OpenCL"
+  },
+  "GPU 不支持穷举档": {
+    "en": "GPU does not support exhaustive mode",
+    "zh_TW": "GPU 不支援窮舉檔"
+  },
+  "请切换档位或关闭 GPU": {
+    "en": "Switch search tier or turn GPU off",
+    "zh_TW": "請切換檔位或關閉 GPU"
+  },
+  "GPU 大范围仅支持 Y 上限 ≤ 0": {
+    "en": "Large-range GPU supports Y max ≤ 0 only",
+    "zh_TW": "GPU 大範圍僅支援 Y 上限 ≤ 0"
+  },
+  "请缩小范围或关闭 GPU": {
+    "en": "Shrink the range or turn GPU off",
+    "zh_TW": "請縮小範圍或關閉 GPU"
   },
   "版本无效": {
     "en": "Invalid version",
@@ -2059,9 +2127,9 @@
     "en": "Default settings restored",
     "zh_TW": "已恢復預設設定"
   },
-  "浅色主题 · GPU 预览关闭 · 系统语言": {
-    "en": "Light theme · GPU preview off · System language",
-    "zh_TW": "淺色主題 · GPU 預覽關閉 · 系統語言"
+  "浅色主题 · GPU 默认设置 · 系统语言": {
+    "en": "Light theme · default GPU setting · system language",
+    "zh_TW": "淺色主題 · GPU 預設設定 · 系統語言"
   },
   "主题、语言与实验性功能；部分设置将在后续版本开放。": {
     "en": "Theme, language, and experimental features; some settings will be available in later versions.",
@@ -2159,9 +2227,9 @@
     "en": "Preview",
     "zh_TW": "預覽版"
   },
-  "WitchFinder v0.5.2 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 预筛）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：": {
-    "en": "WitchFinder v0.5.2 supports multi-version Java low-Y filtering (all 7 groups native exact, with OpenCL GPU prefiltering), Bedrock spawn-sphere coverage, adjustable centre/radius and real biome colouring. Current module status:",
-    "zh_TW": "WitchFinder v0.5.2 支援 Java 多版本低 Y 篩選（7 個版本組均為原生精確檔，支援 OpenCL GPU 預篩）、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是目前各模組的開放狀態："
+  "WitchFinder v0.5.3 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 全程搜索）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：": {
+    "en": "WitchFinder v0.5.3 supports multi-version Java low-Y screening (all 7 version groups use the native precise tier, with OpenCL GPU full search), Bedrock spawn-shell coverage, adjustable centre/radius and a real biome-coloured map. Here is each module's current status:",
+    "zh_TW": "WitchFinder v0.5.3 支援 Java 多版本低 Y 篩選（7 個版本組均為原生精準檔，支援 OpenCL GPU 全程搜尋）、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是目前各模組的開放狀態："
   },
   "单种子搜索 · 可用": {
     "en": "Single-seed search · Available",
@@ -2271,25 +2339,25 @@
     "en": "Integrated",
     "zh_TW": "已接入"
   },
-  "OpenCL GPU 预筛 + CPU 精筛": {
-    "en": "OpenCL GPU prefilter + CPU exact finish",
-    "zh_TW": "OpenCL GPU 預篩 + CPU 精篩"
+  "OpenCL GPU 全程搜索（预筛 + 收尾）": {
+    "en": "OpenCL GPU full search (prefilter + finalize)",
+    "zh_TW": "OpenCL GPU 全程搜尋（預篩 + 收尾）"
   },
-  "未检测到 GPU · 回退 CPU": {
-    "en": "No GPU detected · CPU fallback",
-    "zh_TW": "未偵測到 GPU · 回退 CPU"
+  "GPU 不可用 · 仅可使用 CPU": {
+    "en": "GPU unavailable · CPU only",
+    "zh_TW": "GPU 不可用 · 僅可使用 CPU"
   },
-  "Java 原生精准档搜索时启用；Bedrock / 穷举档自动回退 CPU": {
-    "en": "Used for Java native precise search; Bedrock / exhaustive fall back to CPU automatically",
-    "zh_TW": "Java 原生精準檔搜尋時啟用；Bedrock / 窮舉檔自動回退 CPU"
+  "仅 Java 原生精准档支持；GPU 负责预筛与收尾；完全穷举档 / Bedrock 不使用 GPU": {
+    "en": "Java native precise mode only; the GPU handles prefilter and finalize; exhaustive mode / Bedrock do not use GPU",
+    "zh_TW": "僅 Java 原生精準檔支援；GPU 負責預篩與收尾；完全窮舉檔 / Bedrock 不使用 GPU"
   },
   "搜索运行时显示实际后端；空闲时显示下次搜索将使用的后端": {
     "en": "Shows the actual backend while running; when idle, the backend the next search will use",
     "zh_TW": "搜尋執行時顯示實際後端；閒置時顯示下次搜尋將使用的後端"
   },
-  "GPU 预筛 + CPU": {
-    "en": "GPU prefilter + CPU",
-    "zh_TW": "GPU 預篩 + CPU"
+  "GPU 全程搜索": {
+    "en": "GPU full search",
+    "zh_TW": "GPU 全程搜尋"
   },
   "GPU 待命": {
     "en": "GPU ready",
@@ -2298,10 +2366,6 @@
   "OpenCL GPU 可用": {
     "en": "OpenCL GPU available",
     "zh_TW": "OpenCL GPU 可用"
-  },
-  "未检测到 GPU；搜索自动回退 CPU": {
-    "en": "No GPU detected; search falls back to CPU automatically",
-    "zh_TW": "未偵測到 GPU；搜尋自動回退 CPU"
   },
   "逻辑核心 / 搜索线程": {
     "en": "Logical cores / search threads",
@@ -2387,9 +2451,9 @@
     "en": "Configuration storage",
     "zh_TW": "設定儲存"
   },
-  "仅用本机 QSettings 保存主题、语言、平台、版本、搜索范围与 GPU 预览开关": {
-    "en": "Only local QSettings is used to store the theme, language, platform, version, search range, and GPU preview switch",
-    "zh_TW": "僅用本機 QSettings 儲存主題、語言、平臺、版本、搜尋範圍與 GPU 預覽開關"
+  "仅用本机 QSettings 保存主题、语言、平台、版本、搜索范围与 GPU 加速开关": {
+    "en": "Only local QSettings; stores theme, language, platform, version, search range and the GPU acceleration switch",
+    "zh_TW": "僅用本機 QSettings 儲存主題、語言、平台、版本、搜尋範圍與 GPU 加速開關"
   },
   "本地": {
     "en": "Local",
@@ -2407,13 +2471,13 @@
     "en": "Does not affect current search results",
     "zh_TW": "不影響當前搜尋結果"
   },
-  "恢复浅色主题、关闭 GPU 预览并恢复系统语言；不会清空当前搜索结果或中断正在进行的搜索。": {
-    "en": "Restores the light theme, turns off GPU preview, and restores the system language; it will not clear current search results or interrupt a search in progress.",
-    "zh_TW": "恢復淺色主題、關閉 GPU 預覽並恢復系統語言；不會清空當前搜尋結果或中斷正在進行的搜尋。"
+  "恢复浅色主题、默认 GPU 设置（有可用 GPU 时开启）并恢复系统语言；不会清空当前搜索结果或中断正在进行的搜索。": {
+    "en": "Restore light theme, the default GPU setting (on when a usable GPU exists) and the system language; current results and a running search are not cleared or interrupted.",
+    "zh_TW": "恢復淺色主題、預設 GPU 設定（有可用 GPU 時開啟）並恢復系統語言；不會清空目前搜尋結果或中斷正在進行的搜尋。"
   },
-  "主题 · GPU 预览 · 界面语言": {
-    "en": "Theme · GPU preview · Interface language",
-    "zh_TW": "主題 · GPU 預覽 · 介面語言"
+  "主题 · GPU 加速 · 界面语言": {
+    "en": "Theme · GPU acceleration · UI language",
+    "zh_TW": "主題 · GPU 加速 · 介面語言"
   },
   "WitchFinder 命令终端（预览）\n输入 help 查看命令；↑↓ 历史，Tab 补全。\n": {
     "en": "WitchFinder command terminal (preview)\nType help to see commands; ↑↓ history, Tab completion.\n",
@@ -2507,13 +2571,13 @@
     "en": "Progress %1% · scanned %2 / %3 regions · hits %4",
     "zh_TW": "進度 %1% · 已掃描 %2 / %3 個區域 · 命中 %4"
   },
-  "加速后端：OpenCL GPU 预筛 · CPU 精确收尾（PSL / baseheight / HPos）": {
-    "en": "Acceleration backend: OpenCL GPU prefilter · CPU exact finish (PSL / baseheight / HPos)",
-    "zh_TW": "加速後端：OpenCL GPU 預篩 · CPU 精確收尾（PSL / baseheight / HPos）"
+  "加速后端：OpenCL GPU 全程搜索（预筛 + 收尾）": {
+    "en": "Acceleration backend: OpenCL GPU full search (prefilter + finalize)",
+    "zh_TW": "加速後端：OpenCL GPU 全程搜尋（預篩 + 收尾）"
   },
-  "GPU 预筛不可用，已自动回退到 CPU 多线程搜索": {
-    "en": "GPU prefilter unavailable; automatically fell back to CPU multithread search",
-    "zh_TW": "GPU 預篩不可用，已自動回退到 CPU 多執行緒搜尋"
+  "GPU 搜索失败：本次未回退到 CPU；请检查 GPU 状态后重试，或主动关闭 GPU 后改用 CPU 搜索。": {
+    "en": "GPU search failed: this run did not fall back to CPU. Check GPU status and retry, or explicitly turn GPU off to use CPU search.",
+    "zh_TW": "GPU 搜尋失敗：本次未回退到 CPU；請檢查 GPU 狀態後重試，或主動關閉 GPU 後改用 CPU 搜尋。"
   },
   "搜索已停止 · 已扫描 %1 / %2 个区域 · 已找到小屋 %3 座 · 用时 %4 s": {
     "en": "Search stopped · scanned %1 / %2 regions · %3 hut(s) found · time %4 s",
@@ -2598,6 +2662,22 @@
   "无法开始：当前版本无效。": {
     "en": "Cannot start: the current version is invalid.",
     "zh_TW": "無法開始：當前版本無效。"
+  },
+  "无法开始：正在检测 GPU，请稍候。": {
+    "en": "Cannot start: GPU is still being probed, please wait.",
+    "zh_TW": "無法開始：正在偵測 GPU，請稍候。"
+  },
+  "无法开始：GPU 不可用，请关闭 GPU 加速或修复 OpenCL 环境。": {
+    "en": "Cannot start: GPU unavailable. Turn GPU acceleration off or fix the OpenCL environment.",
+    "zh_TW": "無法開始：GPU 不可用，請關閉 GPU 加速或修復 OpenCL 環境。"
+  },
+  "无法开始：GPU 搜索不支持完全穷举档，请切回原生精准档或关闭 GPU。": {
+    "en": "Cannot start: GPU search does not support exhaustive mode. Switch back to native precise mode or turn GPU off.",
+    "zh_TW": "無法開始：GPU 搜尋不支援完全窮舉檔，請切回原生精準檔或關閉 GPU。"
+  },
+  "无法开始：GPU 在 Y 上限 > 0 时仅支持小范围；请缩小范围、调整 Y 上限或关闭 GPU。": {
+    "en": "Cannot start: with Y max > 0, GPU search supports small ranges only. Shrink the range, adjust Y max or turn GPU off.",
+    "zh_TW": "無法開始：GPU 在 Y 上限 > 0 時僅支援小範圍；請縮小範圍、調整 Y 上限或關閉 GPU。"
   },
   "无法开始：当前搜索范围无效。": {
     "en": "Cannot start: the current search range is invalid.",

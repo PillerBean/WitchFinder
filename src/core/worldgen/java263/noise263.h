@@ -31,4 +31,14 @@ float blended263_vol(int bx, int by, int bz);
 int nz263_export_layers(const char *id, int maxLayers, unsigned char *perm,
                         double *off, double *freq, float *vf);
 
+/* Export the three BlendedNoise (old_blended_noise / base_3d_noise) octave
+ * stacks for the OpenCL exact density/baseheight finalizer.  Returns the
+ * number of blended layers (16 + 16 + 8 = 40 for 26.3), or -1 if maxLayers is
+ * too small.  `stackStart[3]` / `stackCount[3]` describe the min/max/main
+ * stacks; per-layer buffers use the same perm/off/freq/amp layout as the
+ * NormalNoise export plus a per-layer fudgeYScale. */
+int nz263_export_blended(uint64_t seed, int maxLayers, int *stackStart,
+                         int *stackCount, unsigned char *perm, double *off,
+                         double *freq, float *amp, double *fudge);
+
 #endif

@@ -25,7 +25,7 @@ Item {
     function resetDefaults() {
         backend.resetPreferences()
         toast.show(qsTranslate("WitchFinder", "已恢复默认设置"),
-                   qsTranslate("WitchFinder", "浅色主题 · GPU 预览关闭 · 系统语言"), "success")
+            qsTranslate("WitchFinder", "浅色主题 · GPU 默认设置 · 系统语言"), "success")
     }
 
     ColumnLayout {
@@ -257,7 +257,7 @@ Item {
 
                         Text {
                             Layout.fillWidth: true
-                            text: qsTranslate("WitchFinder", "WitchFinder v0.5.2 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 预筛）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：")
+            text: qsTranslate("WitchFinder", "WitchFinder v0.5.3 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 全程搜索）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：")
                             color: Theme.ink2
                             font.family: Theme.fontFamily
                             font.pixelSize: 10
@@ -402,15 +402,17 @@ Item {
                         visible: page.category === 2
                         title: qsTranslate("WitchFinder", "后端与 GPU")
                         tag: qsTranslate("WitchFinder", "已接入")
-                        hint: backend.gpuAvailable ? qsTranslate("WitchFinder", "OpenCL GPU 预筛 + CPU 精筛")
-                                                   : qsTranslate("WitchFinder", "未检测到 GPU · 回退 CPU")
+                        hint: backend.gpuProbing
+                              ? qsTranslate("WitchFinder", "正在检测 GPU…")
+                              : (backend.gpuAvailable ? qsTranslate("WitchFinder", "OpenCL GPU 全程搜索（预筛 + 收尾）")
+                                                      : qsTranslate("WitchFinder", "GPU 不可用 · 仅可使用 CPU"))
 
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "GPU 加速（OpenCL）")
-                            hint: qsTranslate("WitchFinder", "Java 原生精准档搜索时启用；Bedrock / 穷举档自动回退 CPU")
+                            hint: qsTranslate("WitchFinder", "仅 Java 原生精准档支持；GPU 负责预筛与收尾；完全穷举档 / Bedrock 不使用 GPU")
                             AppSwitch {
                                 checked: backend.gpuEnabled
-                                enabled: !backend.running
+                                enabled: !backend.running && !backend.gpuProbing && (backend.gpuEnabled || backend.gpuSelectable)
                                 onToggled: backend.gpuEnabled = nextChecked
                             }
                         }
@@ -418,11 +420,15 @@ Item {
                             title: qsTranslate("WitchFinder", "当前搜索后端")
                             hint: qsTranslate("WitchFinder", "搜索运行时显示实际后端；空闲时显示下次搜索将使用的后端")
                             StatusPill {
-                                text: backend.running
-                                      ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "GPU 预筛 + CPU") : qsTranslate("WitchFinder", "CPU 多线程"))
-                                      : ((backend.platform === 0 && backend.javaSearchMode === 0 && backend.gpuEnabled && backend.gpuAvailable)
+                                text: backend.gpuProbing
+                                      ? qsTranslate("WitchFinder", "GPU 检测中…")
+                                      : backend.running
+                                      ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "GPU 全程搜索") : qsTranslate("WitchFinder", "CPU 多线程"))
+                                      : (backend.gpuActive
                                          ? qsTranslate("WitchFinder", "GPU 待命")
-                                         : qsTranslate("WitchFinder", "CPU 多线程"))
+                                         : (backend.gpuEnabled
+                                            ? qsTranslate("WitchFinder", "当前档位不支持 GPU")
+                                            : qsTranslate("WitchFinder", "CPU 多线程")))
                                 tone: "ok"
                                 dot: true
                             }
@@ -430,7 +436,8 @@ Item {
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "OpenCL / GPU 加速")
                             hint: backend.gpuAvailable ? (backend.gpuDeviceName || qsTranslate("WitchFinder", "OpenCL GPU 可用"))
-                                                       : qsTranslate("WitchFinder", "未检测到 GPU；搜索自动回退 CPU")
+                                                       : (backend.gpuProbing ? qsTranslate("WitchFinder", "正在检测 GPU…")
+                                                                             : qsTranslate("WitchFinder", "GPU 不可用 · 仅可使用 CPU"))
                             StatusPill {
                                 text: backend.gpuAvailable ? qsTranslate("WitchFinder", "可用") : qsTranslate("WitchFinder", "不可用")
                                 tone: backend.gpuAvailable ? "ok" : "amber"
@@ -522,7 +529,7 @@ Item {
                         }
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "配置存储")
-                            hint: qsTranslate("WitchFinder", "仅用本机 QSettings 保存主题、语言、平台、版本、搜索范围与 GPU 预览开关")
+            hint: qsTranslate("WitchFinder", "仅用本机 QSettings 保存主题、语言、平台、版本、搜索范围与 GPU 加速开关")
                             StatusPill { text: qsTranslate("WitchFinder", "本地"); tone: "brand" }
                         }
                         Text {
@@ -546,7 +553,7 @@ Item {
 
                         Text {
                             Layout.fillWidth: true
-                            text: qsTranslate("WitchFinder", "恢复浅色主题、关闭 GPU 预览并恢复系统语言；不会清空当前搜索结果或中断正在进行的搜索。")
+            text: qsTranslate("WitchFinder", "恢复浅色主题、默认 GPU 设置（有可用 GPU 时开启）并恢复系统语言；不会清空当前搜索结果或中断正在进行的搜索。")
                             color: Theme.ink2
                             font.family: Theme.fontFamily
                             font.pixelSize: 10
@@ -563,7 +570,7 @@ Item {
                             }
                             Item { Layout.fillWidth: true }
                             Text {
-                                text: qsTranslate("WitchFinder", "主题 · GPU 预览 · 界面语言")
+            text: qsTranslate("WitchFinder", "主题 · GPU 加速 · 界面语言")
                                 color: Theme.faint
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 9

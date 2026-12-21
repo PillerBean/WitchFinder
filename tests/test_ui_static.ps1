@@ -232,8 +232,8 @@ Check ($mainText -match 'engine\.loadFromModule\(QStringLiteral\("WitchFinder"\)
 # 9. Version / branding ------------------------------------------------------
 $typesText = Read-Text (Join-Path $RepoRoot "src\core\model\types.h")
 $cmakeText = Read-Text (Join-Path $RepoRoot "CMakeLists.txt")
-Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.2"') "kAppVersion is 0.5.2"
-Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.2') "CMake project is WitchFinder 0.5.2"
+Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.3"') "kAppVersion is 0.5.3"
+Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.3') "CMake project is WitchFinder 0.5.3"
 Check ($cmakeText -match 'WITCHFINDER_BUILD_GUI' -and $cmakeText -match 'WITCHFINDER_BUILD_TESTS') "CMake uses WITCHFINDER_BUILD_GUI / WITCHFINDER_BUILD_TESTS options"
 
 
@@ -244,7 +244,7 @@ Check ($bridgeText -match 'platform_ == 0 && javaNativeExactSupported\(v->id\)')
 Check ($bridgeText -match 'javaNativeExactSupported\(versionId_\)[\s\S]{0,260}\u5f53\u524d\u7248\u672c %1 \u6682\u65e0\u539f\u751f\u7cbe\u786e\u5f15\u64ce') "javaPrecisionHint distinguishes exact vs future fallback groups (native exact copy)"
 Check ($bridgeText -match '\u7cbe\u786e\u6863\uff1aWitchFinder \u539f\u751f\u7cbe\u786e\u5f15\u64ce' -and $bridgeText -match '1\.21\u20131\.21\.3\u300126\.4') "exact-tier hint names the native engine and lists all 7 groups"
 Check ($bridgeText -match '\u539f\u751f\u7cbe\u786e\u6863 \u00b7 \u7cbe\u786e Y \u2264') "Java exact search log says native exact tier / exact Y"
-Check (($searchText -match 'page\.currentVersionOption\.exact === true') -and ($qmlText -match '\u539f\u751f\u7cbe\u786e\u6863') -and ($qmlText -match '\u7cbe\u786e Y')) "SearchPage consumes versionOptions.exact and renders native-exact copy (long precision hint removed in v0.5.2 UI simplification)"
+Check (($searchText -match 'page\.currentVersionOption\.exact === true') -and ($qmlText -match '\u539f\u751f\u7cbe\u786e\u6863') -and ($qmlText -match '\u7cbe\u786e Y')) "SearchPage consumes versionOptions.exact and renders native-exact copy (long precision hint removed in v0.5.3 UI simplification)"
 Check ($searchText -match '\u6ca1\u6709\u627e\u5230\u7cbe\u786e Y \u2264 %1 \u7684\u5019\u9009') "exact-tier empty state uses exact-Y copy (not estimated-Y)"
 Check ($searchText -match 'backend\.lowYMin' -and $searchText -match 'backend\.maxResults' -and $searchText -match 'backend\.javaSearchMode') "SearchPage exposes Y-min, max-results and Java two-tier controls"
 Check ($searchText -match 'backend\.exhaustiveEtaSeconds' -and $searchText -match 'backend\.exhaustiveNeedsAck' -and $searchText -match 'backend\.exhaustiveAck' -and $searchText -match 'exhaustiveTooLarge' -and $searchText -match 'exhaustiveAckRequired') "full exhaustive tier has ETA, large-range confirmation switch and guard errors"
@@ -292,6 +292,19 @@ Check ($mapText -match 'empty-seed state: icon only' -and $mapText -match 'visib
 Check ($searchText -match 'text: qsTranslate\("WitchFinder", "\u5c45\u4e2d"\)' -and $searchText -match 'onClicked: mapPanel\.resetView\(\)' -and $searchText -match '\u91cd\u7f6e\u89c6\u89d2\uff1a\u5c45\u4e2d\u663e\u793a\u547d\u4e2d / \u8986\u76d6\uff1b\u65e0\u7ed3\u679c\u65f6\u56de\u5230\u641c\u7d22\u4e2d\u5fc3') "the fit button is replaced by \u5c45\u4e2d (resetView) with the new reset tooltip"
 Check ($mapText -match 'ToolTip\.text: qsTranslate\("WitchFinder", "\u653e\u5927"\)' -and $mapText -match 'ToolTip\.text: qsTranslate\("WitchFinder", "\u7f29\u5c0f"\)' -and $mapText -match 'name: "plus"' -and $mapText -match 'name: "minus"') "zoom +/- icon buttons and their tooltips remain in the map frame"
 Check ($searchText -match 'onClicked: mapPanel\.resetView\(\)' -and $searchText -match 'mapPanel\.focusHits\(\)' -and $searchText -match 'mapPanel\.focusCoverage\(\)') "SearchPage wires \u5c45\u4e2d to resetView and hit/coverage focus to focusHits/focusCoverage"
+
+# 12. Hard GPU policy: no silent fallback, selectable only after full preflight -----
+$javaSearchText = Read-Text (Join-Path $RepoRoot "src\core\search\java263_search.cpp")
+Check ($headerText -match 'Q_PROPERTY\(bool gpuSelectable READ gpuSelectable' -and $headerText -match 'Q_PROPERTY\(bool gpuActive READ gpuActive' -and $headerText -match 'Q_PROPERTY\(QString gpuProbeError READ gpuProbeError') "QmlBridge exposes gpuSelectable/gpuActive/gpuProbeError for hard GPU gating"
+Check ($bridgeText -match 'java263::gpu::probe\(\)' -and $bridgeText -match 'gpuProbeThread_ = std::thread' -and $bridgeText -match 'finishGpuProbe' -and $bridgeText -match 'if \(!available\) gpuEnabled_ = false;' -and $bridgeText -match 'if \(value && !gpuSelectable\(\)\) return;') "GPU selection requires async full startup probe and setGpuEnabled rejects ON when not selectable"
+Check ($bridgeText -match 'gpuUnavailable' -and $bridgeText -match 'gpuUnsupportedMode' -and $bridgeText -match 'gpuUnsupportedY' -and $bridgeText -match 'gpuProbing') "startBlockReason exposes GPU probing/unavailable/unsupported-mode/unsupported-Y gates"
+Check ($bridgeText -notmatch 'searchUsesGpu_ != outcome\.usedGpu' -and $bridgeText -match 'searchUsesGpu_ = config\.gpuAccel' -and $bridgeText -match 'gpuContractBroken') "searchUsesGpu is fixed at start; a GPU/CPU contract mismatch fails instead of flipping to CPU"
+Check ($bridgeText -notmatch '\u5df2\u81ea\u52a8\u56de\u9000\u5230 CPU|\u81ea\u52a8\u56de\u9000 CPU' -and $bridgeText -match 'GPU \u641c\u7d22\u5931\u8d25\uff1a\u672c\u6b21\u672a\u56de\u9000\u5230 CPU') "bridge no longer logs automatic CPU fallback; GPU failure is reported explicitly"
+Check ($javaSearchText -match 'SearchError::GpuFailure' -and $javaSearchText -match 'SearchError::GpuUnavailable' -and $javaSearchText -notmatch 'if \(!ranGpu\)' -and $javaSearchText -notmatch 'ranGpu = gpuOk') "core GPU path fails with GPU errors and has no CPU fallback branch"
+Check ($javaSearchText -match 'pslFilterCandidates' -and $javaSearchText -match 'baseheightColumns' -and $javaSearchText -match 'gateCandidates' -and $javaSearchText -notmatch 'swampHutFootprintCenterPsl|swampHutFootprintCenterBaseY|predictSwampHutWithContext|swampHutFootprintCenterLowYQuick') "GPU search finishes via GPU PSL/baseheight/RTree APIs with no per-candidate CPU finishing"
+Check ($qmlText -notmatch '\u81ea\u52a8\u56de\u9000 CPU' -and $qmlText -match 'backend\.gpuSelectable' -and $qmlText -match 'backend\.gpuActive') "QML uses unified gpuSelectable/gpuActive and no longer claims automatic CPU fallback"
+Check ($searchText -match 'gpuFailed' -and $searchText -match 'gpuUnavailable' -and $searchText -match 'gpuUnsupportedMode' -and $searchText -match 'gpuUnsupportedY' -and $searchText -match '\u672a\u56de\u9000\u5230 CPU') "SearchPage renders explicit GPU block/failure copy and never reports a CPU fallback"
+Check ($qmlText -match 'gpuProbing' -and $qmlText -match 'gpuSelectable' -and $qmlText -match '\u5f53\u524d\u6863\u4f4d\u4e0d\u652f\u6301 GPU') "GPU overlay/settings/sidebar expose probing, disabled-when-unavailable and unsupported-mode states"
 
 if ($script:failures -eq 0) {
     Write-Host "`nUI STATIC CHECKS PASSED ($($script:checks) checks)" -ForegroundColor Green

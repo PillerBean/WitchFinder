@@ -208,6 +208,7 @@ Item {
                 || r === "invalidLowYMin" || r === "invalidLowYMax" || r === "lowYRange"
                 || r === "invalidMaxResults" || r === "invalidSearchMode"
                 || r === "exhaustiveAckRequired" || r === "exhaustiveTooLarge"
+                || r === "gpuUnavailable" || r === "gpuUnsupportedMode" || r === "gpuUnsupportedY"
     }
 
     function rangeIssueText() {
@@ -225,6 +226,10 @@ Item {
         if (r === "invalidSearchMode") return qsTranslate("WitchFinder", "搜索档位无效，请重新选择。")
         if (r === "exhaustiveAckRequired") return qsTranslate("WitchFinder", "完全穷举档大范围搜索：请先打开“我已知晓预计耗时”确认开关。")
         if (r === "exhaustiveTooLarge") return qsTranslate("WitchFinder", "完全穷举档范围过大（预计超过约 30 分钟）：请缩小范围或改用原生精准档。")
+        if (r === "gpuProbing") return qsTranslate("WitchFinder", "正在检测 GPU，请稍候。")
+        if (r === "gpuUnavailable") return qsTranslate("WitchFinder", "GPU 不可用：请关闭 GPU 加速，或修复 OpenCL 环境后重启。")
+        if (r === "gpuUnsupportedMode") return qsTranslate("WitchFinder", "GPU 搜索不支持完全穷举档：请切回原生精准档，或关闭 GPU 加速。")
+        if (r === "gpuUnsupportedY") return qsTranslate("WitchFinder", "GPU 搜索在 Y 上限 > 0 时仅支持小范围：请缩小范围、调整 Y 上限，或关闭 GPU 加速。")
         return ""
     }
 
@@ -259,6 +264,10 @@ Item {
             return qsTranslate("WitchFinder", "种子无效：请输入 −2^63 到 2^63−1 之间的整数。")
         if (backend.errorKind === "internal")
             return qsTranslate("WitchFinder", "搜索失败：内部错误，请重试或查看活动栏。")
+        if (backend.errorKind === "gpuFailed")
+            return qsTranslate("WitchFinder", "GPU 搜索失败：未回退到 CPU。请查看活动栏或 GPU 状态后重试。")
+        if (backend.errorKind === "gpuUnavailable")
+            return qsTranslate("WitchFinder", "GPU 不可用：请关闭 GPU 加速后重试，或修复 OpenCL 环境。")
         if (backend.errorKind === "translation")
             return qsTranslate("WitchFinder", "界面语言加载失败：已保留当前语言。")
         return qsTranslate("WitchFinder", "出现错误，请重试。")
@@ -286,6 +295,10 @@ Item {
         if (r === "invalidSearchMode") return qsTranslate("WitchFinder", "搜索档位无效") + " · " + qsTranslate("WitchFinder", "请重新选择")
         if (r === "exhaustiveAckRequired") return qsTranslate("WitchFinder", "完全穷举档待确认") + " · " + qsTranslate("WitchFinder", "请先确认预计耗时")
         if (r === "exhaustiveTooLarge") return qsTranslate("WitchFinder", "完全穷举档范围过大") + " · " + qsTranslate("WitchFinder", "请缩小范围或改用原生精准档")
+        if (r === "gpuProbing") return qsTranslate("WitchFinder", "正在检测 GPU…")
+        if (r === "gpuUnavailable") return qsTranslate("WitchFinder", "GPU 不可用") + " · " + qsTranslate("WitchFinder", "请关闭 GPU 或修复 OpenCL")
+        if (r === "gpuUnsupportedMode") return qsTranslate("WitchFinder", "GPU 不支持穷举档") + " · " + qsTranslate("WitchFinder", "请切换档位或关闭 GPU")
+        if (r === "gpuUnsupportedY") return qsTranslate("WitchFinder", "GPU 大范围仅支持 Y 上限 ≤ 0") + " · " + qsTranslate("WitchFinder", "请缩小范围或关闭 GPU")
         if (r === "invalidVersion") return qsTranslate("WitchFinder", "版本无效") + " · " + qsTranslate("WitchFinder", "请重新选择版本")
         if (r === "farmMode") return qsTranslate("WitchFinder", "农场规划暂未接入") + " · " + qsTranslate("WitchFinder", "点击「低 Y 查找」可返回")
         if (backend.phase === "completed") {
@@ -309,6 +322,7 @@ Item {
         const r = backend.startBlockReason
         if (r === "invalidSeed" || page.isRangeError(r) || r === "invalidVersion" || backend.phase === "failed")
             return Theme.danger
+        if (r === "gpuProbing") return Theme.muted
         if (r === "farmMode") return Theme.amber
         return Theme.muted
     }

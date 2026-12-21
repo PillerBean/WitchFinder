@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(WitchFinder VERSION 0.5.2 LANGUAGES C CXX)
+project(WitchFinder VERSION 0.5.3 LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)

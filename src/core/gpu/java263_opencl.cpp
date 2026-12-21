@@ -30,10 +30,16 @@
 #include <CL/cl.h>
 #pragma warning(pop)
 
+#include "core/gpu/java263_density_kernel.hpp"
 #include "core/gpu/java263_opencl_kernel.hpp"
+#include "core/gpu/java263_strict_kernel.hpp"
+
+#include "core/worldgen/java263/biome_tree_export.h"
+#include "core/worldgen/java263/java263_predictor.h"
 
 extern "C" {
 #include "noise263.h"
+#include "core/worldgen/java263/rng.h"
 }
 
 namespace witchfinder::java263::gpu {
@@ -41,6 +47,29 @@ namespace {
 
 constexpr int kMaxNoiseLayers = 9;
 constexpr int kChunk = 4096;
+
+// Exact finalizer programs (separate strict-FP programs; never merged into
+// the fast prefilter program, whose fast-math build is not bit-exact).
+constexpr const char* kStrictBuildOptions =
+    "-cl-std=CL1.2 -cl-fp32-correctly-rounded-divide-sqrt";
+constexpr int kDensityMaxNoiseLayers = 16;
+constexpr int kDensityNoiseCount = 31;
+constexpr int kBlendedLayers = 40;
+// Internal batch for exact baseheight: each column's final_col output is
+// 384 floats (1.5 KB), so 16384 columns = 24 MiB of device memory.  Full-map
+// runs have ~105k PSL survivors, batched into 7 chunks.
+constexpr std::size_t kBaseheightBatch = 16384;
+
+constexpr const char* kDensityNoiseIds[kDensityNoiseCount] = {
+    "offset", "temperature", "vegetation", "continentalness", "erosion", "ridge",
+    "jagged", "cave_entrance", "spaghetti_roughness_modulator", "spaghetti_roughness",
+    "spaghetti_3d_rarity", "spaghetti_3d_1", "spaghetti_3d_2", "spaghetti_3d_thickness",
+    "spaghetti_2d_thickness", "spaghetti_2d_modulator", "spaghetti_2d", "spaghetti_2d_elevation",
+    "pillar", "pillar_rareness", "pillar_thickness", "cave_layer", "cave_cheese",
+    "noodle", "noodle_thickness", "noodle_ridge_a", "noodle_ridge_b",
+    "aquifer_fluid_level_spread", "aquifer_fluid_level_floodedness", "aquifer_lava",
+    "aquifer_barrier"
+};
 
 struct OclApi {
     void* dll = nullptr;
@@ -127,6 +156,18 @@ struct OclApi {
     }
 };
 
+struct TreeBuffers {
+    bool loaded = false;
+    cl_mem nodes = nullptr;
+    cl_mem params = nullptr;
+    cl_mem steps = nullptr;
+    int nodeCount = 0;
+    int paramCount = 0;
+    int stepCount = 0;
+    int order = 0;
+    int distancePlus = 0;
+};
+
 struct Runtime {
     std::mutex mutex;
     bool deviceTried = false;
@@ -142,6 +183,42 @@ struct Runtime {
     cl_program program = nullptr;
     cl_kernel kSwampIndices = nullptr;
     cl_kernel kEntranceDense = nullptr;
+    // Strict-FP PSL filter + exact RTree gate program.
+    cl_program strictProgram = nullptr;
+    cl_kernel kPslFilter = nullptr;
+    cl_kernel kRtreeGate = nullptr;
+    // Strict-FP exact density/baseheight program.
+    cl_program densityProgram = nullptr;
+    cl_kernel kFinalCol = nullptr;
+    cl_kernel kFinalBase = nullptr;
+
+    // Seed-dependent packs, cached across the finalizer calls of one search:
+    //  - strict climate pack: 6 noises, MAXL=9
+    //  - density pack: 31 NormalNoise (MAXL=16) + 40 blended layers + aq rng
+    bool seedReady = false;
+    std::uint64_t seed = 0;
+    cl_mem clPerm = nullptr;
+    cl_mem clOff = nullptr;
+    cl_mem clFreq = nullptr;
+    cl_mem clVf = nullptr;
+    cl_mem clCounts = nullptr;
+    cl_mem dPerm = nullptr;
+    cl_mem dOff = nullptr;
+    cl_mem dFreq = nullptr;
+    cl_mem dVf = nullptr;
+    cl_mem dCounts = nullptr;
+    cl_mem bPerm = nullptr;
+    cl_mem bOff = nullptr;
+    cl_mem bFreq = nullptr;
+    cl_mem bAmp = nullptr;
+    cl_mem bFudge = nullptr;
+    cl_mem bStart = nullptr;
+    cl_mem bCounts = nullptr;
+    cl_ulong aqLo = 0;
+    cl_ulong aqHi = 0;
+
+    // RTree tables (seed-independent, lazily uploaded once per tree id).
+    TreeBuffers trees[6];
 };
 
 Runtime& runtime() {
@@ -186,10 +263,11 @@ std::filesystem::path cacheDirectory() {
     return std::filesystem::path(base) / "PillerBean" / "WitchFinder" / "opencl-cache";
 }
 
-std::string programCacheKey(const OclApi& api, cl_device_id dev) {
-    std::uint64_t h = fnv1a(kJava263OpenClKernelSource, std::strlen(kJava263OpenClKernelSource));
+std::string programCacheKey(const OclApi& api, cl_device_id dev, const char* source,
+                            const char* options) {
+    std::uint64_t h = fnv1a(source, std::strlen(source));
     const std::string meta =
-        std::string(kBuildOptions) + "|" + deviceString(api, dev, CL_DEVICE_NAME) + "|" +
+        std::string(options) + "|" + deviceString(api, dev, CL_DEVICE_NAME) + "|" +
         deviceString(api, dev, CL_DEVICE_VENDOR) + "|" +
         deviceString(api, dev, CL_DRIVER_VERSION) + "|" +
         deviceString(api, dev, CL_DEVICE_OPENCL_C_VERSION);
@@ -268,6 +346,77 @@ bool ensureDevice(std::string* err) {
     return true;
 }
 
+// Compile one OpenCL program from source with a persistent compiled-binary
+// cache.  The cache key covers the source, build options and device metadata,
+// so the fast, strict (PSL/RTree) and density programs never collide.
+bool buildProgramCached(const OclApi& api, cl_context context, cl_device_id device,
+                        const char* source, const char* options, cl_program* outProgram,
+                        std::string* err) {
+    *outProgram = nullptr;
+    const std::string cacheKey = programCacheKey(api, device, source, options);
+    std::filesystem::path cachePath;
+    if (const auto dir = cacheDirectory(); !dir.empty())
+        cachePath = dir / (cacheKey + ".bin");
+    cl_int e = 0;
+    bool programReady = false;
+    cl_program prog = nullptr;
+    if (!cachePath.empty()) {
+        std::vector<unsigned char> cached;
+        if (readCacheFile(cachePath, cached)) {
+            const unsigned char* bins[1] = {cached.data()};
+            const size_t lens[1] = {cached.size()};
+            cl_int status = CL_SUCCESS;
+            prog = api.CreateProgramWithBinary(context, 1, &device, lens, bins, &status, &e);
+            if (prog && status == CL_SUCCESS) {
+                e = api.BuildProgram(prog, 1, &device, options, nullptr, nullptr);
+                if (e == CL_SUCCESS) {
+                    programReady = true;
+                } else {
+                    api.ReleaseProgram(prog);
+                    prog = nullptr;
+                }
+            } else if (prog) {
+                api.ReleaseProgram(prog);
+                prog = nullptr;
+            }
+        }
+    }
+    if (!programReady) {
+        const size_t length = std::strlen(source);
+        prog = api.CreateProgramWithSource(context, 1, &source, &length, &e);
+        if (!prog) {
+            *err = "clCreateProgramWithSource failed (" + std::to_string(e) + ")";
+            return false;
+        }
+        e = api.BuildProgram(prog, 1, &device, options, nullptr, nullptr);
+        if (e != CL_SUCCESS) {
+            size_t n = 0;
+            api.GetProgramBuildInfo(prog, device, CL_PROGRAM_BUILD_LOG, 0, nullptr, &n);
+            std::string log(n, '\0');
+            api.GetProgramBuildInfo(prog, device, CL_PROGRAM_BUILD_LOG, n, log.data(), &n);
+            if (!log.empty() && log.back() == '\0') log.pop_back();
+            api.ReleaseProgram(prog);
+            *err = "OpenCL kernel build failed: " + log;
+            return false;
+        }
+        if (!cachePath.empty()) {
+            size_t binSize = 0;
+            if (api.GetProgramInfo(prog, CL_PROGRAM_BINARY_SIZES, sizeof(binSize), &binSize,
+                                   nullptr) == CL_SUCCESS &&
+                binSize > 0 && binSize <= 64 * 1024 * 1024) {
+                std::vector<unsigned char> bin(binSize);
+                unsigned char* ptr = bin.data();
+                if (api.GetProgramInfo(prog, CL_PROGRAM_BINARIES, sizeof(ptr), &ptr, nullptr) ==
+                    CL_SUCCESS) {
+                    writeCacheFile(cachePath, bin);
+                }
+            }
+        }
+    }
+    *outProgram = prog;
+    return true;
+}
+
 bool ensureRuntime(std::string* err) {
     Runtime& rt = runtime();
     if (rt.tried) {
@@ -290,66 +439,11 @@ bool ensureRuntime(std::string* err) {
         rt.error = "clCreateCommandQueue failed (" + std::to_string(e) + ")";
         return false;
     }
-    // Compiled-binary cache: source compile takes ~1.5 s on the target GPU;
-    // loading the cached executable cuts warm-process first-search latency.
-    const std::string cacheKey = programCacheKey(rt.api, rt.device);
-    std::filesystem::path cachePath;
-    if (const auto dir = cacheDirectory(); !dir.empty())
-        cachePath = dir / (cacheKey + ".bin");
-    bool programReady = false;
-    if (!cachePath.empty()) {
-        std::vector<unsigned char> cached;
-        if (readCacheFile(cachePath, cached)) {
-            const unsigned char* bins[1] = {cached.data()};
-            const size_t lens[1] = {cached.size()};
-            cl_int status = CL_SUCCESS;
-            cl_program prog = rt.api.CreateProgramWithBinary(
-                rt.context, 1, &rt.device, lens, bins, &status, &e);
-            if (prog && status == CL_SUCCESS) {
-                e = rt.api.BuildProgram(prog, 1, &rt.device, kBuildOptions, nullptr, nullptr);
-                if (e == CL_SUCCESS) {
-                    rt.program = prog;
-                    programReady = true;
-                } else {
-                    rt.api.ReleaseProgram(prog);
-                }
-            } else if (prog) {
-                rt.api.ReleaseProgram(prog);
-            }
-        }
-    }
-    if (!programReady) {
-        const char* source = kJava263OpenClKernelSource;
-        const size_t length = std::strlen(source);
-        rt.program = rt.api.CreateProgramWithSource(rt.context, 1, &source, &length, &e);
-        if (!rt.program) {
-            rt.error = "clCreateProgramWithSource failed (" + std::to_string(e) + ")";
-            return false;
-        }
-        e = rt.api.BuildProgram(rt.program, 1, &rt.device, kBuildOptions, nullptr, nullptr);
-        if (e != CL_SUCCESS) {
-            size_t n = 0;
-            rt.api.GetProgramBuildInfo(rt.program, rt.device, CL_PROGRAM_BUILD_LOG, 0, nullptr, &n);
-            std::string log(n, '\0');
-            rt.api.GetProgramBuildInfo(rt.program, rt.device, CL_PROGRAM_BUILD_LOG, n, log.data(),
-                                       &n);
-            if (!log.empty() && log.back() == '\0') log.pop_back();
-            rt.error = "OpenCL kernel build failed: " + log;
-            return false;
-        }
-        if (!cachePath.empty()) {
-            size_t binSize = 0;
-            if (rt.api.GetProgramInfo(rt.program, CL_PROGRAM_BINARY_SIZES, sizeof(binSize),
-                                      &binSize, nullptr) == CL_SUCCESS &&
-                binSize > 0 && binSize <= 64 * 1024 * 1024) {
-                std::vector<unsigned char> bin(binSize);
-                unsigned char* ptr = bin.data();
-                if (rt.api.GetProgramInfo(rt.program, CL_PROGRAM_BINARIES, sizeof(ptr), &ptr,
-                                          nullptr) == CL_SUCCESS) {
-                    writeCacheFile(cachePath, bin);
-                }
-            }
-        }
+    // Compiled-binary cache: warming all three programs (fast + strict + density)
+    // avoids the ~25 s cold compile on the target GPU in later processes.
+    if (!buildProgramCached(rt.api, rt.context, rt.device, kJava263OpenClKernelSource,
+                            kBuildOptions, &rt.program, &rt.error)) {
+        return false;
     }
     rt.kSwampIndices = rt.api.CreateKernel(rt.program, "swamp_indices", &e);
     if (!rt.kSwampIndices) {
@@ -359,6 +453,36 @@ bool ensureRuntime(std::string* err) {
     rt.kEntranceDense = rt.api.CreateKernel(rt.program, "entrance_dense_collect", &e);
     if (!rt.kEntranceDense) {
         rt.error = "CreateKernel(entrance_dense_collect) failed";
+        return false;
+    }
+    if (!buildProgramCached(rt.api, rt.context, rt.device, kJava263StrictOpenClSource,
+                            kStrictBuildOptions, &rt.strictProgram, &rt.error)) {
+        rt.error = "strict program: " + rt.error;
+        return false;
+    }
+    rt.kPslFilter = rt.api.CreateKernel(rt.strictProgram, "psl_filter_pairs", &e);
+    if (!rt.kPslFilter) {
+        rt.error = "CreateKernel(psl_filter_pairs) failed";
+        return false;
+    }
+    rt.kRtreeGate = rt.api.CreateKernel(rt.strictProgram, "rtree_gate_pairs", &e);
+    if (!rt.kRtreeGate) {
+        rt.error = "CreateKernel(rtree_gate_pairs) failed";
+        return false;
+    }
+    if (!buildProgramCached(rt.api, rt.context, rt.device, kJava263DensityOpenClSource,
+                            kStrictBuildOptions, &rt.densityProgram, &rt.error)) {
+        rt.error = "density program: " + rt.error;
+        return false;
+    }
+    rt.kFinalCol = rt.api.CreateKernel(rt.densityProgram, "density_final_col", &e);
+    if (!rt.kFinalCol) {
+        rt.error = "CreateKernel(density_final_col) failed";
+        return false;
+    }
+    rt.kFinalBase = rt.api.CreateKernel(rt.densityProgram, "density_baseheight", &e);
+    if (!rt.kFinalBase) {
+        rt.error = "CreateKernel(density_baseheight) failed";
         return false;
     }
     rt.ready = true;
@@ -389,19 +513,20 @@ struct NoisePack {
     std::vector<double> off;
     std::vector<double> freq;
     std::vector<float> vf;
-    bool build(std::uint64_t seed, const std::vector<const char*>& ids, std::string* err) {
+    bool build(std::uint64_t seed, const std::vector<const char*>& ids, int maxLayers,
+               std::string* err) {
         nz263_init(seed);
         const size_t n = ids.size();
         counts.assign(n, 0);
-        perm.assign(n * kMaxNoiseLayers * 2 * 256, 0);
-        off.assign(n * kMaxNoiseLayers * 2 * 3, 0.0);
-        freq.assign(n * kMaxNoiseLayers, 0.0);
-        vf.assign(n * kMaxNoiseLayers, 0.0f);
+        const size_t ml = static_cast<size_t>(maxLayers);
+        perm.assign(n * ml * 2 * 256, 0);
+        off.assign(n * ml * 2 * 3, 0.0);
+        freq.assign(n * ml, 0.0);
+        vf.assign(n * ml, 0.0f);
         for (size_t i = 0; i < n; ++i) {
             const int layers = nz263_export_layers(
-                ids[i], kMaxNoiseLayers, perm.data() + i * kMaxNoiseLayers * 2 * 256,
-                off.data() + i * kMaxNoiseLayers * 2 * 3, freq.data() + i * kMaxNoiseLayers,
-                vf.data() + i * kMaxNoiseLayers);
+                ids[i], maxLayers, perm.data() + i * ml * 2 * 256,
+                off.data() + i * ml * 2 * 3, freq.data() + i * ml, vf.data() + i * ml);
             if (layers < 1) {
                 *err = std::string("nz263_export_layers failed for ") + ids[i];
                 return false;
@@ -459,13 +584,13 @@ bool buildNoiseBuffers(const OclApi& api, cl_context ctx, Buffers& b, std::uint6
     NoisePack climate, cave;
     if (!climate.build(seed,
                        {"offset", "temperature", "vegetation", "continentalness", "erosion", "ridge"},
-                       errp))
+                       kMaxNoiseLayers, errp))
         return false;
     if (!cave.build(seed,
                     {"cave_entrance", "spaghetti_roughness_modulator", "spaghetti_roughness",
                      "spaghetti_3d_rarity", "spaghetti_3d_1", "spaghetti_3d_2",
                      "spaghetti_3d_thickness"},
-                    errp))
+                    kMaxNoiseLayers, errp))
         return false;
     cl_int e = 0;
     b.climatePerm = makeBuffer(api, ctx, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR, climate.perm.size(),
@@ -501,6 +626,240 @@ bool buildNoiseBuffers(const OclApi& api, cl_context ctx, Buffers& b, std::uint6
     return true;
 }
 
+// ---------------------------------------------------------------------------
+// Exact finalizer support: seed packs, RTree upload, checked buffer/arg helpers
+// ---------------------------------------------------------------------------
+
+double secondsSince(std::chrono::steady_clock::time_point start) {
+    return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+}
+
+std::size_t roundUp64(std::size_t n) { return (n + 63) / 64 * 64; }
+
+void releaseMem(const OclApi& api, cl_mem* mem) {
+    if (*mem) api.ReleaseMemObject(*mem);
+    *mem = nullptr;
+}
+
+cl_mem createBufferChecked(const OclApi& api, cl_context ctx, cl_mem_flags flags,
+                           std::size_t bytes, const void* data, const char* what,
+                           std::string* err) {
+    cl_int e = 0;
+    cl_mem mem = api.CreateBuffer(ctx, flags, bytes, const_cast<void*>(data), &e);
+    if (e != CL_SUCCESS || !mem) {
+        if (mem) api.ReleaseMemObject(mem);
+        *err = std::string("clCreateBuffer(") + what + ") failed (" + std::to_string(e) +
+               ", " + std::to_string(bytes) + " bytes)";
+        return nullptr;
+    }
+    return mem;
+}
+
+template <typename T>
+bool setArgValue(const OclApi& api, cl_kernel kernel, cl_uint index, const T& value,
+                 std::string* err) {
+    const cl_int e = api.SetKernelArg(kernel, index, sizeof(T), &value);
+    if (e != CL_SUCCESS) {
+        *err = "clSetKernelArg(" + std::to_string(index) + ") failed (" + std::to_string(e) + ")";
+        return false;
+    }
+    return true;
+}
+
+// Strict climate pack: args 4..8 of psl_filter_pairs / 2..6 of rtree_gate_pairs.
+bool setClimateArgs(const OclApi& api, cl_kernel kernel, cl_uint first, const Runtime& rt,
+                    std::string* err) {
+    return setArgValue(api, kernel, first + 0, rt.clPerm, err) &&
+           setArgValue(api, kernel, first + 1, rt.clOff, err) &&
+           setArgValue(api, kernel, first + 2, rt.clFreq, err) &&
+           setArgValue(api, kernel, first + 3, rt.clVf, err) &&
+           setArgValue(api, kernel, first + 4, rt.clCounts, err);
+}
+
+// Density noise pack: args 0..11 of density_final_col / density_baseheight.
+bool setDensityNoiseArgs(const OclApi& api, cl_kernel kernel, const Runtime& rt,
+                         std::string* err) {
+    return setArgValue(api, kernel, 0, rt.dPerm, err) &&
+           setArgValue(api, kernel, 1, rt.dOff, err) &&
+           setArgValue(api, kernel, 2, rt.dFreq, err) &&
+           setArgValue(api, kernel, 3, rt.dVf, err) &&
+           setArgValue(api, kernel, 4, rt.dCounts, err) &&
+           setArgValue(api, kernel, 5, rt.bPerm, err) &&
+           setArgValue(api, kernel, 6, rt.bOff, err) &&
+           setArgValue(api, kernel, 7, rt.bFreq, err) &&
+           setArgValue(api, kernel, 8, rt.bAmp, err) &&
+           setArgValue(api, kernel, 9, rt.bFudge, err) &&
+           setArgValue(api, kernel, 10, rt.bStart, err) &&
+           setArgValue(api, kernel, 11, rt.bCounts, err);
+}
+
+// Release a small fixed set of transient cl_mem buffers on every exit path.
+struct ScopedMems {
+    const OclApi& api;
+    cl_mem mems[8] = {};
+    int count = 0;
+    explicit ScopedMems(const OclApi& a) : api(a) {}
+    ~ScopedMems() {
+        for (int i = 0; i < count; ++i) releaseMem(api, &mems[i]);
+    }
+    ScopedMems(const ScopedMems&) = delete;
+    ScopedMems& operator=(const ScopedMems&) = delete;
+    cl_mem* slot() { return count < 8 ? &mems[count++] : nullptr; }
+};
+
+void releaseSeedPacks(Runtime& rt) {
+    const OclApi& api = rt.api;
+    releaseMem(api, &rt.clPerm);
+    releaseMem(api, &rt.clOff);
+    releaseMem(api, &rt.clFreq);
+    releaseMem(api, &rt.clVf);
+    releaseMem(api, &rt.clCounts);
+    releaseMem(api, &rt.dPerm);
+    releaseMem(api, &rt.dOff);
+    releaseMem(api, &rt.dFreq);
+    releaseMem(api, &rt.dVf);
+    releaseMem(api, &rt.dCounts);
+    releaseMem(api, &rt.bPerm);
+    releaseMem(api, &rt.bOff);
+    releaseMem(api, &rt.bFreq);
+    releaseMem(api, &rt.bAmp);
+    releaseMem(api, &rt.bFudge);
+    releaseMem(api, &rt.bStart);
+    releaseMem(api, &rt.bCounts);
+    rt.seedReady = false;
+    rt.seed = 0;
+    rt.aqLo = 0;
+    rt.aqHi = 0;
+}
+
+// Build and upload the seed-dependent noise packs shared by all three
+// finalizer APIs: strict climate (6 noises, MAXL=9), density (31 noises,
+// MAXL=16 + 40 blended layers) and the aquifer positional RNG state.
+bool ensureSeedPacks(Runtime& rt, std::uint64_t seed, std::string* err) {
+    if (rt.seedReady && rt.seed == seed) return true;
+    releaseSeedPacks(rt);
+    const OclApi& api = rt.api;
+    NoisePack climate;
+    if (!climate.build(seed,
+                       {"offset", "temperature", "vegetation", "continentalness", "erosion",
+                        "ridge"},
+                       kMaxNoiseLayers, err)) {
+        return false;
+    }
+    NoisePack density;
+    const std::vector<const char*> densityIds(kDensityNoiseIds,
+                                              kDensityNoiseIds + kDensityNoiseCount);
+    if (!density.build(seed, densityIds, kDensityMaxNoiseLayers, err)) return false;
+
+    std::vector<unsigned char> bperm(static_cast<std::size_t>(kBlendedLayers) * 256, 0);
+    std::vector<double> boff(static_cast<std::size_t>(kBlendedLayers) * 3, 0.0);
+    std::vector<double> bfreq(kBlendedLayers, 0.0);
+    std::vector<float> bamp(kBlendedLayers, 0.0f);
+    std::vector<double> bfudge(kBlendedLayers, 0.0);
+    int bstart[3] = {0, 0, 0};
+    int bcnt[3] = {0, 0, 0};
+    const int nb = nz263_export_blended(seed, kBlendedLayers, bstart, bcnt, bperm.data(),
+                                        boff.data(), bfreq.data(), bamp.data(), bfudge.data());
+    if (nb != kBlendedLayers) {
+        *err = "nz263_export_blended failed (" + std::to_string(nb) + ")";
+        return false;
+    }
+    // Same derivation as aq263_init(): root factory -> createRandom("aquifer")
+    // -> two nextLong values.
+    std::uint64_t flo = 0, fhi = 0;
+    nz263_get_root_factory(&flo, &fhi);
+    xoroshiro_t factory{flo, fhi};
+    xoroshiro_t rng{};
+    lysh_xr_create_random(&rng, &factory, "minecraft:aquifer");
+    rt.aqLo = static_cast<cl_ulong>(lysh_xr_next_long(&rng));
+    rt.aqHi = static_cast<cl_ulong>(lysh_xr_next_long(&rng));
+
+    auto upload = [&](cl_mem* slot, std::size_t bytes, const void* data, const char* what) {
+        *slot = createBufferChecked(api, rt.context, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR,
+                                    bytes, data, what, err);
+        return *slot != nullptr;
+    };
+    const bool ok =
+        upload(&rt.clPerm, climate.perm.size(), climate.perm.data(), "climatePerm") &&
+        upload(&rt.clOff, climate.off.size() * sizeof(double), climate.off.data(), "climateOff") &&
+        upload(&rt.clFreq, climate.freq.size() * sizeof(double), climate.freq.data(),
+               "climateFreq") &&
+        upload(&rt.clVf, climate.vf.size() * sizeof(float), climate.vf.data(), "climateVf") &&
+        upload(&rt.clCounts, climate.counts.size() * sizeof(int), climate.counts.data(),
+               "climateCounts") &&
+        upload(&rt.dPerm, density.perm.size(), density.perm.data(), "densityPerm") &&
+        upload(&rt.dOff, density.off.size() * sizeof(double), density.off.data(), "densityOff") &&
+        upload(&rt.dFreq, density.freq.size() * sizeof(double), density.freq.data(),
+               "densityFreq") &&
+        upload(&rt.dVf, density.vf.size() * sizeof(float), density.vf.data(), "densityVf") &&
+        upload(&rt.dCounts, density.counts.size() * sizeof(int), density.counts.data(),
+               "densityCounts") &&
+        upload(&rt.bPerm, bperm.size(), bperm.data(), "blendedPerm") &&
+        upload(&rt.bOff, boff.size() * sizeof(double), boff.data(), "blendedOff") &&
+        upload(&rt.bFreq, bfreq.size() * sizeof(double), bfreq.data(), "blendedFreq") &&
+        upload(&rt.bAmp, bamp.size() * sizeof(float), bamp.data(), "blendedAmp") &&
+        upload(&rt.bFudge, bfudge.size() * sizeof(double), bfudge.data(), "blendedFudge") &&
+        upload(&rt.bStart, sizeof(bstart), bstart, "blendedStart") &&
+        upload(&rt.bCounts, sizeof(bcnt), bcnt, "blendedCount");
+    if (!ok) {
+        releaseSeedPacks(rt);
+        return false;
+    }
+    rt.seed = seed;
+    rt.seedReady = true;
+    return true;
+}
+
+void releaseTreeBuffers(Runtime& rt, TreeBuffers& tb) {
+    releaseMem(rt.api, &tb.nodes);
+    releaseMem(rt.api, &tb.params);
+    releaseMem(rt.api, &tb.steps);
+    tb.loaded = false;
+    tb.nodeCount = tb.paramCount = tb.stepCount = tb.order = tb.distancePlus = 0;
+}
+
+// Upload one version's exact RTree tables (seed-independent, cached by tree id).
+bool ensureTree(Runtime& rt, int tree, std::string* err) {
+    if (tree < 0 || tree >= 6) {
+        *err = "unsupported RTree id " + std::to_string(tree);
+        return false;
+    }
+    TreeBuffers& tb = rt.trees[tree];
+    if (tb.loaded) return true;
+    BiomeTreeExport ex{};
+    if (!biome263_export_tree(tree, &ex) || !ex.nodes || !ex.params || !ex.steps ||
+        ex.nodeCount <= 0 || ex.paramCount <= 0 || ex.stepCount <= 0) {
+        *err = "biome263_export_tree(" + std::to_string(tree) + ") failed";
+        return false;
+    }
+    const OclApi& api = rt.api;
+    tb.nodes = createBufferChecked(api, rt.context, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR,
+                                   static_cast<std::size_t>(ex.nodeCount) * 8, ex.nodes,
+                                   "rtreeNodes", err);
+    if (!tb.nodes) return false;
+    tb.params = createBufferChecked(api, rt.context, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR,
+                                    static_cast<std::size_t>(ex.paramCount) * 2 * sizeof(int32_t),
+                                    ex.params, "rtreeParams", err);
+    if (!tb.params) {
+        releaseTreeBuffers(rt, tb);
+        return false;
+    }
+    tb.steps = createBufferChecked(api, rt.context, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR,
+                                   static_cast<std::size_t>(ex.stepCount) * sizeof(uint32_t),
+                                   ex.steps, "rtreeSteps", err);
+    if (!tb.steps) {
+        releaseTreeBuffers(rt, tb);
+        return false;
+    }
+    tb.nodeCount = ex.nodeCount;
+    tb.paramCount = ex.paramCount;
+    tb.stepCount = ex.stepCount;
+    tb.order = ex.order;
+    tb.distancePlus = ex.distancePlus;
+    tb.loaded = true;
+    return true;
+}
+
 } // namespace
 
 DeviceInfo probeDevice() {
@@ -517,6 +876,10 @@ DeviceInfo probe() {
     std::string err;
     ensureRuntime(&err);
     DeviceInfo info = deviceInfoFromRuntime();
+    // probeDevice() only checks for a device; a usable GPU also needs the
+    // OpenCL context/program/kernels to build.  UI selection is gated on this
+    // full preflight result.
+    info.available = rt.deviceReady && rt.ready;
     if (!rt.ready) info.error = rt.error;
     return info;
 }
@@ -678,5 +1041,303 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
 }
 
 #undef WF_CLCHK
+
+// ---------------------------------------------------------------------------
+// Exact GPU finalizer APIs (strict-FP programs, no CPU fallback)
+// ---------------------------------------------------------------------------
+
+PslFilterResult pslFilterCandidates(std::uint64_t seed,
+                                    const std::vector<std::pair<int, int>>& candidates,
+                                    const std::atomic<bool>* cancelRequested) {
+    PslFilterResult out;
+    const auto started = std::chrono::steady_clock::now();
+    out.inputCount = static_cast<std::int64_t>(candidates.size());
+    Runtime& rt = runtime();
+    std::lock_guard<std::mutex> lock(rt.mutex);
+    std::string err;
+    auto fail = [&](const std::string& e) {
+        out.ok = false;
+        out.error = e;
+        out.seconds = secondsSince(started);
+        return out;
+    };
+    const auto cancelledResult = [&]() {
+        out.ok = true;
+        out.cancelled = true;
+        out.seconds = secondsSince(started);
+        return out;
+    };
+    if (!ensureRuntime(&err)) return fail(err);
+    const std::size_t n = candidates.size();
+    if (n == 0) {
+        out.ok = true;
+        out.seconds = secondsSince(started);
+        return out;
+    }
+    if (cancelRequested && cancelRequested->load(std::memory_order_relaxed))
+        return cancelledResult();
+    if (!ensureSeedPacks(rt, seed, &err)) return fail(err);
+    if (n > 0xffffffffull) return fail("PSL filter input too large");
+
+    const OclApi& api = rt.api;
+    const cl_uint nu = static_cast<cl_uint>(n);
+    const cl_ulong seedArg = static_cast<cl_ulong>(seed);
+    const cl_int pslMin = 56;
+    const cl_uint zero = 0;
+
+    std::vector<cl_uint> inPairs(n * 2);
+    for (std::size_t i = 0; i < n; ++i) {
+        inPairs[i * 2 + 0] =
+            static_cast<cl_uint>(static_cast<std::uint32_t>(candidates[i].first));
+        inPairs[i * 2 + 1] =
+            static_cast<cl_uint>(static_cast<std::uint32_t>(candidates[i].second));
+    }
+    ScopedMems mem(api);
+    cl_mem* inBuf = mem.slot();
+    cl_mem* outBuf = mem.slot();
+    cl_mem* countBuf = mem.slot();
+    if (!inBuf || !outBuf || !countBuf) return fail("internal buffer slot overflow");
+    *inBuf = createBufferChecked(api, rt.context, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR,
+                                 inPairs.size() * sizeof(cl_uint), inPairs.data(), "pslIn", &err);
+    if (!*inBuf) return fail(err);
+    *outBuf = createBufferChecked(api, rt.context, CL_MEM_READ_WRITE, n * 2 * sizeof(cl_uint),
+                                  nullptr, "pslOut", &err);
+    if (!*outBuf) return fail(err);
+    *countBuf = createBufferChecked(api, rt.context, CL_MEM_READ_WRITE, sizeof(cl_uint), nullptr,
+                                    "pslCount", &err);
+    if (!*countBuf) return fail(err);
+    if (api.EnqueueWriteBuffer(rt.queue, *countBuf, CL_TRUE, 0, sizeof(cl_uint), &zero, 0, nullptr,
+                               nullptr) != CL_SUCCESS)
+        return fail("clEnqueueWriteBuffer(pslCount) failed");
+
+    // psl_filter_pairs: 0 seed, 1 inPairs, 2 n, 3 pslMin, 4..8 climate,
+    //                   9 outPairs, 10 outCount.
+    if (!setArgValue(api, rt.kPslFilter, 0, seedArg, &err) ||
+        !setArgValue(api, rt.kPslFilter, 1, *inBuf, &err) ||
+        !setArgValue(api, rt.kPslFilter, 2, nu, &err) ||
+        !setArgValue(api, rt.kPslFilter, 3, pslMin, &err) ||
+        !setClimateArgs(api, rt.kPslFilter, 4, rt, &err) ||
+        !setArgValue(api, rt.kPslFilter, 9, *outBuf, &err) ||
+        !setArgValue(api, rt.kPslFilter, 10, *countBuf, &err))
+        return fail(err);
+
+    const size_t global = roundUp64(n);
+    const size_t local = 64;
+    if (api.EnqueueNDRangeKernel(rt.queue, rt.kPslFilter, 1, nullptr, &global, &local, 0, nullptr,
+                                 nullptr) != CL_SUCCESS)
+        return fail("clEnqueueNDRangeKernel(psl_filter_pairs) failed");
+    if (api.Finish(rt.queue) != CL_SUCCESS) return fail("psl_filter_pairs execution failed");
+
+    cl_uint passCount = 0;
+    if (api.EnqueueReadBuffer(rt.queue, *countBuf, CL_TRUE, 0, sizeof(cl_uint), &passCount, 0,
+                              nullptr, nullptr) != CL_SUCCESS)
+        return fail("clEnqueueReadBuffer(pslCount) failed");
+    if (passCount > n) return fail("psl_filter_pairs output count overflow");
+    std::vector<cl_uint> outPairs(static_cast<std::size_t>(passCount) * 2);
+    if (passCount > 0 &&
+        api.EnqueueReadBuffer(rt.queue, *outBuf, CL_TRUE, 0, outPairs.size() * sizeof(cl_uint),
+                              outPairs.data(), 0, nullptr, nullptr) != CL_SUCCESS)
+        return fail("clEnqueueReadBuffer(pslPairs) failed");
+    out.candidates.reserve(passCount);
+    for (cl_uint i = 0; i < passCount; ++i) {
+        out.candidates.emplace_back(
+            static_cast<int>(static_cast<std::int32_t>(outPairs[i * 2 + 0])),
+            static_cast<int>(static_cast<std::int32_t>(outPairs[i * 2 + 1])));
+    }
+    out.ok = true;
+    out.seconds = secondsSince(started);
+    return out;
+}
+
+BaseheightBatchResult baseheightColumns(std::uint64_t seed,
+                                        const std::vector<std::pair<int, int>>& columns,
+                                        const std::atomic<bool>* cancelRequested) {
+    BaseheightBatchResult out;
+    const auto started = std::chrono::steady_clock::now();
+    const std::size_t n = columns.size();
+    out.baseheights.assign(n, -64);
+    Runtime& rt = runtime();
+    std::lock_guard<std::mutex> lock(rt.mutex);
+    std::string err;
+    auto fail = [&](const std::string& e) {
+        out.ok = false;
+        out.error = e;
+        out.seconds = secondsSince(started);
+        return out;
+    };
+    const auto cancelledResult = [&]() {
+        out.ok = true;
+        out.cancelled = true;
+        out.seconds = secondsSince(started);
+        return out;
+    };
+    if (!ensureRuntime(&err)) return fail(err);
+    if (n == 0) {
+        out.ok = true;
+        out.seconds = secondsSince(started);
+        return out;
+    }
+    if (cancelRequested && cancelRequested->load(std::memory_order_relaxed))
+        return cancelledResult();
+    if (n > 0xffffffffull) return fail("baseheight input too large");
+    if (!ensureSeedPacks(rt, seed, &err)) return fail(err);
+
+    const OclApi& api = rt.api;
+    const std::size_t batch = std::min<std::size_t>(n, kBaseheightBatch);
+    ScopedMems mem(api);
+    cl_mem* ptsBuf = mem.slot();
+    cl_mem* colBuf = mem.slot();
+    cl_mem* baseBuf = mem.slot();
+    if (!ptsBuf || !colBuf || !baseBuf) return fail("internal buffer slot overflow");
+    *ptsBuf = createBufferChecked(api, rt.context, CL_MEM_READ_ONLY,
+                                  batch * 2 * sizeof(cl_int), nullptr, "basePts", &err);
+    if (!*ptsBuf) return fail(err);
+    // final_col output: 384 floats per column; stays on the device and is
+    // consumed by density_baseheight in the same batch.
+    *colBuf = createBufferChecked(api, rt.context, CL_MEM_READ_WRITE,
+                                  batch * 384 * sizeof(cl_float), nullptr, "finalCols", &err);
+    if (!*colBuf) return fail(err);
+    *baseBuf = createBufferChecked(api, rt.context, CL_MEM_READ_WRITE,
+                                   batch * sizeof(cl_int), nullptr, "baseOut", &err);
+    if (!*baseBuf) return fail(err);
+
+    std::vector<cl_int> pts(batch * 2);
+    const size_t local = 64;
+    for (std::size_t off = 0; off < n; off += kBaseheightBatch) {
+        if (cancelRequested && cancelRequested->load(std::memory_order_relaxed))
+            return cancelledResult();
+        const std::size_t cnt = std::min<std::size_t>(kBaseheightBatch, n - off);
+        for (std::size_t i = 0; i < cnt; ++i) {
+            pts[i * 2 + 0] = static_cast<cl_int>(columns[off + i].first);
+            pts[i * 2 + 1] = static_cast<cl_int>(columns[off + i].second);
+        }
+        const cl_uint nu = static_cast<cl_uint>(cnt);
+        if (api.EnqueueWriteBuffer(rt.queue, *ptsBuf, CL_TRUE, 0, cnt * 2 * sizeof(cl_int),
+                                   pts.data(), 0, nullptr, nullptr) != CL_SUCCESS)
+            return fail("clEnqueueWriteBuffer(basePts) failed");
+
+        // density_final_col: 0..11 noise pack, 12 pts, 13 n, 14 out floats.
+        if (!setDensityNoiseArgs(api, rt.kFinalCol, rt, &err) ||
+            !setArgValue(api, rt.kFinalCol, 12, *ptsBuf, &err) ||
+            !setArgValue(api, rt.kFinalCol, 13, nu, &err) ||
+            !setArgValue(api, rt.kFinalCol, 14, *colBuf, &err))
+            return fail(err);
+        const size_t global = roundUp64(cnt);
+        if (api.EnqueueNDRangeKernel(rt.queue, rt.kFinalCol, 1, nullptr, &global, &local, 0,
+                                     nullptr, nullptr) != CL_SUCCESS)
+            return fail("clEnqueueNDRangeKernel(density_final_col) failed");
+
+        // density_baseheight: 0..11 noise pack, 12 pts, 13 n, 14 cols,
+        //                     15 aq_lo, 16 aq_hi, 17 outBase.
+        if (!setDensityNoiseArgs(api, rt.kFinalBase, rt, &err) ||
+            !setArgValue(api, rt.kFinalBase, 12, *ptsBuf, &err) ||
+            !setArgValue(api, rt.kFinalBase, 13, nu, &err) ||
+            !setArgValue(api, rt.kFinalBase, 14, *colBuf, &err) ||
+            !setArgValue(api, rt.kFinalBase, 15, rt.aqLo, &err) ||
+            !setArgValue(api, rt.kFinalBase, 16, rt.aqHi, &err) ||
+            !setArgValue(api, rt.kFinalBase, 17, *baseBuf, &err))
+            return fail(err);
+        if (api.EnqueueNDRangeKernel(rt.queue, rt.kFinalBase, 1, nullptr, &global, &local, 0,
+                                     nullptr, nullptr) != CL_SUCCESS)
+            return fail("clEnqueueNDRangeKernel(density_baseheight) failed");
+        if (api.Finish(rt.queue) != CL_SUCCESS) return fail("density baseheight execution failed");
+        if (api.EnqueueReadBuffer(rt.queue, *baseBuf, CL_TRUE, 0, cnt * sizeof(cl_int),
+                                  out.baseheights.data() + off, 0, nullptr, nullptr) != CL_SUCCESS)
+            return fail("clEnqueueReadBuffer(baseOut) failed");
+    }
+    out.ok = true;
+    out.seconds = secondsSince(started);
+    return out;
+}
+
+GateBatchResult gateCandidates(std::uint64_t seed, int versionId,
+                               const std::vector<GatePoint>& points,
+                               const std::atomic<bool>* cancelRequested) {
+    static_assert(sizeof(GatePoint) == 3 * sizeof(int), "GatePoint must be 3 packed ints");
+    GateBatchResult out;
+    const auto started = std::chrono::steady_clock::now();
+    const std::size_t n = points.size();
+    out.gate.assign(n, 0);
+    Runtime& rt = runtime();
+    std::lock_guard<std::mutex> lock(rt.mutex);
+    std::string err;
+    auto fail = [&](const std::string& e) {
+        out.ok = false;
+        out.error = e;
+        out.seconds = secondsSince(started);
+        return out;
+    };
+    const auto cancelledResult = [&]() {
+        out.ok = true;
+        out.cancelled = true;
+        out.seconds = secondsSince(started);
+        return out;
+    };
+    if (!ensureRuntime(&err)) return fail(err);
+    if (n == 0) {
+        out.ok = true;
+        out.seconds = secondsSince(started);
+        return out;
+    }
+    if (cancelRequested && cancelRequested->load(std::memory_order_relaxed))
+        return cancelledResult();
+    const int tree = gateTreeForVersion(versionId);
+    if (tree < 0 || tree >= 6)
+        return fail("unsupported versionId for RTree gate: " + std::to_string(versionId));
+    if (n > 0xffffffffull) return fail("gate input too large");
+    if (!ensureSeedPacks(rt, seed, &err)) return fail(err);
+    if (!ensureTree(rt, tree, &err)) return fail(err);
+
+    const OclApi& api = rt.api;
+    const cl_uint nu = static_cast<cl_uint>(n);
+    std::vector<cl_int> pts(n * 3);
+    for (std::size_t i = 0; i < n; ++i) {
+        pts[i * 3 + 0] = static_cast<cl_int>(points[i].cx);
+        pts[i * 3 + 1] = static_cast<cl_int>(points[i].cz);
+        pts[i * 3 + 2] = static_cast<cl_int>(points[i].startY);
+    }
+    ScopedMems mem(api);
+    cl_mem* ptsBuf = mem.slot();
+    cl_mem* outBuf = mem.slot();
+    if (!ptsBuf || !outBuf) return fail("internal buffer slot overflow");
+    *ptsBuf = createBufferChecked(api, rt.context, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR,
+                                  pts.size() * sizeof(cl_int), pts.data(), "gatePts", &err);
+    if (!*ptsBuf) return fail(err);
+    *outBuf = createBufferChecked(api, rt.context, CL_MEM_READ_WRITE, n * sizeof(cl_uchar), nullptr,
+                                  "gateOut", &err);
+    if (!*outBuf) return fail(err);
+
+    // rtree_gate_pairs: 0 pts, 1 n, 2..6 climate, 7 nodes, 8 params, 9 steps,
+    //                   10 stepCount, 11 order, 12 nodeCount, 13 distancePlus,
+    //                   14 outGate (no seed argument).
+    const int stepCount = rt.trees[tree].stepCount;
+    const int order = rt.trees[tree].order;
+    const int nodeCount = rt.trees[tree].nodeCount;
+    const int distancePlus = rt.trees[tree].distancePlus;
+    if (!setArgValue(api, rt.kRtreeGate, 0, *ptsBuf, &err) ||
+        !setArgValue(api, rt.kRtreeGate, 1, nu, &err) ||
+        !setClimateArgs(api, rt.kRtreeGate, 2, rt, &err) ||
+        !setArgValue(api, rt.kRtreeGate, 7, rt.trees[tree].nodes, &err) ||
+        !setArgValue(api, rt.kRtreeGate, 8, rt.trees[tree].params, &err) ||
+        !setArgValue(api, rt.kRtreeGate, 9, rt.trees[tree].steps, &err) ||
+        !setArgValue(api, rt.kRtreeGate, 10, stepCount, &err) ||
+        !setArgValue(api, rt.kRtreeGate, 11, order, &err) ||
+        !setArgValue(api, rt.kRtreeGate, 12, nodeCount, &err) ||
+        !setArgValue(api, rt.kRtreeGate, 13, distancePlus, &err) ||
+        !setArgValue(api, rt.kRtreeGate, 14, *outBuf, &err))
+        return fail(err);
+    const size_t global = roundUp64(n);
+    const size_t local = 64;
+    if (api.EnqueueNDRangeKernel(rt.queue, rt.kRtreeGate, 1, nullptr, &global, &local, 0, nullptr,
+                                 nullptr) != CL_SUCCESS)
+        return fail("clEnqueueNDRangeKernel(rtree_gate_pairs) failed");
+    if (api.Finish(rt.queue) != CL_SUCCESS) return fail("rtree_gate_pairs execution failed");
+    if (api.EnqueueReadBuffer(rt.queue, *outBuf, CL_TRUE, 0, n * sizeof(cl_uchar),
+                              out.gate.data(), 0, nullptr, nullptr) != CL_SUCCESS)
+        return fail("clEnqueueReadBuffer(gateOut) failed");
+    out.ok = true;
+    out.seconds = secondsSince(started);
+    return out;
+}
 
 } // namespace witchfinder::java263::gpu

@@ -2,8 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import WitchFinder
 
-// Sidebar hardware panel. Java fast search can use the OpenCL prefilter (with
-// CPU post-filter/fallback); other paths remain CPU-only.
+// Sidebar hardware panel. Java native fast mode can run the complete search on
+// the OpenCL GPU (prefilter + finalize); paths not covered by GPU stay CPU-only
+// and are blocked before start when GPU is selected.
 Rectangle {
     id: panel
 
@@ -16,7 +17,8 @@ Rectangle {
 
     readonly property bool running: backend.searchRunning
     readonly property bool selectedGpu: backend.gpuEnabled
-    readonly property bool previewGpu: selectedGpu && backend.gpuAvailable
+    readonly property bool previewGpu: backend.gpuActive
+    readonly property bool gpuUnsupported: backend.gpuEnabled && !backend.gpuActive && !backend.gpuProbing
     readonly property bool cpuRunning: running
     readonly property bool compact: height < 184
 
@@ -236,8 +238,10 @@ Rectangle {
             text: panel.running
                   ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "GPU 搜索中")
                                            : qsTranslate("WitchFinder", "CPU 计算中"))
-                  : (panel.previewGpu ? qsTranslate("WitchFinder", "GPU 预筛已开启")
-                                      : qsTranslate("WitchFinder", "CPU 模式"))
+                  : (backend.gpuProbing ? qsTranslate("WitchFinder", "GPU 检测中…")
+                                        : (panel.gpuUnsupported ? qsTranslate("WitchFinder", "当前档位不支持 GPU")
+                                                                : (panel.previewGpu ? qsTranslate("WitchFinder", "GPU 全程加速已开启")
+                                                                                    : qsTranslate("WitchFinder", "CPU 模式"))))
             color: panel.previewGpu && !panel.running ? Theme.amber : Theme.brand500
             font.family: Theme.fontFamily
             font.pixelSize: panel.compact ? 10 : 12
@@ -248,12 +252,14 @@ Rectangle {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 1
             text: panel.running
-                  ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "OpenCL 预筛 · CPU 收尾")
+                  ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "OpenCL 全程计算（预筛 + 收尾）")
                                            : qsTranslate("WitchFinder", "CPU 多线程搜索中"))
-                  : (panel.selectedGpu
-                     ? (backend.gpuAvailable ? qsTranslate("WitchFinder", "搜索时调用 OpenCL")
-                                             : qsTranslate("WitchFinder", "OpenCL 不可用 · 自动回退 CPU"))
-                     : qsTranslate("WitchFinder", "CPU 多线程 · 空闲"))
+                  : (backend.gpuProbing
+                     ? qsTranslate("WitchFinder", "正在编译或加载 OpenCL 内核")
+                     : (panel.gpuUnsupported
+                        ? qsTranslate("WitchFinder", "请切回原生精准档或关闭 GPU")
+                        : (panel.previewGpu ? qsTranslate("WitchFinder", "GPU 负责预筛与收尾")
+                                            : qsTranslate("WitchFinder", "CPU 多线程 · 空闲"))))
             color: Theme.sidebarMuted
             font.family: Theme.fontFamily
             font.pixelSize: panel.compact ? 8 : 9
@@ -303,8 +309,8 @@ Rectangle {
                 }
                 MouseArea {
                     anchors.fill: parent
-                    enabled: !panel.running
-                    cursorShape: panel.running ? Qt.ArrowCursor : Qt.PointingHandCursor
+                    enabled: !panel.running && !backend.gpuProbing && (backend.gpuEnabled || backend.gpuSelectable)
+                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: backend.gpuEnabled = !backend.gpuEnabled
                 }
             }
@@ -314,8 +320,11 @@ Rectangle {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 3
             text: panel.running ? qsTranslate("WitchFinder", "搜索中")
-                                : (panel.selectedGpu ? qsTranslate("WitchFinder", "点击切换")
-                                                     : qsTranslate("WitchFinder", "点击开启 GPU 预筛"))
+                                : (backend.gpuProbing ? qsTranslate("WitchFinder", "正在检测 GPU…")
+                                                      : (panel.gpuUnsupported ? qsTranslate("WitchFinder", "当前档位不支持 GPU")
+                                                                              : (panel.selectedGpu ? qsTranslate("WitchFinder", "点击切换")
+                                                                                                   : (backend.gpuSelectable ? qsTranslate("WitchFinder", "点击开启 GPU 加速")
+                                                                                                                            : qsTranslate("WitchFinder", "GPU 不可用")))))
             color: Theme.sidebarFaint
             font.family: Theme.fontFamily
             font.pixelSize: 8

@@ -6,7 +6,7 @@
 
 namespace witchfinder {
 
-constexpr const char* kAppVersion = "0.5.2";
+constexpr const char* kAppVersion = "0.5.3";
 
 /// Java-sized border used for both editions: Java's actual world border is at
 /// +/-30,000,000 (user-facing range input limit). Bedrock searches are
@@ -22,6 +22,9 @@ constexpr int kDefaultRadius = 262144;        ///< half side; square side 524,28
 constexpr int kDefaultBedrockSimDistance = 4;  // Bedrock's in-game default since 1.17.10
 constexpr int kMinBedrockSimDistance = 4;
 constexpr int kMaxBedrockSimDistance = 12;
+/// GPU generic (Y max > 0) path enumerates every swamp candidate and runs the
+/// exact 63-column baseheight finalizer; only small ranges are practical.
+constexpr std::int64_t kGpuGenericMaxRegions = 20000;
 
 enum class Platform : int {
     Java = 0,
@@ -46,7 +49,11 @@ struct SearchConfig {
     int maxResults = 10;               ///< Java only; 0 = unlimited display cap (after sorting)
     int javaSearchMode = 0;            ///< Java only: 0 = native fast, 1 = exhaustive (lossless pruning)
     int threads = 0;                   ///< 0 => hardware concurrency
-    bool gpuAccel = false;             ///< Java fast only: use OpenCL prefilter when available (CPU fallback)
+    /// Java native fast only: run the complete search (prefilter + finalize)
+    /// on the OpenCL GPU.  This is a hard commitment: unavailable/unsupported
+    /// configurations must be rejected before start and a GPU failure must not
+    /// silently fall back to CPU.  Invalid for Bedrock and exhaustive mode.
+    bool gpuAccel = false;
     int bedrockSimDistance = kDefaultBedrockSimDistance;
 };
 
@@ -110,6 +117,8 @@ enum class SearchError {
     InitializationFailed = 1,
     InternalError = 2,
     InvalidConfiguration = 3,
+    GpuUnavailable = 4,                ///< GPU search requested but no usable OpenCL device/preflight
+    GpuFailure = 5,                    ///< GPU search started but failed; CPU fallback is forbidden
 };
 
 struct SearchOutcome {
@@ -118,8 +127,11 @@ struct SearchOutcome {
     BedrockCoverage coverage;         ///< Bedrock only
     SearchProgress progress;
     SearchError error = SearchError::None;
+    std::string errorDetail;          ///< optional technical detail (e.g. GPU failure stage)
     bool cancelled = false;
-    bool usedGpu = false;             ///< Java fast search actually used the OpenCL prefilter
+    /// True only when the complete Java fast search (prefilter + finalize) ran
+    /// on the OpenCL GPU and succeeded.  Never set for a CPU fallback.
+    bool usedGpu = false;
     double elapsedSeconds = 0.0;
 };
 

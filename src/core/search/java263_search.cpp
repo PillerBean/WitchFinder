@@ -23,6 +23,7 @@ extern "C" {
 #include "core/worldgen/java263/density263.h"
 #include "core/worldgen/java263/gate263.h"
 #include "core/worldgen/java263/height263.h"
+#include "core/worldgen/java263/rng.h"
 }
 
 namespace witchfinder {
@@ -175,22 +176,56 @@ java263::ExactSearchResult searchNativeParallel(
     return result;
 }
 
-// GPU fast-tier screen + parallel CPU post-filter.  The GPU grid is split into
-// horizontal bands; candidates from band i are post-filtered on CPU threads
-// while the GPU screens band i+1.  GPU returns only entrance-survivor candidate
-// chunk centres (lossy fast prefilter); CPU then applies PSL>=56, footprint-
-// centre baseheight, exact start gate and HPos.  gpuOk is set false when
-// OpenCL is unavailable / fails so the caller can fall back to the CPU path.
+// Pure-GPU Java fast-tier search.  The OpenCL path now covers both the
+// prefilter and the finishing stages; CPU only orchestrates buffers and
+// small integer arrays (sorting/truncation).  There is no CPU fallback:
+// any GPU error sets gpuOk=false and the caller fails the job.
+struct GpuFootprint {
+    int x0 = 0, z0 = 0, x1 = 0, z1 = 0, bx = 0, bz = 0, ori = 0;
+};
+
+GpuFootprint gpuFootprint(std::uint64_t seed, int cx, int cz) {
+    GpuFootprint f;
+    lysh_lcg r;
+    lysh_lcg_set_seed(&r, seed);
+    const std::uint64_t a = lysh_lcg_next_long(&r);
+    const std::uint64_t b = lysh_lcg_next_long(&r);
+    const std::uint64_t s = a * static_cast<std::uint64_t>(static_cast<std::int64_t>(cx)) ^
+                            b * static_cast<std::uint64_t>(static_cast<std::int64_t>(cz)) ^ seed;
+    lysh_lcg_set_seed(&r, s);
+    f.ori = lysh_lcg_next_int_bound(&r, 4);
+    const bool wide = f.ori == 1 || f.ori == 3;
+    f.x0 = cx * 16;
+    f.z0 = cz * 16;
+    f.x1 = f.x0 + (wide ? 8 : 6);
+    f.z1 = f.z0 + (wide ? 6 : 8);
+    f.bx = (f.x0 + f.x1) / 2;
+    f.bz = (f.z0 + f.z1) / 2;
+    return f;
+}
+
 java263::ExactSearchResult searchNativeGpu(
     std::uint64_t seed, std::int64_t minX, std::int64_t maxX,
     std::int64_t minZ, std::int64_t maxZ, int maxY, int versionId,
     int minY, int threadCount, const std::atomic<bool>* cancelRequested,
     const std::function<void(std::int64_t, std::int64_t)>& onProgress,
-    bool* gpuOk) {
+    bool* gpuOk, std::string* gpuError) {
+    (void)threadCount;
     *gpuOk = false;
+    if (gpuError) gpuError->clear();
+    if (const char* forceFail = std::getenv("WF_GPU_FORCE_FAIL");
+        forceFail && forceFail[0] != '\0' && forceFail[0] != '0') {
+        // QA failure injection: a selected GPU search must fail, never fall
+        // back to the CPU search path.
+        if (gpuError) *gpuError = "forced GPU failure (WF_GPU_FORCE_FAIL)";
+        return java263::ExactSearchResult{};
+    }
     java263::ExactSearchResult result;
     const int tree = java263::gateTreeForVersion(versionId);
-    if (tree < 0) return result;
+    if (tree < 0) {
+        if (gpuError) *gpuError = "unsupported version tree";
+        return result;
+    }
     const std::int64_t minCx = javaFloorDiv64(minX, 16);
     const std::int64_t maxCx = javaFloorDiv64(maxX, 16);
     const std::int64_t minCz = javaFloorDiv64(minZ, 16);
@@ -210,141 +245,25 @@ java263::ExactSearchResult searchNativeGpu(
         const int v = std::atoi(bandEnv);
         if (v >= 1 && v <= 64) bands = v;
     }
-    int postThreadCount = std::min(threadCount, 8);
-    if (const char* postEnv = std::getenv("WF_GPU_POST_THREADS")) {
-        const int v = std::atoi(postEnv);
-        if (v >= 1 && v <= 64) postThreadCount = v;
-    }
-    constexpr int kPslMin = 56;
-    // The entrance low-Y proxy is calibrated on deep low-Y huts (refs -43..-55).
-    // For Y max <= 0 it is still the full GPU low-Y prefilter: a 137M-region
-    // threshold -10 scan and 15M-region threshold 0 scan found only the deep
-    // target (-54); no intermediate -40..0 hits.  For Y max > 0 (e.g. the 320
-    // oracle with surface-height hits 63..80) GPU only prefilters swamp
-    // candidates and CPU applies the generic final_get low-Y proxy.
+    // Y max <= 0 uses the validated entrance low-Y prefilter + exact PSL>=56.
+    // Y max > 0 is the generic swamp path: no entrance/PSL proxy, every
+    // swamp candidate is finished by the exact baseheight/gate/HPOS-mean
+    // pipeline (practical only for small ranges; the bridge blocks large Y>0
+    // GPU ranges up-front instead of falling back).
     const bool useEntranceFilter = maxY <= 0;
     const auto started = Clock::now();
     double rawScreenSeconds = 0.0;
+    double pslSeconds = 0.0;
     std::int64_t rawSwamp = 0;
     std::int64_t rawEntrance = 0;
     std::int64_t pslPassTotal = 0;
     std::int64_t basePassTotal = 0;
+    std::int64_t gatePassTotal = 0;
     std::int64_t scannedBase = 0;
     bool cancelled = false;
 
-    struct CpuBatch {
-        std::vector<std::pair<int, int>> cands;
-        std::vector<std::thread> threads;
-        std::vector<std::vector<java263::HutPrediction>> hits;
-        std::vector<std::exception_ptr> errors;
-        std::atomic<std::int64_t> gatePasses{0};
-        std::atomic<std::int64_t> pslPasses{0};
-        std::atomic<std::int64_t> basePasses{0};
-        std::atomic<bool> stop{false};
-        std::atomic<std::size_t> nextIndex{0};
-        void reset() {
-            cands.clear();
-            threads.clear();
-            hits.clear();
-            errors.clear();
-            gatePasses.store(0, std::memory_order_relaxed);
-            pslPasses.store(0, std::memory_order_relaxed);
-            basePasses.store(0, std::memory_order_relaxed);
-            stop.store(false, std::memory_order_relaxed);
-            nextIndex.store(0, std::memory_order_relaxed);
-        }
-    };
-    CpuBatch pending;
-    bool hasPending = false;
-
-    auto launchBatch = [&]() {
-        if (pending.cands.empty()) return;
-        const int workers = static_cast<int>(std::min<std::int64_t>(
-            std::max(1, postThreadCount), static_cast<std::int64_t>(pending.cands.size())));
-        pending.hits.resize(static_cast<std::size_t>(workers));
-        pending.errors.resize(static_cast<std::size_t>(workers));
-        pending.threads.reserve(static_cast<std::size_t>(workers));
-        for (int w = 0; w < workers; ++w) {
-            try {
-                pending.threads.emplace_back([&, w]() {
-                    try {
-                        gate263_set_tree_version(tree);
-                        struct CtxGuard {
-                            java263_ctx* c;
-                            ~CtxGuard() { if (c) java263_ctx_destroy(c); }
-                        } guard{java263_ctx_create(seed)};
-                        if (!guard.c) return;
-                        auto& outHits = pending.hits[static_cast<std::size_t>(w)];
-                        for (;;) {
-                            if (pending.stop.load(std::memory_order_relaxed) ||
-                                (cancelRequested &&
-                                 cancelRequested->load(std::memory_order_relaxed))) {
-                                pending.stop.store(true, std::memory_order_relaxed);
-                                break;
-                            }
-                            const std::size_t idx =
-                                pending.nextIndex.fetch_add(1, std::memory_order_relaxed);
-                            if (idx >= pending.cands.size()) break;
-                            const int cx = pending.cands[idx].first;
-                            const int cz = pending.cands[idx].second;
-                            if (useEntranceFilter) {
-                                const int psl =
-                                    java263::swampHutFootprintCenterPsl(seed, cx, cz);
-                                if (psl < kPslMin) continue;
-                                pending.pslPasses.fetch_add(1, std::memory_order_relaxed);
-                                const int base =
-                                    java263::swampHutFootprintCenterBaseY(seed, cx, cz);
-                                if (base > maxY + 16) continue;
-                                pending.basePasses.fetch_add(1, std::memory_order_relaxed);
-                            } else {
-                                // Generic fast low-Y proxy for Y max > -40: GPU only
-                                // prefilters qy14 swamp candidates; CPU keeps the
-                                // existing final_get(probeY) + baseheight behaviour.
-                                const int probeY = std::clamp(maxY + 8, -64, 319);
-                                if (!java263::swampHutFootprintCenterLowYQuick(
-                                        seed, cx, cz, probeY))
-                                    continue;
-                                const int base =
-                                    java263::swampHutFootprintCenterBaseY(seed, cx, cz);
-                                if (base > maxY + 16) continue;
-                                pending.basePasses.fetch_add(1, std::memory_order_relaxed);
-                            }
-                            auto p = java263::predictSwampHutWithContext(
-                                seed, cx, cz, versionId, guard.c);
-                            if (p.gate_ok) pending.gatePasses.fetch_add(1, std::memory_order_relaxed);
-                            if (p.gate_ok && p.hpos >= minY && p.hpos <= maxY)
-                                outHits.push_back(p);
-                        }
-                    } catch (...) {
-                        pending.errors[static_cast<std::size_t>(w)] = std::current_exception();
-                        pending.stop.store(true, std::memory_order_relaxed);
-                    }
-                });
-            } catch (...) {
-                pending.errors[static_cast<std::size_t>(w)] = std::current_exception();
-                pending.stop.store(true, std::memory_order_relaxed);
-            }
-        }
-        hasPending = true;
-    };
-
-    auto joinPending = [&]() {
-        if (!hasPending) return;
-        for (auto& t : pending.threads) t.join();
-        pending.threads.clear();
-        hasPending = false;
-        for (auto& e : pending.errors)
-            if (e) std::rethrow_exception(e);
-        result.gatePasses += pending.gatePasses.load(std::memory_order_relaxed);
-        pslPassTotal += pending.pslPasses.load(std::memory_order_relaxed);
-        basePassTotal += pending.basePasses.load(std::memory_order_relaxed);
-        for (auto& h : pending.hits)
-            result.hits.insert(result.hits.end(), h.begin(), h.end());
-        if (pending.stop.load(std::memory_order_relaxed) ||
-            (cancelRequested && cancelRequested->load(std::memory_order_relaxed)))
-            cancelled = true;
-    };
-
+    // ---- 1. GPU prefilter (swamp -> entrance) ----
+    std::vector<std::pair<int, int>> entranceCands;
     for (int band = 0; band < bands; ++band) {
         const std::int64_t bandMinGz = minGz + (gzCount * band) / bands;
         const std::int64_t bandMaxGz = minGz + (gzCount * (band + 1)) / bands - 1;
@@ -361,35 +280,199 @@ java263::ExactSearchResult searchNativeGpu(
             },
             useEntranceFilter);
         if (!screen.ok) {
-            joinPending();
-            return result; // caller falls back to CPU
+            if (gpuError)
+                *gpuError = "GPU prefilter failed: " +
+                            (screen.error.empty() ? std::string("OpenCL error") : screen.error);
+            return result;
         }
         rawScreenSeconds += screen.screenSeconds;
         rawSwamp += screen.swampCount;
         rawEntrance += screen.entranceCount;
         scannedBase += screen.scannedGrid;
         result.processed = scannedBase;
-        // Band i-1 CPU post ran while band i was on the GPU; wait for it now.
-        joinPending();
         if (screen.cancelled) cancelled = true;
         if (cancelled) break;
-
-        pending.reset();
-        pending.cands.reserve(screen.candidates.size());
+        entranceCands.reserve(entranceCands.size() + screen.candidates.size());
         for (const auto& c : screen.candidates) {
             const std::int64_t ox = static_cast<std::int64_t>(c.first) * 16;
             const std::int64_t oz = static_cast<std::int64_t>(c.second) * 16;
             if (c.first < minCx || c.first > maxCx || c.second < minCz || c.second > maxCz)
                 continue;
             if (ox < minX || ox > maxX || oz < minZ || oz > maxZ) continue;
-            pending.cands.push_back(c);
+            entranceCands.push_back(c);
         }
-        launchBatch();
     }
-    joinPending();
-
     result.processed = cancelled ? std::min(scannedBase, totalGrid) : totalGrid;
-    result.cancelled = cancelled;
+    if (cancelled) {
+        result.cancelled = true;
+        *gpuOk = true;
+        return result;
+    }
+
+    // ---- 2. GPU PSL>=56 filter (Y max <= 0) ----
+    std::vector<std::pair<int, int>> cands;
+    std::int64_t pslPasses = 0;
+    if (useEntranceFilter) {
+        auto psl = java263::gpu::pslFilterCandidates(seed, entranceCands, cancelRequested);
+        if (psl.cancelled) {
+            result.cancelled = true;
+            *gpuOk = true;
+            return result;
+        }
+        if (!psl.ok) {
+            if (gpuError) *gpuError = "GPU PSL filter failed: " + psl.error;
+            return result;
+        }
+        pslPasses = static_cast<std::int64_t>(psl.candidates.size());
+        pslPassTotal = pslPasses;
+        pslSeconds = psl.seconds;
+        cands = std::move(psl.candidates);
+    } else {
+        cands = std::move(entranceCands);
+    }
+
+    // ---- 3. Exact GPU baseheight at footprint centres; low-Y filter ----
+    struct CandidateInfo {
+        int cx = 0, cz = 0;
+        GpuFootprint fp;
+    };
+    std::vector<CandidateInfo> infos;
+    infos.reserve(cands.size());
+    std::vector<std::pair<int, int>> footCols;
+    footCols.reserve(cands.size());
+    for (const auto& c : cands) {
+        CandidateInfo ci;
+        ci.cx = c.first;
+        ci.cz = c.second;
+        ci.fp = gpuFootprint(seed, c.first, c.second);
+        footCols.emplace_back(ci.fp.bx, ci.fp.bz);
+        infos.push_back(ci);
+    }
+    cands.clear();
+    cands.shrink_to_fit();
+    if (footCols.empty()) {
+        result.processed = totalGrid;
+        if (onProgress) onProgress(totalGrid, totalGrid);
+        if (std::getenv("WF_GPU_DEBUG")) {
+            const double totalSec = std::chrono::duration<double>(Clock::now() - started).count();
+            std::fprintf(stderr,
+                         "gpu-pipeline: total=%.2fs rawScreen=%.2fs scanned=%lld swamp=%lld "
+                         "entrance=%lld psl=%lld base=%lld gate=%lld hits=%zu cancelled=0\n",
+                         totalSec, rawScreenSeconds, static_cast<long long>(scannedBase),
+                         static_cast<long long>(rawSwamp), static_cast<long long>(rawEntrance),
+                         static_cast<long long>(pslPasses), 0LL, 0LL, result.hits.size());
+        }
+        *gpuOk = true;
+        return result;
+    }
+    auto footBase = java263::gpu::baseheightColumns(seed, footCols, cancelRequested);
+    if (footBase.cancelled) {
+        result.cancelled = true;
+        *gpuOk = true;
+        return result;
+    }
+    if (!footBase.ok) {
+        if (gpuError) *gpuError = "GPU baseheight (footprint filter) failed: " + footBase.error;
+        return result;
+    }
+    if (footBase.baseheights.size() != footCols.size()) {
+        if (gpuError) *gpuError = "GPU baseheight result size mismatch";
+        return result;
+    }
+    std::vector<int> survivors;
+    survivors.reserve(infos.size() / 64 + 16);
+    for (std::size_t i = 0; i < infos.size(); ++i) {
+        const int startY = footBase.baseheights[i] - 1;
+        if (startY > maxY + 16) continue;
+        survivors.push_back(static_cast<int>(i));
+    }
+    basePassTotal = static_cast<std::int64_t>(survivors.size());
+
+    // ---- 4. Exact GPU baseheight: chunk centre + 63 footprint columns ----
+    // 64 consecutive columns per surviving candidate: [centre, footprint...].
+    std::vector<std::pair<int, int>> finalCols;
+    finalCols.reserve(survivors.size() * 64);
+    for (int si : survivors) {
+        const auto& info = infos[static_cast<std::size_t>(si)];
+        finalCols.emplace_back(info.cx * 16 + 8, info.cz * 16 + 8);
+        for (int z = info.fp.z0; z <= info.fp.z1; ++z)
+            for (int x = info.fp.x0; x <= info.fp.x1; ++x)
+                finalCols.emplace_back(x, z);
+    }
+    auto finalBase = java263::gpu::baseheightColumns(seed, finalCols, cancelRequested);
+    if (finalBase.cancelled) {
+        result.cancelled = true;
+        *gpuOk = true;
+        return result;
+    }
+    if (!finalBase.ok) {
+        if (gpuError) *gpuError = "GPU baseheight (finalize) failed: " + finalBase.error;
+        return result;
+    }
+    if (finalBase.baseheights.size() != finalCols.size()) {
+        if (gpuError) *gpuError = "GPU finalize baseheight result size mismatch";
+        return result;
+    }
+
+    // ---- 5. Exact GPU RTree start gate (chunk-centre start_y) ----
+    std::vector<java263::gpu::GatePoint> gatePts;
+    gatePts.reserve(survivors.size());
+    for (std::size_t j = 0; j < survivors.size(); ++j) {
+        const auto& info = infos[static_cast<std::size_t>(survivors[j])];
+        const int centerBase = finalBase.baseheights[j * 64];
+        java263::gpu::GatePoint gp;
+        gp.cx = info.cx;
+        gp.cz = info.cz;
+        gp.startY = centerBase - 1;
+        gatePts.push_back(gp);
+    }
+    auto gate = java263::gpu::gateCandidates(seed, versionId, gatePts, cancelRequested);
+    if (gate.cancelled) {
+        result.cancelled = true;
+        *gpuOk = true;
+        return result;
+    }
+    if (!gate.ok) {
+        if (gpuError) *gpuError = "GPU RTree gate failed: " + gate.error;
+        return result;
+    }
+    if (gate.gate.size() != gatePts.size()) {
+        if (gpuError) *gpuError = "GPU gate result size mismatch";
+        return result;
+    }
+
+    // ---- 6. Host orchestration: mean of 63 baseheight columns (~HPos) ----
+    for (std::size_t j = 0; j < survivors.size(); ++j) {
+        if (gate.gate[j] == 0) continue;
+        gatePassTotal++;
+        const auto& info = infos[static_cast<std::size_t>(survivors[j])];
+        const int centerBase = finalBase.baseheights[j * 64];
+        int sum = 0;
+        for (int k = 0; k < 63; ++k) sum += finalBase.baseheights[j * 64 + 1 + k];
+        const int mean = sum / 63; // C++ truncates toward zero like java263_mean_height
+        if (mean < minY || mean > maxY) continue;
+        java263::HutPrediction p;
+        p.chunk_x = info.cx;
+        p.chunk_z = info.cz;
+        p.placement_candidate = true;
+        p.gate_ok = true;
+        p.start_y = centerBase - 1;
+        p.orientation_index = info.fp.ori;
+        p.wide_x = (info.fp.x1 - info.fp.x0) == 8;
+        p.x0 = info.fp.x0;
+        p.z0 = info.fp.z0;
+        p.x1 = info.fp.x1;
+        p.z1 = info.fp.z1;
+        p.hpos = mean;
+        p.bb_min_y = mean;
+        p.bb_max_y = mean + 6;
+        p.spawn_x0 = p.x0; p.spawn_y0 = p.bb_min_y; p.spawn_z0 = p.z0;
+        p.spawn_x1 = p.x1; p.spawn_y1 = p.bb_max_y; p.spawn_z1 = p.z1;
+        p.earlyRiskFlags = 0; // GPU fast tier does not evaluate CPU-only early-risk structures
+        result.hits.push_back(p);
+    }
+    result.gatePasses = gatePassTotal;
+    result.processed = totalGrid;
     if (onProgress && !cancelled) onProgress(totalGrid, totalGrid);
     std::sort(result.hits.begin(), result.hits.end(),
               [](const java263::HutPrediction& a, const java263::HutPrediction& b) {
@@ -401,17 +484,19 @@ java263::ExactSearchResult searchNativeGpu(
         const double totalSec = std::chrono::duration<double>(Clock::now() - started).count();
         std::fprintf(stderr,
                      "gpu-pipeline: total=%.2fs rawScreen=%.2fs scanned=%lld swamp=%lld "
-                     "entrance=%lld hits=%zu gatePasses=%lld psl=%lld base=%lld cancelled=%d\n",
+                     "entrance=%lld psl=%lld base=%lld gate=%lld hits=%zu "
+                     "pslSec=%.3f footBH=%.3f finalBH=%.3f gateSec=%.3f cancelled=0\n",
                      totalSec, rawScreenSeconds, static_cast<long long>(scannedBase),
                      static_cast<long long>(rawSwamp), static_cast<long long>(rawEntrance),
-                     result.hits.size(), static_cast<long long>(result.gatePasses),
-                     static_cast<long long>(pslPassTotal),
-                     static_cast<long long>(basePassTotal),
-                     cancelled ? 1 : 0);
+                     static_cast<long long>(pslPassTotal), static_cast<long long>(basePassTotal),
+                     static_cast<long long>(gatePassTotal), result.hits.size(),
+                     pslSeconds, footBase.seconds, finalBase.seconds,
+                     gate.seconds);
     }
     *gpuOk = true;
     return result;
 }
+
 } // namespace
 
 SearchOutcome runJava263ExactSearch(const SearchConfig& config,
@@ -472,11 +557,24 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
         return outcome;
     }
 
+    if (config.gpuAccel && config.lowYThreshold > 0 &&
+        total > kGpuGenericMaxRegions) {
+        // Generic (Y max > 0) GPU finalization runs the 63-column baseheight
+        // pipeline for every swamp candidate; large ranges are not practical.
+        // This is rejected up-front, never downgraded to a CPU search.
+        outcome.error = SearchError::InvalidConfiguration;
+        outcome.errorDetail =
+            "GPU generic path (Y max > 0) is limited to small ranges; use Y max <= 0 or disable GPU";
+        outcome.elapsedSeconds = std::chrono::duration<double>(Clock::now() - started).count();
+        return outcome;
+    }
+
     java263::ExactSearchResult result;
     const int threadCount = resolveJavaThreadCount(config.threads, total);
-    const bool gpuEligible = config.gpuAccel && config.javaSearchMode != 1;
+    const bool gpuEligible = config.gpuAccel;
     bool ranGpu = false;
     auto lastReport = Clock::now();
+    std::string gpuError;
     try {
         auto progressAdapter = [&](std::int64_t done, std::int64_t totalGrid) {
             outcome.progress.processedRegions = done;
@@ -492,15 +590,48 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
             }
         };
         if (gpuEligible) {
+            // Safety net for direct API callers: if no complete OpenCL
+            // preflight is available, reject the GPU request.  Never turn it
+            // into a CPU search.
+            const java263::gpu::DeviceInfo gpuInfo = java263::gpu::probe();
+            if (!gpuInfo.available) {
+                outcome.error = SearchError::GpuUnavailable;
+                outcome.errorDetail = gpuInfo.error.empty()
+                                          ? std::string("OpenCL GPU preflight failed")
+                                          : gpuInfo.error;
+                outcome.usedGpu = false;
+                outcome.elapsedSeconds =
+                    std::chrono::duration<double>(Clock::now() - started).count();
+                outcome.progress.completed = false;
+                try {
+                    if (onProgress) onProgress(outcome.progress);
+                } catch (...) {
+                }
+                return outcome;
+            }
             bool gpuOk = false;
             result = searchNativeGpu(
                 static_cast<std::uint64_t>(config.seed), bounds.minX, bounds.maxX,
                 bounds.minZ, bounds.maxZ, config.lowYThreshold, config.versionId,
                 config.lowYMin, threadCount, cancelRequested, progressAdapter,
-                &gpuOk);
-            ranGpu = gpuOk;
-        }
-        if (!ranGpu) {
+                &gpuOk, &gpuError);
+            if (!gpuOk) {
+                // Hard GPU contract: a selected GPU search never falls back to
+                // the CPU path.  Report failure and leave the job failed.
+                outcome.error = SearchError::GpuFailure;
+                outcome.errorDetail = gpuError;
+                outcome.usedGpu = false;
+                outcome.elapsedSeconds =
+                    std::chrono::duration<double>(Clock::now() - started).count();
+                outcome.progress.completed = false;
+                try {
+                    if (onProgress) onProgress(outcome.progress);
+                } catch (...) {
+                }
+                return outcome;
+            }
+            ranGpu = true;
+        } else {
             result = searchNativeParallel(
                 static_cast<std::uint64_t>(config.seed), bounds.minX, bounds.maxX,
                 bounds.minZ, bounds.maxZ, config.lowYThreshold, config.versionId,
@@ -509,7 +640,8 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
                 threadCount, cancelRequested, progressAdapter);
         }
     } catch (...) {
-        outcome.error = SearchError::InternalError;
+        outcome.error = gpuEligible ? SearchError::GpuFailure : SearchError::InternalError;
+        if (gpuEligible) outcome.errorDetail = "GPU search threw an exception";
         outcome.elapsedSeconds = std::chrono::duration<double>(Clock::now() - started).count();
         return outcome;
     }

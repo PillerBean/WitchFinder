@@ -61,4 +61,54 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
                                       const ProgressFn& onProgress,
                                       bool applyEntranceFilter = true);
 
+/// Complete GPU finalizer APIs (all per-candidate finishing runs on the GPU;
+/// the host only orchestrates buffers/filtering/sorting and reads small
+/// integer result arrays).  A false `ok` means the GPU run failed; callers must
+/// fail the search and must NOT fall back to a CPU search.
+
+/// Exact PSL>=56 filter for entrance survivors (strict OpenCL program,
+/// bit-identical to CPU d263_psl_get).
+struct PslFilterResult {
+    bool ok = false;
+    bool cancelled = false;
+    std::string error;
+    std::vector<std::pair<int, int>> candidates;
+    std::int64_t inputCount = 0;
+    double seconds = 0.0;
+};
+PslFilterResult pslFilterCandidates(
+    std::uint64_t seed, const std::vector<std::pair<int, int>>& candidates,
+    const std::atomic<bool>* cancelRequested = nullptr);
+
+/// Exact gate263_baseheight for a batch of block columns (density final_col +
+/// aquifer).  Result is first non-air y + 1, or -64.
+struct BaseheightBatchResult {
+    bool ok = false;
+    bool cancelled = false;
+    std::string error;
+    std::vector<int> baseheights;
+    double seconds = 0.0;
+};
+BaseheightBatchResult baseheightColumns(
+    std::uint64_t seed, const std::vector<std::pair<int, int>>& columns,
+    const std::atomic<bool>* cancelRequested = nullptr);
+
+/// Exact RTree swamp gate for a batch of (chunk cx, cz, chunk-centre start_y)
+/// points, using the version's exact tree and strict climate/depth sampling.
+struct GatePoint {
+    int cx = 0;
+    int cz = 0;
+    int startY = 0;
+};
+struct GateBatchResult {
+    bool ok = false;
+    bool cancelled = false;
+    std::string error;
+    std::vector<unsigned char> gate; ///< 1 = RTree winner is swamp
+    double seconds = 0.0;
+};
+GateBatchResult gateCandidates(
+    std::uint64_t seed, int versionId, const std::vector<GatePoint>& points,
+    const std::atomic<bool>* cancelRequested = nullptr);
+
 } // namespace witchfinder::java263::gpu

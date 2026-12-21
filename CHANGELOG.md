@@ -3,6 +3,50 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.3] - 2026-12-22
+
+### Changed — hard GPU contract + pure-GPU finishing
+
+- **GPU is now a hard commitment, not a prefilter with CPU fallback**:
+  - Removed the `!ranGpu -> searchNativeParallel` fallback. GPU preflight/screen/PSL/baseheight/
+    gate/finalize failures set `SearchError::GpuFailure` (or `GpuUnavailable` for a direct API call
+    without a usable device) and fail the run; the CPU search path is entered only when
+    `gpuAccel=false`.
+  - Added a full asynchronous startup preflight in `QmlBridge` (device + context/queue + fast
+    prefilter + strict PSL/RTree + density kernels). While probing, a saved GPU preference blocks
+    start (`gpuProbing`); a failed preflight disables the GPU switch and forces the effective choice
+    off (saved preference is kept for a later launch). `gpuSelectable` / `gpuActive` /
+    `gpuProbeError` drive all switches/status; `setGpuEnabled(true)` is rejected when not selectable.
+  - `searchUsesGpu` is fixed at start and never flipped by `outcome.usedGpu`; GPU contract mismatch
+    fails. Bridge logs「OpenCL GPU 全程搜索（预筛 + 收尾）」on success and an explicit
+    「GPU 搜索失败：本次未回退到 CPU」on failure — no auto-CPU-fallback copy remains.
+  - GPU + exhaustive is rejected up-front (`gpuUnsupportedMode`; core `validateSearchConfig`
+    rejects it too) instead of silently clearing `gpuAccel`. GPU + large `Y max > 0` ranges are
+    blocked up-front (`gpuUnsupportedY`); `Y max > 0` small ranges (≤20,000 regions, including
+    the 320-oracle 1,600-region case) use the generic GPU path. Bedrock remains CPU-only and is
+    not blocked (GPU simply inactive there).
+- **Pure GPU finishing for Java native fast**:
+  - `searchNativeGpu` no longer has `CpuBatch`/PSL/baseheight/gate/HPos CPU post-processing.
+    It orchestrates: GPU prefilter → `pslFilterCandidates` (exact PSL≥56, strict OpenCL) →
+    `baseheightColumns` (exact `gate263_baseheight`: density final_col + aquifer263) →
+    `gateCandidates` (exact version RTree gate, strict climate incl. real depth) →
+    63-column footprint baseheight mean as the final Y ≈ HPos → hits.
+  - Added production strict kernel source (PSL spline evaluator + RTree gate; bitwise vs CPU:
+    PSL 657,169/657,169; spline roots 0/74/103 ×1,000,735 points; 6-tree gate random 0 mismatch)
+    and exact density/baseheight kernel (final_get 600 points, final_col 1,712 columns,
+    baseheight 1,712 columns all 0 mismatch; 850 foot candidates → 850 base / 435 gate, 0 mismatch).
+  - `nz263_export_blended` added for the 3 BlendedNoise stacks (40 layers).
+  - GPU fast tier's Y is the mean of 63 `gate263_baseheight` columns, not post-carver exact HPos:
+    full-map 435 gate passers → 370 exact, 68 hits → 63 exact / 5 differ by 1–3, hit coordinate set
+    68/68 identical with 0 FP; target + 11 refs exact. CPU-only early-risk flags are not computed
+    in GPU fast mode (0/false); exact HPos/flags require GPU off (CPU native precise tier).
+  - Full-map Y≤−40 / Y≤−10, default range, Y≤0 and small Y>0 oracle all run through this pipeline.
+- Tests updated: forced GPU failure (`WF_GPU_FORCE_FAIL`) must fail without CPU fallback; no-GPU
+  request returns `GpuUnavailable`; explicit CPU paths still pass; GPU+exhaustive rejected;
+  `testGpuFastPath` compares Y/x/z only for GPU fast (no risk flags).
+- Fixed `noise263.c` BlendedNoise cache invalidation on seed change (`g_blended_ready` now resets
+  in `nz263_init`); same-thread multi-seed CPU/GPU blended/baseheight now bit-identical.
+
 ## [0.5.2] - 2026-12-21
 
 ### Fixed / Changed

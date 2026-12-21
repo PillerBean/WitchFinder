@@ -137,7 +137,17 @@ int main(int argc, char** argv) {
     }
 
     if (qEnvironmentVariableIsSet("WITCHFINDER_AUTOSTART")) {
-        QTimer::singleShot(900, &bridge, [&bridge]() { bridge.start(); });
+        // Wait for the asynchronous full GPU preflight before auto-starting;
+        // the hard GPU gate would otherwise block the start while probing.
+        auto* autoTimer = new QTimer(&app);
+        autoTimer->setInterval(100);
+        QObject::connect(autoTimer, &QTimer::timeout, &bridge,
+                         [&bridge, autoTimer]() {
+                             if (bridge.gpuProbing()) return;
+                             autoTimer->stop();
+                             bridge.start();
+                         });
+        QTimer::singleShot(900, &bridge, [autoTimer]() { autoTimer->start(); });
     }
     // QA hook: exercise runtime language switching (QML LanguageChange retranslation).
     if (qEnvironmentVariableIsSet("WITCHFINDER_LOCALE_AFTER")) {

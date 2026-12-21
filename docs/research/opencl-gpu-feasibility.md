@@ -304,3 +304,25 @@ gatePasses 81 → hits 11（显示 10）。全图 rawScreen 33.36s + CPU 尾部 
   scanned=15,272,464 swamp=204,302 entrance=700 psl=111 base=5 hits=1`。
 - UI：删除版本下方精度提示框、有效范围摘要框；低 Y 卡片改为「搜索档」仅保留两档切换，
   移除阈值展示块、条件说明/清空结果按钮。
+
+## 12. v0.5.3：严格 GPU 契约 + 纯 GPU 收尾
+
+- **不再有 GPU→CPU 回退**：`searchNativeGpu` 的 `gpuOk=false` 不再调用 `searchNativeParallel`；
+  `SearchError::GpuUnavailable` / `GpuFailure` 直接使本轮失败。`QmlBridge` 异步完整预检
+  （fast + strict PSL/RTree + density 全部编译成功才 `gpuAvailable`），预检中已保存 GPU 偏好
+  阻断开始；`gpuSelectable` / `gpuActive` / `gpuProbeError` 统一状态；GPU+穷举与大范围 Y>0
+  在开始前阻止。`searchUsesGpu` 启动后固定，不按 `outcome.usedGpu` 翻转。
+- **纯 GPU 收尾链路**：预筛 → 精确 PSL≥56（strict）→ 精确 footprint-centre baseheight
+  （density final_col + aquifer263）→ base≤maxY+16 → chunk-centre baseheight 得 start_y →
+  精确 RTree gate → 63 列 footprint baseheight 均值 ≈HPos → hits。
+- **对拍**：PSL 657,169/657,169 bitwise；final_col 1744 列、baseheight 1744 列、
+  final_get 600 点 0 mismatch；RTree 6 树随机 gate 0 mismatch；全图 850 base →435 gate →68 hits
+  与 CPU exact 收尾一致。63 列 baseheight 均值：435 中 370 exact；68 hits 中 63 exact、
+  5 个差 1–3；68/68 命中坐标一致、0 FP。
+- **性能**（干净环境缓存后）：全图 Y≤−10 **35.45 s**（benchmark 36.05 s；rawScreen 33.10 s，
+  PSL 0.013 s，foot baseheight 1.334 s，final baseheight 0.966 s，gate 0.005 s）；全图 Y≤−40
+  36.49 s（hits 11）；默认范围 0.164 s；oracle320 0.09 s（33/33）。
+- **GPU 编译**：strict program 1.3 s、density program ~5.3 s（首次；缓存后加载）；
+  两套 strict 程序（fast-math 不能用于 PSL/density/gate）。
+- CPU 只做主机编排（footprint RNG/列坐标、整型均值/过滤、排序、显示）；
+  GPU fast 档不计算 CPU-only early-risk flags，exact HPos/flags 用 GPU off 的 CPU 精准档。

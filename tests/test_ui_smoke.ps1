@@ -117,7 +117,8 @@ $hookNames = @(
     "WITCHFINDER_LOCALE_AFTER", "WITCHFINDER_LOCALE_AFTER_MS",
     "WITCHFINDER_VERSION", "WITCHFINDER_CENTER_X", "WITCHFINDER_CENTER_Z",
     "WITCHFINDER_RADIUS", "WITCHFINDER_SIM_DISTANCE", "WITCHFINDER_RESET_SETTINGS",
-    "WITCHFINDER_LOWY_MIN", "WITCHFINDER_LOWY_MAX"
+    "WITCHFINDER_LOWY_MIN", "WITCHFINDER_LOWY_MAX",
+    "WF_GPU_DISABLE", "WF_GPU_FORCE_FAIL", "WF_GPU_DEBUG"
 )
 function Clear-Hooks {
     foreach ($h in $hookNames) { Remove-Item -Path "env:$h" -ErrorAction SilentlyContinue }
@@ -139,6 +140,7 @@ $scenarios = @(
     @{ Name = "smoke-11-overlay-about"; Delay = 1800; Env = @{ WITCHFINDER_OVERLAY = "about" } },
     @{ Name = "smoke-12-overlay-update"; Delay = 1800; Env = @{ WITCHFINDER_OVERLAY = "update" } },
     @{ Name = "smoke-13-overlay-gpu"; Delay = 1800; Env = @{ WITCHFINDER_OVERLAY = "gpu" } },
+    @{ Name = "smoke-13b-overlay-gpu-unavailable"; Delay = 1800; Env = @{ WITCHFINDER_OVERLAY = "gpu"; WF_GPU_DISABLE = "1" } },
     @{ Name = "smoke-14-overlay-more"; Delay = 1800; Env = @{ WITCHFINDER_OVERLAY = "more" } },
     @{ Name = "smoke-15-overlay-lowy"; Delay = 1800; Env = @{ WITCHFINDER_OVERLAY = "lowY" } },
     @{ Name = "smoke-16-overlay-validate"; Delay = 1800; Env = @{ WITCHFINDER_OVERLAY = "validate" } },

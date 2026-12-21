@@ -1,6 +1,6 @@
-# 使用教程 · WitchFinder v0.5.2
+# 使用教程 · WitchFinder v0.5.3
 
-适用版本：**WitchFinder v0.5.2（预览版，Windows 10/11 x64）**。
+适用版本：**WitchFinder v0.5.3（预览版，Windows 10/11 x64）**。
 当前能力：Java 1.21–26.4（7 个版本组）原生精确筛选、Bedrock 0.14.0–26.71（17 组）刷怪球壳覆盖、
 真实群系上色地图、OpenCL GPU 预筛（Java 原生精准档）。
 
@@ -13,7 +13,7 @@
 - 必须保留整个目录：Qt DLL、`WitchFinder\`（QML 元数据）、`i18n\`、`WitchFinderBedrock.dll`、
   `licenses\`。不要只复制 exe。
 - 不需要 JDK / Python / 安装器。OpenCL 加速使用系统显卡驱动自带的 `OpenCL.dll`；
-  没有可用 GPU 或驱动时自动回退 CPU，不影响结果。
+  GPU 不可用时 GPU 开关禁用，搜索按显式选择的 CPU 模式运行（不会在 GPU 搜索中自动回退）。
 - 游戏版本：Java 1.21–26.4（7 组，默认 26.4）；Bedrock 0.14.0–26.71（17 组，默认 26.60–26.71）。
   Java 1.20.6 及更早不支持；Bedrock 26.66 / 1.3 / 1.15 不存在。
 
@@ -22,9 +22,9 @@
 1. 平台选「Java」，选择版本组（26.3、26.4、26.2、1.21.x 等）。
 2. 输入世界种子；设置中心 X / Z、半径（正方形半边长，按世界边界裁剪；Java 上限 30,000,000）。
 3. 选择搜索档：
-   - **原生精准档（默认）**：fast 候选预筛 + native exact start gate / HPos。
-  候选发现是 **lossy**（可能漏候选）；开启 GPU 时优先使用 OpenCL 预筛，
-     否则走 CPU 多线程 fast 路径。
+   - **原生精准档（默认）**：GPU 全程（预筛 + 收尾）或 CPU fast 预筛 + native exact 预测。
+     候选发现是 **lossy**（可能漏候选）；GPU 开启时整条 fast 搜索在 GPU 内完成，不再把
+     PSL/baseheight/gate/HPos 交给 CPU 逐候选收尾。
    - **完全穷举档**：枚举全部 placement candidate，仅用 lossless `gate263_precheck` 修枝，
      **不会漏候选**，但仅 CPU 且慢（大范围有 ETA、>60 秒确认与大范围守卫）。
 4. 设置 Y 下限 / Y 上限（默认 −64 / −40）与最大结果数（默认 10；0 表示不限）。
@@ -32,23 +32,35 @@
 6. 结果按 `(Y, X, Z)` 升序排序；点击结果行可复制 `/tp X Y Z`。
    默认种子 `-143551518615525778`、中心 0/0、半径 262144 → `(15008, −54, −2784)`。
 
-### GPU 预筛行为
+### GPU 全程搜索（硬模式，无静默回退）
 
-- Java 原生精准档启用；Bedrock、完全穷举档自动走 CPU。
-- 侧栏 / 「设置 → 后端与 GPU」/「GPU 状态」弹层显示真实设备名（如 `gfx1031`）、可用性、
-  当前或上次搜索是否使用 GPU 预筛。GPU 开关默认开启（fresh profile），运行中禁用；关闭后全部 CPU。
-- GPU 管线：候选生成 → erosion → climate → 9 叶 swamp 决策树 → 候选压实。
-  Y 上限 ≤ 0 时 GPU 完成 entrance(y=40..60) 低 Y 预筛，CPU 做 PSL ≥ 56 → baseheight；
-  Y 上限 > 0 时 GPU 返回 swamp 候选，CPU 再做 final_get(probeY) → baseheight → 精确 start gate / HPos。
-- OpenCL 编译结果缓存到 `%LOCALAPPDATA%\PillerBean\WitchFinder\opencl-cache\`。
-  同一进程首次使用 GPU 需要编译或加载内核（约 0.6–1.7 秒）；后续搜索约 0.06 秒。
-- 无 OpenCL / 内核编译失败 / 运行错误：自动回退 CPU 多线程，搜索日志会提示回退。
-- 目标机（RX 6750 GRE 10GB / Ryzen 5 5600）：全图 13.73B 区域 **33.82 s**；
-  默认范围 CPU **0.314 s**、GPU 缓存后 **0.058 s**。其他硬件/首次冷启动会更慢。
+- **启动预检**：启动时后台完整预检（设备 + context/queue + fast 预筛 + strict PSL/RTree + density
+  收尾内核）；期间界面显示「GPU 检测中…」，已保存的 GPU 偏好会阻止开始。预检通过后 GPU 开关才可用；
+  预检失败则开关禁用且有效关闭，并显示原因。
+- **选择即承诺**：`gpuEnabled` 只能在完整预检通过 + Java 原生精准档 + 非穷举时开启；运行中禁用。
+  GPU 请求失败（预筛/PSL/baseheight/gate/收尾/异常）→ 本次搜索失败，**不会**改为 CPU 搜索，
+  `searchUsesGpu` 保持 true。要改用 CPU，必须由你主动关闭 GPU 后重新搜索。
+- **GPU 收尾链**（Y 上限 ≤ 0，任意合法范围到 30,000,000）：
+  候选生成 → erosion → climate → 9 叶 swamp 决策树 → entrance(40..60) 低 Y 预筛 →
+  **精确 PSL ≥ 56** → **精确 baseheight**（density final_col + aquifer）→
+  **精确 RTree start gate** → **63 列 footprint baseheight 均值（≈HPos）** → hits。
+  CPU 只做主机编排（列坐标/排序/过滤/显示），不做逐候选 PSL/baseheight/gate/HPos/final_get。
+- **覆盖**：Java 原生精准档 fast 且 Y 上限 ≤ 0 支持任意范围；Y 上限 > 0 仅支持小范围
+  （区域数 ≤ 20,000，如 320-oracle 的 1,600 区域），大范围会在开始前被阻止并提示。
+  完全穷举档与 GPU 互斥（开始前阻止；不会悄悄清掉 GPU 请求）；Bedrock 目前 CPU-only，不使用 GPU。
+- **精度边界**：GPU 的 63 列 baseheight 均值近似 exact HPos（全图 68 命中中 63 个 Y 精确、5 个差
+  1–3；命中坐标集合 68/68 一致、0 误报；11 refs + target 的 Y 一致）。GPU fast 档不计算
+  CPU-only early-risk flags。需要逐列 exact HPos / 风险标记时，关闭 GPU 用 CPU 原生精准档。
+- OpenCL 编译结果缓存到 `%LOCALAPPDATA%\PillerBean\WitchFinder\opencl-cache\`；首次完整预检需
+  编译 strict/density 程序（约 20 秒量级），之后加载缓存；预检在后台进行，不冻结窗口。
+- 目标机（RX 6750 GRE 10GB / Ryzen 5 5600）实测（干净环境、缓存后）：默认范围 GPU 全程 **0.16 s**；
+  全图 Y≤−40 **36.5 s**（hits 11）；全图 Y≤−10 **35.5 s**（hits 68）；oracle 320 小范围 **0.09 s**
+  （33/33）。默认范围 CPU 仍为 0.314 s。其他硬件/首次冷启动会更慢。
 
 ## 3. 结果、地图与 `/tp`
 
-- 结果列表包含排名、精确 Y（HPos）、X / Z、early-risk 标记与 `/tp` 文本；
+- 结果列表包含排名、Y、X / Z、early-risk 标记与 `/tp` 文本（CPU 原生精准档为 exact HPos；
+  GPU fast 档的 Y 为 63 列 baseheight 均值近似，且不计算 early-risk flags）；
   点击行复制命令，粘贴到游戏聊天栏即可（Java；Bedrock 的 Y 使用 `~`）。
 - `hposRisk()` / early-risk 标记来自 camp / trial / ruined portal / mineshaft / 其他 Beardifier 的保守包络；
   flagged 候选不应称为 certified exact，建议进游戏确认。
@@ -68,7 +80,8 @@
 - **通用**：主题、界面语言（简体中文 / 繁體中文 / English）。
 - **搜索**：当前版本的范围、Y 区间、最大结果数、Java 搜索档等参数说明。
 - **后端与 GPU**：GPU 加速开关、当前搜索后端、设备可用性 / 名称、逻辑核心 / 搜索线程、资源占用。
-「GPU 加速（OpenCL）」关闭后全部使用 CPU；Bedrock / 穷举档仍会自动走 CPU。
+  「GPU 加速（OpenCL）」关闭后全部使用 CPU；完全穷举档 / Bedrock 不使用 GPU；GPU 不可用/大范围
+  Y>0/穷举档会在开始前给出原因，不会自动降级。
 - **日志 / 活动栏**：搜索进度、完成日志、后端提示；反馈与命令终端为预览功能。
 - **高级**：恢复默认设置（会恢复浅色、GPU 开启、Java 26.4、中心 0/0、半径 262144、D=4，
   并清空当前结果；运行中不会生效）；检查更新仅访问 GitHub Releases。
@@ -88,10 +101,10 @@
 
 - **QML root failed to load**：缺少 `WitchFinder\` 或 Qt 插件，请解压完整 zip。
 - **Bedrock 搜索失败 / 群系地图紫色**：缺少 `WitchFinderBedrock.dll`。
-- **GPU 不可用 / 自动回退 CPU**：显卡驱动未提供 OpenCL，或配置为 Bedrock / 穷举档；
-  可在 GPU 状态弹层查看设备；CPU 路径仍可正常搜索。
-- **首次 GPU 搜索较慢**：内核编译（约 1–2 秒）；之后会使用磁盘缓存。
+- **GPU 不可用 / GPU 搜索失败**：显卡驱动未提供 OpenCL 时 GPU 开关禁用（可查看 GPU 状态弹层原因）；
+  搜索中 GPU 失败会报错且**不会回退 CPU**，请重试或主动关闭 GPU 后用 CPU 搜索。
+- **首次 GPU 启动较慢**：完整预检会编译 strict/density OpenCL 程序（约 20 秒量级）；之后使用磁盘缓存。
 - **结果与参考不同**：确认版本组、种子、中心/半径、Y 上限与搜索档；fast 档为 lossy。
 
-更多细节见 [README](../README.md)、[release-notes-v0.5.2.md](release-notes-v0.5.2.md)、
+更多细节见 [README](../README.md)、[release-notes-v0.5.3.md](release-notes-v0.5.3.md)、
 [research/opencl-gpu-feasibility.md](research/opencl-gpu-feasibility.md) 与 [CHANGELOG.md](../CHANGELOG.md)。

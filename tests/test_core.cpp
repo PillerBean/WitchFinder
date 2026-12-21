@@ -508,7 +508,7 @@ void testSeedParsingAndConfig() {
     EXPECT(tpCommand(hit) == "/tp 15008 -55 -2784");
     SearchHit neg{-5, -12, 34};
     EXPECT(tpCommand(neg) == "/tp -12 -5 34");
-    EXPECT(std::string(kAppVersion) == "0.5.2");
+    EXPECT(std::string(kAppVersion) == "0.5.3");
 }
 
 // ---------------------------------------------------------------------------
@@ -1239,7 +1239,7 @@ void testFastVsExhaustiveOracle() {
 // Bedrock spawn-shell model rules
 // ---------------------------------------------------------------------------
 void testGpuFastPath() {
-    const auto info = witchfinder::java263::gpu::probeDevice();
+    const auto info = witchfinder::java263::gpu::probe();
     SearchConfig cfg = defaultSearchConfig();
     cfg.seed = kKnownSeed;
     cfg.centerX = 15008;
@@ -1251,11 +1251,30 @@ void testGpuFastPath() {
     cfg.gpuAccel = true;
     if (!info.available) {
         const SearchOutcome o = runSearch(cfg);
-        EXPECT(o.error == SearchError::None && o.progress.completed);
+        EXPECT(o.error == SearchError::GpuUnavailable);
         EXPECT(!o.usedGpu);
-        EXPECT_EQ(o.hits.size(), 1u);
-        std::printf("GPU fast path: no usable OpenCL GPU -> automatic CPU fallback ok\n");
+        EXPECT(o.hits.empty());
+        EXPECT(!o.progress.completed);
+        SearchConfig cpuCfg = cfg;
+        cpuCfg.gpuAccel = false;
+        const SearchOutcome cpu = runSearch(cpuCfg);
+        EXPECT(cpu.error == SearchError::None && cpu.progress.completed);
+        EXPECT(!cpu.usedGpu);
+        EXPECT_EQ(cpu.hits.size(), 1u);
+        std::printf("GPU fast path: no usable OpenCL GPU -> GPU request rejected, no CPU fallback; explicit CPU path ok\n");
         return;
+    }
+
+    // A forced GPU failure must fail the job, never fall back to CPU.
+    {
+        _putenv_s("WF_GPU_FORCE_FAIL", "1");
+        const SearchOutcome failed = runSearch(cfg);
+        _putenv_s("WF_GPU_FORCE_FAIL", "");
+        EXPECT(failed.error == SearchError::GpuFailure);
+        EXPECT(!failed.usedGpu);
+        EXPECT(failed.hits.empty());
+        EXPECT(!failed.progress.completed);
+        EXPECT(!failed.errorDetail.empty());
     }
 
     // Small oracle range: GPU fast must match CPU fast exactly.
@@ -1270,9 +1289,7 @@ void testGpuFastPath() {
     bool identical = gpu.hits.size() == cpu.hits.size();
     for (std::size_t i = 0; identical && i < gpu.hits.size(); ++i) {
         identical = gpu.hits[i].approxY == cpu.hits[i].approxY &&
-                    gpu.hits[i].x == cpu.hits[i].x && gpu.hits[i].z == cpu.hits[i].z &&
-                    gpu.hits[i].earlyRiskFlags == cpu.hits[i].earlyRiskFlags &&
-                    gpu.hits[i].hposRisk == cpu.hits[i].hposRisk;
+                    gpu.hits[i].x == cpu.hits[i].x && gpu.hits[i].z == cpu.hits[i].z;
     }
     EXPECT(identical);
     EXPECT_EQ(gpu.progress.processedRegions, gpu.progress.totalRegions);
@@ -1301,7 +1318,7 @@ void testGpuFastPath() {
     }
     EXPECT(rangeIdentical);
 
-    // Y max > -40 must also use GPU (generic swamp prefilter + CPU final_get).
+    // Y max -30/-10 use the full GPU entrance+PSL+baseheight finalizer.
     SearchConfig highY = cfg;
     highY.lowYThreshold = -30;
     const SearchOutcome highYOut = runSearch(highY);
@@ -1315,7 +1332,7 @@ void testGpuFastPath() {
     const SearchOutcome y10Out = runSearch(y10);
     EXPECT(y10Out.usedGpu);
     EXPECT_EQ(y10Out.hits.size(), 1u);
-    // High-Y oracle range: GPU fast must still yield the 33 known hits.
+    // Small high-Y oracle range: generic GPU path (no entrance/PSL proxy).
     SearchConfig highOracle = defaultSearchConfig();
     highOracle.seed = kKnownSeed;
     highOracle.centerX = 0;
@@ -1328,13 +1345,20 @@ void testGpuFastPath() {
     const SearchOutcome highOracleOut = runSearch(highOracle);
     EXPECT(highOracleOut.usedGpu);
     EXPECT_EQ(highOracleOut.hits.size(), 33u);
-    // Only exhaustive mode / Bedrock remain CPU-only.
+    // GPU + exhaustive is rejected up-front as invalid configuration; explicit
+    // CPU exhaustive still works.  A GPU request never silently becomes CPU.
     SearchConfig exhaustive = cfg;
     exhaustive.javaSearchMode = 1;
     const SearchOutcome exhaustiveOut = runSearch(exhaustive);
+    EXPECT(exhaustiveOut.error == SearchError::InvalidConfiguration);
     EXPECT(!exhaustiveOut.usedGpu);
-    EXPECT_EQ(exhaustiveOut.hits.size(), 1u);
-    std::printf("GPU fast path: oracle+default range match CPU; high-Y GPU + exhaustive CPU fallback ok\n");
+    SearchConfig exhaustiveCpu = exhaustive;
+    exhaustiveCpu.gpuAccel = false;
+    const SearchOutcome exhaustiveCpuOut = runSearch(exhaustiveCpu);
+    EXPECT(exhaustiveCpuOut.error == SearchError::None);
+    EXPECT(!exhaustiveCpuOut.usedGpu);
+    EXPECT_EQ(exhaustiveCpuOut.hits.size(), 1u);
+    std::printf("GPU fast path: default/oracle/Y<=0 match CPU; forced GPU failure & exhaustive GPU rejected without CPU fallback\n");
 }
 
 void testBedrockSpawnModel() {

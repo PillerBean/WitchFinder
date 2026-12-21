@@ -129,6 +129,12 @@ bool validateSearchConfig(const SearchConfig& config, std::string* reason) {
     if (config.javaSearchMode != 0 && config.javaSearchMode != 1) {
         return fail("javaSearchMode must be 0 or 1");
     }
+    if (config.gpuAccel && config.platform != Platform::Java) {
+        return fail("GPU acceleration requires the Java platform");
+    }
+    if (config.gpuAccel && config.javaSearchMode != 0) {
+        return fail("GPU acceleration supports native fast mode only (not exhaustive)");
+    }
     if (config.threads < 0) return fail("threads must be >= 0 (0 means auto)");
     if (config.bedrockSimDistance < kMinBedrockSimDistance ||
         config.bedrockSimDistance > kMaxBedrockSimDistance) {
