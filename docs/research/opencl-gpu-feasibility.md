@@ -65,3 +65,35 @@ CPU：Ryzen 5 5600（6C/12T）。目标：GPU 参与 Java 搜索，尽量把**�
 - 本轮为 GPU 设备探测、噪声导出、内核正确性与吞吐原型；**尚未接入应用运行路径**。
 - 应用仍走 CPU 优化路径（0.65 s 默认范围），GPU 开关仍是预览状态。
 - 后续 goal rounds：GPU RTree → GPU 低 Y → 流式集成 → 性能/验证/UI。
+
+
+## 6. Round 2 进展：GPU RTree（精确遍历）与预算更新
+
+- 新增 `biome_tree_export.{h,c}`（`biome263_export_tree`）：导出 6 个 RTree 的
+  nodes/params/steps/order 以及 26.4 的 distance +1 标志；加入 `witchfinder_java263`。
+- OpenCL RTree：递归在 AMD OpenCL 上不可靠（结果几乎全 0）；改为显式栈的迭代遍历
+  （每帧记录 pending child / ds），精确对应 CPU `resulting_node` 的 do/while 跳层、
+  child 循环和 leaf/ds 更新。depth 采样固定 0（CPU 试验 200,704 候选：depth=0 对
+  actual swamp 2645 个 lost=0、gained=11；用 depth0 作为 fast 档 lossy 保守近似）。
+- 128×128 样本 × 6 tree 对拍（CPU depth0 swamp 228 个）：GPU 228 个，**lost=0, gained=0**
+  （全部 6 个 tree）；说明 tree 表/distancePlus/迭代遍历正确。
+- 吞吐（16,777,216 candidates，side=4096）：
+  - tree 263：**0.374 s → 44.9 M cand/s**，swamp 224,287（1.34%）
+  - tree 264：**0.420 s → 40.0 M cand/s**，swamp 224,316（1.34%）
+  - 其中 climate+erosion 约 0.06 s，其余 ~0.31–0.36 s 是 6.74% stage1 候选的 RTree 遍历；
+    每次 lookup 约 274 ns，全图 RTree 约 **4.3–4.6 min**。
+- 新预算：仅 erosion（25 s）+ climate（25 s）+ RTree（~260–280 s）已 ~5.4 min；低 Y/final_get
+  还未开始。**<1 min 目标仍未达成**，RTree 必须再降 ~10× 或改用更快的判别路径，并且低 Y 必须上 GPU。
+
+### 下一轮重点
+
+1. **RTree 加速**：
+   - 候选路线 A：对 14 个 swamp 叶子框做 `minDist^2` 快速判别；统计：T=0 覆盖 96.58% actual、
+     FP=0；T=1e6 覆盖 99.23%、FP=2.43%；纯框无法全覆盖（会漏 0.8–3.4% actual），但可用于
+     快速放行 + 仅对不确定候选跑精确 RTree。
+   - 候选路线 B：把 7594 个叶子框建成 kd-tree（最近邻 + 剪枝）替代 19 叉 RTree 遍历；
+     需与 CPU RTree 的 swamp 标签逐一对拍（含 tie）。
+   - 候选路线 C：用小决策树/分类器近似 RTree（需全 tree/多 seed 召回验证；fast 档 lossy）。
+2. **GPU 低 Y**：port final_get(maxY+8) 或多 y / cave 代理；否则全图 181M qy14 swamp 仍无法
+   交给 CPU（726 µs baseheight → 数十小时）。
+3. 之后再谈流式集成与 GPU 开关生效。

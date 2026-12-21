@@ -19,6 +19,7 @@ add_library(witchfinder_java263 STATIC
     "${JAVA263_DIR}/biome_lookup_215.c"
     "${JAVA263_DIR}/biome_lookup_21wd.c"
     "${JAVA263_DIR}/biome_lookup_20.c"
+    "${JAVA263_DIR}/biome_tree_export.c"
     "${JAVA263_DIR}/java263_zoom.c"
     "${JAVA263_DIR}/height263.c"
     "${JAVA263_DIR}/java263_predictor.cpp"

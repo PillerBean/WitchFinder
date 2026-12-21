@@ -222,6 +222,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   screening and app integration remain; full-map <1min not yet reached. Details:
   docs/research/opencl-gpu-feasibility.md.
 
+- **OpenCL RTree (GPU goal round 1)**: `biome263_export_tree` exports all six RTree tables
+  (nodes/params/steps/order/26.4 +1 distance); OpenCL iterative explicit-stack traversal matches
+  CPU depth0 swamp labels on 128x128 sample for all 6 trees (228/228, lost=0, gained=0).
+  Throughput 44.9M cand/s (tree263) / 40.0M (tree264) at 16.78M candidates → full-map RTree
+  ~4.3–4.6 min, total screening ~5.4 min before low-Y.  Full-map <1min still open: need faster
+  RTree (kd-tree/leaf-box classifier) + GPU low-Y/final_get; coarse climate skipping rejected.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向
