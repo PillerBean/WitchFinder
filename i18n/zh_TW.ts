@@ -128,8 +128,8 @@
       <translation>低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.1 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.1 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.2 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.2 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。</translation>
     </message>
     <message>
       <source>版本</source>
@@ -348,8 +348,8 @@
       <translation>後端說明</translation>
     </message>
     <message>
-      <source>Y 上限 ≤ −40：GPU 额外做 entrance 低 Y 预筛；更高 Y 仍由 GPU 预筛沼泽候选，再由 CPU 做 baseheight。</source>
-      <translation>Y 上限 ≤ −40：GPU 額外做 entrance 低 Y 預篩；更高 Y 仍由 GPU 預篩沼澤候選，再由 CPU 做 baseheight。</translation>
+      <source>Y 上限 ≤ 0：GPU 完成完整低 Y 预筛；更高 Y 由 GPU 预筛沼泽候选，再由 CPU 做 baseheight。</source>
+      <translation>Y 上限 ≤ 0：GPU 完成完整低 Y 預篩；更高 Y 由 GPU 預篩沼澤候選，再由 CPU 做 baseheight。</translation>
     </message>
     <message>
       <source>无可用 OpenCL 或内核失败时自动回退 CPU；Bedrock / 完全穷举档保持 CPU 多线程。</source>
@@ -436,8 +436,8 @@
       <translation>④ 結果中點選任意一行可複製 /tp（Bedrock 的 Y 使用 ~）；選取行後地圖會高亮命中 / 覆蓋小屋，也可用「驗證候選」查看驗證入口（規劃中）。</translation>
     </message>
     <message>
-      <source>当前版本（v0.5.1）提供什么</source>
-      <translation>當前版本（v0.5.1）提供什麼</translation>
+      <source>当前版本（v0.5.2）提供什么</source>
+      <translation>當前版本（v0.5.2）提供什麼</translation>
     </message>
     <message>
       <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
@@ -460,8 +460,8 @@
       <translation>種子清單（批次篩選）、農場規劃、真實生成驗證與範圍預設檔位目前仍是預覽 / 規劃中，不會產生結果。OpenCL GPU 預篩已接入 Java 原生精準檔；Bedrock / 窮舉檔自動回退 CPU。</translation>
     </message>
     <message>
-      <source>Java 精度档（v0.5.1）</source>
-      <translation>Java 精度檔（v0.5.1）</translation>
+      <source>Java 精度档（v0.5.2）</source>
+      <translation>Java 精度檔（v0.5.2）</translation>
     </message>
     <message>
       <source>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。</source>
@@ -1596,8 +1596,12 @@
       <translation>中心與半徑</translation>
     </message>
     <message>
-      <source>上限 </source>
-      <translation>上限 </translation>
+      <source>上限 %1 格</source>
+      <translation>上限 %1 格</translation>
+    </message>
+    <message>
+      <source>上限 ±30,000,000 格</source>
+      <translation>上限 ±30,000,000 格</translation>
     </message>
     <message>
       <source>恢复默认</source>
@@ -1636,40 +1640,16 @@
       <translation>條</translation>
     </message>
     <message>
-      <source>范围超出上限 ±30,000,000 格，已自动裁剪为有效范围（见下方）。</source>
-      <translation>範圍超出上限 ±30,000,000 格，已自動裁剪為有效範圍（見下方）。</translation>
+      <source>范围超出上限 ±30,000,000 格，已自动裁剪。</source>
+      <translation>範圍超出上限 ±30,000,000 格，已自動裁剪。</translation>
     </message>
     <message>
-      <source>搜索范围参数无效；修正后将显示有效范围。</source>
-      <translation>搜尋範圍參數無效；修正後將顯示有效範圍。</translation>
-    </message>
-    <message>
-      <source>方块范围  X [%1, %2]  ×  Z [%3, %4]</source>
-      <translation>方塊範圍  X [%1, %2]  ×  Z [%3, %4]</translation>
-    </message>
-    <message>
-      <source>半径 R 格；超出 ±30,000,000 格的部分自动裁剪。</source>
-      <translation>半徑 R 格；超出 ±30,000,000 格的部分自動裁剪。</translation>
-    </message>
-    <message>
-      <source>低 Y 筛选</source>
-      <translation>低 Y 篩選</translation>
+      <source>搜索档</source>
+      <translation>搜尋檔</translation>
     </message>
     <message>
       <source>Java</source>
       <translation>Java</translation>
-    </message>
-    <message>
-      <source>精确 Y 门槛</source>
-      <translation>精確 Y 門檻</translation>
-    </message>
-    <message>
-      <source>估算 Y 门槛</source>
-      <translation>估算 Y 門檻</translation>
-    </message>
-    <message>
-      <source>越低越稀有</source>
-      <translation>越低越稀有</translation>
     </message>
     <message>
       <source>原生精准档</source>
@@ -1686,18 +1666,6 @@
     <message>
       <source>范围较大：请确认已知晓预计耗时；完全穷举档可能运行数分钟至数十分钟。</source>
       <translation>範圍較大：請確認已知曉預計耗時；完全窮舉檔可能執行數分鐘至數十分鐘。</translation>
-    </message>
-    <message>
-      <source>条件说明</source>
-      <translation>條件說明</translation>
-    </message>
-    <message>
-      <source>清空结果</source>
-      <translation>清空結果</translation>
-    </message>
-    <message>
-      <source>清空当前结果并重置搜索状态</source>
-      <translation>清空當前結果並重設搜尋狀態</translation>
     </message>
     <message>
       <source>尚未接入</source>
@@ -1758,6 +1726,14 @@
     <message>
       <source>规则说明</source>
       <translation>規則說明</translation>
+    </message>
+    <message>
+      <source>清空结果</source>
+      <translation>清空結果</translation>
+    </message>
+    <message>
+      <source>清空当前结果并重置搜索状态</source>
+      <translation>清空當前結果並重設搜尋狀態</translation>
     </message>
     <message>
       <source>关闭错误提示</source>
@@ -2198,8 +2174,8 @@
       <translation>預覽版</translation>
     </message>
     <message>
-      <source>WitchFinder v0.5.1 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 预筛）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
-      <translation>WitchFinder v0.5.1 支援 Java 多版本低 Y 篩選（7 個版本組均為原生精確檔，支援 OpenCL GPU 預篩）、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是目前各模組的開放狀態：</translation>
+      <source>WitchFinder v0.5.2 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 预筛）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
+      <translation>WitchFinder v0.5.2 支援 Java 多版本低 Y 篩選（7 個版本組均為原生精確檔，支援 OpenCL GPU 預篩）、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是目前各模組的開放狀態：</translation>
     </message>
     <message>
       <source>单种子搜索 · 可用</source>

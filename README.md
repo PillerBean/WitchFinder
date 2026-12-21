@@ -7,21 +7,23 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 ## 下载
 
-- **[WitchFinder v0.5.1](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.1)** — `WitchFinder-v0.5.1-win64.zip`
-  - SHA-256 见同目录 `WitchFinder-v0.5.1-win64.zip.sha256`
+- **[WitchFinder v0.5.2](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.2)** — `WitchFinder-v0.5.2-win64.zip`
+  - SHA-256 见同目录 `WitchFinder-v0.5.2-win64.zip.sha256`
 - 解压**整个目录**后双击 `WitchFinder.exe`；无需 JDK / Python / 安装器。
   请保留 Qt DLL、`WitchFinder\`（QML 元数据）、`i18n\` 与 `WitchFinderBedrock.dll`。
 
-## v0.5.1 亮点
+## v0.5.2 亮点
 
-> **v0.5.1 修复**：GPU 开关现在对 Java 原生精准档的所有 Y 上限生效（Y ≤ −40 沿用 entrance
-> 低 Y 预筛；更高 Y 由 GPU 预筛沼泽候选、CPU 做 baseheight）；GPU 风扇只在搜索运行时转动；
-> 主界面精简了冗长说明 / 状态标签 / 重复提示（详情仍在「条件说明」与帮助中）。
+> **v0.5.2 修复**：GPU 开关对 Java 原生精准档的所有 Y 上限生效；**Y ≤ 0 由 GPU 完成完整低 Y
+> 预筛**（含 entrance），不再在 −10 等设置下把大量 final_get/baseheight 交给 CPU；更高 Y 由
+> GPU 预筛 swamp 候选、CPU 收尾。GPU 风扇只在搜索运行时转动；主界面移除红框内的精度提示与
+> 范围摘要，并把黄框「低 Y 筛选」简化为「搜索档」两档切换（详情在帮助/条件说明中）。
+> 复现你的设置：`radius=30,000,000, Y 上限=−10` 全图 GPU 实测 **35.08 s / 68 hits**（HPos −54..−10）。
 
 ### OpenCL GPU 预筛 + 全图 33.8 秒
 
-- Java 原生精准档（默认）开启 GPU 时，自动用 OpenCL 做候选预筛（Y 上限 ≤ −40 额外做
-  entrance 低 Y 预筛；更高 Y 返回全部 swamp 候选，再由 CPU 做 final_get/baseheight）：
+- Java 原生精准档（默认）开启 GPU 时，自动用 OpenCL 做候选预筛（Y 上限 ≤ 0 完成含
+  entrance 的完整低 Y 预筛；Y 上限 > 0 返回 all swamp 候选，再由 CPU 做 final_get/baseheight）：
   `候选生成 → erosion → climate → 9 叶 swamp 决策树 → 高 Y entrance 探针 → 候选压实`，
   再由 CPU 做 `PSL ≥ 56 → footprint 中心 baseheight → 精确 start gate / HPos`。
 - 32 个 gz band 让 GPU 扫描与 CPU 后处理流水重叠；GPU 筛选使用 4×8 workgroup，
@@ -63,7 +65,7 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 ## 快速开始
 
-1. 解压 `WitchFinder-v0.5.1-win64.zip`，双击 `WitchFinder.exe`。
+1. 解压 `WitchFinder-v0.5.2-win64.zip`，双击 `WitchFinder.exe`。
 2. 默认 Java 26.4、种子 `-143551518615525778`、中心 0/0、半径 262144 → 命中 `(15008, −54, −2784)`，
    复制 `/tp 15008 -54 -2784`。
 3. 在「设置 → 后端与 GPU」或侧栏确认 GPU 状态；全图搜索可将半径设为 `30000000`。
@@ -81,11 +83,11 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 - **Bedrock 覆盖**为球壳几何模型，不是 BDS oracle；1.20–1.20.41 子集 96 格限制未建模。
 - 占位功能（种子列表批量筛选、农场规划、真实生成验证、范围预设档等）仍为预览 / 规划中。
 
-## 验证摘要（v0.5.1）
+## 验证摘要（v0.5.2）
 
 | 检查 | 结果 |
 |---|---|
-| core 回归 | `witchfinder_tests.exe` **ALL TESTS PASSED（2523 checks）** |
+| core 回归 | `witchfinder_tests.exe` **ALL TESTS PASSED（2525 checks）** |
 | Java probe | `witchfinder_java263_probe --selftest` PASS |
 | 公开参考点 / Oracle | 11/11 refs exact；3 个 fast-vs-exhaustive oracle 范围 identical（1 / 33 / 1） |
 | GPU vs CPU | 7 个版本默认范围 hits 一致；oracle `-40` 范围一致；回退 / 高 Y / 穷举档测试通过 |
@@ -111,7 +113,7 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 
 ## 文档
 
-- [docs/release-notes-v0.5.1.md](docs/release-notes-v0.5.1.md) — 本版发布说明（v0.5.0 说明见 `docs/release-notes-v0.5.0.md`）
+- [docs/release-notes-v0.5.2.md](docs/release-notes-v0.5.2.md) — 本版发布说明（v0.5.0 说明见 `docs/release-notes-v0.5.0.md`）
 - [CHANGELOG.md](CHANGELOG.md) — 完整变更历史
 - [docs/USAGE.md](docs/USAGE.md) — 使用教程
 - [docs/research/README.md](docs/research/README.md) — 研究 / 验证索引

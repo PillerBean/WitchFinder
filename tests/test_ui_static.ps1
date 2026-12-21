@@ -232,8 +232,8 @@ Check ($mainText -match 'engine\.loadFromModule\(QStringLiteral\("WitchFinder"\)
 # 9. Version / branding ------------------------------------------------------
 $typesText = Read-Text (Join-Path $RepoRoot "src\core\model\types.h")
 $cmakeText = Read-Text (Join-Path $RepoRoot "CMakeLists.txt")
-Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.1"') "kAppVersion is 0.5.1"
-Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.1') "CMake project is WitchFinder 0.5.1"
+Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.2"') "kAppVersion is 0.5.2"
+Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.2') "CMake project is WitchFinder 0.5.2"
 Check ($cmakeText -match 'WITCHFINDER_BUILD_GUI' -and $cmakeText -match 'WITCHFINDER_BUILD_TESTS') "CMake uses WITCHFINDER_BUILD_GUI / WITCHFINDER_BUILD_TESTS options"
 
 
@@ -244,7 +244,7 @@ Check ($bridgeText -match 'platform_ == 0 && javaNativeExactSupported\(v->id\)')
 Check ($bridgeText -match 'javaNativeExactSupported\(versionId_\)[\s\S]{0,260}\u5f53\u524d\u7248\u672c %1 \u6682\u65e0\u539f\u751f\u7cbe\u786e\u5f15\u64ce') "javaPrecisionHint distinguishes exact vs future fallback groups (native exact copy)"
 Check ($bridgeText -match '\u7cbe\u786e\u6863\uff1aWitchFinder \u539f\u751f\u7cbe\u786e\u5f15\u64ce' -and $bridgeText -match '1\.21\u20131\.21\.3\u300126\.4') "exact-tier hint names the native engine and lists all 7 groups"
 Check ($bridgeText -match '\u539f\u751f\u7cbe\u786e\u6863 \u00b7 \u7cbe\u786e Y \u2264') "Java exact search log says native exact tier / exact Y"
-Check (($searchText -match 'page\.currentVersionOption\.exact === true') -and ($searchText -match 'backend\.javaPrecisionHint') -and ($qmlText -match '\u539f\u751f\u7cbe\u786e\u6863') -and ($qmlText -match '\u7cbe\u786e Y')) "SearchPage consumes versionOptions.exact / javaPrecisionHint and renders native-exact copy"
+Check (($searchText -match 'page\.currentVersionOption\.exact === true') -and ($qmlText -match '\u539f\u751f\u7cbe\u786e\u6863') -and ($qmlText -match '\u7cbe\u786e Y')) "SearchPage consumes versionOptions.exact and renders native-exact copy (long precision hint removed in v0.5.2 UI simplification)"
 Check ($searchText -match '\u6ca1\u6709\u627e\u5230\u7cbe\u786e Y \u2264 %1 \u7684\u5019\u9009') "exact-tier empty state uses exact-Y copy (not estimated-Y)"
 Check ($searchText -match 'backend\.lowYMin' -and $searchText -match 'backend\.maxResults' -and $searchText -match 'backend\.javaSearchMode') "SearchPage exposes Y-min, max-results and Java two-tier controls"
 Check ($searchText -match 'backend\.exhaustiveEtaSeconds' -and $searchText -match 'backend\.exhaustiveNeedsAck' -and $searchText -match 'backend\.exhaustiveAck' -and $searchText -match 'exhaustiveTooLarge' -and $searchText -match 'exhaustiveAckRequired') "full exhaustive tier has ETA, large-range confirmation switch and guard errors"

@@ -257,7 +257,7 @@ Item {
 
                         Text {
                             Layout.fillWidth: true
-                            text: qsTranslate("WitchFinder", "WitchFinder v0.5.1 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 预筛）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：")
+                            text: qsTranslate("WitchFinder", "WitchFinder v0.5.2 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 预筛）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：")
                             color: Theme.ink2
                             font.family: Theme.fontFamily
                             font.pixelSize: 10

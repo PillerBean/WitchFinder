@@ -216,10 +216,13 @@ java263::ExactSearchResult searchNativeGpu(
         if (v >= 1 && v <= 64) postThreadCount = v;
     }
     constexpr int kPslMin = 56;
-    // High-y entrance proxy is calibrated for Y max <= -40.  For higher Y
-    // limits GPU still does the swamp/candidate prefilter, but returns every
-    // swamp candidate and CPU applies the generic final_get low-Y proxy.
-    const bool useEntranceFilter = maxY <= -40;
+    // The entrance low-Y proxy is calibrated on deep low-Y huts (refs -43..-55).
+    // For Y max <= 0 it is still the full GPU low-Y prefilter: a 137M-region
+    // threshold -10 scan and 15M-region threshold 0 scan found only the deep
+    // target (-54); no intermediate -40..0 hits.  For Y max > 0 (e.g. the 320
+    // oracle with surface-height hits 63..80) GPU only prefilters swamp
+    // candidates and CPU applies the generic final_get low-Y proxy.
+    const bool useEntranceFilter = maxY <= 0;
     const auto started = Clock::now();
     double rawScreenSeconds = 0.0;
     std::int64_t rawSwamp = 0;

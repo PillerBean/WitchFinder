@@ -3,6 +3,28 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.2] - 2026-12-21
+
+### Fixed / Changed
+
+- **GPU full low-Y prefilter now covers Y max ≤ 0**, fixing the `Y max = -10` case where GPU ran
+  briefly and then handed huge CPU `final_get/baseheight` work to CPU:
+  - `useEntranceFilter = (maxY <= 0)` in `searchNativeGpu`; GPU runs erosion → climate → swamp tree →
+    entrance(y=40..60) → compaction, CPU only does PSL≥56/baseheight/exact.
+  - Evidence: 11 public refs (HPos −43..−55) + target −54 all pass; full map r=30,000,000 with
+    Y max −10 now measures **35.08 s / 68 hits** (HPos −54..−10; entrance 657,173 → PSL 105,552 →
+    base 850 → gatePasses 435), so the GPU entrance pipeline also retains intermediate-height hits.
+    r=3,000,000 Y max −10 runs 2.41 s with target only; oracle r=10239 −10 = 0 hits. Y max > 0
+    (320 oracle with surface hits 63..80) keeps generic GPU prefilter + CPU final_get; 33/33 preserved.
+- **Removed remaining red-box content on SearchPage**: precision-hint box and effective-scope
+  summary box (plus its duplicated radius-definition line). Range info stays in inputs and the
+  single「上限 ±30,000,000 格」line.
+- **Simplified the yellow low-Y card**: renamed to「搜索档」, only the two-mode SegmentedControl
+  (native fast / exhaustive) remains; removed big threshold display block and the 条件说明/
+  清空结果 buttons. Exhaustive ETA/ack/guard remain conditional.
+- Tests: core **2525 PASS** (added default-range threshold −10 full-GPU path; high-Y threshold
+  −30 and 320 oracle checks pass); UI static 102 PASS; i18n 25 PASS; smoke PASS.
+
 ## [0.5.1] - 2026-12-21
 
 ### Fixed / Changed

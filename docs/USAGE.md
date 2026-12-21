@@ -1,6 +1,6 @@
-# 使用教程 · WitchFinder v0.5.1
+# 使用教程 · WitchFinder v0.5.2
 
-适用版本：**WitchFinder v0.5.1（预览版，Windows 10/11 x64）**。
+适用版本：**WitchFinder v0.5.2（预览版，Windows 10/11 x64）**。
 当前能力：Java 1.21–26.4（7 个版本组）原生精确筛选、Bedrock 0.14.0–26.71（17 组）刷怪球壳覆盖、
 真实群系上色地图、OpenCL GPU 预筛（Java 原生精准档）。
 
@@ -38,8 +38,8 @@
 - 侧栏 / 「设置 → 后端与 GPU」/「GPU 状态」弹层显示真实设备名（如 `gfx1031`）、可用性、
   当前或上次搜索是否使用 GPU 预筛。GPU 开关默认开启（fresh profile），运行中禁用；关闭后全部 CPU。
 - GPU 管线：候选生成 → erosion → climate → 9 叶 swamp 决策树 → 候选压实。
-  Y 上限 ≤ −40 时 GPU 额外做 entrance(y=40..60) 低 Y 预筛，CPU 做 PSL ≥ 56 → baseheight；
-  Y 上限 > −40 时 GPU 返回 swamp 候选，CPU 再做 final_get(probeY) → baseheight → 精确 start gate / HPos。
+  Y 上限 ≤ 0 时 GPU 完成 entrance(y=40..60) 低 Y 预筛，CPU 做 PSL ≥ 56 → baseheight；
+  Y 上限 > 0 时 GPU 返回 swamp 候选，CPU 再做 final_get(probeY) → baseheight → 精确 start gate / HPos。
 - OpenCL 编译结果缓存到 `%LOCALAPPDATA%\PillerBean\WitchFinder\opencl-cache\`。
   同一进程首次使用 GPU 需要编译或加载内核（约 0.6–1.7 秒）；后续搜索约 0.06 秒。
 - 无 OpenCL / 内核编译失败 / 运行错误：自动回退 CPU 多线程，搜索日志会提示回退。
@@ -93,5 +93,5 @@
 - **首次 GPU 搜索较慢**：内核编译（约 1–2 秒）；之后会使用磁盘缓存。
 - **结果与参考不同**：确认版本组、种子、中心/半径、Y 上限与搜索档；fast 档为 lossy。
 
-更多细节见 [README](../README.md)、[release-notes-v0.5.1.md](release-notes-v0.5.1.md)、
+更多细节见 [README](../README.md)、[release-notes-v0.5.2.md](release-notes-v0.5.2.md)、
 [research/opencl-gpu-feasibility.md](research/opencl-gpu-feasibility.md) 与 [CHANGELOG.md](../CHANGELOG.md)。

@@ -508,7 +508,7 @@ void testSeedParsingAndConfig() {
     EXPECT(tpCommand(hit) == "/tp 15008 -55 -2784");
     SearchHit neg{-5, -12, 34};
     EXPECT(tpCommand(neg) == "/tp -12 -5 34");
-    EXPECT(std::string(kAppVersion) == "0.5.1");
+    EXPECT(std::string(kAppVersion) == "0.5.2");
 }
 
 // ---------------------------------------------------------------------------
@@ -1307,6 +1307,14 @@ void testGpuFastPath() {
     const SearchOutcome highYOut = runSearch(highY);
     EXPECT(highYOut.usedGpu);
     EXPECT_EQ(highYOut.hits.size(), 1u);
+    // User-facing case: Y max = -10 on the default range uses the full GPU
+    // entrance low-Y prefilter (not a GPU prefilter + huge CPU final_get).
+    SearchConfig y10 = range;
+    y10.lowYThreshold = -10;
+    y10.gpuAccel = true;
+    const SearchOutcome y10Out = runSearch(y10);
+    EXPECT(y10Out.usedGpu);
+    EXPECT_EQ(y10Out.hits.size(), 1u);
     // High-Y oracle range: GPU fast must still yield the 33 known hits.
     SearchConfig highOracle = defaultSearchConfig();
     highOracle.seed = kKnownSeed;
@@ -2896,6 +2904,8 @@ int main(int argc, char** argv) {
                 }
             } else if (std::strcmp(opt, "--threshold") == 0) {
                 config.lowYThreshold = std::atoi(value());
+            } else if (std::strcmp(opt, "--max-results") == 0) {
+                config.maxResults = std::atoi(value());
             } else if (std::strcmp(opt, "--platform") == 0) {
                 if (std::strcmp(value(), "bedrock") == 0) {
                     config.platform = Platform::Bedrock;

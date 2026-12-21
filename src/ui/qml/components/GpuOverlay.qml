@@ -162,7 +162,7 @@ AppModal {
     InfoSection {
         heading: qsTranslate("WitchFinder", "后端说明")
         lines: [
-            qsTranslate("WitchFinder", "Y 上限 ≤ −40：GPU 额外做 entrance 低 Y 预筛；更高 Y 仍由 GPU 预筛沼泽候选，再由 CPU 做 baseheight。"),
+            qsTranslate("WitchFinder", "Y 上限 ≤ 0：GPU 完成完整低 Y 预筛；更高 Y 由 GPU 预筛沼泽候选，再由 CPU 做 baseheight。"),
             qsTranslate("WitchFinder", "无可用 OpenCL 或内核失败时自动回退 CPU；Bedrock / 完全穷举档保持 CPU 多线程。")
         ]
     }

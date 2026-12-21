@@ -123,9 +123,9 @@
     "en": "Low-Y Witch Hut Finder",
     "zh_TW": "低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder"
   },
-  "面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.1 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。": {
-    "en": "Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.1 preview: exact results, estimated Y and coverage are not official in-game measurements.",
-    "zh_TW": "面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.1 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。"
+  "面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.2 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。": {
+    "en": "Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.2 preview: exact results, estimated Y and coverage are not official in-game measurements.",
+    "zh_TW": "面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.2 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。"
   },
   "版本": {
     "en": "Version",
@@ -339,9 +339,9 @@
     "en": "Backend notes",
     "zh_TW": "後端說明"
   },
-  "Y 上限 ≤ −40：GPU 额外做 entrance 低 Y 预筛；更高 Y 仍由 GPU 预筛沼泽候选，再由 CPU 做 baseheight。": {
-    "en": "Y max ≤ −40: the GPU also runs the entrance low-Y prefilter; for higher Y it still prefilters swamp candidates, then the CPU applies baseheight.",
-    "zh_TW": "Y 上限 ≤ −40：GPU 額外做 entrance 低 Y 預篩；更高 Y 仍由 GPU 預篩沼澤候選，再由 CPU 做 baseheight。"
+  "Y 上限 ≤ 0：GPU 完成完整低 Y 预筛；更高 Y 由 GPU 预筛沼泽候选，再由 CPU 做 baseheight。": {
+    "en": "Y max ≤ 0: the GPU runs the full low-Y prefilter; for higher Y it prefilters swamp candidates and the CPU applies baseheight.",
+    "zh_TW": "Y 上限 ≤ 0：GPU 完成完整低 Y 預篩；更高 Y 由 GPU 預篩沼澤候選，再由 CPU 做 baseheight。"
   },
   "无可用 OpenCL 或内核失败时自动回退 CPU；Bedrock / 完全穷举档保持 CPU 多线程。": {
     "en": "If no OpenCL device is available or the kernel fails, search falls back to CPU automatically; Bedrock and exhaustive mode stay on CPU multithreading.",
@@ -427,9 +427,9 @@
     "en": "④ Click any row in the results to copy /tp (Bedrock uses ~ for Y); selecting a row highlights the hit / covered huts on the map, and “Verify candidate” opens the verification entry (planned).",
     "zh_TW": "④ 結果中點選任意一行可複製 /tp（Bedrock 的 Y 使用 ~）；選取行後地圖會高亮命中 / 覆蓋小屋，也可用「驗證候選」查看驗證入口（規劃中）。"
   },
-  "当前版本（v0.5.1）提供什么": {
-    "en": "What the current version (v0.5.1) offers",
-    "zh_TW": "當前版本（v0.5.1）提供什麼"
+  "当前版本（v0.5.2）提供什么": {
+    "en": "What the current version (v0.5.2) offers",
+    "zh_TW": "當前版本（v0.5.2）提供什麼"
   },
   "Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。": {
     "en": "Java: formal version groups by biome-algorithm change (full list and current selection in the Search settings dropdown, newest→oldest, default newest 26.4); all 7 groups (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4) use the native exact tier. Only candidates with Y ≤ −40 are kept, ordered Y asc → X asc → Z asc.",
@@ -451,9 +451,9 @@
     "en": "Seed lists (batch filtering), farm planning, live-generation verification and range presets are still preview/planned and do not produce results. The OpenCL GPU prefilter is integrated into Java native precise mode; Bedrock and exhaustive mode fall back to CPU automatically.",
     "zh_TW": "種子清單（批次篩選）、農場規劃、真實生成驗證與範圍預設檔位目前仍是預覽 / 規劃中，不會產生結果。OpenCL GPU 預篩已接入 Java 原生精準檔；Bedrock / 窮舉檔自動回退 CPU。"
   },
-  "Java 精度档（v0.5.1）": {
-    "en": "Java accuracy tiers (v0.5.1)",
-    "zh_TW": "Java 精度檔（v0.5.1）"
+  "Java 精度档（v0.5.2）": {
+    "en": "Java accuracy tiers (v0.5.2)",
+    "zh_TW": "Java 精度檔（v0.5.2）"
   },
   "精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。": {
     "en": "Exact tier: WitchFinder native exact engine (version-specific real RTree / biome gate + exact footprint terrain heights + early-structure risk flags). Takes and averages surface heights over the actual 7×9 / 9×7 footprint; both 26.2 and 26.4 match the 11 public reference points at trueY 11/11.",
@@ -1587,9 +1587,13 @@
     "en": "Center and radius",
     "zh_TW": "中心與半徑"
   },
-  "上限 ": {
-    "en": "Max ",
-    "zh_TW": "上限 "
+  "上限 %1 格": {
+    "en": "Max %1 blocks",
+    "zh_TW": "上限 %1 格"
+  },
+  "上限 ±30,000,000 格": {
+    "en": "Max ±30,000,000 blocks",
+    "zh_TW": "上限 ±30,000,000 格"
   },
   "恢复默认": {
     "en": "Reset",
@@ -1627,41 +1631,17 @@
     "en": "hits",
     "zh_TW": "條"
   },
-  "范围超出上限 ±30,000,000 格，已自动裁剪为有效范围（见下方）。": {
-    "en": "Range exceeds the ±30,000,000 limit; it was auto-clipped to the effective range (see below).",
-    "zh_TW": "範圍超出上限 ±30,000,000 格，已自動裁剪為有效範圍（見下方）。"
+  "范围超出上限 ±30,000,000 格，已自动裁剪。": {
+    "en": "Range exceeds ±30,000,000 blocks; clipped automatically.",
+    "zh_TW": "範圍超出上限 ±30,000,000 格，已自動裁剪。"
   },
-  "搜索范围参数无效；修正后将显示有效范围。": {
-    "en": "Invalid search range parameters; the effective range will appear after they are fixed.",
-    "zh_TW": "搜尋範圍參數無效；修正後將顯示有效範圍。"
-  },
-  "方块范围  X [%1, %2]  ×  Z [%3, %4]": {
-    "en": "Block range  X [%1, %2]  ×  Z [%3, %4]",
-    "zh_TW": "方塊範圍  X [%1, %2]  ×  Z [%3, %4]"
-  },
-  "半径 R 格；超出 ±30,000,000 格的部分自动裁剪。": {
-    "en": "Radius R blocks; parts beyond ±30,000,000 blocks are clipped automatically.",
-    "zh_TW": "半徑 R 格；超出 ±30,000,000 格的部分自動裁剪。"
-  },
-  "低 Y 筛选": {
-    "en": "Low-Y filter",
-    "zh_TW": "低 Y 篩選"
+  "搜索档": {
+    "en": "Search tier",
+    "zh_TW": "搜尋檔"
   },
   "Java": {
     "en": "Java",
     "zh_TW": "Java"
-  },
-  "精确 Y 门槛": {
-    "en": "Exact Y threshold",
-    "zh_TW": "精確 Y 門檻"
-  },
-  "估算 Y 门槛": {
-    "en": "Estimated Y threshold",
-    "zh_TW": "估算 Y 門檻"
-  },
-  "越低越稀有": {
-    "en": "The lower, the rarer",
-    "zh_TW": "越低越稀有"
   },
   "原生精准档": {
     "en": "Native exact tier",
@@ -1678,18 +1658,6 @@
   "范围较大：请确认已知晓预计耗时；完全穷举档可能运行数分钟至数十分钟。": {
     "en": "Large range: confirm that you understand the estimated time; the full exhaustive tier may run for minutes to tens of minutes.",
     "zh_TW": "範圍較大：請確認已知曉預計耗時；完全窮舉檔可能執行數分鐘至數十分鐘。"
-  },
-  "条件说明": {
-    "en": "Condition details",
-    "zh_TW": "條件說明"
-  },
-  "清空结果": {
-    "en": "Clear results",
-    "zh_TW": "清空結果"
-  },
-  "清空当前结果并重置搜索状态": {
-    "en": "Clear current results and reset search state",
-    "zh_TW": "清空當前結果並重設搜尋狀態"
   },
   "尚未接入": {
     "en": "Not integrated yet",
@@ -1750,6 +1718,14 @@
   "规则说明": {
     "en": "Rule details",
     "zh_TW": "規則說明"
+  },
+  "清空结果": {
+    "en": "Clear results",
+    "zh_TW": "清空結果"
+  },
+  "清空当前结果并重置搜索状态": {
+    "en": "Clear current results and reset search state",
+    "zh_TW": "清空當前結果並重設搜尋狀態"
   },
   "关闭错误提示": {
     "en": "Close error message",
@@ -2183,9 +2159,9 @@
     "en": "Preview",
     "zh_TW": "預覽版"
   },
-  "WitchFinder v0.5.1 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 预筛）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：": {
-    "en": "WitchFinder v0.5.1 supports multi-version Java low-Y filtering (all 7 groups native exact, with OpenCL GPU prefiltering), Bedrock spawn-sphere coverage, adjustable centre/radius and real biome colouring. Current module status:",
-    "zh_TW": "WitchFinder v0.5.1 支援 Java 多版本低 Y 篩選（7 個版本組均為原生精確檔，支援 OpenCL GPU 預篩）、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是目前各模組的開放狀態："
+  "WitchFinder v0.5.2 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 预筛）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：": {
+    "en": "WitchFinder v0.5.2 supports multi-version Java low-Y filtering (all 7 groups native exact, with OpenCL GPU prefiltering), Bedrock spawn-sphere coverage, adjustable centre/radius and real biome colouring. Current module status:",
+    "zh_TW": "WitchFinder v0.5.2 支援 Java 多版本低 Y 篩選（7 個版本組均為原生精確檔，支援 OpenCL GPU 預篩）、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是目前各模組的開放狀態："
   },
   "单种子搜索 · 可用": {
     "en": "Single-seed search · Available",

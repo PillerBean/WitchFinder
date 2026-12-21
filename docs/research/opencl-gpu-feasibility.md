@@ -286,3 +286,21 @@ gatePasses 81 → hits 11（显示 10）。全图 rawScreen 33.36s + CPU 尾部 
   final_get 代理后 hits=1）；High-Y oracle（中心 0/0, r=10239, threshold 320）GPU fast 结果
   **33/33 hits**，与 exhaustive 一致。`testGpuFastPath` 已加入上述断言。
 - 侧栏 GPU 风扇计时器改为仅 `running` 时启动；搜索前/完成后静止。空态、主界面说明文案同步精简。
+
+## 11. v0.5.2：Y≤0 完整 GPU 低 Y 预筛 + 界面再精简
+
+- `searchNativeGpu` 的 `useEntranceFilter` 从 `maxY <= -40` 扩到 `maxY <= 0`：
+  - Y 上限 −10 / −30 等现在也走 `erosion → climate → swamp 树 → entrance(y=40..60) → 压实`，
+    CPU 仅做 PSL≥56、baseheight、精确 start gate/HPos，不再把成批 swamp 候选交给 CPU 做
+    final_get/baseheight（v0.5.1 在 −10 下 r=30M 会长时间 CPU 收尾）。
+  - 全图 r=30,000,000 / Y 上限 −10 实测 **35.08 s / 68 hits**（HPos −54..−10；
+    swamp 183,643,907 → entrance 657,173 → PSL 105,552 → base 850 → gatePasses 435）；
+    说明 entrance 代理也保留了全图的中间高度命中（不仅是 −40 以下）。
+  - r=3,000,000 / −10：**2.41 s**（v0.5.1 generic 模式为 38.9 s），entrance 6,423 → PSL 1,068 →
+    base 8 → gatePasses 3 → hits=1（target）；r=10239 / −10 = 0 hits（CPU 同）。
+  - Y 上限 > 0（如 320 oracle，含 HPos 63..80 地表命中）仍用 generic GPU 预筛 + CPU
+    final_get/baseheight，保持 33/33。
+- 真实 GUI（v0.5.2, radius1,000,000, Y 上限−10）stderr：`gpu-pipeline: total=1.71s
+  scanned=15,272,464 swamp=204,302 entrance=700 psl=111 base=5 hits=1`。
+- UI：删除版本下方精度提示框、有效范围摘要框；低 Y 卡片改为「搜索档」仅保留两档切换，
+  移除阈值展示块、条件说明/清空结果按钮。

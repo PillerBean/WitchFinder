@@ -528,15 +528,6 @@ Item {
         return backend.bedrockSpawnHint
     }
 
-    function precisionHintText() {
-        // javaPrecisionHint notifies via rangeChanged; reading locale/versionId
-        // here also makes the binding follow translation and version switches.
-        const _l = backend.locale
-        const _v = backend.versionId
-        const _e = page.javaExact
-        return backend.javaPrecisionHint
-    }
-
     // Tick label centre for simulation distance v: aligned with the handle
     // centre for that value (the 16px handle travels inside the track's
     // leftPadding/availableWidth), so 4/12 sit at the handle ends and 8 is
@@ -711,46 +702,6 @@ Item {
                                     }
                                     ToolTip.visible: hovered
                                     ToolTip.text: qsTranslate("WitchFinder", "按群系算法变化分组的正式版本；切换平台后列表与默认值会自动切换")
-                                }
-                            }
-
-                            // Java accuracy tier: show the backend's full hint
-                            // (exact tier details, or "this version has no
-                            // third-party exact engine" + supported list).
-                            Rectangle {
-                                Layout.fillWidth: true
-                                visible: !page.isBedrock
-                                Layout.preferredHeight: precisionHintRow.implicitHeight + 16
-                                radius: 8
-                                color: page.javaExact ? Theme.brand50 : Theme.amberSoft
-                                border.width: 1
-                                border.color: page.javaExact ? Theme.alpha(Theme.brand500, 0.34)
-                                                             : Theme.alpha(Theme.amber, 0.32)
-
-                                RowLayout {
-                                    id: precisionHintRow
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 9
-                                    anchors.rightMargin: 9
-                                    anchors.topMargin: 8
-                                    anchors.bottomMargin: 8
-                                    spacing: 7
-                                    AppIcon {
-                                        name: page.javaExact ? "target" : "info"
-                                        iconSize: 13
-                                        tone: "auto"
-                                        Layout.alignment: Qt.AlignTop
-                                        Layout.topMargin: 1
-                                    }
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: page.precisionHintText()
-                                        color: page.javaExact ? Theme.brandText : Theme.amber
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 9
-                                        wrapMode: Text.Wrap
-                                        lineHeight: 1.4
-                                    }
                                 }
                             }
 
@@ -1041,7 +992,9 @@ Item {
                                 }
                                 Item { Layout.fillWidth: true }
                                 Text {
-                                    text: qsTranslate("WitchFinder", "上限 ") + page.fmtInt(backend.radiusMax) + qsTranslate("WitchFinder", " 格")
+                                    text: page.isBedrock
+                                          ? qsTranslate("WitchFinder", "上限 %1 格").arg(page.fmtInt(backend.radiusMax))
+                                          : qsTranslate("WitchFinder", "上限 ±30,000,000 格")
                                     color: Theme.faint
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 9
@@ -1222,7 +1175,7 @@ Item {
                                     AppIcon { name: "info"; iconSize: 13; tone: "auto"; Layout.alignment: Qt.AlignTop; Layout.topMargin: 1 }
                                     Text {
                                         Layout.fillWidth: true
-                                        text: qsTranslate("WitchFinder", "范围超出上限 ±30,000,000 格，已自动裁剪为有效范围（见下方）。")
+                                        text: qsTranslate("WitchFinder", "范围超出上限 ±30,000,000 格，已自动裁剪。")
                                         color: Theme.ink2
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 10
@@ -1232,111 +1185,14 @@ Item {
                                 }
                             }
 
-                            // effective scope summary
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: scopeCol.implicitHeight + 20
-                                radius: 10
-                                color: Theme.surface2
-                                border.width: 1
-                                border.color: Theme.line
-
-                                ColumnLayout {
-                                    id: scopeCol
-                                    anchors.left: parent.left
-                                    anchors.right: parent.right
-                                    anchors.top: parent.top
-                                    anchors.leftMargin: 11
-                                    anchors.rightMargin: 10
-                                    anchors.topMargin: 9
-                                    spacing: 3
-
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: 6
-                                        AppIcon { name: "map"; iconSize: 13; tone: "auto"; opacity: 0.75 }
-                                        Text {
-                                            Layout.fillWidth: true
-                                            text: page.rangeValid ? backend.scopeSummary
-                                                                  : qsTranslate("WitchFinder", "搜索范围参数无效；修正后将显示有效范围。")
-                                            color: page.rangeValid ? Theme.ink : Theme.danger
-                                            font.family: Theme.fontFamily
-                                            font.pixelSize: 11
-                                            font.weight: Font.DemiBold
-                                            wrapMode: Text.Wrap
-                                            lineHeight: 1.3
-                                        }
-                                    }
-                                    Text {
-                                        Layout.fillWidth: true
-                                        visible: page.rangeValid
-                                        text: qsTranslate("WitchFinder", "方块范围  X [%1, %2]  ×  Z [%3, %4]").arg(page.fmtInt(backend.searchMinX)).arg(page.fmtInt(backend.searchMaxX)).arg(page.fmtInt(backend.searchMinZ)).arg(page.fmtInt(backend.searchMaxZ))
-                                        color: Theme.ink2
-                                        font.family: Theme.monoFamily
-                                        font.pixelSize: 9
-                                        wrapMode: Text.Wrap
-                                        lineHeight: 1.35
-                                    }
-                                }
-                            }
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: qsTranslate("WitchFinder", "半径 R 格；超出 ±30,000,000 格的部分自动裁剪。")
-                                color: Theme.faint
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 9
-                                wrapMode: Text.Wrap
-                            }
                         }
 
-                        // ---------- 3a. Java 低 Y 筛选 ----------
+                        // ---------- 3a. Java 搜索档 ----------
                         AppCard {
                             Layout.fillWidth: true
                             visible: !page.isBedrock && backend.mode === 0
-                            title: qsTranslate("WitchFinder", "低 Y 筛选")
+                            title: qsTranslate("WitchFinder", "搜索档")
                             tag: qsTranslate("WitchFinder", "Java")
-                            hint: page.javaExact ? qsTranslate("WitchFinder", "原生精确档")
-                                                 : qsTranslate("WitchFinder", "近似估算")
-
-                            Rectangle {
-                                Layout.fillWidth: true
-                                height: 44
-                                radius: 10
-                                color: Theme.brand50
-                                border.width: 1
-                                border.color: Theme.lineStrong
-
-                                RowLayout {
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 12
-                                    anchors.rightMargin: 10
-                                    spacing: 8
-
-                                    ColumnLayout {
-                                        spacing: 0
-                                        Text {
-                                            text: page.javaExact ? qsTranslate("WitchFinder", "精确 Y 门槛")
-                                                                 : qsTranslate("WitchFinder", "估算 Y 门槛")
-                                            color: Theme.muted
-                                            font.family: Theme.fontFamily
-                                            font.pixelSize: 9
-                                        }
-                                        Text {
-                                            text: "≤ " + backend.threshold
-                                            color: Theme.brandText
-                                            font.family: Theme.monoFamily
-                                            font.pixelSize: 20
-                                            font.weight: Font.DemiBold
-                                        }
-                                    }
-                                    Item { Layout.fillWidth: true }
-                                    StatusPill {
-                                        text: qsTranslate("WitchFinder", "越低越稀有")
-                                        tone: "amber"
-                                    }
-                                }
-                            }
 
                             SegmentedControl {
                                 Layout.fillWidth: true
@@ -1392,28 +1248,6 @@ Item {
                                 }
                             }
 
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 6
-
-                                AppButton {
-                                    text: qsTranslate("WitchFinder", "条件说明")
-                                    iconName: "help"
-                                    small: true
-                                    onClicked: lowYOverlay.opened = true
-                                }
-                                Item { Layout.fillWidth: true }
-                                AppButton {
-                                    text: qsTranslate("WitchFinder", "清空结果")
-                                    iconName: "trash"
-                                    small: true
-                                    ghost: true
-                                    enabled: !backend.running && (page.rowCount > 0 || backend.phase !== "idle")
-                                    onClicked: backend.clearResults()
-                                    ToolTip.visible: hovered
-                                    ToolTip.text: qsTranslate("WitchFinder", "清空当前结果并重置搜索状态")
-                                }
-                            }
                         }
 
                         // ---------- 3b. Java 农场规划占位（预览） ----------
