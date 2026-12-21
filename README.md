@@ -120,6 +120,8 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 产物：`dist\WitchFinder\`、`dist\WitchFinder-v<version>-win64.zip`（版本由 `CMakeLists.txt` 解析）。
 构建需要 MSVC（VS 2026）、CMake、Qt 6.11.2 `msvc2022_64`；运行不需要。
 
+- **CPU 全图极限评估（2026-12-21）**：[docs/research/cpu-full-map-limit.md](docs/research/cpu-full-map-limit.md) — 当前 Java 原生路径单线程（`threads` 不生效）：默认范围 21–22 s → 全图 ~80 h；仅并行化 ~10–15 h；分阶段 climate + 低 Y 代理 + 并行 ~1.5–2 h；旧 LowY 级 tiered 预筛 + 12 线程理论 ~4–10 min；完全穷举全图不可行（~129 天单核）。
+
 ## 已知边界 / 后续方向
 
 - **总方向**：逐步减少并最终取代对其它查找器项目（cubiomes 等）的依赖（LowYSwampHut 引擎已于 round 5 移除），走**全版本自研逆向**

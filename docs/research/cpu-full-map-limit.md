@@ -1,0 +1,105 @@
+# CPU 全图搜索极限评估（Java 原生精准档）
+
+日期：2026-12-21。机器：AMD Ryzen 5 5600（6 核 / 12 逻辑线程，3.5 GHz 标称）；Windows。
+结论先行：**当前 Java 原生路径是单线程，`threads` 对 Java 不生效** —— 这是 CPU 利用率上不去的直接原因。
+全图（最大范围 30,000,000 格 → 13,733,027,344 placement regions）当前单线程约 **80 小时**。
+
+## 1. 实测输入
+
+| 项目 | 实测值 |
+|---|---|
+| 默认范围 | 1,050,625 regions；seed `-143551518615525778`，中心 0,0，半径 262,144，Y ≤ −40 |
+| `--threads 1` | **22.371 s** |
+| `--threads 12` | **20.883 s**（差异为噪声；没有并行加速） |
+| 默认范围 fast prefilter 总耗时（scratch 计时） | **21.976 s / 1,050,625 candidates = 20.92 µs/candidate** |
+| 其中：candidate 生成 | 0.009 s（8.7 ns/candidate，可忽略） |
+| 其中：qy14 `gate263_climate` + 沼泽判定 | **11.886 s（11.31 µs/candidate）** |
+| 其中：13,888 个 qy14 沼泽候选的 footprint-centre baseheight | **10.091 s（726.6 µs/候选）**；仅 1 个通过 `maxY+16` 代理 |
+| 最终 exact 预测 | 仅 1 个候选 × ~13 ms ≈ 0.014 s |
+| 旧 LowY 全图历史基准（已删除的第三方 phase-1，12 逻辑线程） | 234.74 s = **3.91 min**（仅作参考，不是本轮实测） |
+
+CPU 利用率：Java 路径单线程 → 最多 1 个逻辑线程 ≈ 全机 12 逻辑线程的 **8.3%**。
+`threads=12` 不改变时间，因为 `runSearch` 对 Java 直接早退到 `runJava263ExactSearch`，
+后面的 worker 线程池只在 Bedrock 路径使用；native C 端口使用文件作用域全局状态
+（`gate263` / `d263` / `aq263` / carver 等），当前不能安全并行调用。
+
+## 2. 已测得的可落地算法优化（尚未实施）
+
+只做两个局部改动，都保持“fast 档本就 lossy”的语义：
+
+1. **分阶段 climate 早退**：先只算 `d263_erosion_get`（1.30 µs；样本 50,000 候选）；仅当 erosion 落在保留
+   全部 sample swamp 的区间 `[0.550, 1.184]` 时才计算完整 6 字段 climate。实测：
+   - 1.70 µs/candidate；通过 erosion 阶段 51,698/1,050,625 = 4.92%；
+   - stage swamp 13,872（比完整采样少 16 个候选，即 0.12% 的 swamp 候选；fast 档 lossy）；
+   - 仅这一项：默认范围 **21.98 s → ~11.9 s（1.85×）**（因为 baseheight 成为主瓶颈）。
+2. **廉价低 Y 代理**：对 13,888 个 qy14 swamp 候选，先算一次 `d263_final_get(centerX, -40, centerZ)`
+   （约 40 µs/点）；`<= 0` 的有 **1,122 个（8.08%）**，仍包含 target；只对这 1,122 个再算 726 µs 的
+   footprint-centre baseheight。实测该阶段 1.34 s（原 10.09 s），11 个公开参考点在 y=−40 的
+   final 值也全部为负（−0.03…−0.13），非低 Y 的 (0,0) 为 +0.01…+0.05。
+   - 单独使用：默认范围 **21.98 s → ~13.2 s（1.66×）**。
+
+两项组合的默认范围预算（1,050,625 regions）：
+
+| 阶段 | 时间 |
+|---|---:|
+| candidate 生成 | 0.009 s |
+| erosion → climate 分阶段 | 1.788 s |
+| final_get(−40) → baseheight 低 Y 代理 | 1.34 s |
+| 最终 exact（1 hit） | 0.014 s |
+| **合计** | **~3.15 s（≈3.0 µs/candidate）** |
+
+即 **~7×** 于当前 native fast；默认范围从 ~21 s 降到 ~3 s 量级。注意：这些是 scratch 微基准与
+单 seed / 单 tree（26.3）上的结果；需要再做全 7 组与多 seed 的召回验证，且应保留完全穷举档原语义。
+
+## 3. 全图时间模型
+
+全图 `regionCount = 13,733,027,344`（约 1.05M 默认范围的 **13,071 倍**）。
+并行假设：6 物理核约 5.5×、6C/12T 现实约 8×、12 逻辑线程理想 12×（本轮未实测并行版本，
+因为当前 native 代码不可线程安全调用；只做模型）。
+
+| 方案 | 单线程 | 6 物理核（5.5×） | 6C/12T（8×） | 12 线程理想（12×） |
+|---|---:|---:|---:|---:|
+| 当前 native fast（20.92 µs/candidate） | **79.8 h**（3.3 天） | 14.5 h | 10.0 h | 6.65 h |
+| 仅分阶段 climate（11.33 µs） | 43.2 h | 7.9 h | 5.4 h | 3.6 h |
+| 仅低 Y 代理（12.61 µs） | 48.1 h | 8.8 h | 6.0 h | 4.0 h |
+| **分阶段 climate + 低 Y 代理（3.0 µs）** | **11.4 h** | **2.1 h** | **1.43 h** | 0.95 h |
+| 旧 LowY 级 tiered 预筛（历史实测参考） | — | — | **~3.9 min**（旧引擎 12 线程） | — |
+| 只做 candidate 生成（下界） | 119.5 s | 21.7 s | 14.9 s | 10.0 s |
+
+### 如何读这张表
+
+- **只把线程数用起来**（修复线程安全、分片并行，不改算法）：全图现实 **~10–15 小时**；理想 12 线程 6.7 h。
+  这解释了为什么“只把 CPU 拉满”仍不是好体验。
+- **可落地的 native 算法优化 + 并行**：全图现实 **~1.5–2 小时**（6C/12T）；这已经是把当前 native
+  climate 全量采样架构压到较合理的水平。
+- **理论极限（仍完整枚举候选、CPU-only）**：
+  - 单候选至少一次 candidate RNG：全图下界约 **120 s 单核 / 10–22 s（12 线程）**；加上最便宜的
+    过滤仍至少要几十秒。
+  - 旧 LowY 的全图 3.91 min（12 线程）证明：用 **tiered/预计算早退**把每候选 CPU 成本压到
+    ~205 ns/core（约当前 20.9 µs 的 1/100）时，全图可到 **~4 分钟** 量级。这是“保留逐候选用廉价
+    必要/近似过滤”的现实 CPU 极限参考。
+  - 要把全图压到 **秒级**，必须跳过大量候选（粗粒度气候/群系层级、空间索引或 GPU）；CPU 单靠
+    逐候选扫描做不到。且任何 lossy 粗筛都必须接受漏候选风险并做召回验证。
+- **完全穷举档不做全图**：lossless `gate263_precheck` 实测 0.81 ms/candidate → 全图单线程
+  **~3,090 小时（128.7 天）**；6C/12T 现实 ~16 天、12 线程理想 ~10.7 天。全图只能以 fast/lossy
+  档为目标。
+
+## 4. 建议的下一步顺序
+
+1. **先做线程安全并行**：把 gate263/d263/aq263/carver 的可变全局状态改为 per-thread 或
+   thread_local；按 gx 行动态分片；每线程独立 ctx；只读 RTree/表共享。预期 6 物理核 5–6×。
+2. **分阶段 erosion → climate**：先验证 7 个 tree 的 swamp erosion 保留区间与漏召回，再上 fast 档。
+3. **final_get(−40) 低 Y 代理**：全 tree / 多 seed 的召回验证；保留 target/11 参考点；必要时多采样一个 y。
+4. 如要接近旧 LowY 级 **~5–10 分钟**：需要把 climate 的 erosion 早退进一步做成 tiered/预计算
+   查表，而不是每候选跑完整噪声；这是一次较大的 native 重构。
+5. 只有确认需要“全图秒级”时，才评估粗粒度层级跳过（lossy 设计）或 GPU；不要用“拉满 CPU”
+   的期待掩盖候选枚举下界。
+
+## 5. 数据来源
+
+- `witchfinder_tests --benchmark`（默认范围，threads 1 / 12）。
+- `_scratch/actual_fast_profile.cpp`：candidate 生成、qy14 全采样、baseheight 分段计时；
+  erosion 分阶段实验。
+- `_scratch/climate_stage_bench.cpp`：6 个 climate getter 单次成本、swamp/非 swamp erosion 分布。
+- `_scratch/lowy_proxy_probe.cpp` / `lowy_proxy_full.cpp`：final_get(−40) 代理值与通过率。
+- 旧 LowY 全图 234.74 s 来自本仓历史 README / CHANGELOG（旧引擎已删除，本轮没有重跑）。
