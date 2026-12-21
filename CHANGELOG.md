@@ -251,6 +251,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   profiles (persisted under search/gpuEnabled), updated GpuOverlay/Settings/sidebar/Help text and
   37 en/zh_TW translations; UI static 102 PASS, i18n 25 PASS, UI smoke 32 checks PASS; dist repacked.
 
+- **CPU/GPU further optimization (2026-12-21 evening)**: GPU full map **56.8 s → 33.82 s** and CPU
+  default range **0.614 s → 0.314 s** (single-thread 3.39→1.36 s; 15.27M regions 9.25→3.80 s).
+  GPU: algebraic reorder of the 9-leaf swamp tree to cheapest-field-first (temp→ridge→continent,
+  bit-identical swamp count 183,643,907), erosion layered-bound early reject/accept (B=0.95 from 20M
+  samples; counts unchanged), entrance y-probe early exit, 4×8 workgroups, 32 bands with CPU
+  post-thread cap 8, and an OpenCL binary disk cache (subsequent process first-search 1.71→0.647 s).
+  CPU fast tier now uses the same union-tree conditions and entrance(y=40..60)+PSL≥56 low-Y proxy
+  (11/11 refs + oracle preserved). Core 2521 PASS; full-map timing and counts verified.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

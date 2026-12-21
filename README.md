@@ -123,7 +123,7 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 
 - **CPU 全图极限评估与优化（2026-12-21）**：[docs/research/cpu-full-map-limit.md](docs/research/cpu-full-map-limit.md) — 优化前单线程全图 ~80 h；**round 7 已落地 TLS 并行 + erosion 早退 + final_get 低 Y 代理：默认范围 0.65 s（12 线程）/3.4 s（单线程），15.27M regions 9.25 s → 全图约 2.3 h**。旧 LowY 级 tiered 预筛理论 ~4–10 min 仍是下一步目标；完全穷举全图不可行。
 
-- **OpenCL GPU 预筛已接入（2026-12-21）**：[docs/research/opencl-gpu-feasibility.md](docs/research/opencl-gpu-feasibility.md) — Java 原生精准档（Y ≤ −40）自动使用 OpenCL：GPU 候选/erosion/climate/9 叶 swamp 决策树/high-y entrance 预筛 + CPU PSL/baseheight/精确验证，16-band GPU/CPU 流水重叠。RX 6750 GRE 10GB 实测：默认 1,050,625 区域 **0.060 s**（CPU 0.614 s，约 10×；首次含内核编译 1.73 s）；**全图 13.73B 区域 56.8 s**（CPU 外推约 2.3 h）。11/11 参考点 GPU exact、7 版本组 CPU/GPU hits 一致；Bedrock / 穷举档 / Y > −40 自动回退 CPU。UI GPU 开关/状态/文案与 i18n 已接入。
+- **OpenCL GPU 预筛已接入（2026-12-21）**：[docs/research/opencl-gpu-feasibility.md](docs/research/opencl-gpu-feasibility.md) — Java 原生精准档（Y ≤ −40）自动使用 OpenCL：GPU 候选/erosion/climate/9 叶 swamp 决策树/high-y entrance 预筛 + CPU PSL/baseheight/精确验证，16-band GPU/CPU 流水重叠。RX 6750 GRE 10GB 实测（2026-12-21 优化后）：默认 1,050,625 区域 CPU **0.314 s** / GPU 缓存后 **0.058 s**（GPU 首次含编译 1.71 s，二进制磁盘缓存后新进程 0.647 s）；**全图 13.73B 区域 33.8 s**（首版 56.8 s；CPU 外推约 57 min）；15.27M 区域 CPU 9.25→3.80 s。11/11 参考点 GPU exact、7 版本组 CPU/GPU hits 一致；Bedrock / 穷举档 / Y > −40 自动回退 CPU。UI GPU 开关/状态/文案与 i18n 已接入。
 
 ## 已知边界 / 后续方向
 

@@ -9,6 +9,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -52,8 +54,12 @@ struct OclApi {
                                                        cl_int*) = nullptr;
     cl_program(CL_API_CALL* CreateProgramWithSource)(cl_context, cl_uint, const char**, const size_t*,
                                                      cl_int*) = nullptr;
+    cl_program(CL_API_CALL* CreateProgramWithBinary)(cl_context, cl_uint, const cl_device_id*,
+                                                     const size_t*, const unsigned char**,
+                                                     cl_int*, cl_int*) = nullptr;
     cl_int(CL_API_CALL* BuildProgram)(cl_program, cl_uint, const cl_device_id*, const char*,
                                       void(CL_CALLBACK*)(cl_program, void*), void*) = nullptr;
+    cl_int(CL_API_CALL* GetProgramInfo)(cl_program, cl_program_info, size_t, void*, size_t*) = nullptr;
     cl_int(CL_API_CALL* GetProgramBuildInfo)(cl_program, cl_device_id, cl_program_build_info, size_t,
                                              void*, size_t*) = nullptr;
     cl_kernel(CL_API_CALL* CreateKernel)(cl_program, const char*, cl_int*) = nullptr;
@@ -99,7 +105,9 @@ struct OclApi {
         WF_OCL_LOAD(CreateContext);
         WF_OCL_LOAD(CreateCommandQueue);
         WF_OCL_LOAD(CreateProgramWithSource);
+        WF_OCL_LOAD(CreateProgramWithBinary);
         WF_OCL_LOAD(BuildProgram);
+        WF_OCL_LOAD(GetProgramInfo);
         WF_OCL_LOAD(GetProgramBuildInfo);
         WF_OCL_LOAD(CreateKernel);
         WF_OCL_LOAD(SetKernelArg);
@@ -156,6 +164,64 @@ T deviceScalar(const OclApi& api, cl_device_id dev, cl_device_info what) {
     size_t n = 0;
     if (api.GetDeviceInfo(dev, what, sizeof(T), &value, &n) == CL_SUCCESS) return value;
     return T{};
+}
+
+constexpr const char* kBuildOptions =
+    "-cl-std=CL1.2 -cl-fast-relaxed-math -cl-mad-enable";
+
+std::uint64_t fnv1a(const void* data, std::size_t n) {
+    const auto* p = static_cast<const unsigned char*>(data);
+    std::uint64_t h = 1469598103934665603ULL;
+    for (std::size_t i = 0; i < n; i++) {
+        h ^= p[i];
+        h *= 1099511628211ULL;
+    }
+    return h;
+}
+
+std::filesystem::path cacheDirectory() {
+    const char* base = std::getenv("LOCALAPPDATA");
+    if (!base || !base[0]) base = std::getenv("TEMP");
+    if (!base || !base[0]) return {};
+    return std::filesystem::path(base) / "PillerBean" / "WitchFinder" / "opencl-cache";
+}
+
+std::string programCacheKey(const OclApi& api, cl_device_id dev) {
+    std::uint64_t h = fnv1a(kJava263OpenClKernelSource, std::strlen(kJava263OpenClKernelSource));
+    const std::string meta =
+        std::string(kBuildOptions) + "|" + deviceString(api, dev, CL_DEVICE_NAME) + "|" +
+        deviceString(api, dev, CL_DEVICE_VENDOR) + "|" +
+        deviceString(api, dev, CL_DRIVER_VERSION) + "|" +
+        deviceString(api, dev, CL_DEVICE_OPENCL_C_VERSION);
+    const std::uint64_t hm = fnv1a(meta.data(), meta.size());
+    h ^= hm + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2);
+    char buf[32];
+    std::snprintf(buf, sizeof(buf), "%016llx", static_cast<unsigned long long>(h));
+    return buf;
+}
+
+bool readCacheFile(const std::filesystem::path& p, std::vector<unsigned char>& out) {
+    std::error_code ec;
+    if (!std::filesystem::is_regular_file(p, ec)) return false;
+    std::ifstream f(p, std::ios::binary);
+    if (!f) return false;
+    f.seekg(0, std::ios::end);
+    const std::streamoff n = f.tellg();
+    if (n <= 0 || n > 64 * 1024 * 1024) return false;
+    out.resize(static_cast<std::size_t>(n));
+    f.seekg(0, std::ios::beg);
+    f.read(reinterpret_cast<char*>(out.data()), n);
+    return f.good();
+}
+
+void writeCacheFile(const std::filesystem::path& p, const std::vector<unsigned char>& data) {
+    if (data.empty() || p.empty()) return;
+    std::error_code ec;
+    std::filesystem::create_directories(p.parent_path(), ec);
+    std::ofstream f(p, std::ios::binary | std::ios::trunc);
+    if (!f) return;
+    f.write(reinterpret_cast<const char*>(data.data()),
+            static_cast<std::streamsize>(data.size()));
 }
 
 bool ensureDevice(std::string* err) {
@@ -224,24 +290,66 @@ bool ensureRuntime(std::string* err) {
         rt.error = "clCreateCommandQueue failed (" + std::to_string(e) + ")";
         return false;
     }
-    const char* source = kJava263OpenClKernelSource;
-    const size_t length = std::strlen(source);
-    rt.program = rt.api.CreateProgramWithSource(rt.context, 1, &source, &length, &e);
-    if (!rt.program) {
-        rt.error = "clCreateProgramWithSource failed (" + std::to_string(e) + ")";
-        return false;
+    // Compiled-binary cache: source compile takes ~1.5 s on the target GPU;
+    // loading the cached executable cuts warm-process first-search latency.
+    const std::string cacheKey = programCacheKey(rt.api, rt.device);
+    std::filesystem::path cachePath;
+    if (const auto dir = cacheDirectory(); !dir.empty())
+        cachePath = dir / (cacheKey + ".bin");
+    bool programReady = false;
+    if (!cachePath.empty()) {
+        std::vector<unsigned char> cached;
+        if (readCacheFile(cachePath, cached)) {
+            const unsigned char* bins[1] = {cached.data()};
+            const size_t lens[1] = {cached.size()};
+            cl_int status = CL_SUCCESS;
+            cl_program prog = rt.api.CreateProgramWithBinary(
+                rt.context, 1, &rt.device, lens, bins, &status, &e);
+            if (prog && status == CL_SUCCESS) {
+                e = rt.api.BuildProgram(prog, 1, &rt.device, kBuildOptions, nullptr, nullptr);
+                if (e == CL_SUCCESS) {
+                    rt.program = prog;
+                    programReady = true;
+                } else {
+                    rt.api.ReleaseProgram(prog);
+                }
+            } else if (prog) {
+                rt.api.ReleaseProgram(prog);
+            }
+        }
     }
-    e = rt.api.BuildProgram(rt.program, 1, &rt.device,
-                            "-cl-std=CL1.2 -cl-fast-relaxed-math -cl-mad-enable",
-                            nullptr, nullptr);
-    if (e != CL_SUCCESS) {
-        size_t n = 0;
-        rt.api.GetProgramBuildInfo(rt.program, rt.device, CL_PROGRAM_BUILD_LOG, 0, nullptr, &n);
-        std::string log(n, '\0');
-        rt.api.GetProgramBuildInfo(rt.program, rt.device, CL_PROGRAM_BUILD_LOG, n, log.data(), &n);
-        if (!log.empty() && log.back() == '\0') log.pop_back();
-        rt.error = "OpenCL kernel build failed: " + log;
-        return false;
+    if (!programReady) {
+        const char* source = kJava263OpenClKernelSource;
+        const size_t length = std::strlen(source);
+        rt.program = rt.api.CreateProgramWithSource(rt.context, 1, &source, &length, &e);
+        if (!rt.program) {
+            rt.error = "clCreateProgramWithSource failed (" + std::to_string(e) + ")";
+            return false;
+        }
+        e = rt.api.BuildProgram(rt.program, 1, &rt.device, kBuildOptions, nullptr, nullptr);
+        if (e != CL_SUCCESS) {
+            size_t n = 0;
+            rt.api.GetProgramBuildInfo(rt.program, rt.device, CL_PROGRAM_BUILD_LOG, 0, nullptr, &n);
+            std::string log(n, '\0');
+            rt.api.GetProgramBuildInfo(rt.program, rt.device, CL_PROGRAM_BUILD_LOG, n, log.data(),
+                                       &n);
+            if (!log.empty() && log.back() == '\0') log.pop_back();
+            rt.error = "OpenCL kernel build failed: " + log;
+            return false;
+        }
+        if (!cachePath.empty()) {
+            size_t binSize = 0;
+            if (rt.api.GetProgramInfo(rt.program, CL_PROGRAM_BINARY_SIZES, sizeof(binSize),
+                                      &binSize, nullptr) == CL_SUCCESS &&
+                binSize > 0 && binSize <= 64 * 1024 * 1024) {
+                std::vector<unsigned char> bin(binSize);
+                unsigned char* ptr = bin.data();
+                if (rt.api.GetProgramInfo(rt.program, CL_PROGRAM_BINARIES, sizeof(ptr), &ptr,
+                                          nullptr) == CL_SUCCESS) {
+                    writeCacheFile(cachePath, bin);
+                }
+            }
+        }
     }
     rt.kSwampIndices = rt.api.CreateKernel(rt.program, "swamp_indices", &e);
     if (!rt.kSwampIndices) {
@@ -460,7 +568,16 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
         bufs.pairCount = api.CreateBuffer(rt.context, CL_MEM_READ_WRITE, sizeof(cl_uint), nullptr, &e);
         WF_CLCHK(e);
 
-        const std::uint64_t seedArg = seed;
+    const std::uint64_t seedArg = seed;
+    int localX = 4, localY = 8;
+    if (const char* localEnv = std::getenv("WF_GPU_LOCAL")) {
+        int lx = 0, ly = 0;
+        if (std::sscanf(localEnv, "%d %d", &lx, &ly) == 2 && lx >= 1 && ly >= 1 &&
+            lx * ly <= 256) {
+            localX = lx;
+            localY = ly;
+        }
+    }
         std::uint64_t swampTotal = 0;
         std::uint64_t entranceTotal = 0;
         bool cancelled = false;
@@ -493,9 +610,9 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
             WF_CLCHK(api.SetKernelArg(rt.kSwampIndices, 9, sizeof(cl_mem), &bufs.climateCounts));
             WF_CLCHK(api.SetKernelArg(rt.kSwampIndices, 10, sizeof(cl_mem), &bufs.swampIdx));
             WF_CLCHK(api.SetKernelArg(rt.kSwampIndices, 11, sizeof(cl_mem), &bufs.swampCount));
-            size_t gsw[2] = {static_cast<size_t>((w + 15) / 16 * 16),
-                             static_cast<size_t>((h + 15) / 16 * 16)};
-            size_t lsw[2] = {16, 16};
+            size_t gsw[2] = {static_cast<size_t>((w + localX - 1) / localX * localX),
+                             static_cast<size_t>((h + localY - 1) / localY * localY)};
+            size_t lsw[2] = {static_cast<size_t>(localX), static_cast<size_t>(localY)};
             WF_CLCHK(api.EnqueueNDRangeKernel(rt.queue, rt.kSwampIndices, 2, nullptr, gsw, lsw, 0,
                                               nullptr, nullptr));
             cl_uint nSwamp = 0;

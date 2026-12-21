@@ -218,3 +218,57 @@ entrance=657,173，gatePasses=81，hits=11（显示 maxResults 截断为 10）�
   与穷举逐个相同。
 - CPU 后处理主要成本是 baseheight（约 90k 全图候选）；后续可用更紧的 GPU 代理或 GPU
   baseheight 进一步降低，但当前已满足 1 分钟目标。
+
+
+## 9. 后续优化（2026-12-21 晚）：全图 56.8 s → 33.8 s，CPU 默认 0.614 s → 0.314 s
+
+目标不变：CPU/GPU 两条路径都压耗时；所有公开 refs / oracle / full-map 计数保持。
+
+### 9.1 GPU 内核优化
+
+1. **swamp 决策树改为等价条件重排**（精确等价，无召回损失）：
+   - 9 叶 union 树实际只使用 erosion / temperature / ridge / continentalness（vegetation、depth 从未使用）。
+   - 用 2M/20M 样本实测各字段拒绝率后，把判定代数重排为
+     `ero>0.54995 → temp∈[-4499,2000] → ridge∈{≤-9328, -4000..4000, ≥9354} → cont≥-1100`。
+     Perlin 工作量：默认范围 51,746 个 erosion 通过者中，temp 51,746、ridge 30,432、cont 13,951；
+     相比节点顺序（cont 51,746 → temp 32,064 → ridge 18,900）Perlin 评估量约 **减半**。
+   - 默认范围 swamp=13,951、全图 swamp=183,643,907 与改动前逐项一致。
+2. **erosion 分层早退**：erosion 4 层权重 0.717/0.358/0.090/0.045；20M 样本测得
+   |perlin|max≈1.012、|层贡献|max≈1.273/0.631/0.155/0.072。采用保守 B=0.95（|层贡献|≤2|v|B，
+   约7%裕量）：部分和 + 剩余上界仍在门限外→拒绝；区间已完全落在 [0.55,1.30]→提前接受（只对
+   root 门限有用）。全图计数保持不变。
+3. **entrance 提前退出**：稠密 entrance 内核按 y=40→45→50→55→60 顺序，任一阈值失败立即返回。
+   约 95% swamp 候选在 y=40 就被拒绝，不再计算剩余 y 的 7 个 NormalNoise。
+4. **workgroup 调优**：swamp_indices local 16×16 → **4×8**（268M 区域基准 0.967→0.891 s）。
+5. **CPU 后处理线程上限 8** + **32 个 gz band**：GPU 阶段与 CPU 后处理重叠时，12 线程的 CPU
+   后处理会拖慢 GPU；上限 8 线程使全图 rawScreen 从 50s 级降至 ~33s，CPU 尾部仍 <0.5s。
+6. **OpenCL 编译结果磁盘缓存**：`%LOCALAPPDATA%\PillerBean\WitchFinder\opencl-cache\<key>.bin`
+   （key = kernel 源码/构建选项/设备 vendor,name,driver,OpenCL C version hash；加载后仍
+   `clBuildProgram`）。默认范围首进程 1.71s → 后续进程 **0.647s**（缓存文件 ~45 KB）。
+
+### 9.2 CPU fast 路径优化
+
+- CPU fast 档（prefilterMode=2）改为与 GPU 相同的 union-tree 条件（erosion→temp→ridge→cont），
+  不再调用完整 `gate263_climate` + RTree；仍是 lossy fast 档，exhaustive 档不变。
+- `lowYThreshold <= -40` 时，CPU fast 低 Y 代理改为与 GPU 相同的
+  **entrance(y=40..60) + PSL≥56**（原先 `final_get` ~40µs + baseheight；现在只对 entrance
+  通过的极少数候选做 PSL/baseheight），11 个公开 refs 与 -40 oracle 全部保留。
+- 实测（Ryzen 5 5600，12 threads）：
+  - 默认范围 1,050,625 区域：**0.614 s → 0.314 s**（单线程 3.389→1.364 s）。
+  - 15,272,464 区域（r=1,000,000）：**9.25 s → 3.80 s**（4.02M regions/s）。
+  - CPU 全图外推约 2.3 h → **约 57 min**（仍远慢于 GPU）。
+- 回归：`fast vs exhaustive oracle` 3 个范围全部 identical（1/33/1）；11/11 参考点 exact；
+  core **2521 PASS**（含 GPU fast vs CPU、回退测试）。
+
+### 9.3 最终实测（RX 6750 GRE 10GB / Ryzen 5 5600）
+
+| 场景 | 优化前（v0.4.0 首版 GPU） | 本轮优化后 |
+|---|---:|---:|
+| 全图 13.73B 区域（GPU, threads=12） | 56.814 s | **33.82 s** |
+| 默认 1,050,625 区域 GPU 缓存后 | 0.060 s | **0.058 s** |
+| 默认范围 CPU 12T | 0.614 s | **0.314 s** |
+| 15.27M 区域 CPU 12T | 9.25 s | **3.80 s** |
+| 默认范围 GPU 首次（含编译） | 1.73 s | 1.71 s（新进程）；磁盘缓存后 0.647 s |
+
+全图计数保持：swamp 183,643,907 → entrance 657,173 → PSL 105,552 → base 127 →
+gatePasses 81 → hits 11（显示 10）。全图 rawScreen 33.36s + CPU 尾部 ~0.46s。

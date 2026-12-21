@@ -264,6 +264,43 @@ int swampHutFootprintCenterPsl(std::uint64_t seed, int cx, int cz) {
     return static_cast<int>(d263_psl_get(bx, bz));
 }
 
+namespace {
+
+// Fast-tier swamp gate, equivalent to the 9-leaf union decision tree used by
+// the GPU prefilter, reordered by noise cost: erosion -> temperature (cheap)
+// -> ridge -> continentalness (expensive).  Bit-identical quantized rules to
+// the GPU kernel's swamp_conditions_eval().
+bool fastSwampClimatePass(int bx, int bz) {
+    const float ero = d263_erosion_get(bx, 56, bz);
+    if (ero < 0.50f || ero > 1.30f) return false;
+    const long eroQ = static_cast<long>(ero * 10000.0f);
+    if (eroQ <= 5499) return false;
+    const float temp = d263_temperature_get(bx, 56, bz);
+    const long tempQ = static_cast<long>(temp * 10000.0f);
+    if (tempQ < -4499 || tempQ > 2000) return false;
+    const float ridge = d263_ridges_get(bx, 56, bz);
+    const long ridgeQ = static_cast<long>(ridge * 10000.0f);
+    if (!(ridgeQ <= -9328 || (ridgeQ >= -4000 && ridgeQ <= 4000) || ridgeQ >= 9354))
+        return false;
+    const float cont = d263_continents_get(bx, 56, bz);
+    const long contQ = static_cast<long>(cont * 10000.0f);
+    if (contQ < -1100) return false;
+    return true;
+}
+
+// High-y entrance low-Y proxy (fast tier only, same thresholds as GPU).
+bool fastLowYEntrancePass(int bx, int bz) {
+    static const int ys[5] = {40, 45, 50, 55, 60};
+    static const float thr[5] = {0.02181167f, 0.01153287f, -0.000595f,
+                                 -0.01999721f, -0.04002222f};
+    for (int q = 0; q < 5; q++) {
+        if (d263_entrances_get(bx, ys[q], bz) > thr[q]) return false;
+    }
+    return true;
+}
+
+} // namespace
+
 std::pair<int, int> swampHutPlacementCandidateChunk(std::uint64_t seed,
                                                     std::int64_t gx,
                                                     std::int64_t gz) {
@@ -451,21 +488,27 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                 // lossy and is never used by the exhaustive tier.
                 const int qx = 4 * cx + 2;
                 const int qz = 4 * cz + 2;
-                // Stage 1: erosion only (one of six y-independent climate
-                // fields).  Reject ~95% of candidates without sampling the
-                // other five fields.
-                const float erosion = d263_erosion_get(qx * 4, 14 * 4, qz * 4);
-                if (erosion < kFastErosionMin || erosion > kFastErosionMax) continue;
-                int64_t np[6];
-                gate263_climate(qx, 14, qz, np);
-                if (!gate263_bool_is_swamp(np)) continue;
-                // Stage 2: one cheap final-density sample at the footprint
-                // centre rejects ~92% of qy14 swamp candidates before the
-                // expensive baseheight column.  Sample 8 blocks above maxY so
-                // an allowed HPos at/near maxY still sees air above its surface.
-                const int probeY = std::clamp(maxY + 8, -64, 319);
-                if (!swampHutFootprintCenterLowYQuick(seed, cx, cz, probeY)) continue;
-                if (swampHutFootprintCenterBaseY(seed, cx, cz) > maxY + 16) continue;
+                const int bx = qx * 4;
+                const int bz = qz * 4;
+                // Fast swamp gate: same union-tree conditions as GPU, with the
+                // cheaper fields first (erosion -> temp -> ridge -> cont).
+                if (!fastSwampClimatePass(bx, bz)) continue;
+                if (maxY <= -40) {
+                    // Fast-tier low-Y proxy shared with the GPU path:
+                    // entrance(y=40..60) + PSL>=56, then the baseheight column.
+                    // Validated on all 11 public references and the -40 oracle
+                    // ranges; lossy by design and never used by exhaustive mode.
+                    int fbx = 0, fbz = 0;
+                    swampHutFootprintCenter(seed, cx, cz, fbx, fbz);
+                    if (!fastLowYEntrancePass(fbx, fbz)) continue;
+                    if (d263_psl_get(fbx, fbz) < 56.0f) continue;
+                    if (swampHutFootprintCenterBaseY(seed, cx, cz) > maxY + 16) continue;
+                } else {
+                    // Y > -40 keeps the original generic fast proxy.
+                    const int probeY = std::clamp(maxY + 8, -64, 319);
+                    if (!swampHutFootprintCenterLowYQuick(seed, cx, cz, probeY)) continue;
+                    if (swampHutFootprintCenterBaseY(seed, cx, cz) > maxY + 16) continue;
+                }
             }
             HutPrediction p = predictSwampHutTree(seed, cx, cz, versionId, sharedCtx.get(), true);
             if (p.gate_ok) ++result.gatePasses;

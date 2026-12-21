@@ -1,8 +1,14 @@
+#ifdef _MSC_VER
+#define _CRT_SECURE_NO_WARNINGS
+#endif
+
 #include "core/search/java263_search.h"
 
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cstdio>
+#include <cstdlib>
 #include <exception>
 #include <functional>
 #include <memory>
@@ -199,8 +205,23 @@ java263::ExactSearchResult searchNativeGpu(
     result.total = totalGrid;
     result.candidates = totalGrid;
 
-    const int bands = totalGrid >= 8000000 ? 16 : 1;
+    int bands = totalGrid >= 8000000 ? 32 : 1;
+    if (const char* bandEnv = std::getenv("WF_GPU_BANDS")) {
+        const int v = std::atoi(bandEnv);
+        if (v >= 1 && v <= 64) bands = v;
+    }
+    int postThreadCount = std::min(threadCount, 8);
+    if (const char* postEnv = std::getenv("WF_GPU_POST_THREADS")) {
+        const int v = std::atoi(postEnv);
+        if (v >= 1 && v <= 64) postThreadCount = v;
+    }
     constexpr int kPslMin = 56;
+    const auto started = Clock::now();
+    double rawScreenSeconds = 0.0;
+    std::int64_t rawSwamp = 0;
+    std::int64_t rawEntrance = 0;
+    std::int64_t pslPassTotal = 0;
+    std::int64_t basePassTotal = 0;
     std::int64_t scannedBase = 0;
     bool cancelled = false;
 
@@ -210,6 +231,8 @@ java263::ExactSearchResult searchNativeGpu(
         std::vector<std::vector<java263::HutPrediction>> hits;
         std::vector<std::exception_ptr> errors;
         std::atomic<std::int64_t> gatePasses{0};
+        std::atomic<std::int64_t> pslPasses{0};
+        std::atomic<std::int64_t> basePasses{0};
         std::atomic<bool> stop{false};
         std::atomic<std::size_t> nextIndex{0};
         void reset() {
@@ -218,6 +241,8 @@ java263::ExactSearchResult searchNativeGpu(
             hits.clear();
             errors.clear();
             gatePasses.store(0, std::memory_order_relaxed);
+            pslPasses.store(0, std::memory_order_relaxed);
+            basePasses.store(0, std::memory_order_relaxed);
             stop.store(false, std::memory_order_relaxed);
             nextIndex.store(0, std::memory_order_relaxed);
         }
@@ -228,7 +253,7 @@ java263::ExactSearchResult searchNativeGpu(
     auto launchBatch = [&]() {
         if (pending.cands.empty()) return;
         const int workers = static_cast<int>(std::min<std::int64_t>(
-            std::max(1, threadCount), static_cast<std::int64_t>(pending.cands.size())));
+            std::max(1, postThreadCount), static_cast<std::int64_t>(pending.cands.size())));
         pending.hits.resize(static_cast<std::size_t>(workers));
         pending.errors.resize(static_cast<std::size_t>(workers));
         pending.threads.reserve(static_cast<std::size_t>(workers));
@@ -257,9 +282,11 @@ java263::ExactSearchResult searchNativeGpu(
                             const int cz = pending.cands[idx].second;
                             const int psl = java263::swampHutFootprintCenterPsl(seed, cx, cz);
                             if (psl < kPslMin) continue;
+                            pending.pslPasses.fetch_add(1, std::memory_order_relaxed);
                             const int base =
                                 java263::swampHutFootprintCenterBaseY(seed, cx, cz);
                             if (base > maxY + 16) continue;
+                            pending.basePasses.fetch_add(1, std::memory_order_relaxed);
                             auto p = java263::predictSwampHutWithContext(
                                 seed, cx, cz, versionId, guard.c);
                             if (p.gate_ok) pending.gatePasses.fetch_add(1, std::memory_order_relaxed);
@@ -287,6 +314,8 @@ java263::ExactSearchResult searchNativeGpu(
         for (auto& e : pending.errors)
             if (e) std::rethrow_exception(e);
         result.gatePasses += pending.gatePasses.load(std::memory_order_relaxed);
+        pslPassTotal += pending.pslPasses.load(std::memory_order_relaxed);
+        basePassTotal += pending.basePasses.load(std::memory_order_relaxed);
         for (auto& h : pending.hits)
             result.hits.insert(result.hits.end(), h.begin(), h.end());
         if (pending.stop.load(std::memory_order_relaxed) ||
@@ -312,6 +341,9 @@ java263::ExactSearchResult searchNativeGpu(
             joinPending();
             return result; // caller falls back to CPU
         }
+        rawScreenSeconds += screen.screenSeconds;
+        rawSwamp += screen.swampCount;
+        rawEntrance += screen.entranceCount;
         scannedBase += screen.scannedGrid;
         result.processed = scannedBase;
         // Band i-1 CPU post ran while band i was on the GPU; wait for it now.
@@ -342,6 +374,18 @@ java263::ExactSearchResult searchNativeGpu(
                   if (a.x0 != b.x0) return a.x0 < b.x0;
                   return a.z0 < b.z0;
               });
+    if (std::getenv("WF_GPU_DEBUG")) {
+        const double totalSec = std::chrono::duration<double>(Clock::now() - started).count();
+        std::fprintf(stderr,
+                     "gpu-pipeline: total=%.2fs rawScreen=%.2fs scanned=%lld swamp=%lld "
+                     "entrance=%lld hits=%zu gatePasses=%lld psl=%lld base=%lld cancelled=%d\n",
+                     totalSec, rawScreenSeconds, static_cast<long long>(scannedBase),
+                     static_cast<long long>(rawSwamp), static_cast<long long>(rawEntrance),
+                     result.hits.size(), static_cast<long long>(result.gatePasses),
+                     static_cast<long long>(pslPassTotal),
+                     static_cast<long long>(basePassTotal),
+                     cancelled ? 1 : 0);
+    }
     *gpuOk = true;
     return result;
 }
