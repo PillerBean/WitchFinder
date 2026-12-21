@@ -229,6 +229,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   ~4.3–4.6 min, total screening ~5.4 min before low-Y.  Full-map <1min still open: need faster
   RTree (kd-tree/leaf-box classifier) + GPU low-Y/final_get; coarse climate skipping rejected.
 
+- **GPU fast swamp classifier + low-Y proxy search (goal round 2)**: replaced exact GPU RTree with a
+  9-leaf (17-node) decision tree trained on 500k random candidates (6-tree swamp union). Independent
+  300k validation: recall 100% on all 6 trees (4013–4018/4013–4018), FP 2–7/300k; origin/target grids
+  match CPU RTree counts exactly. GPU swamp_tree_gate = 276.1M cand/s → full-map swamp screen ~49.7s
+  (fast-math ~44s), eliminating RTree bottleneck (was ~5.4min). Low-Y proxy research: high-y entrances
+  (40..60) thresholds keep all 11 refs+target and reduce 13,888 swamp candidates to 58; plus PSL>=56 → 8
+  (ent9 → 7); final_get(-32) on entrance passers → 7. Full-map <1min now plausible budget-wise
+  (~44s GPU + few s entrances + ~15s CPU baseheight for ~105k passers), but entrances GPU port and
+  streaming/app integration are still pending — not yet reached/claimed.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

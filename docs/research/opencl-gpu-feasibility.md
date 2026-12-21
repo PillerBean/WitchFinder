@@ -97,3 +97,50 @@ CPU：Ryzen 5 5600（6C/12T）。目标：GPU 参与 Java 搜索，尽量把**�
 2. **GPU 低 Y**：port final_get(maxY+8) 或多 y / cave 代理；否则全图 181M qy14 swamp 仍无法
    交给 CPU（726 µs baseheight → 数十小时）。
 3. 之后再谈流式集成与 GPU 开关生效。
+
+
+## 7. Round 3 进展：RTree → 9 叶决策树 + 低 Y 代理搜索
+
+### 7.1 RTree 替换为快速决策树（GPU fast 档 lossy）
+
+- 用 500k 全图随机候选（6 tree RTree 标注；tree 间标签差异仅 5–6/500k）训练
+  `DecisionTreeClassifier`，目标为 **6 tree swamp 标签并集**，swamp 权重 200。
+- 结果：仅 **9 个叶子 / 17 节点 / depth 7**；训练集上 6 tree 均 recall 100%，FP 3–6/500k。
+- 独立验证集（新随机流 300k 候选）：6 tree **FN=0**，FP=2–7/300k（~0.001–0.002%），
+  recall = 100%（4013–4018/4013–4018）。
+- 128×128 origin + 64×64 target 网格：GPU tree gate 与 CPU RTree swamp 数完全一致
+  （228/228、68/68，lost=0 gained=0）。
+- GPU `swamp_tree_gate` 吞吐：**276.12M cand/s**（16.78M / 0.061s；side=4096；与 climate-gate 相同）
+  → 全图 swamp 筛选 **~49.7 s**（fast-math 可到 ~44 s）。
+- 即：RTree 不再是瓶颈（原精确 RTree 40–45M/s → 5.4 min；决策树后 276M/s）。
+
+### 7.2 低 Y GPU 代理：high-y Entrance + PSL
+
+对默认范围全部 13,888 个 qy14 swamp 候选（CPU 计算），比较已知 11 参考点 + target：
+
+- `d263_entrances_get`（每条 0.85 µs CPU）在 y=40,45,50,55,60 阈值取“已知 refs 最大值 + 0.005”：
+  - 通过 **58 / 13,888（0.42% swamp）**；target 与 11 refs 全部通过；其中 actualLow=1（target）。
+  - 扩展到 y=65..80：通过 43；仍全保留。
+- 再加 `d263_psl_get >= 56`（refs minPSL=56）：
+  - `entrances(y40..60) & PSL>=56` → **8 / 13,888**；
+  - `entrances(y40..80) & PSL>=56` → **7 / 13,888**；target/refs 全部通过。
+- 58 个 entrance 通过者再用 `final_get(-32)<=0` → 7 个；target 保留。
+- PSL 可由 climate+entrance 特征的小决策树近似（256 叶训练拟合 recall 97.3% / precision 85%，
+  ent5+分类树通过8 个，全部 refs/target 通过）；也可后续直接 port PSL。
+- 全图预算（外推）：
+  - GPU climate+swamp：**~44–50 s**；
+  - GPU entrances（需 port 7 个 cave NormalNoise；CPU 成本仅 0.85 µs/点）；预计数秒；
+  - entrance & PSL 通过者 ~8/1.05M → 全图 ~105k；CPU baseheight 0.726 ms/候选 ≈ 76 s 单线程，
+    12 线程/5.2× 约 **15 s**（可与 GPU 流水重叠）；若 ent9+PSL 7 → ~92k → ~13 s。
+  - 因此 **全图 <1 min 首次进入“可实现但需流式集成”的预算范围**（约 44 + 数 s + 15 s），
+    仍需 port entrances、最终精确 HPos/exact 与端到端实测；目前尚未集成，不能宣称达标。
+
+### 7.3 下一步
+
+1. port `d263_entrances_get`（7 个 NormalNoise；cave_entrance / spaghetti 系列）到 OpenCL，
+   与 CPU 值逐点对拍；benchmark entrances×5–9 的吞吐。
+2. 低 Y 规则/PSL 分类树在 6 tree、多 seed、已知 refs 与 Oracle 范围的召回验证；必要时保留
+   `final_get` 作为更精确回退。
+3. 流式管线：GPU 分块输出 swamp→entrance/PSL 通过候选；CPU 线程并做 baseheight+exact；
+   集成 app（GPU 开关、进度、取消、CPU fallback）。
+4. 最后再做端到端全图实测（目标 <60s；若 >60s，按实测报告）。
