@@ -122,7 +122,7 @@ if (Test-Path (Join-Path $root "docs\USAGE.md")) {
     New-Item -ItemType Directory -Force -Path (Join-Path $appDir "docs") | Out-Null
     Copy-Item -LiteralPath (Join-Path $root "docs\USAGE.md") -Destination (Join-Path $appDir "docs") -Force
 }
-foreach ($doc in @("docs\release-notes-v0.4.0.md", "docs\research\README.md", "docs\research\v0.3.3-java-26.3-reverse-engineering.md")) {
+foreach ($doc in @("docs\release-notes-v0.5.0.md", "docs\research\README.md", "docs\research\opencl-gpu-feasibility.md", "docs\research\cpu-full-map-limit.md", "docs\research\v0.3.3-java-26.3-reverse-engineering.md")) {
     $srcDoc = Join-Path $root $doc
     if (Test-Path -LiteralPath $srcDoc) {
         $dstDoc = Join-Path $appDir $doc
@@ -149,5 +149,8 @@ if (-not (Test-Path $zip)) { throw "Zip creation failed: $zip" }
 
 Write-Host "==> Portable folder: $appDir"
 Write-Host "==> Archive: $zip"
+$zipHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash
+Set-Content -LiteralPath "$zip.sha256" -Value ("{0}  {1}" -f $zipHash, (Split-Path -Leaf $zip)) -Encoding ASCII
 Get-FileHash -Algorithm SHA256 -LiteralPath $zip, (Join-Path $appDir "$appName.exe") |
     ForEach-Object { Write-Host ("    {0}  {1}" -f $_.Hash, $_.Path) }
+Write-Host "    SHA256 sidecar: $zip.sha256"

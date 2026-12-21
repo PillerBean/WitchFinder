@@ -3,7 +3,27 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.5.0] - 2026-12-21
+
+### Release summary (2026-12-21)
+
+- **OpenCL GPU fast prefilter integrated** into Java native precise mode (Y ≤ −40): dynamic
+  `OpenCL.dll` loader, embedded kernels (candidate → erosion → climate → 9-leaf swamp decision
+  tree → high-y entrance probes → compaction), 32-band GPU/CPU overlap, CPU post-filter
+  (PSL≥56 / baseheight / exact gate+HPos), automatic CPU fallback, real GPU status/switch in UI.
+  Target RX 6750 GRE 10GB: **full map 13,733,027,344 regions = 33.82 s** (hits=10), default range
+  GPU cached 0.058 s / CPU 0.314 s; 15.27M regions CPU 3.80 s. OpenCL binary disk cache cuts a new
+  process's first search from 1.71 s to 0.647 s.
+- **All 7 Java version groups native exact** (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4,
+  1.21–1.21.3, 26.4); exact 26.4 RTree/height (288,000/288,000), versioned early-risk flags.
+- **CPU fast tier** now uses the same union-tree conditions + entrance(y=40..60)+PSL low-Y proxy:
+  default 0.614→0.314 s (12T), single-thread 3.39→1.36 s; CPU full-map extrapolation ~57 min.
+- UI/i18n: real GPU status (`gpuAvailable`/`gpuProbing`/`searchUsesGpu`/`gpuDeviceName`),
+  default-on GPU toggle for fresh profiles (`search/gpuEnabled`), updated GPU overlay/settings/
+  sidebar/help copy, 37 new en/zh_TW strings (681 total); version bumped to **0.5.0**.
+- Validation: core **2521 PASS**; probe selftest PASS; UI static 102 PASS; i18n 25 PASS;
+  GPU/CPU hits match on 7 Java groups' default range and `-40` oracle ranges; 11/11 public
+  references exact; full-map counts unchanged; dist repacked with `.sha256` sidecar.
 
 ### Added / Changed (Java remaining versions work, 2026-12-20)
 

@@ -9,6 +9,21 @@ biome map/RTree tables and Bedrock).  The former LowYSwampHutFinderBase 2.0.3
 Java exact-tier engine was removed in goal round 5; its historical attribution
 remains in CHANGELOG and licenses/lowyswamphut-MIT.txt.
 
+## Khronos OpenCL Headers — compile-time only (Apache-2.0)
+
+Since v0.5.0 the Java GPU prefilter loads the system `OpenCL.dll` dynamically
+at runtime and does **not** link an OpenCL import library or redistribute an
+OpenCL implementation.  The compile-time interface headers under
+`third_party/opencl/CL/` (`cl.h`, `cl_platform.h`, `cl_version.h`) are
+vendored from the Khronos Group **OpenCL-Headers** project
+(<https://github.com/KhronosGroup/OpenCL-Headers>), licensed under the
+Apache License 2.0.  See `third_party/opencl/README.md`.
+Full license text: `licenses/opencl-headers-Apache2.txt`.
+
+GPU acceleration was developed and validated on an AMD Radeon RX 6750 GRE
+10GB; AMD's OpenCL runtime is supplied by the installed graphics driver and
+is not bundled.
+
 ## cubiomes — Java port (MIT)
 
 The Java world-generation knowledge and the adapted low-level port under

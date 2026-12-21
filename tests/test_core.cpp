@@ -508,7 +508,7 @@ void testSeedParsingAndConfig() {
     EXPECT(tpCommand(hit) == "/tp 15008 -55 -2784");
     SearchHit neg{-5, -12, 34};
     EXPECT(tpCommand(neg) == "/tp -12 -5 34");
-    EXPECT(std::string(kAppVersion) == "0.4.0");
+    EXPECT(std::string(kAppVersion) == "0.5.0");
 }
 
 // ---------------------------------------------------------------------------
