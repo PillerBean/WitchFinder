@@ -214,6 +214,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   core tests **2516 PASS** in ~23 s.  ETA/guard updated (default exhaustive ~4–5 min on 12 threads,
   6M-region hard guard); 11/11 public refs pass new filters on all 6 trees.
 
+- **OpenCL GPU prototype (2026-12-21, goal round 1)**: added `nz263_export_layers()` to export
+  precomputed NormalNoise layers for GPU; scratch OpenCL.dll loader + erosion/full-climate kernels
+  reproduce CPU erosion/climate to ~1e-6. On RX 6750 GRE 10GB: erosion gate **559M candidates/s**
+  (full map ~24.6s), staged erosion+full climate **277M/s** (fast-math 313M/s → ~44s full map).
+  Coarse climate skipping rejected (only 63% swamp coverage at 1/4 sampling). GPU RTree + low-Y/final_get
+  screening and app integration remain; full-map <1min not yet reached. Details:
+  docs/research/opencl-gpu-feasibility.md.
+
 ## [0.4.0] - 2026-12-20
 
 > **Java 26.3 原生 exact 引擎 + early-structure risk gate**（预览版）。本版把 26.3 的字节码级逆向

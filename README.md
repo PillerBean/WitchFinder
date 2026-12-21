@@ -123,6 +123,8 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 
 - **CPU 全图极限评估与优化（2026-12-21）**：[docs/research/cpu-full-map-limit.md](docs/research/cpu-full-map-limit.md) — 优化前单线程全图 ~80 h；**round 7 已落地 TLS 并行 + erosion 早退 + final_get 低 Y 代理：默认范围 0.65 s（12 线程）/3.4 s（单线程），15.27M regions 9.25 s → 全图约 2.3 h**。旧 LowY 级 tiered 预筛理论 ~4–10 min 仍是下一步目标；完全穷举全图不可行。
 
+- **OpenCL GPU 开发中（2026-12-21）**：[docs/research/opencl-gpu-feasibility.md](docs/research/opencl-gpu-feasibility.md) — RX 6750 GRE 原型：erosion GPU **559M cand/s**（全图 ~24.6 s），erosion+完整 climate **277–313M/s**（全图 ~44–50 s）；数值与 CPU 一致到 ~1e-6。目标全图 <1 min 仍需 GPU RTree + 低 Y/final_get 筛选与流式集成（尚未接入应用）。
+
 ## 已知边界 / 后续方向
 
 - **总方向**：逐步减少并最终取代对其它查找器项目（cubiomes 等）的依赖（LowYSwampHut 引擎已于 round 5 移除），走**全版本自研逆向**

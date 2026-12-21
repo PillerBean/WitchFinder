@@ -260,6 +260,25 @@ static NZNoise *get_nz(const char *id) {
     return nn;
 }
 
+int nz263_export_layers(const char *id, int maxLayers, unsigned char *perm,
+                        double *off, double *freq, float *vf) {
+    NZNoise *nn = get_nz(id);
+    if (!nn || nn->n > maxLayers) return -1;
+    for (int k = 0; k < nn->n; k++) {
+        memcpy(perm + (k * 2 + 0) * 256, nn->l[k].first.perm, 256);
+        memcpy(perm + (k * 2 + 1) * 256, nn->l[k].second.perm, 256);
+        off[(k * 2 + 0) * 3 + 0] = nn->l[k].first.ox;
+        off[(k * 2 + 0) * 3 + 1] = nn->l[k].first.oy;
+        off[(k * 2 + 0) * 3 + 2] = nn->l[k].first.oz;
+        off[(k * 2 + 1) * 3 + 0] = nn->l[k].second.ox;
+        off[(k * 2 + 1) * 3 + 1] = nn->l[k].second.oy;
+        off[(k * 2 + 1) * 3 + 2] = nn->l[k].second.oz;
+        freq[k] = nn->l[k].freq;
+        vf[k] = nn->l[k].vf;
+    }
+    return nn->n;
+}
+
 #define NZ_INPUT_FACTOR 1.0181268882175227
 
 float nz263_get(const char *id, double x, double y, double z) {

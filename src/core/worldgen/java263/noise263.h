@@ -24,4 +24,11 @@ float nz263_vol(const char *id, int bx, int by, int bz, double xzScale, double y
 float blended263_get(int bx, int by, int bz);
 float blended263_vol(int bx, int by, int bz);
 
+/* Export one NormalNoise's precomputed Perlin layers for the OpenCL backend.
+ * perm: maxLayers * 2 * 256 bytes (first, second); off: maxLayers * 2 * 3
+ * doubles (ox, oy, oz); freq: maxLayers doubles; vf: maxLayers floats.
+ * Returns the number of layers, or -1 when unknown / maxLayers too small. */
+int nz263_export_layers(const char *id, int maxLayers, unsigned char *perm,
+                        double *off, double *freq, float *vf);
+
 #endif
