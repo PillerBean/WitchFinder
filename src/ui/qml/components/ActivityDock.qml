@@ -306,7 +306,7 @@ Rectangle {
                         readOnly: true
                         text: backend.logText.length > 0
                               ? backend.logText
-                              : qsTranslate("WitchFinder", "日志未启用。可在「设置 → 日志」中启用（规划中）。")
+                              : qsTranslate("WitchFinder", "日志未启用。当前版本不写入日志文件，日志落盘功能仍在规划中。")
                         color: Theme.muted
                         selectionColor: Theme.brand600
                         selectedTextColor: "#FFFFFF"

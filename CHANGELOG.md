@@ -3,6 +3,44 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.10] - 2026-12-22
+
+### Removed — real-generation validation placeholder cancelled
+
+- **Decision**: the official-oracle approach requires launching the official Mojang
+  server/game and script-reading generated structure starts; after a PoC we cancelled the
+  feature rather than keep a planned entry or disguise native checks as official validation.
+  No oracle backend/entry ships; scratch experiments stay out of the product.
+- Deleted `src/ui/qml/components/ValidateCandidateOverlay.qml`; removed the Java
+  「验证候选」 button from the selected-row strip, `openValidate()`, `validateOverlay`, and
+  `openOverlay("validate")` / `Main.openOverlay("validate")`. Removed the corresponding
+  `WITCHFINDER_OVERLAY=validate` smoke scenarios (`smoke-16`, `smoke-32`).
+- Search result column renamed **验证 → 精度**: `精确`/`估算` pills remain prediction-tier
+  indicators only; selected summary no longer says 「真实生成：未验证（规划中）」; empty-select
+  hint is now 「选择一行以查看候选详情」.
+- Help step ④ no longer points to 「验证候选」; Help and LowYConditionOverlay now state
+  「本工具不做真实生成验证（官方 oracle），也不自动进入游戏验证」 and carry no planned
+  validation copy. Removed the unreachable approx-tier 「规划中（当前不参与筛选）」 note
+  (it only described real-generation validation); Bedrock 「不包含什么」 and farm-score
+  boundary remain, with validation explicitly "not provided".
+
+### Fixed
+
+- ActivityDock log placeholder no longer points at the removed 「设置 → 日志」 category;
+  it now says 「日志未启用。当前版本不写入日志文件，日志落盘功能仍在规划中。」
+  (Feedback/log real implementations and the rest of the activity-dock plan remain future work.)
+
+### Tests / docs
+
+- core **2589** (unchanged), Java probe PASS, UI static **137** (removed the planned-validation
+  assertion; added removal/no-entry/Help-LowY-boundary/ActivityDock-copy assertions; remaining
+  preview/planned marker count 31, threshold 30), i18n **25 (605 messages)**, final-dist
+  UI smoke **487 checks / 69 scenarios** (two validate scenarios removed). No search/result/
+  performance changes; v0.5.8 timings and v0.5.9 settings behaviour stand.
+- New release notes `docs/release-notes-v0.5.10.md`; README/USAGE/architecture/verification
+  updated. Historical release notes, ADRs and QA reports retain their original "planned"
+  wording as history; since v0.5.10 this feature is cancelled, not a roadmap item.
+
 ## [0.5.9] - 2026-12-22
 
 ### Changed — settings-page redesign (3 categories / 4 real cards) and app-level reset

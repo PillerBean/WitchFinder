@@ -157,12 +157,14 @@ $markerCount = 0
 foreach ($kw in @($kwPlanned, $kwPreview, $kwNotWired, $kwNotConnected)) {
     $markerCount += ([regex]::Matches($qmlText, $kw)).Count
 }
-Check ($markerCount -ge 40) "placeholder/preview markers appear $markerCount times across QML (preview / planned / not wired)"
+Check ($markerCount -ge 30) "remaining placeholder/preview markers appear $markerCount times across QML (preview / planned / not wired; validation placeholder removed)"
 $seedsText = Read-Text (Join-Path $qmlDir "pages\SeedsPage.qml")
 $searchText = Read-Text (Join-Path $qmlDir "pages\SearchPage.qml")
 $settingsText = Read-Text (Join-Path $qmlDir "pages\SettingsPage.qml")
 $moreText = Read-Text (Join-Path $qmlDir "components\MoreOptionsOverlay.qml")
-$validateText = Read-Text (Join-Path $qmlDir "components\ValidateCandidateOverlay.qml")
+$helpText = Read-Text (Join-Path $qmlDir "components\HelpOverlay.qml")
+$lowYText = Read-Text (Join-Path $qmlDir "components\LowYConditionOverlay.qml")
+$activityText = Read-Text (Join-Path $qmlDir "components\ActivityDock.qml")
 $aboutText = Read-Text (Join-Path $qmlDir "components\AboutOverlay.qml")
 $fieldText = Read-Text (Join-Path $qmlDir "components\Field.qml")
 $mapText = Read-Text (Join-Path $qmlDir "components\MapPanel.qml")
@@ -171,9 +173,13 @@ $mechanicsHText = Read-Text (Join-Path $RepoRoot "src\core\search\bedrock_mechan
 $engineText = Read-Text (Join-Path $RepoRoot "src\core\search\search_engine.cpp")
 $biomeHeaderText = Read-Text (Join-Path $RepoRoot "src\core\worldgen\biome_map.h")
 Check (([regex]::IsMatch($seedsText, $kwPreview)) -and ([regex]::IsMatch($seedsText, $kwNotWired))) "SeedsPage marks batch filtering as preview / not wired"
-Check (([regex]::IsMatch($searchText, $kwPlanned)) -and ($searchText -notmatch '农场规划|农场评分|低 Y 查找|gpuUnsupportedMode|exhaustiveAck|exhaustiveTooLarge')) "SearchPage keeps only real 'planning' notes (validation); Java farm planning/mode and refusal gates are gone"
+Check ($searchText -notmatch '规划中|验证候选|验证入口|真实生成|openValidate|ValidateCandidate|验证（规划中）' -and $searchText -match 'text: qsTranslate\("WitchFinder", "精度"\)' -and $searchText -notmatch '农场规划|农场评分|低 Y 查找|gpuUnsupportedMode|exhaustiveAck|exhaustiveTooLarge') "SearchPage has no planning/validation entry; result column is 精度 and Java farm/refusal gates stay gone"
 Check ($moreText -match 'backend\.threadSetting' -and $moreText -match 'backend\.autoThreadCount' -and $moreText -match 'AppComboBox' -and $moreText -match '\u641c\u7d22\u7ebf\u7a0b' -and $moreText -match '\u53ef\u8c03' -and $moreText -notmatch 'Repeater|backend\.versionLabel|backend\.isBedrock|backend\.javaExact|backend\.threadCount \+' -and $moreText -notmatch '\u6e38\u620f\u7248\u672c|\u4e16\u754c\u7c7b\u578b|\u7cbe\u5ea6\u6a21\u5f0f') "MoreOptionsOverlay is a real hidden-parameter editor: only search threads; no read-only duplicate rows"
-Check (([regex]::IsMatch($validateText, $kwPlanned)) -or ([regex]::IsMatch($validateText, $kwNotWired))) "ValidateCandidateOverlay marks verification as planned/not wired"
+# v0.5.10: the generation-validation placeholder is cancelled and removed.
+Check (-not (Test-Path (Join-Path $qmlDir "components\ValidateCandidateOverlay.qml"))) "ValidateCandidateOverlay.qml is removed"
+Check ($qmlText -notmatch 'ValidateCandidate|openValidate|openOverlay\("validate"\)|验证候选|验证入口|未验证（规划中）|开始验证' -and $searchText -notmatch '验证入口|真实生成：未验证|选择一行以查看候选详情与验证') "no validation candidate entry/overlay/hook remains in QML"
+Check ($helpText -match '不做真实生成验证' -and $helpText -notmatch '验证候选|验证入口|真实生成验证（官方 oracle）仍规划中|真实生成验证（官方 oracle）：规划中' -and $lowYText -match '不做真实生成验证' -and $lowYText -notmatch '真实生成验证（官方 oracle）仍规划中|真实生成验证（官方 oracle）：规划中|真实生成验证、可建农场|验证」列') "Help and LowY notes state no real-generation validation and carry no planned validation copy"
+Check ($activityText -notmatch '设置 → 日志' -and $activityText -match '日志落盘功能仍在规划中') "activity-dock log empty state no longer points at the removed Settings → 日志 category"
 # v0.5.9 settings redesign: 3 categories / 4 real cards; no status lists,
 # placeholders, fake switches or workbench writes.  Reset = app-level only.
 Check (($settingsText -match 'readonly property var categoryDefs') -and ($settingsText -match '"通用"') -and ($settingsText -match '"搜索与 GPU"') -and ($settingsText -match '"高级"') -and ($settingsText -notmatch '设置分类[\s\S]{0,600}"日志"')) "SettingsPage has exactly the 3-category rail (通用 / 搜索与 GPU / 高级), no 日志 category"
@@ -250,8 +256,8 @@ Check ($mainText -match 'engine\.loadFromModule\(QStringLiteral\("WitchFinder"\)
 # 9. Version / branding ------------------------------------------------------
 $typesText = Read-Text (Join-Path $RepoRoot "src\core\model\types.h")
 $cmakeText = Read-Text (Join-Path $RepoRoot "CMakeLists.txt")
-Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.9"') "kAppVersion is 0.5.9"
-Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.9') "CMake project is WitchFinder 0.5.9"
+Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.10"') "kAppVersion is 0.5.10"
+Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.10') "CMake project is WitchFinder 0.5.10"
 Check ($cmakeText -match 'WITCHFINDER_BUILD_GUI' -and $cmakeText -match 'WITCHFINDER_BUILD_TESTS') "CMake uses WITCHFINDER_BUILD_GUI / WITCHFINDER_BUILD_TESTS options"
 
 

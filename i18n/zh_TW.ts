@@ -128,8 +128,8 @@
       <translation>低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.9 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.9 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.10 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.10 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。</translation>
     </message>
     <message>
       <source>版本</source>
@@ -220,8 +220,8 @@
 反饋面板規劃中：後續會在這裡彙總失敗原因、重試建議與可讀的診斷資訊。</translation>
     </message>
     <message>
-      <source>日志未启用。可在「设置 → 日志」中启用（规划中）。</source>
-      <translation>日誌未啟用。可在「設定 → 日誌」中啟用（規劃中）。</translation>
+      <source>日志未启用。当前版本不写入日志文件，日志落盘功能仍在规划中。</source>
+      <translation>日誌未啟用。目前版本不寫入日誌檔案，日誌落盤功能仍在規劃中。</translation>
     </message>
     <message>
       <source>Tab 补全 · Enter 执行 · ↑↓ 历史</source>
@@ -516,12 +516,12 @@
       <translation>③ 點擊「開始搜尋」：Java 按 Y 門檻篩選低 Y 候選（精度說明見下方「Java 精度檔」）；Bedrock 在「Bedrock 覆蓋搜尋」中設定模擬距離，求解覆蓋最多小屋的 AFK 中心。</translation>
     </message>
     <message>
-      <source>④ 点击任意一条结果会自动选中并让地图跳转到该结果（Java 聚焦命中点、Bedrock 聚焦覆盖小屋）；行尾「复制 / tp」会同时选中并复制 /tp（Bedrock 的 Y 使用 ~）。也可用「验证候选」查看验证入口（规划中）。</source>
-      <translation>④ 點擊任意一筆結果會自動選取並讓地圖跳轉到該結果（Java 聚焦命中點、Bedrock 聚焦覆蓋小屋）；列尾「複製 / tp」會同時選取並複製 /tp（Bedrock 的 Y 使用 ~）。也可用「驗證候選」查看驗證入口（規劃中）。</translation>
+      <source>④ 点击任意一条结果会自动选中并让地图跳转到该结果（Java 聚焦命中点、Bedrock 聚焦覆盖小屋）；行尾「复制 / tp」会同时选中并复制 /tp（Bedrock 的 Y 使用 ~）。</source>
+      <translation>④ 點擊任意一筆結果會自動選取並讓地圖跳轉到該結果（Java 聚焦命中點、Bedrock 聚焦覆蓋小屋）；列尾「複製 / tp」會同時選取並複製 /tp（Bedrock 的 Y 使用 ~）。</translation>
     </message>
     <message>
-      <source>当前版本（v0.5.9）提供什么</source>
-      <translation>當前版本（v0.5.9）提供什麼</translation>
+      <source>当前版本（v0.5.10）提供什么</source>
+      <translation>當前版本（v0.5.10）提供什麼</translation>
     </message>
     <message>
       <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
@@ -540,12 +540,12 @@
       <translation>地圖：按當前版本、種子與可視範圍繪製真實群系顏色（y=63 取樣），並顯示有效搜尋框、區域網格、命中點 / 覆蓋球殼、覆蓋小屋與群系圖例；無種子或群系不可用時保留紫色底圖。</translation>
     </message>
     <message>
-      <source>种子列表（批量筛选）、真实生成验证与范围预设档位目前仍是预览 / 规划中，不会产生结果。OpenCL GPU 全程搜索仅用于 Java 原生精准档；完全穷举档只提醒、仅使用 CPU（已开启的 GPU 不参与）；Bedrock 仅 CPU。开启 GPU 时会先做完整检测，失败则开关回退并保持 CPU，可再次点击开关或「重新检测」重试。</source>
-      <translation>種子清單（批次篩選）、真實生成驗證與範圍預設檔位目前仍是預覽 / 規劃中，不會產生結果。OpenCL GPU 全程搜尋僅用於 Java 原生精準檔；完全窮舉檔只提醒、僅使用 CPU（已開啟的 GPU 不參與）；Bedrock 僅 CPU。開啟 GPU 時會先做完整偵測，失敗則開關回復並保持 CPU，可再次點擊開關或「重新偵測」重試。</translation>
+      <source>种子列表（批量筛选）与范围预设档位目前仍是预览 / 规划中，不会产生结果。本工具是离线筛选辅助，不做真实生成验证（官方 oracle）；结果请进游戏确认。OpenCL GPU 全程搜索仅用于 Java 原生精准档；完全穷举档只提醒、仅使用 CPU（已开启的 GPU 不参与）；Bedrock 仅 CPU。开启 GPU 时会先做完整检测，失败则开关回退并保持 CPU，可再次点击开关或「重新检测」重试。</source>
+      <translation>種子列表（批次篩選）與範圍預設檔位目前仍是預覽／規劃中，不會產生結果。本工具是離線篩選輔助，不做真實生成驗證（官方 oracle）；結果請進遊戲確認。OpenCL GPU 全程搜尋僅用於 Java 原生精準檔；完全窮舉檔只提醒、僅使用 CPU（已開啟的 GPU 不參與）；Bedrock 僅 CPU。開啟 GPU 時會先做完整偵測，失敗則開關回復並保持 CPU，可再次點擊開關或「重新偵測」重試。</translation>
     </message>
     <message>
-      <source>Java 精度档（v0.5.9）</source>
-      <translation>Java 精度檔（v0.5.9）</translation>
+      <source>Java 精度档（v0.5.10）</source>
+      <translation>Java 精度檔（v0.5.10）</translation>
     </message>
     <message>
       <source>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。</source>
@@ -676,16 +676,16 @@
       <translation>結果依精確 Y 升序、再依 X 與 Z 升序輸出；「距中心」為小屋到搜尋中心（中心X、中心Z）的水平距離。最大結果數僅截斷排序後的顯示清單（預設 10，0=不限）：先全量搜尋 → 排序 → 截斷顯示，進度／總數保留全量命中數，介面顯示「顯示 N / 共 M」。</translation>
     </message>
     <message>
-      <source>不包含什么 / 规划中（精确档）</source>
-      <translation>不包含什麼 / 規劃中（精確檔）</translation>
+      <source>不包含什么（精确档）</source>
+      <translation>不包含什麼（精確檔）</translation>
     </message>
     <message>
       <source>原生精确档不是官方游戏内实测，也不运行真实结构 piece 生成、碰撞、玩家站立脚底 Y 或真实刷怪；不保证候选在游戏内一定生成。原生精准档为 lossy 候选发现，不保证穷尽；如需完整枚举请用完全穷举档（慢，仅提醒不阻止、只用 CPU）。两档都保留 early/Beardifier risk 与旧 era 1 列边界，请进游戏确认。</source>
       <translation>原生精準檔不是官方遊戲內實測，也不執行真實結構 piece 生成、碰撞、玩家站立腳底 Y 或真實刷怪；不保證候選在遊戲內一定生成。原生精準檔為 lossy 候選發現，不保證窮盡；如需完整枚舉請用完全窮舉檔（慢，僅提醒不阻止、只用 CPU）。兩檔都保留 early/Beardifier risk 與舊 era 1 列邊界，請進遊戲確認。</translation>
     </message>
     <message>
-      <source>真实生成验证（官方 oracle）仍规划中；结果表中的「验证」列在精确档显示「精确」（原生精确档），不代表已进游戏验证。</source>
-      <translation>真實生成驗證（官方 oracle）仍規劃中；結果表中的「驗證」欄在精確檔顯示「精確」（原生精確檔），不代表已進遊戲驗證。</translation>
+      <source>本工具不做真实生成验证（官方 oracle），也不自动进入游戏验证；结果表「精度」列仅表示预测档位，不代表已进游戏验证。</source>
+      <translation>本工具不做真實生成驗證（官方 oracle），也不自動進入遊戲驗證；結果表「精度」欄僅表示預測檔位，不代表已進遊戲驗證。</translation>
     </message>
     <message>
       <source>精度参考（精确档 · 11 个参考点）</source>
@@ -756,14 +756,6 @@
       <translation>參考點分布在全圖；搜尋範圍已可調，預設中心 (0, 0)、半徑 262,144 格，只覆蓋其中的第 2 點。目前 7 個 Java 組均用原生精確檔；實際表現請以遊戲內驗證為準。</translation>
     </message>
     <message>
-      <source>规划中（当前不参与筛选）</source>
-      <translation>規劃中（當前不參與篩選）</translation>
-    </message>
-    <message>
-      <source>真实生成验证（官方 oracle）：规划中，结果表中的「验证」目前只标记为「估算」。</source>
-      <translation>真實生成驗證（官方 oracle）：規劃中，結果表中的「驗證」目前僅標示為「估算」。</translation>
-    </message>
-    <message>
       <source>覆盖模型（几何近似）</source>
       <translation>覆蓋模型（幾何近似）</translation>
     </message>
@@ -804,16 +796,16 @@
       <translation>1.20–1.21.44 混合群組保持現代模型（1.20.50+ 行為）；其中 1.20–1.20.41 子集的 1.20.50 前 96 格限制仍未建模。</translation>
     </message>
     <message>
-      <source>不包含什么 / 规划中</source>
-      <translation>不包含什麼 / 規劃中</translation>
+      <source>不包含什么</source>
+      <translation>不包含什麼</translation>
     </message>
     <message>
       <source>不模拟真实刷怪、生物上限、洞穴层、基岩层或玩家可达性，也不含结构碰撞；1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格水平限制已建模，但 1.20–1.21.44 混合组中的 1.20–1.20.41 子集仍未建模；不是官方精确结果。</source>
       <translation>不模擬真實刷怪、生物上限、洞穴層、基岩層或玩家可達性，也不含結構碰撞；1.16–1.17.41 / 1.18 / 1.19 群組 D≥6 的 96 格水平限制已建模，但 1.20–1.21.44 混合群組中的 1.20–1.20.41 子集仍未建模；不是官方精確結果。</translation>
     </message>
     <message>
-      <source>真实生成验证、可建农场评分（含平台 / 挂机安全点）仍为规划中；覆盖方案仅用于筛选 AFK 中心候选，建议进游戏验证。</source>
-      <translation>真實生成驗證、可建農場評分（含平台 / 掛機安全點）仍為規劃中；覆蓋方案僅用於篩選 AFK 中心候選，建議進遊戲驗證。</translation>
+      <source>可建农场评分（含平台 / 挂机安全点）仍为规划中；本工具不做真实生成验证（官方 oracle）。覆盖方案仅用于筛选 AFK 中心候选，建议进游戏验证。</source>
+      <translation>可建農場評分（含平台／掛機安全點）仍為規劃中；本工具不做真實生成驗證（官方 oracle）。覆蓋方案僅用於篩選 AFK 中心候選，建議進遊戲驗證。</translation>
     </message>
     <message>
       <source>放大</source>
@@ -958,82 +950,6 @@
     <message>
       <source>更新来源仅限 GitHub Releases（api.github.com / github.com）。检查更新会联网访问 GitHub；不发送任何个人信息，也不使用其他更新服务器。</source>
       <translation>更新來源僅限 GitHub Releases（api.github.com / github.com）。檢查更新會連網存取 GitHub；不傳送任何個人資訊，也不使用其他更新伺服器。</translation>
-    </message>
-    <message>
-      <source>验证候选</source>
-      <translation>驗證候選</translation>
-    </message>
-    <message>
-      <source>Java 低 Y 候选 · 真实生成验证 · 规划中</source>
-      <translation>Java 低 Y 候選 · 真實生成驗證 · 規劃中</translation>
-    </message>
-    <message>
-      <source>开始验证（规划中）</source>
-      <translation>開始驗證（規劃中）</translation>
-    </message>
-    <message>
-      <source>真实生成验证将在准确性里程碑接入</source>
-      <translation>真實生成驗證將在準確性里程碑接入</translation>
-    </message>
-    <message>
-      <source>已选候选 #</source>
-      <translation>已選候選 #</translation>
-    </message>
-    <message>
-      <source>精确 Y</source>
-      <translation>精確 Y</translation>
-    </message>
-    <message>
-      <source>估算 Y</source>
-      <translation>估算 Y</translation>
-    </message>
-    <message>
-      <source>（来自结果列表，尚未真实验证）</source>
-      <translation>（來自結果列表，尚未真實驗證）</translation>
-    </message>
-    <message>
-      <source>尚未选择候选：请先在结果列表中选择一行，再打开验证。</source>
-      <translation>尚未選擇候選：請先在結果列表中選擇一行，再開啟驗證。</translation>
-    </message>
-    <message>
-      <source>待验证</source>
-      <translation>待驗證</translation>
-    </message>
-    <message>
-      <source>世界种子</source>
-      <translation>世界種子</translation>
-    </message>
-    <message>
-      <source>例如 -143551518615525778</source>
-      <translation>例如 -143551518615525778</translation>
-    </message>
-    <message>
-      <source>验证尚未接入（规划中）</source>
-      <translation>驗證尚未接入（規劃中）</translation>
-    </message>
-    <message>
-      <source>精确档使用 WitchFinder 原生精确引擎（逐版本 RTree / 群系门 + 精确地形高度 + early flags），但它不是官方游戏内实测或真实结构生成；官方生成 oracle 的真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</source>
-      <translation>精確檔使用 WitchFinder 原生精確引擎（逐版本 RTree / 群系門 + 精確地形高度 + early flags），但它不是官方遊戲內實測或真實結構生成；官方生成 oracle 的真實生成驗證尚未接入。目前表單僅作介面預覽，「開始驗證」不會執行計算，也不會修改結果。</translation>
-    </message>
-    <message>
-      <source>近似档的 Java 结果只提供估算 Y 与群系门 / 地形估算；官方生成 oracle 的真实生成验证尚未接入。当前表单仅作界面预览，「开始验证」不会执行计算，也不会修改结果。</source>
-      <translation>近似檔的 Java 結果只提供估算 Y 與群系門 / 地形估算；官方生成 oracle 的真實生成驗證尚未接入。目前表單僅作介面預覽，「開始驗證」不會執行計算，也不會修改結果。</translation>
-    </message>
-    <message>
-      <source>接入后将检查</source>
-      <translation>接入後將檢查</translation>
-    </message>
-    <message>
-      <source>候选原点是否属于该区域、群系门是否通过、雕刻与含水层后的真实 footprint 高度，以及结构 piece 是否能实际生成。</source>
-      <translation>候選原點是否屬於該區域、群系門是否通過、雕刻與含水層後的真實 footprint 高度，以及結構 piece 是否能實際生成。</translation>
-    </message>
-    <message>
-      <source>验证会按当前所选版本组进行；验证结果将与本页的精确 Y 并列展示；在此之前，结果表中的「验证」列显示「精确」（原生精确档），不代表已进游戏验证。</source>
-      <translation>驗證會按目前所選版本群組進行；驗證結果將與本頁的精確 Y 並列顯示；在此之前，結果表中的「驗證」欄顯示「精確」（原生精確檔），不代表已進遊戲驗證。</translation>
-    </message>
-    <message>
-      <source>验证会按当前所选版本组进行；验证结果将与本页的估算 Y 并列展示；在此之前，结果表中的「验证」列仅表示「估算」。</source>
-      <translation>驗證會按當前所選版本群組進行；驗證結果將與本頁的估算 Y 並列展示；在此之前，結果表中的「驗證」欄僅表示「估算」。</translation>
     </message>
     <message>
       <source>近似</source>
@@ -1464,16 +1380,16 @@
       <translation>已選 #%1 · X %2 · Z %3 · AFK 距離 %4 格 · 球殼 %5–%6 格</translation>
     </message>
     <message>
-      <source>选择一行以查看候选详情与验证入口</source>
-      <translation>選擇一行以查看候選詳情與驗證入口</translation>
+      <source>选择一行以查看候选详情</source>
+      <translation>選擇一列以查看候選詳情</translation>
     </message>
     <message>
-      <source>已选 #%1 · 精确 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中）</source>
-      <translation>已選 #%1 · 精確 Y %2 · 群系：沼澤（群系門通過） · 真實生成：未驗證（規劃中）</translation>
+      <source>已选 #%1 · 精确 Y %2 · 群系：沼泽（群系门通过）</source>
+      <translation>已選 #%1 · 精確 Y %2 · 群系：沼澤（群系門通過）</translation>
     </message>
     <message>
-      <source>已选 #%1 · 估算 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中）</source>
-      <translation>已選 #%1 · 估算 Y %2 · 群系：沼澤（群系門通過） · 真實生成：未驗證（規劃中）</translation>
+      <source>已选 #%1 · 估算 Y %2 · 群系：沼泽（群系门通过）</source>
+      <translation>已選 #%1 · 估算 Y %2 · 群系：沼澤（群系門通過）</translation>
     </message>
     <message>
       <source>球壳 %1–%2 格</source>
@@ -1530,6 +1446,10 @@
     <message>
       <source>该早期版本组的群系上色与生成按上游 1.0 近似（上游群系表自 1.0 起），刷怪球壳按旧版模型处理。</source>
       <translation>該早期版本群組的群系上色與生成按上游 1.0 近似（上游群系表自 1.0 起），刷怪球殼按舊版模型處理。</translation>
+    </message>
+    <message>
+      <source>世界种子</source>
+      <translation>世界種子</translation>
     </message>
     <message>
       <source>填入示例</source>
@@ -1776,8 +1696,8 @@
       <translation>距中心</translation>
     </message>
     <message>
-      <source>验证</source>
-      <translation>驗證</translation>
+      <source>精度</source>
+      <translation>精度</translation>
     </message>
     <message>
       <source>覆盖小屋坐标 (X / Z)</source>
@@ -1802,10 +1722,6 @@
     <message>
       <source> · 点击复制</source>
       <translation> · 點選複製</translation>
-    </message>
-    <message>
-      <source>打开候选验证（规划中）</source>
-      <translation>開啟候選驗證（規劃中）</translation>
     </message>
     <message>
       <source>已输入 </source>

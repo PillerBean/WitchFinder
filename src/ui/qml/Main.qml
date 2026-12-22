@@ -66,7 +66,7 @@ Window {
         else if (name === "about") aboutOverlay.opened = true
         else if (name === "update") updateOverlay.opened = true
         else if (name === "gpu") gpuOverlay.opened = true
-        else if (name === "more" || name === "lowY" || name === "validate") {
+        else if (name === "more" || name === "lowY") {
             if (root.currentPage !== 0) root.switchPage(0)
             Qt.callLater(function() {
                 if (pageLoader.item && pageLoader.item.openOverlay) pageLoader.item.openOverlay(name)

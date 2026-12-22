@@ -106,7 +106,7 @@ AppModal {
     // ======================= Java: third-party exact tier =======================
     InfoSection {
         visible: !backend.isBedrock && backend.javaExact
-        heading: qsTranslate("WitchFinder", "Java 精度档（v0.5.9）")
+        heading: qsTranslate("WitchFinder", "Java 精度档（v0.5.10）")
         lines: [
             qsTranslate("WitchFinder", "精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。"),
             qsTranslate("WitchFinder", "支持全部 7 个 Java 组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 仍有 1 列残余（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。"),
@@ -128,10 +128,10 @@ AppModal {
 
     InfoSection {
         visible: !backend.isBedrock && backend.javaExact
-        heading: qsTranslate("WitchFinder", "不包含什么 / 规划中（精确档）")
+        heading: qsTranslate("WitchFinder", "不包含什么（精确档）")
         lines: [
             qsTranslate("WitchFinder", "原生精确档不是官方游戏内实测，也不运行真实结构 piece 生成、碰撞、玩家站立脚底 Y 或真实刷怪；不保证候选在游戏内一定生成。原生精准档为 lossy 候选发现，不保证穷尽；如需完整枚举请用完全穷举档（慢，仅提醒不阻止、只用 CPU）。两档都保留 early/Beardifier risk 与旧 era 1 列边界，请进游戏确认。"),
-            qsTranslate("WitchFinder", "真实生成验证（官方 oracle）仍规划中；结果表中的「验证」列在精确档显示「精确」（原生精确档），不代表已进游戏验证。"),
+            qsTranslate("WitchFinder", "本工具不做真实生成验证（官方 oracle），也不自动进入游戏验证；结果表「精度」列仅表示预测档位，不代表已进游戏验证。"),
         ]
     }
 
@@ -177,14 +177,6 @@ AppModal {
         ]
     }
 
-    InfoSection {
-        visible: !backend.isBedrock && !backend.javaExact
-        heading: qsTranslate("WitchFinder", "规划中（当前不参与筛选）")
-        lines: [
-            qsTranslate("WitchFinder", "真实生成验证（官方 oracle）：规划中，结果表中的「验证」目前只标记为「估算」。"),
-        ]
-    }
-
     // ======================= Bedrock =======================
     InfoSection {
         visible: backend.isBedrock
@@ -210,10 +202,10 @@ AppModal {
 
     InfoSection {
         visible: backend.isBedrock
-        heading: qsTranslate("WitchFinder", "不包含什么 / 规划中")
+        heading: qsTranslate("WitchFinder", "不包含什么")
         lines: [
             qsTranslate("WitchFinder", "不模拟真实刷怪、生物上限、洞穴层、基岩层或玩家可达性，也不含结构碰撞；1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格水平限制已建模，但 1.20–1.21.44 混合组中的 1.20–1.20.41 子集仍未建模；不是官方精确结果。"),
-            qsTranslate("WitchFinder", "真实生成验证、可建农场评分（含平台 / 挂机安全点）仍为规划中；覆盖方案仅用于筛选 AFK 中心候选，建议进游戏验证。")
+            qsTranslate("WitchFinder", "可建农场评分（含平台 / 挂机安全点）仍为规划中；本工具不做真实生成验证（官方 oracle）。覆盖方案仅用于筛选 AFK 中心候选，建议进游戏验证。")
         ]
     }
 }

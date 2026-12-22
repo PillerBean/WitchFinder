@@ -1,6 +1,6 @@
-# 使用教程 · WitchFinder v0.5.9
+# 使用教程 · WitchFinder v0.5.10
 
-适用版本：**WitchFinder v0.5.9（预览版，Windows 10/11 x64）**。
+适用版本：**WitchFinder v0.5.10（预览版，Windows 10/11 x64）**。
 当前能力：Java 1.21–26.4（7 个版本组）原生精确筛选、Bedrock 0.14.0–26.71（17 组）刷怪球壳覆盖、
 真实群系上色地图、OpenCL GPU 预筛（Java 原生精准档）。
 
@@ -119,9 +119,10 @@
 
 ## 3. 结果、地图与 `/tp`
 
-- 结果列表包含排名、Y、X / Z、验证 pill 与 `/tp` 文本（CPU 原生精准档为 exact HPos；
+- 结果列表包含排名、Y、X / Z、精度 pill 与 `/tp` 文本（CPU 原生精准档为 exact HPos；
   GPU fast 档的 Y 为 63 列 baseheight 均值近似，且不计算 early-risk flags）；Java 不再显示
   「农场」占位列 / 农场评分（农场规划属于 Bedrock 的覆盖模式）。
+  v0.5.10 起不再提供「验证候选」入口或真实生成验证；原「验证」列改名「精度」，仅表示预测档位。
   点击结果行会选中并**自动跳转地图**（Java 聚焦命中点、Bedrock 聚焦所选覆盖小屋）；行尾
   「复制 /tp」同样会选中并跳转后复制命令，粘贴到游戏聊天栏即可（Java；Bedrock 的 Y 使用 `~`）。
 - `hposRisk()` / early-risk 标记来自 camp / trial / ruined portal / mineshaft / 其他 Beardifier 的保守包络；
@@ -181,7 +182,8 @@
 - **Java 版本**：7 组均为 native 精确档；26.4 高度 288,000/288,000 exact；旧 era 仍有
   1/288,000 列高度残余；Beardifier / stronghold 未逐列写回 HPos。
 - **Bedrock**：见 §4，几何模型而非游戏内实测。
-- 本工具是离线筛选辅助，不是官方生成验证；`/tp` 只是文本命令。
+- 本工具是离线筛选辅助，**不做真实生成验证（官方 oracle）**，也不自动进入游戏验证；
+  结果请进游戏确认；`/tp` 只是文本命令。
 
 ## 7. 故障排查
 
@@ -194,5 +196,5 @@
 - **首次 GPU 启动较慢**：完整预检会编译 fast/strict/density OpenCL 程序（首次数秒至十余秒）；之后使用磁盘缓存。
 - **结果与参考不同**：确认版本组、种子、中心/半径、Y 上限与搜索档；fast 档为 lossy。
 
-更多细节见 [README](../README.md)、[release-notes-v0.5.9.md](release-notes-v0.5.9.md)、
+更多细节见 [README](../README.md)、[release-notes-v0.5.10.md](release-notes-v0.5.10.md)、
 [research/opencl-gpu-feasibility.md](research/opencl-gpu-feasibility.md) 与 [CHANGELOG.md](../CHANGELOG.md)。

@@ -1,5 +1,14 @@
 # 验证记录（WitchFinder v0.3.2）
 
+> **v0.5.10 移除真实生成验证占位（2026-12-22）**：core **2589 PASS**（未改核心）、Java probe PASS、
+> UI static **137 PASS**（新增 `ValidateCandidateOverlay` 删除、无验证入口/钩子、SearchPage 列名
+> 「精度」、Help/LowY 明示「不做真实生成验证」且无规划中验证文案、ActivityDock 无「设置 → 日志」
+> 旧引用等断言；old planned-validation assertion removed）、i18n **25 PASS（605 条）**、最终 dist
+> smoke **487 checks / 69 scenarios PASS**（移除 `smoke-16-overlay-validate`、`smoke-32-validate-en-min`）。
+> 人工截图核对搜索结果/选中条/Help/LowY 无验证候选与「真实生成：未验证」残留。活动栏反馈/日志
+> 真实实现仍未做，仅修正日志空态旧文案。详情见 [release-notes-v0.5.10.md](release-notes-v0.5.10.md)。
+> 下文 v0.5.9 及更早记录中的验证候选/真实生成验证规划描述均已由 v0.5.10 取消，仅作历史。
+
 > **v0.5.9 设置页重做（2026-12-22）**：core **2589 PASS**、Java probe PASS、UI static **134 PASS**
 > （新增 3 类 4 卡、旧状态卡/假开关/占位清理、设置页不写工作台属性、reset 仅应用级语义、导航、
 > 分类 hook 等断言）、i18n **25 PASS（626 条）**、最终 dist smoke **501 checks / 71 scenarios PASS**

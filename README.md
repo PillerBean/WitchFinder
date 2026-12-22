@@ -7,10 +7,27 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 ## 下载
 
-- **[WitchFinder v0.5.9](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.9)** — `WitchFinder-v0.5.9-win64.zip`
-  - SHA-256 见同目录 `WitchFinder-v0.5.9-win64.zip.sha256`
+- **[WitchFinder v0.5.10](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.10)** — `WitchFinder-v0.5.10-win64.zip`
+  - SHA-256 见同目录 `WitchFinder-v0.5.10-win64.zip.sha256`
 - 解压**整个目录**后双击 `WitchFinder.exe`；无需 JDK / Python / 安装器。
   请保留 Qt DLL、`WitchFinder\`（QML 元数据）、`i18n\` 与 `WitchFinderBedrock.dll`。
+
+## v0.5.10 亮点 — 取消并移除「真实生成验证」占位
+
+> 官方 oracle 的本质是启动官方服务端并用脚本检查结构生成，无法脱离“开官方游戏/服务端”原理。经 PoC 评估后决定取消该功能；只移除入口与文案，不改搜索算法/结果/性能。
+
+- **删除「验证候选」入口与弹层**：`ValidateCandidateOverlay.qml` 移除；搜索结果选中条不再有「验证候选」按钮；
+  `openOverlay("validate")` / `WITCHFINDER_OVERLAY=validate` 一并移除。
+- **结果表「验证」列改名「精度」**：`精确` / `估算` pill 仍保留，仅表示预测档位，不代表已进游戏验证；
+  选中摘要不再显示「真实生成：未验证（规划中）」。
+- **Help / 低 Y 条件说明**：明确「本工具不做真实生成验证（官方 oracle），也不自动进入游戏验证」；
+  移除所有「验证入口（规划中）」「真实生成验证规划中」的文案。可建农场评分、种子列表批量筛选、
+  范围预设等仍未实装（保持原样）。
+- 顺手修正活动栏日志占位空态：不再指向已删除的「设置 → 日志」，改为「当前版本不写入日志文件，
+  日志落盘功能仍在规划中」。活动栏反馈/日志真实实现仍按已确认方案留待后续，本版不实施。
+- 验证：core **2589**、Java probe PASS、UI static **137**（新增移除/防回归断言）、i18n **25（605 条）**、
+  dist smoke **487 checks / 69 scenarios**（移除 2 个 validate 场景）。详见
+  [release-notes-v0.5.10.md](docs/release-notes-v0.5.10.md)。
 
 ## v0.5.9 亮点 — 设置页重做：3 类 4 卡，只留真实可写项；恢复默认只重置应用级设置
 
@@ -283,10 +300,11 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 - **Beardifier / camp / trial 等**未逐列写回 HPos；flagged 候选不是 certified exact。
 - **旧 era 1 列高度边界**：287,999/288,000 列一致；26.4 为 288,000/288,000。
 - **Bedrock 覆盖**为球壳几何模型，不是 BDS oracle；1.20–1.20.41 子集 96 格限制未建模。
-- 占位功能（种子列表批量筛选、真实生成验证、范围预设档等）仍为预览 / 规划中；Java 已不显示
+- 占位功能（种子列表批量筛选、范围预设档等）仍为预览 / 规划中；**真实生成验证（官方 oracle）已取消**，
+  不再提供「验证候选」入口或自动游戏内验证；结果请进游戏确认。Java 已不显示
   农场规划（Bedrock 的刷怪球壳覆盖即其覆盖/农场规划）。
 
-## 验证摘要（v0.5.9）
+## 验证摘要（v0.5.10）
 
 | 检查 | 结果 |
 |---|---|
@@ -302,7 +320,8 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 | CPU 全图（v0.5.8） | r30M −10 t12 **801.98 s（13 min 22 s）**；68 hits 与 GPU 68 坐标集合 0 缺失/0 多余；5 个既有 GPU 均值 Y 差（CPU exact） |
 | GPU 收尾细分（v0.5.8） | `screenSwamp` 12.11→9.68 s、`screenEntrance` 1.13→0.88 s、`footBH` 1.32→0.20 s、probe 0.018 s；`finalBH` 0.64 s；sound probe 使 106,324→14,123（−10）/10,339（−40） |
 | 设置页重做（v0.5.9） | 3 类 4 卡；旧 4 张状态卡/假开关/规划占位删除；reset 只重建主题/语言/线程（Java 重检 GPU；Bedrock 保留 GPU 偏好），工作台/结果/日志/终端不动；点击实测 Java 与 Bedrock 重置、导航、运行中禁用、失败重试、1000×650 英文 |
-| UI / i18n | UI static **134 PASS**；i18n **25 PASS**（626 条）；最终 dist smoke **501 checks / 71 scenarios PASS**（71 张截图两两不同、stderr 全空） |
+| 移除验证占位（v0.5.10） | `ValidateCandidateOverlay` 删除；无「验证候选」/`openOverlay("validate")`/「真实生成：未验证」；结果列改「精度」；Help/LowY 明示「不做真实生成验证」；活动栏日志空态不再指向已删除的设置分类；点击/截图核对无残留入口 |
+| UI / i18n | UI static **137 PASS**；i18n **25 PASS**（605 条）；最终 dist smoke **487 checks / 69 scenarios PASS**（69 张截图两两不同、stderr 全空） |
 | 帧探针（v0.5.7） | GPU 全图 841 帧 / avg 14.23 ms / p95 33 / max 42 ms / >50 ms 0；CPU r=8M auto 10T 956 帧 / avg 8.33 / p95 24 / max 26 ms / >33 ms 0；手动 12T avg 8.35 / max 31 ms |
 
 研究文档：[opencl-gpu-feasibility.md](docs/research/opencl-gpu-feasibility.md)、
@@ -324,7 +343,7 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 
 ## 文档
 
-- [docs/release-notes-v0.5.9.md](docs/release-notes-v0.5.9.md) — 本版发布说明（历史版本见 `docs/release-notes-v*.md`）
+- [docs/release-notes-v0.5.10.md](docs/release-notes-v0.5.10.md) — 本版发布说明（历史版本见 `docs/release-notes-v*.md`）
 - [docs/plans/settings-page-redesign-v0.5.7.md](docs/plans/settings-page-redesign-v0.5.7.md) — 设置页重做方案（v0.5.9 已实施）
 - [CHANGELOG.md](CHANGELOG.md) — 完整变更历史
 - [docs/USAGE.md](docs/USAGE.md) — 使用教程

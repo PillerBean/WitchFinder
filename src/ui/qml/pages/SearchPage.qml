@@ -241,12 +241,6 @@ Item {
     function openOverlay(name) {
         if (name === "more") moreOptionsOverlay.opened = true
         else if (name === "lowY") lowYOverlay.opened = true
-        else if (name === "validate") page.openValidate()
-    }
-
-    function openValidate() {
-        validateOverlay.setCandidate(backend.seed.trim(), page.isBedrock ? null : page.selectedRow())
-        validateOverlay.opened = true
     }
 
     function resetRange() {
@@ -563,12 +557,12 @@ Item {
                     .arg(c.outerRadius !== undefined ? c.outerRadius : 0)
         }
         const hit = page.selectedRow()
-        if (!hit) return qsTranslate("WitchFinder", "选择一行以查看候选详情与验证入口")
+        if (!hit) return qsTranslate("WitchFinder", "选择一行以查看候选详情")
         if (page.javaExact) {
-            return qsTranslate("WitchFinder", "已选 #%1 · 精确 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中）")
+            return qsTranslate("WitchFinder", "已选 #%1 · 精确 Y %2 · 群系：沼泽（群系门通过）")
                     .arg(hit.rank).arg(hit.approxY)
         }
-        return qsTranslate("WitchFinder", "已选 #%1 · 估算 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中）")
+        return qsTranslate("WitchFinder", "已选 #%1 · 估算 Y %2 · 群系：沼泽（群系门通过）")
                 .arg(hit.rank).arg(hit.approxY)
     }
 
@@ -2196,7 +2190,7 @@ Item {
                             Text {
                                 visible: !page.compactCols
                                 Layout.preferredWidth: 48
-                                text: qsTranslate("WitchFinder", "验证")
+                                text: qsTranslate("WitchFinder", "精度")
                                 color: Theme.muted
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 9
@@ -2716,15 +2710,6 @@ Item {
                                     elide: Text.ElideRight
                                 }
                                 AppButton {
-                                    visible: !page.isBedrock
-                                    text: qsTranslate("WitchFinder", "验证候选")
-                                    iconName: "target"
-                                    small: true
-                                    onClicked: page.openValidate()
-                                    ToolTip.visible: hovered
-                                    ToolTip.text: qsTranslate("WitchFinder", "打开候选验证（规划中）")
-                                }
-                                AppButton {
                                     visible: page.isBedrock
                                     text: qsTranslate("WitchFinder", "复制 /tp")
                                     iconName: "copy"
@@ -2749,11 +2734,6 @@ Item {
     }
     LowYConditionOverlay {
         id: lowYOverlay
-        parent: Overlay.overlay
-        anchors.fill: parent
-    }
-    ValidateCandidateOverlay {
-        id: validateOverlay
         parent: Overlay.overlay
         anchors.fill: parent
     }

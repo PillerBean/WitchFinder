@@ -20,7 +20,7 @@
     Scenarios cover: initial, running (radius 524288), known-seed completed
     (15008 / -55 / -2784), no-hit 123456789, invalid seed "abc", Bedrock idle
     (26.60-26.71, D=4), farm-planning preview, Seeds page, Settings page,
-    help/about/update/gpu/more/lowY/validate overlays, dark theme, English done,
+help/about/update/gpu/more/lowY overlays, dark theme, English done,
     zh_TW done, activity tabs (progress / feedback / log / command terminal),
     update check against GitHub (404 -> noRelease), dark completed, 1000x650
     minimum size, runtime locale switches, Bedrock coverage results (D=8:
@@ -148,7 +148,6 @@ $scenarios = @(
     @{ Name = "smoke-13b-overlay-gpu-unavailable"; Delay = 1800; Env = @{ WITCHFINDER_OVERLAY = "gpu"; WF_GPU_DISABLE = "1" } },
     @{ Name = "smoke-14-overlay-more"; Delay = 1800; Env = @{ WITCHFINDER_OVERLAY = "more" } },
     @{ Name = "smoke-15-overlay-lowy"; Delay = 1800; Env = @{ WITCHFINDER_OVERLAY = "lowY" } },
-    @{ Name = "smoke-16-overlay-validate"; Delay = 1800; Env = @{ WITCHFINDER_OVERLAY = "validate" } },
     @{ Name = "smoke-17-dark"; Delay = 1800; Env = @{ WITCHFINDER_DARK = "1" } },
     @{ Name = "smoke-18-english-done"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_LOCALE = "en"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
     @{ Name = "smoke-19-zh-tw-done"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_LOCALE = "zh_TW"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
@@ -165,7 +164,6 @@ $scenarios = @(
     @{ Name = "smoke-29-min-size-en-done"; Delay = 9500; Timeout = 45000; Width = 1000; Height = 650; Slow = $true; Env = @{ WITCHFINDER_LOCALE = "en"; WITCHFINDER_WIDTH = "1000"; WITCHFINDER_HEIGHT = "650"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
     @{ Name = "smoke-30-settings-en-min"; Delay = 1800; Width = 1000; Height = 650; Env = @{ WITCHFINDER_LOCALE = "en"; WITCHFINDER_PAGE = "2"; WITCHFINDER_WIDTH = "1000"; WITCHFINDER_HEIGHT = "650" } },
     @{ Name = "smoke-31-about-en"; Delay = 1800; Env = @{ WITCHFINDER_LOCALE = "en"; WITCHFINDER_OVERLAY = "about" } },
-    @{ Name = "smoke-32-validate-en-min"; Delay = 1800; Width = 1000; Height = 650; Env = @{ WITCHFINDER_LOCALE = "en"; WITCHFINDER_OVERLAY = "validate"; WITCHFINDER_WIDTH = "1000"; WITCHFINDER_HEIGHT = "650" } },
     @{ Name = "smoke-33-locale-switch-zh-tw"; Delay = 4200; Timeout = 35000; Env = @{ WITCHFINDER_LOCALE_AFTER = "zh_TW"; WITCHFINDER_LOCALE_AFTER_MS = "2000" } },
     # ---- v0.3 feature scenarios -------------------------------------------
     # Bedrock coverage: D=8, seed 12345, radius 30000 -> 99 huts, count 1, AFK (-4896,-29888).
