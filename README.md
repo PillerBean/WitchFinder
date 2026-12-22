@@ -7,12 +7,52 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 ## 下载
 
-- **[WitchFinder v0.5.4](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.4)** — `WitchFinder-v0.5.4-win64.zip`
-  - SHA-256 见同目录 `WitchFinder-v0.5.4-win64.zip.sha256`
+- **[WitchFinder v0.5.5](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.5)** — `WitchFinder-v0.5.5-win64.zip`
+  - SHA-256 见同目录 `WitchFinder-v0.5.5-win64.zip.sha256`
 - 解压**整个目录**后双击 `WitchFinder.exe`；无需 JDK / Python / 安装器。
   请保留 Qt DLL、`WitchFinder\`（QML 元数据）、`i18n\` 与 `WitchFinderBedrock.dll`。
 
-## v0.5.4 亮点
+## v0.5.5 亮点 — 硬件面板与搜索按钮动画（参考 SlimeFinder 提案，保留真实进度）
+
+> 参考 SlimeFinder 的 `hardware-activity-preview.html` / `search-button-proposal.html`，给 WitchFinder 的
+> 硬件动画面板和搜索按钮补上同一套动画语言。**关键差异**：SlimeFinder 的 GPU 阶段读不到百分比，所以它的
+> 按钮用「静态背景 + 已用时」；**WitchFinder 的 CPU 和 GPU 都有真实 processed/total 进度**，因此按钮继续用
+> **真实百分比 + 整块背景填充**，没有照搬无进度的降级形态。
+
+### 搜索按钮（真实进度 + sheen + 取消/空结果过渡）
+
+- **真实进度仍是唯一依据**：整块背景按 `processed/total` 填充，居中显示两位小数百分比（如 `32.68%`），
+  全程 `determinate`；不伪造、不切到「忙碌 + 已用时」的 indeterminate 设计。运行中下方提示同时显示已用时间。
+- **进度高光**：整条按钮宽度的 70% 渐变拖尾 + 前缘硬切，按完整按钮尺度恒速扫过（1.35 s 循环、持续加速），
+  只被**当前进度边界**裁剪；进度填充的渐变改为水平铺满整条按钮。
+- **取消**：运行中鼠标移入整条按钮 → 整块琥珀色「取消」层 + 扫光（2 s）；点击后进入独立的「正在取消中…」
+  层（spin + 1.6 s 扫光），直到引擎真正停止。取消不会进入空结果状态。
+- **空结果**：只有搜索 **completed 且 0 行**、且没有错误时进入红色严重态：红色填充淡入（0.48 s）+
+  中心径向光晕扩散淡出（0.78 s）+ 警告图标弹出/回正 + 文案「没有找到结果」上滑。失败、取消、参数改变
+  都不会触发/保留它（QmlBridge 参数修改会把 phase 重置为 idle）；点击红色按钮可直接重新搜索。
+- 未就绪仍显示「缺少必要信息」并禁用；完成且 >0 结果回到「开始搜索」；运行中悬停/取消/空结果的
+  z 层与点击行为保持原有单一按钮交互。
+
+### 硬件动画面板（GPU 风扇 / CPU 升温 / 模式切换）
+
+- **GPU**：空闲时风扇静止且叶片淡显（0.32）；GPU 搜索时以约 32°/帧全速旋转、叶片满亮；从 CPU 切回/预检
+  完成进入 GPU 空闲时，做一次 **0.9 s 的短暂起转自检**（CPU 不播自检）；搜索结束恢复静止。
+- **CPU**：空闲为 WitchFinder 紫色；CPU 实际搜索时在 2.2 s 内渐变为暖金色，核心 1.8 s 脉动，
+  3 条热浪以 2.6 s 周期错峰从芯片上方上升、淡出（延迟 1 s 出现，1200 ms 渐显）；结束后颜色和热浪渐退回空闲。
+- **切换**：开关滑块 240 ms 滑动 + 图标交叉缩放/淡入淡出；旧 GPU 自检只触发一次；搜索中锁定开关，
+  底部提示改为「搜索中 · 模式已锁定」。配色沿用 WitchFinder 紫/金，不照抄 SlimeFinder 的绿/橙。
+- GPU 不可用/当前档位不支持 GPU/预检中：仍显示 CPU 图标与既有提示，开关禁用/有效关闭逻辑不变。
+
+### 验证（v0.5.5）
+
+- `UI static` **118 PASS**（新增 6 条动画/数据语义断言：真实百分比、sheen 裁剪、取消/取消中扫光、
+  空结果状态机与过渡、GPU 自检/风扇、CPU 升温/热浪）。
+- `smoke` 重点场景 **53 checks / 7 scenarios PASS**：新增 `smoke-02-running`（全图 3.5 s 运行中）
+  与 `smoke-02b-cpu-running`（CPU 1M 半径 3.2 s 运行中，热浪/金色）；另含初始、完成、无结果、GPU overlay、
+  GPU 不可用。`i18n` 25 PASS（683 条，新增 1 条运行时已用时间文案）。
+- core 回归 **ALL TESTS PASSED（2533 checks）** 不受 UI 改动影响。
+
+## v0.5.4 亮点 — GPU 再提速约 2.1×
 
 > **v0.5.4 GPU 再提速约 2.1×（结果集不变）**：全图 `Y 上限 −10` 从 **35.5 s → 16.2 s**
 > （benchmark 36.0 s → **16.9 s**；hits 68 的坐标与 Y 和 v0.5.3 **完全相同**，11/11 refs 保留）；
@@ -96,11 +136,11 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
   当前档位是否支持 GPU 与明确的 GPU 失败提示；Settings / 侧栏 / Help 文案同步。
 - Bedrock 刷怪球壳覆盖（17 组，96 格限制仅旧 3 组 D≥6 建模）、真实群系上色地图、
   可调中心 / 半径 / Y 范围 / 最大结果数、`/tp` 复制、完全穷举档保护与 ETA。
-- 英文 / 繁体中文 682 条外部 `.qm` 翻译；主题切换、检查更新（GitHub Releases）。
+- 英文 / 繁体中文 683 条外部 `.qm` 翻译；主题切换、检查更新（GitHub Releases）。
 
 ## 快速开始
 
-1. 解压 `WitchFinder-v0.5.4-win64.zip`，双击 `WitchFinder.exe`。
+1. 解压 `WitchFinder-v0.5.5-win64.zip`，双击 `WitchFinder.exe`。
 2. 默认 Java 26.4、种子 `-143551518615525778`、中心 0/0、半径 262144 → 命中 `(15008, −54, −2784)`，
    复制 `/tp 15008 -54 -2784`。
 3. 在「设置 → 后端与 GPU」或侧栏确认 GPU 状态；全图搜索可将半径设为 `30000000`。
@@ -112,7 +152,7 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 - **fast 档 lossy**：GPU / CPU 快速预筛不保证穷尽；已知公开参考点 / Oracle 范围已对拍，
   任意未知 seed 不能保证与穷举档完全一致。
-- **GPU fast 预筛**：v0.5.4 的 float32 swamp 预筛是 lossy fast 档的一部分；默认范围 entrance 集与
+- **GPU fast 预筛**：v0.5.5 的 float32 swamp 预筛是 lossy fast 档的一部分；默认范围 entrance 集与
   double 版一致，全图 counts 有约 0.16% 的临界差异，但 68 hits 坐标/Y 与 v0.5.3 完全相同、11/11 refs 保留。
 - **GPU fast 收尾**：Y 使用 63 列 `gate263_baseheight` 均值近似 exact HPos（全图 68 命中中
   63 个 Y 完全相等、另 5 个差 1–3；命中坐标集合与 CPU exact 收尾 68/68 一致、0 误报）；
@@ -125,7 +165,7 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 - **Bedrock 覆盖**为球壳几何模型，不是 BDS oracle；1.20–1.20.41 子集 96 格限制未建模。
 - 占位功能（种子列表批量筛选、农场规划、真实生成验证、范围预设档等）仍为预览 / 规划中。
 
-## 验证摘要（v0.5.4）
+## 验证摘要（v0.5.5）
 
 | 检查 | 结果 |
 |---|---|
@@ -136,8 +176,8 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 | GPU 收尾对拍 | PSL 657,169/657,169 bitwise；final_col 1,744 列、baseheight 1,744 列、RTree 850→435 全 0 mismatch |
 | float32 快筛 | 默认 13,976 swamp / 58 entrance（与 double 版 58/58 相同）；r3M 1,839,263 / 6,431；全图 183,945,393 / 658,082；oracle 33 |
 | 全图计数 | Y≤−40：entrance 658,082 → PSL 106,324 → base 129 → gate 81 → hits 11；Y≤−10：→ base 859 → gate 430 → hits 68 |
-| 全图结果集 | v0.5.4 与 v0.5.3 的 68 hits 坐标/Y **完全一致**（含 11/11 refs；v0.5.3 计数 183,643,907→657,173→105,552→850→435→68） |
-| UI / i18n | UI static 112 PASS；i18n 25 PASS；GPU overlay / GPU 不可用 / completed smoke（32 checks, 4 scenarios）PASS |
+| 全图结果集 | v0.5.5 与 v0.5.3 的 68 hits 坐标/Y **完全一致**（含 11/11 refs；v0.5.3 计数 183,643,907→657,173→105,552→850→435→68） |
+| UI / i18n | UI static **118 PASS**；i18n 25 PASS（683 条）；动画 smoke **53 checks / 7 scenarios** PASS（初始、GPU/CPU 运行中、完成、无结果、GPU overlay、GPU 不可用） |
 
 研究文档：[opencl-gpu-feasibility.md](docs/research/opencl-gpu-feasibility.md)、
 [cpu-full-map-limit.md](docs/research/cpu-full-map-limit.md)、
@@ -158,7 +198,7 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 
 ## 文档
 
-- [docs/release-notes-v0.5.4.md](docs/release-notes-v0.5.4.md) — 本版发布说明（v0.5.0 说明见 `docs/release-notes-v0.5.0.md`）
+- [docs/release-notes-v0.5.5.md](docs/release-notes-v0.5.5.md) — 本版发布说明（v0.5.0 说明见 `docs/release-notes-v0.5.0.md`）
 - [CHANGELOG.md](CHANGELOG.md) — 完整变更历史
 - [docs/USAGE.md](docs/USAGE.md) — 使用教程
 - [docs/research/README.md](docs/research/README.md) — 研究 / 验证索引

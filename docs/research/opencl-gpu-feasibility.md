@@ -365,3 +365,26 @@ gatePasses 81 → hits 11（显示 10）。全图 rawScreen 33.36s + CPU 尾部 
   （`screenSwamp=12.18 s`、`screenEntrance=1.15 s`），PSL 0.015、footBH 1.374、finalBH 0.615、
   gate 0.003；benchmark 16.90 s（v0.5.3 35.45/36.05 → **2.1×**）。Y≤−40：16.19 s（benchmark 16.92 s）。
   默认 0.18 s；oracle 320 0.11 s（33/33）。首次预检需编译 fast/strict/density，之后走缓存。
+
+## 14. v0.5.5：硬件面板 / 搜索按钮动画（参考 SlimeFinder HTML 提案）
+
+- 参考：SlimeFinder `docs/ui/hardware-activity-preview.html`（GPU 风扇 / CPU 升温热浪 / 模式切换）与
+  `docs/ui/search-button-proposal.html`（determinate 整块填充 + sheen、悬停取消、取消中、空结果过渡）。
+- **不照搬的前提**：SlimeFinder 的 GPU 阶段读不到百分比，因此按钮用 indeterminate「静态背景 + 已用时」；
+  WitchFinder CPU/GPU 都有真实 `processed/total`（GPU 扫描/收尾阶段也回报真实区域进度），所以
+  WitchFinder 搜索按钮继续保持 **determinate 真实百分比 + 整块填充**，不引入假进度/无进度降级。
+- 搜索按钮实现：`progressClip`（真实进度宽度，`clip:true`）内放整条按钮宽度的水平渐变 + 70% 宽度
+  sheen（13 档拖尾 alpha 到前缘硬切；`NumberAnimation on x` 1.35 s 循环、`Easing.InQuad`）；QML
+  `Gradient` 必须显式 `orientation: Gradient.Horizontal`（默认竖直会把 sheen 显示成底部亮带，已修正）。
+  悬停/取消中/取消中扫光分别为 2 s/1.6 s；空结果由 `emptyResult = phase completed && !running &&
+  rowCount == 0 && errorKind empty` 派生，`emptyEnterAnim`（光晕）/`emptyContentAnim`（图标/文字）由
+  `onEmptyResultChanged` 触发；取消/失败不进入；`QmlBridge::resetSession` 在参数改变时把 phase 设回
+  idle，因此红色态自动清除；点击红色按钮仍走 `backend.start()`。
+- 硬件面板：`fanSpin = (running && searchUsesGpu) || gpuSelfTest`，空闲叶片 alpha0.32、运行 32°/帧、
+  `onPreviewGpuChanged` 进入 GPU 空闲时 0.9 s 自检；CPU `cpuColor` 在 2.2 s 内紫→`Theme.amberBright`，
+  核心 1.8 s 脉动，`heatCanvas` 3 条 2.6 s 周期错峰上升淡出（1 s 延迟、1.2 s 渐显）。标题去掉
+  Behavior on color（绑定 cpuColor 的 2200 ms 渐变本身已平滑，额外 400 ms Behavior 在持续变化的
+  绑定上会明显滞后），确保标题与图标/CPU 标签同步变金。
+- 测试：UI static **118 PASS**（+6 动画断言）；动画重点 smoke **53 checks/7 scenarios PASS**
+  （`smoke-02-running` 改为全图 30M/3.5 s 运行中；新增 `smoke-02b-cpu-running`，`WF_GPU_DISABLE=1`
+  的 r=1M CPU 运行 3.2 s 捕获热浪）；i18n25 PASS（683 条）；core2533 PASS。

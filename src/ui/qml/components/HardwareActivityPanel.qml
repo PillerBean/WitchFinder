@@ -19,47 +19,84 @@ Rectangle {
     readonly property bool selectedGpu: backend.gpuEnabled
     readonly property bool previewGpu: backend.gpuActive
     readonly property bool gpuUnsupported: backend.gpuEnabled && !backend.gpuActive && !backend.gpuProbing
-    readonly property bool cpuRunning: running
+    readonly property bool cpuRunning: running && !backend.searchUsesGpu
+    // Idle GPU fan stays still (faint blades).  It spins while a GPU search is
+    // actually running and briefly "spins up" when GPU mode is switched on;
+    // CPU gets no self-test spin.
+    property bool gpuSelfTest: false
+    readonly property bool fanSpin: (running && backend.searchUsesGpu) || gpuSelfTest
     readonly property bool compact: height < 184
 
     property real fanAngle: 0
-    property real heatPhase: 0
+    property real heatPhase: 0   // seconds while CPU search runs
     property real heatOpacity: 0
 
-    readonly property color cpuColor: Theme.brand500
+    // CPU is purple at rest and warms to gold while it is actually searching
+    // (the thermal ramp mirrors SlimeFinder's green->orange CPU animation).
+    property color cpuColor: cpuRunning ? Theme.amberBright : Theme.brand500
+    Behavior on cpuColor { ColorAnimation { duration: 2200; easing.type: Easing.InOutQuad } }
     readonly property color gpuColor: Theme.amber
 
     Timer {
         id: animTimer
         interval: 16
         repeat: true
-        // Fan spins only while a GPU-backed search is actually running.
-        running: panel.running
+        running: panel.running || panel.gpuSelfTest
         onTriggered: {
-            if (panel.running && backend.searchUsesGpu) panel.fanAngle = (panel.fanAngle + 22) % 360
-            if (panel.cpuRunning) panel.heatPhase += 0.08
+            if (panel.fanSpin) {
+                const step = (panel.running && backend.searchUsesGpu) ? 32 : 18
+                panel.fanAngle = (panel.fanAngle + step) % 360
+            }
+            if (panel.cpuRunning) panel.heatPhase += 0.016
         }
     }
 
     Timer {
-        id: heatDelayTimer
+        id: gpuSelfTestTimer
         interval: 900
+        repeat: false
+        onTriggered: panel.gpuSelfTest = false
+    }
+
+    Timer {
+        id: heatDelayTimer
+        interval: 1000
         repeat: false
         onTriggered: if (panel.cpuRunning) panel.heatOpacity = 1
     }
 
+    onPreviewGpuChanged: {
+        // Switching into GPU idle mode: one short self-test spin.  CPU is
+        // available by default and does not get a spin-up animation.
+        if (previewGpu && !running) {
+            gpuSelfTest = true
+            gpuSelfTestTimer.restart()
+        } else {
+            gpuSelfTest = false
+            gpuSelfTestTimer.stop()
+        }
+    }
+    onRunningChanged: {
+        if (running) {
+            gpuSelfTest = false
+            gpuSelfTestTimer.stop()
+        }
+    }
     onCpuRunningChanged: {
         if (cpuRunning) {
+            heatPhase = 0
             heatDelayTimer.restart()
         } else {
             heatDelayTimer.stop()
             heatOpacity = 0
+            heatPhase = 0
         }
     }
 
     Connections {
         target: panel
         function onFanAngleChanged() { fanCanvas.requestPaint() }
+        function onFanSpinChanged() { fanCanvas.requestPaint() }
         function onHeatPhaseChanged() { heatCanvas.requestPaint() }
         function onHeatOpacityChanged() { heatCanvas.requestPaint() }
         function onCpuColorChanged() { heatCanvas.requestPaint() }
@@ -100,16 +137,23 @@ Rectangle {
                         const ctx = getContext("2d")
                         ctx.clearRect(0, 0, width, height)
                         if (panel.heatOpacity <= 0.01) return
-                        ctx.lineWidth = 1.6
+                        ctx.lineWidth = 1.5
                         ctx.lineCap = "round"
-                        ctx.strokeStyle = Theme.amber
+                        ctx.strokeStyle = panel.cpuColor
+                        // Three wavy heat streams rise from the chip and fade
+                        // (2.6 s loop, staggered by a third of a cycle), like
+                        // the SlimeFinder hardware preview's heatRise animation.
                         for (let i = 0; i < 3; ++i) {
-                            const baseX = 21 + i * 14
+                            const p = ((panel.heatPhase / 2.6 + i / 3) % 1 + 1) % 1
+                            const baseX = 22 + i * 13
+                            const cy = 23 - p * 14
+                            const alpha = Math.sin(Math.PI * p)
                             ctx.beginPath()
-                            ctx.globalAlpha = 0.55 + 0.35 * Math.sin(panel.heatPhase + i * 1.7)
-                            for (let k = 0; k <= 6; ++k) {
-                                const yy = 28 - k * 3.8
-                                const xx = baseX + Math.sin(panel.heatPhase * 1.4 + k * 0.9 + i) * 2.4
+                            ctx.globalAlpha = Math.max(0, Math.min(0.9, 0.9 * alpha))
+                            for (let k = 0; k <= 8; ++k) {
+                                const t = k / 8
+                                const yy = cy + 5.5 - t * 11
+                                const xx = baseX + Math.sin(t * Math.PI * 2 + i * 1.7) * 2.2
                                 if (k === 0) ctx.moveTo(xx, yy)
                                 else ctx.lineTo(xx, yy)
                             }
@@ -135,7 +179,7 @@ Rectangle {
                         height: 11
                         radius: 2
                         color: panel.cpuColor
-                        opacity: panel.cpuRunning ? (0.55 + 0.45 * Math.abs(Math.sin(panel.heatPhase * 1.2))) : 0.9
+                        opacity: panel.cpuRunning ? (0.55 + 0.45 * Math.abs(Math.sin(panel.heatPhase * Math.PI / 1.8))) : 0.9
                     }
                 }
 
@@ -207,13 +251,17 @@ Rectangle {
                         ctx.clearRect(0, 0, width, height)
                         ctx.save()
                         ctx.translate(width / 2, height / 2)
-                        ctx.strokeStyle = Theme.amber
+                        ctx.strokeStyle = panel.gpuColor
                         ctx.lineWidth = 1.4
+                        ctx.globalAlpha = panel.fanSpin ? 1.0 : 0.55
                         ctx.beginPath()
                         ctx.arc(0, 0, 15, 0, Math.PI * 2)
                         ctx.stroke()
+                        // Idle: faint, still blades.  Running / self-test: full
+                        // opacity, spinning by panel.fanAngle.
+                        ctx.globalAlpha = panel.fanSpin ? 1.0 : 0.32
                         ctx.rotate(panel.fanAngle * Math.PI / 180)
-                        ctx.fillStyle = Theme.amber
+                        ctx.fillStyle = panel.gpuColor
                         for (let i = 0; i < 4; ++i) {
                             ctx.beginPath()
                             ctx.moveTo(0, 0)
@@ -223,6 +271,7 @@ Rectangle {
                             ctx.fill()
                             ctx.rotate(Math.PI / 2)
                         }
+                        ctx.globalAlpha = 1.0
                         ctx.fillStyle = "#211434"
                         ctx.beginPath()
                         ctx.arc(0, 0, 2.6, 0, Math.PI * 2)
@@ -242,11 +291,13 @@ Rectangle {
                                         : (panel.gpuUnsupported ? qsTranslate("WitchFinder", "当前档位不支持 GPU")
                                                                 : (panel.previewGpu ? qsTranslate("WitchFinder", "GPU 全程加速已开启")
                                                                                     : qsTranslate("WitchFinder", "CPU 模式"))))
-            color: panel.previewGpu && !panel.running ? Theme.amber : Theme.brand500
+            color: panel.running
+                   ? (backend.searchUsesGpu ? Theme.amberBright : panel.cpuColor)
+                   : (backend.gpuProbing || panel.gpuUnsupported ? Theme.sidebarMuted
+                                                                 : (panel.previewGpu ? Theme.amberBright : Theme.brand500))
             font.family: Theme.fontFamily
             font.pixelSize: panel.compact ? 10 : 12
             font.weight: Font.DemiBold
-            Behavior on color { ColorAnimation { duration: 400 } }
         }
         Text {
             Layout.alignment: Qt.AlignHCenter
@@ -275,7 +326,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 x: 0
                 text: "CPU"
-                color: !panel.previewGpu ? Theme.brand500 : Theme.sidebarFaint
+                color: !panel.previewGpu ? (panel.cpuRunning ? Theme.amberBright : Theme.brand500) : Theme.sidebarFaint
                 font.family: Theme.fontFamily
                 font.pixelSize: 9
             }
@@ -283,7 +334,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.right: parent.right
                 text: "GPU"
-                color: panel.previewGpu ? Theme.amber : Theme.sidebarFaint
+                color: panel.previewGpu ? Theme.amberBright : Theme.sidebarFaint
                 font.family: Theme.fontFamily
                 font.pixelSize: 9
             }
@@ -319,7 +370,7 @@ Rectangle {
         Text {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 3
-            text: panel.running ? qsTranslate("WitchFinder", "搜索中")
+            text: panel.running ? qsTranslate("WitchFinder", "搜索中 · 模式已锁定")
                                 : (backend.gpuProbing ? qsTranslate("WitchFinder", "正在检测 GPU…")
                                                       : (panel.gpuUnsupported ? qsTranslate("WitchFinder", "当前档位不支持 GPU")
                                                                               : (panel.selectedGpu ? qsTranslate("WitchFinder", "点击切换")

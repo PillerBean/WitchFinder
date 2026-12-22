@@ -128,7 +128,11 @@ function Clear-Hooks {
 $knownSeed = "-143551518615525778"
 $scenarios = @(
     @{ Name = "smoke-01-initial"; Delay = 1800; Env = @{} },
-    @{ Name = "smoke-02-running"; Delay = 3000; Timeout = 35000; Slow = $true; Env = @{ WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1"; WITCHFINDER_RADIUS = "524288" } },
+    # Full-map GPU at 3.5 s is still mid-scan now that v0.5.5 is faster (shows the
+    # determinate fill + sheen + two-decimal percentage and the spinning GPU fan).
+    @{ Name = "smoke-02-running"; Delay = 3500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1"; WITCHFINDER_RADIUS = "30000000" } },
+    # CPU running: thermal ramp + rising heat waves in the hardware panel.
+    @{ Name = "smoke-02b-cpu-running"; Delay = 3200; Timeout = 35000; Slow = $true; Env = @{ WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1"; WITCHFINDER_RADIUS = "1000000"; WF_GPU_DISABLE = "1" } },
     @{ Name = "smoke-03-done-known"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
     @{ Name = "smoke-04-nohit-123456789"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_SEED = "123456789"; WITCHFINDER_AUTOSTART = "1" } },
     @{ Name = "smoke-05-invalid-seed-abc"; Delay = 2600; Timeout = 35000; Env = @{ WITCHFINDER_SEED = "abc"; WITCHFINDER_AUTOSTART = "1" } },

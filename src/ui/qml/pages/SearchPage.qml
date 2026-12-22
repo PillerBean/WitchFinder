@@ -78,6 +78,70 @@ Item {
                                     centerX: 0, centerZ: 0,
                                     regionMinX: -512, regionMaxX: 512, regionMinZ: -512, regionMaxZ: 512 })
 
+    // ---------------------------------------------------------------- action bar states
+    // SlimeFinder's search-button proposal only shows a filled bar for real
+    // progress.  WitchFinder DOES have a real processed/total fraction on both
+    // CPU and GPU (including the GPU finalize stages), so we keep the
+    // determinate fill + real two-decimal percentage at all times; we do NOT
+    // copy the indeterminate "busy + elapsed only" state.
+    //
+    // "Empty result" is the red severe state: only a completed search with
+    // zero rows enters it.  Cancel (phase cancelled), failure, errors and a
+    // fresh start never do.  QmlBridge::resetSession() sets phase back to idle
+    // on every parameter edit, so the red state clears automatically.
+    readonly property bool emptyResult: backend.phase === "completed"
+                                        && !backend.running
+                                        && page.rowCount === 0
+                                        && backend.errorKind.length === 0
+
+    property real emptyGlowOpacity: 0
+    property real emptyGlowScale: 0.2
+    property real emptyContentOpacity: 0
+    property real emptyContentOffset: 0
+    property real emptyIconScale: 1
+    property real emptyIconRotation: 0
+
+    onEmptyResultChanged: {
+        if (emptyResult) {
+            emptyEnterAnim.restart()
+            emptyContentAnim.restart()
+        } else {
+            emptyEnterAnim.stop()
+            emptyContentAnim.stop()
+            page.emptyGlowOpacity = 0
+            page.emptyGlowScale = 0.2
+            page.emptyContentOpacity = 0
+            page.emptyContentOffset = 0
+            page.emptyIconScale = 1
+            page.emptyIconRotation = 0
+        }
+    }
+
+    // Loading -> 0 result: red fill fades in, one radial glow expands/fades,
+    // the warning icon pops and the label slides up.  Cancel path can not
+    // trigger this (phase is cancelled, not completed).
+    SequentialAnimation {
+        id: emptyEnterAnim
+        ParallelAnimation {
+            NumberAnimation { target: page; property: "emptyGlowOpacity"; from: 0; to: 0.55; duration: 220; easing.type: Easing.OutQuad }
+            NumberAnimation { target: page; property: "emptyGlowScale"; from: 0.2; to: 0.82; duration: 780; easing.type: Easing.OutCubic }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: page; property: "emptyGlowOpacity"; from: 0.55; to: 0; duration: 540; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: page; property: "emptyGlowScale"; from: 0.82; to: 1.3; duration: 540; easing.type: Easing.OutCubic }
+        }
+    }
+    SequentialAnimation {
+        id: emptyContentAnim
+        PauseAnimation { duration: 100 }
+        ParallelAnimation {
+            NumberAnimation { target: page; property: "emptyContentOpacity"; from: 0; to: 1; duration: 420; easing.type: Easing.OutCubic }
+            NumberAnimation { target: page; property: "emptyContentOffset"; from: 5; to: 0; duration: 420; easing.type: Easing.OutCubic }
+            NumberAnimation { target: page; property: "emptyIconScale"; from: 0.65; to: 1; duration: 500; easing.type: Easing.OutBack; easing.overshoot: 1.35 }
+            NumberAnimation { target: page; property: "emptyIconRotation"; from: -7; to: 0; duration: 500; easing.type: Easing.OutCubic }
+        }
+    }
+
     // ---------------------------------------------------------------- helpers
     function fmtInt(v) {
         return String(Math.round(Number(v))).replace(/\B(?=(\d{3})+(?!\d))/g, ",")
@@ -279,7 +343,7 @@ Item {
         if (r === "running") {
             if (backend.phase === "coverage") return qsTranslate("WitchFinder", "正在计算最佳覆盖方案…")
             return backend.cancelling ? qsTranslate("WitchFinder", "正在停止搜索，请稍候…")
-                                      : qsTranslate("WitchFinder", "搜索进行中 · 可点击「取消」提前结束并保留已有结果")
+                                      : qsTranslate("WitchFinder", "搜索进行中 · 已用 %1 · 可点击「取消」提前结束并保留已有结果").arg(page.fmtElapsed(backend.elapsedSeconds))
         }
         if (r === "emptySeed") return qsTranslate("WitchFinder", "请填写世界种子")
         if (r === "invalidSeed") return qsTranslate("WitchFinder", "种子无效") + " · " + qsTranslate("WitchFinder", "请输入 −2^63 到 2^63−1 之间的整数")
@@ -1487,54 +1551,123 @@ Item {
                         }
                     }
 
-                    // Unified action bar (SlimeFinder-style): ONE button.
-                    // idle Start -> progress-filled percentage -> hover becomes Cancel -> cancelling.
+                    // Unified action bar adapted from SlimeFinder's search-button
+                    // proposal, while keeping WitchFinder's REAL progress: CPU and
+                    // GPU both report processed/total, so the fill and two-decimal
+                    // percentage stay determinate while running (we do NOT copy the
+                    // indeterminate GPU "busy + elapsed only" state).  States:
+                    // idle/disabled -> determinate fill with a progress-clipped sheen
+                    // -> hover whole-bar amber Cancel -> cancelling -> completed with
+                    // zero rows shows the red "没有找到结果" state (cancel/failure
+                    // never enter it; parameter edits reset the phase to idle).
                     Rectangle {
                         id: actionBar
                         Layout.fillWidth: true
                         Layout.preferredHeight: 50
                         radius: 10
                         clip: true
-                        color: backend.running ? Theme.brand800
-                               : (backend.canStart
-                                  ? (actionMouse.containsMouse ? Theme.brand800 : Theme.brand700)
-                                  : Theme.surface2)
-                        border.width: (backend.running || backend.canStart) ? 0 : 1
+                        readonly property real progressFrac: Math.max(0, Math.min(1, backend.progress))
+                        readonly property bool hoverCancel: backend.running && actionMouse.containsMouse && !backend.cancelling
+                        color: backend.running ? Theme.brand900
+                               : (page.emptyResult ? (Theme.dark ? "#3B1E29" : "#6A2A36")
+                                                   : (backend.canStart
+                                                      ? (actionMouse.containsMouse ? Theme.brand800 : Theme.brand700)
+                                                      : Theme.surface2))
+                        border.width: (backend.running || backend.canStart || page.emptyResult) ? 0 : 1
                         border.color: Theme.line
                         Behavior on color { ColorAnimation { duration: Theme.motionFast } }
 
-                        // Determinate progress fill.
+                        // ---- empty-result severe background (fades in over the bar) ----
                         Rectangle {
-                            visible: backend.running
-                            height: parent.height
-                            width: parent.width * Math.max(0, Math.min(1, backend.progress))
+                            id: emptyFill
+                            anchors.fill: parent
+                            z: 1
                             radius: actionBar.radius
+                            opacity: page.emptyResult ? 1 : 0
                             gradient: Gradient {
-                                GradientStop { position: 0.0; color: Theme.brand700 }
-                                GradientStop { position: 1.0; color: Theme.brand500 }
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0.0; color: Theme.dark ? "#C95767" : "#B5495B" }
+                                GradientStop { position: 1.0; color: Theme.dark ? "#8E3145" : "#782B3B" }
                             }
-                            Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                            Behavior on opacity { NumberAnimation { duration: 480; easing.type: Easing.OutCubic } }
                         }
 
-                        // SlimeFinder determinate state: large two-decimal percent in the centre.
+                        // ---- determinate fill: gradient + sheen span the whole button
+                        //      width and are clipped to the real progress edge. ----
+                        Item {
+                            id: progressClip
+                            visible: backend.running
+                            x: 0
+                            y: 0
+                            height: parent.height
+                            width: parent.width * actionBar.progressFrac
+                            clip: true
+                            Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+
+                            Rectangle {
+                                width: actionBar.width
+                                height: parent.height
+                                gradient: Gradient {
+                                    orientation: Gradient.Horizontal
+                                    GradientStop { position: 0.0; color: Theme.brand700 }
+                                    GradientStop { position: 1.0; color: Theme.brand500 }
+                                }
+                            }
+
+                            // Long trailing sheen with a hard bright leading edge.
+                            // 70% of the button width, so its speed does not shrink
+                            // with progress; the clip above cuts it at the fill edge.
+                            Rectangle {
+                                id: progressSheen
+                                y: 0
+                                width: actionBar.width * 0.70
+                                height: parent.height
+                                gradient: Gradient {
+                                    orientation: Gradient.Horizontal
+                                    GradientStop { position: 0.000; color: "#00FFFFFF" }
+                                    GradientStop { position: 0.070; color: "#02FFFFFF" }
+                                    GradientStop { position: 0.200; color: "#05FFFFFF" }
+                                    GradientStop { position: 0.330; color: "#0BFFFFFF" }
+                                    GradientStop { position: 0.470; color: "#17FFFFFF" }
+                                    GradientStop { position: 0.580; color: "#2BFFFFFF" }
+                                    GradientStop { position: 0.670; color: "#4DFFFFFF" }
+                                    GradientStop { position: 0.740; color: "#85FFFFFF" }
+                                    GradientStop { position: 0.800; color: "#D6FFFFFF" }
+                                    GradientStop { position: 0.835; color: "#FFFFFFFF" }
+                                    GradientStop { position: 0.843; color: "#FFFFFFFF" }
+                                    GradientStop { position: 0.845; color: "#00FFFFFF" }
+                                    GradientStop { position: 1.000; color: "#00FFFFFF" }
+                                }
+                                NumberAnimation on x {
+                                    from: -progressSheen.width * 1.1
+                                    to: progressSheen.width * 3.5
+                                    duration: 1350
+                                    loops: Animation.Infinite
+                                    easing.type: Easing.InQuad
+                                    running: backend.running && !backend.cancelling
+                                }
+                            }
+                        }
+
+                        // Real percentage from processed/total (thin, no outline).
                         Text {
                             visible: backend.running && !backend.cancelling
                             anchors.centerIn: parent
-                            z: 4
-                            text: (Math.max(0, Math.min(1, backend.progress)) * 100).toFixed(2) + "%"
+                            z: 6
+                            text: (actionBar.progressFrac * 100).toFixed(2) + "%"
                             color: "#FFFFFF"
                             font.family: Theme.fontFamily
                             font.pixelSize: 24
                             font.weight: Font.Light
                         }
 
-                        // Idle layer.
+                        // ---- idle / unavailable layer ----
                         RowLayout {
                             anchors.fill: parent
                             anchors.leftMargin: 15
                             anchors.rightMargin: 15
                             spacing: 10
-                            visible: !backend.running
+                            visible: !backend.running && !page.emptyResult
                             z: 3
                             AppIcon {
                                 name: "search"
@@ -1552,14 +1685,95 @@ Item {
                             }
                         }
 
-                        // Running + hover: the whole bar cross-fades to amber Cancel.
+                        // ---- completed with zero rows: red severe state + pop-in ----
+                        Canvas {
+                            id: emptyGlow
+                            anchors.fill: parent
+                            anchors.margins: -6
+                            z: 2
+                            opacity: page.emptyGlowOpacity
+                            scale: page.emptyGlowScale
+                            visible: page.emptyResult && page.emptyGlowOpacity > 0.001
+                            onVisibleChanged: if (visible) requestPaint()
+                            onWidthChanged: requestPaint()
+                            onHeightChanged: requestPaint()
+                            onPaint: {
+                                const ctx = getContext("2d")
+                                ctx.clearRect(0, 0, width, height)
+                                const g = ctx.createRadialGradient(width / 2, height / 2, 0,
+                                                                   width / 2, height / 2, Math.max(width, height) * 0.62)
+                                g.addColorStop(0.0, "rgba(255,255,255,0.42)")
+                                g.addColorStop(0.35, "rgba(255,255,255,0.16)")
+                                g.addColorStop(0.58, "rgba(255,255,255,0)")
+                                g.addColorStop(1.0, "rgba(255,255,255,0)")
+                                ctx.fillStyle = g
+                                ctx.fillRect(0, 0, width, height)
+                            }
+                        }
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 15
+                            anchors.rightMargin: 15
+                            spacing: 10
+                            visible: page.emptyResult
+                            opacity: page.emptyContentOpacity
+                            transform: Translate { y: page.emptyContentOffset }
+                            z: 5
+                            Item {
+                                width: 17
+                                height: 17
+                                scale: page.emptyIconScale
+                                rotation: page.emptyIconRotation
+                                transformOrigin: Item.Center
+                                AppIcon {
+                                    anchors.fill: parent
+                                    name: "warning"
+                                    tone: "white"
+                                    iconSize: 17
+                                }
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                text: qsTranslate("WitchFinder", "没有找到结果")
+                                color: "#FFFFFF"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 14
+                                font.weight: Font.DemiBold
+                            }
+                        }
+
+                        // ---- running + hover: whole bar cross-fades to amber Cancel (with sheen) ----
                         Rectangle {
                             anchors.fill: parent
                             z: 8
                             radius: actionBar.radius
+                            clip: true
                             color: Theme.amber
                             opacity: backend.running && actionMouse.containsMouse && !backend.cancelling ? 1 : 0
                             Behavior on opacity { NumberAnimation { duration: 120 } }
+
+                            Rectangle {
+                                id: cancelSheen
+                                y: 0
+                                width: parent.width * 0.45
+                                height: parent.height
+                                gradient: Gradient {
+                                    orientation: Gradient.Horizontal
+                                    GradientStop { position: 0.0; color: "#00FFFFFF" }
+                                    GradientStop { position: 0.45; color: "#38FFFFFF" }
+                                    GradientStop { position: 0.55; color: "#38FFFFFF" }
+                                    GradientStop { position: 1.0; color: "#00FFFFFF" }
+                                }
+                                NumberAnimation on x {
+                                    from: -cancelSheen.width * 1.1
+                                    to: actionBar.width + cancelSheen.width * 0.15
+                                    duration: 2000
+                                    loops: Animation.Infinite
+                                    easing.type: Easing.InOutQuad
+                                    running: backend.running && actionMouse.containsMouse && !backend.cancelling
+                                }
+                            }
+
                             RowLayout {
                                 anchors.centerIn: parent
                                 spacing: 8
@@ -1574,13 +1788,37 @@ Item {
                             }
                         }
 
-                        // Cancel requested but engine not stopped yet.
+                        // ---- cancel requested but the engine has not stopped yet ----
                         Rectangle {
                             anchors.fill: parent
                             z: 9
                             radius: actionBar.radius
+                            clip: true
                             visible: backend.running && backend.cancelling
                             color: Theme.amber
+
+                            Rectangle {
+                                id: cancellingSheen
+                                y: 0
+                                width: parent.width * 0.45
+                                height: parent.height
+                                gradient: Gradient {
+                                    orientation: Gradient.Horizontal
+                                    GradientStop { position: 0.0; color: "#00FFFFFF" }
+                                    GradientStop { position: 0.45; color: "#38FFFFFF" }
+                                    GradientStop { position: 0.55; color: "#38FFFFFF" }
+                                    GradientStop { position: 1.0; color: "#00FFFFFF" }
+                                }
+                                NumberAnimation on x {
+                                    from: -cancellingSheen.width * 1.1
+                                    to: actionBar.width + cancellingSheen.width * 0.15
+                                    duration: 1600
+                                    loops: Animation.Infinite
+                                    easing.type: Easing.InOutQuad
+                                    running: backend.running && backend.cancelling
+                                }
+                            }
+
                             RowLayout {
                                 anchors.centerIn: parent
                                 spacing: 9
@@ -1611,7 +1849,7 @@ Item {
                             anchors.fill: parent
                             z: 100
                             hoverEnabled: true
-                            cursorShape: (backend.running || backend.canStart) ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            cursorShape: (backend.running || backend.canStart || page.emptyResult) ? Qt.PointingHandCursor : Qt.ArrowCursor
                             onClicked: {
                                 if (backend.running) {
                                     if (backend.cancelling) return
@@ -1622,7 +1860,6 @@ Item {
                             }
                         }
                     }
-
                     Text {
                         Layout.fillWidth: true
                         text: page.actionHint()

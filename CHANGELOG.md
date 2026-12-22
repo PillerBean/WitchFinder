@@ -3,6 +3,30 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.5] - 2026-12-22
+
+### Changed — animated hardware panel + search button (real progress retained)
+
+- Adapted the SlimeFinder `hardware-activity-preview.html` / `search-button-proposal.html` animations
+  to WitchFinder's purple/gold theme and **kept WitchFinder's real CPU/GPU progress**: the action bar
+  stays determinate with `processed/total` fill and two-decimal percentage (no indeterminate/elapsed-only
+  copy, because unlike SlimeFinder's GPU phase, WitchFinder reports real progress in GPU mode too).
+- **Search button** (`SearchPage.qml`): full-width horizontal progress fill clipped to the real progress
+  edge; 70%-wide trailing sheen with a hard leading edge (1.35 s accelerating loop, clipped by
+  `progressClip` so its speed does not shrink with progress); hover shows a whole-bar amber Cancel layer
+  with a 2 s sweep; cancelling layer has a spinner + 1.6 s sweep; completed-with-zero-rows enters a red
+  severe "没有找到结果" state (0.48 s red fade, 0.78 s radial glow, warning icon pop/return, 0.42 s label
+  slide). Cancel/failure never enter it; parameter edits reset the phase (and the state) in QmlBridge;
+  clicking the red state restarts search. Running hint now includes elapsed time.
+- **Hardware panel** (`HardwareActivityPanel.qml`): idle GPU fan is still/faint, GPU search spins it at
+  ~32°/frame, switching into GPU idle does a 0.9 s self-test spin (CPU does not); CPU warms from purple
+  to gold over 2.2 s, core pulses at 1.8 s, three staggered heat streams rise/fade on a 2.6 s loop
+  (1 s delay, 1.2 s fade-in) and cool back after finish; switch is locked while running with
+  「搜索中 · 模式已锁定」. GPU hard-policy states are unchanged.
+- Tests: UI static **118 PASS** (6 new animation/data checks); targeted animation smoke **53 checks /
+  7 scenarios PASS** (`smoke-02-running` now full-map 3.5 s, new `smoke-02b-cpu-running`); i18n 25 PASS
+  (683 messages); core 2533 PASS unchanged. Version **0.5.5**.
+
 ## [0.5.4] - 2026-12-22
 
 ### Changed — GPU fast prefilter about 2.1× faster (same hit set)

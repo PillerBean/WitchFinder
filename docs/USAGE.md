@@ -1,6 +1,6 @@
-# 使用教程 · WitchFinder v0.5.4
+# 使用教程 · WitchFinder v0.5.5
 
-适用版本：**WitchFinder v0.5.4（预览版，Windows 10/11 x64）**。
+适用版本：**WitchFinder v0.5.5（预览版，Windows 10/11 x64）**。
 当前能力：Java 1.21–26.4（7 个版本组）原生精确筛选、Bedrock 0.14.0–26.71（17 组）刷怪球壳覆盖、
 真实群系上色地图、OpenCL GPU 预筛（Java 原生精准档）。
 
@@ -45,7 +45,7 @@
   **精确 PSL ≥ 56** → **精确 baseheight**（density final_col + aquifer）→
   **精确 RTree start gate** → **63 列 footprint baseheight 均值（≈HPos）** → hits。
   CPU 只做主机编排（列坐标/排序/过滤/显示），不做逐候选 PSL/baseheight/gate/HPos/final_get。
-- **v0.5.4 快筛优化**：swamp 预筛（候选生成/erosion/climate/决策树）使用 **float32** 坐标与 Perlin，
+- **v0.5.5 快筛优化**：swamp 预筛（候选生成/erosion/climate/决策树）使用 **float32** 坐标与 Perlin，
   并把 climate 的 `off`、`(f, f2)` 频率表在主机端预转 float32；strict PSL/RTree/density 收尾仍逐位
   精确，不受影响。float32 是 lossy fast 档的一部分：默认范围 58 个 entrance 候选与 double 版完全
   一致；全图 entrance 657,173 → 658,082（约 +0.14%），对 ridge 中段上界加 +20 小裕量后，68 hits 的
@@ -56,13 +56,29 @@
 - **精度边界**：GPU 的 63 列 baseheight 均值近似 exact HPos（全图 68 命中中 63 个 Y 精确、5 个差
   1–3；命中坐标集合与 v0.5.3 完全相同、0 误报；11 refs + target 的 Y 一致）。GPU fast 档不计算
   CPU-only early-risk flags。需要逐列 exact HPos / 风险标记时，关闭 GPU 用 CPU 原生精准档。
-  v0.5.4 的 float32 swamp 快筛在全图边缘有极少数临界集合差异（见上）；默认范围与 11 refs / 68 hits
+  v0.5.5 的 float32 swamp 快筛在全图边缘有极少数临界集合差异（见上）；默认范围与 11 refs / 68 hits
   完全保留。其他 seed 的 fast 档本来就 lossy，不能保证与 double fast / 穷举档逐候选一致。
 - OpenCL 编译结果缓存到 `%LOCALAPPDATA%\PillerBean\WitchFinder\opencl-cache\`；首次完整预检需
   编译 fast/strict/density 程序（首次数秒至十余秒），之后加载缓存；预检在后台进行，不冻结窗口。
 - 目标机（RX 6750 GRE 10GB / Ryzen 5 5600）实测（干净环境、缓存后）：默认范围 GPU 全程 **0.18 s**；
   全图 Y≤−40 **16.2 s**（hits 11）；全图 Y≤−10 **16.2 s**（hits 68）；oracle 320 小范围 **0.11 s**
   （33/33）。默认范围 CPU 仍为 0.314 s。其他硬件/首次冷启动会更慢。
+
+### 搜索按钮与硬件面板动画（v0.5.5）
+
+- **搜索按钮仍以真实进度为准**：WitchFinder 的 CPU/GPU 都有 `processed/total`，所以运行中始终是
+  **整块背景填充 + 居中的两位小数百分比**；没有照搬 SlimeFinder 在 GPU 读不到百分比时的
+  「静态背景 + 已用时」降级形态。填充上有一条按按钮宽度恒速扫过的拖尾高光（前缘硬切），只被当前
+  进度边界裁剪；运行提示同时显示已用时间（`已用 mm:ss`）。
+- **取消**：搜索中把鼠标移到按钮上 → 整条变琥珀色「取消」（带扫光）；点击后显示「正在取消中…」
+  直到引擎停止。取消不会进入空结果态。
+- **空结果**：搜索完成、没有错误且结果为 0 时，按钮变为红色严重态「没有找到结果」，伴随红色填充
+  淡入、中心光晕与警告图标弹出；失败/取消不会触发。修改种子、范围、版本等任意参数后自动恢复
+  「开始搜索」；点击红色按钮可重新搜索。`最大结果数` 截断导致界面 0 行不是空结果（由搜索结果决定）。
+- **硬件面板**：GPU 空闲时风扇静止淡显；GPU 搜索时全速旋转；切回 GPU 空闲时短暂起转自检一次。
+  CPU 搜索时芯片由紫渐变为暖金（2.2 s），核心脉动，三条热浪错峰上升淡出；结束后渐退回空闲。
+  搜索中开关锁定，底部显示「搜索中 · 模式已锁定」。配色仍为 WitchFinder 紫/金主题。
+- 动画只改变表现，不改变搜索逻辑、GPU 硬契约或数据接口。
 
 ## 3. 结果、地图与 `/tp`
 
@@ -113,5 +129,5 @@
 - **首次 GPU 启动较慢**：完整预检会编译 fast/strict/density OpenCL 程序（首次数秒至十余秒）；之后使用磁盘缓存。
 - **结果与参考不同**：确认版本组、种子、中心/半径、Y 上限与搜索档；fast 档为 lossy。
 
-更多细节见 [README](../README.md)、[release-notes-v0.5.4.md](release-notes-v0.5.4.md)、
+更多细节见 [README](../README.md)、[release-notes-v0.5.5.md](release-notes-v0.5.5.md)、
 [research/opencl-gpu-feasibility.md](research/opencl-gpu-feasibility.md) 与 [CHANGELOG.md](../CHANGELOG.md)。
