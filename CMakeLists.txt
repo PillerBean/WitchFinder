@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(WitchFinder VERSION 0.5.10 LANGUAGES C CXX)
+project(WitchFinder VERSION 0.5.11 LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -88,6 +88,7 @@ endif()
 # app: application/use-case layer, also no Qt
 # ---------------------------------------------------------------------------
 add_library(witchfinder_app STATIC
+  src/app/log_bus.cpp
   src/app/search_job.cpp
 )
 target_link_libraries(witchfinder_app PUBLIC witchfinder_core)

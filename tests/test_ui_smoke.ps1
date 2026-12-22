@@ -119,7 +119,7 @@ $hookNames = @(
     "WITCHFINDER_VERSION", "WITCHFINDER_CENTER_X", "WITCHFINDER_CENTER_Z",
     "WITCHFINDER_RADIUS", "WITCHFINDER_SIM_DISTANCE", "WITCHFINDER_RESET_SETTINGS",
     "WITCHFINDER_LOWY_MIN", "WITCHFINDER_LOWY_MAX",
-    "WITCHFINDER_JAVA_MODE", "WITCHFINDER_FRAME_LOG",
+    "WITCHFINDER_JAVA_MODE", "WITCHFINDER_FRAME_LOG", "WITCHFINDER_LOG", "WITCHFINDER_LOG_MODE",
     "WF_GPU_DISABLE", "WF_GPU_FORCE_FAIL", "WF_GPU_DEBUG"
 )
 function Clear-Hooks {
@@ -232,7 +232,12 @@ $scenarios = @(
     @{ Name = "smoke-67-settings-search-gpu-running"; Delay = 3300; Timeout = 35000; Slow = $true; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "1"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1"; WITCHFINDER_RADIUS = "30000000" } },
     @{ Name = "smoke-68-settings-advanced-running"; Delay = 3300; Timeout = 35000; Slow = $true; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "2"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1"; WITCHFINDER_RADIUS = "30000000" } },
     @{ Name = "smoke-69-settings-search-gpu-exhaustive"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "1"; WITCHFINDER_JAVA_MODE = "1" } },
-    @{ Name = "smoke-70-settings-search-gpu-bedrock"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "1"; WITCHFINDER_PLATFORM = "1" } }
+    @{ Name = "smoke-70-settings-search-gpu-bedrock"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "1"; WITCHFINDER_PLATFORM = "1" } },
+    # ---- v0.5.11 real activity dock + Java quick-radius presets ------------
+    # Feedback error entry + badge when the on-demand GPU probe fails.
+    @{ Name = "smoke-71-activity-feedback-gpu-fail"; Delay = 2200; Env = @{ WITCHFINDER_ACTIVITY = "1"; WITCHFINDER_ACTIVITY_TAB = "1"; WF_GPU_DISABLE = "1" } },
+    # Log enabled via QA hook: real start/GPU/finish entries from a tiny GPU search.
+    @{ Name = "smoke-72-activity-log-enabled"; Delay = 6500; Timeout = 35000; Env = @{ WITCHFINDER_ACTIVITY = "1"; WITCHFINDER_ACTIVITY_TAB = "2"; WITCHFINDER_LOG = "1"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_LOWY_MAX = "-40"; WITCHFINDER_AUTOSTART = "1" } }
 )
 foreach ($s in $scenarios) {
     if (-not $s.ContainsKey("Env")) { $s["Env"] = @{} }

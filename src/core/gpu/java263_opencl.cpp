@@ -46,11 +46,17 @@ namespace witchfinder::java263::gpu {
 namespace {
 
 constexpr int kMaxNoiseLayers = 9;
-// 8192: fewer per-chunk blocking syncs/readbacks and a larger 2D launch per
-// chunk than 4096 (r10M/full-map sweeps: same swamp kernel throughput, lower
-// entrance + host overhead); 16384 loses entrance throughput and allocates
-// multi-GB candidate buffers.  WF_GPU_CHUNK can override for QA/tuning.
-constexpr int kChunk = 8192;
+// 2048: UI frame pacing for long GPU searches.  A larger 8192 chunk has
+// slightly higher throughput (full map 11.7 s vs 12.8 s) but each blocking
+// screenSwamp dispatch is ~44 ms and starves the compositor: measured frame
+// gaps p95 100 ms / 119 frames over 50 ms.  At 2048 the dispatch is ~3 ms,
+// full-map total is 12.8 s and frames stay smooth (p95 25 ms, 0 frames over
+// 50 ms; hover-cancel animation measured too).  Ranges with <=250M grid cells
+// (up to r=3M) finish in under a second, so they keep the legacy 8192 chunk
+// for full short-run throughput; WF_GPU_CHUNK still overrides both for QA
+// (power of two in [256, 16384]); 16384 allocates much larger candidate
+// buffers and already loses entrance throughput.
+constexpr int kChunk = 2048;
 
 // Exact finalizer programs (separate strict-FP programs; never merged into
 // the fast prefilter program, whose fast-math build is not bit-exact).
@@ -950,6 +956,10 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
         if (const char* chunkEnv = std::getenv("WF_GPU_CHUNK")) {
             const int v = std::atoi(chunkEnv);
             if (v >= 256 && v <= 16384 && (v & (v - 1)) == 0) chunk = v;
+        } else if (gxCount * gzCount <= 250000000LL) {
+            // Short GPU runs (default / r1M / r3M): keep the larger launch;
+            // frame pacing only matters once a run lasts more than ~1 s.
+            chunk = 8192;
         }
         // Size the candidate buffers by the largest chunk this range can
         // actually produce (not chunk^2) so small ranges do not allocate

@@ -3,6 +3,7 @@
 #include <QClipboard>
 #include <QCoreApplication>
 #include <QDesktopServices>
+#include <QDir>
 #include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -11,6 +12,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QSettings>
+#include <QStandardPaths>
 #include <QThread>
 #include <QTime>
 #include <QTimer>
@@ -19,9 +21,11 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <filesystem>
 #include <memory>
 #include <thread>
 
+#include "app/log_bus.h"
 #include "core/search/bedrock_mechanics.h"
 #include "core/gpu/java263_opencl.h"
 #include "core/worldgen/biome_map.h"
@@ -31,6 +35,10 @@
 
 namespace witchfinder {
 namespace {
+
+std::string logUtf8(const QString& text) {
+    return text.toUtf8().toStdString();
+}
 
 // Pre-1.20.50 Bedrock 96-block horizontal spawn limit (MCPE-102197) applies
 // to these whole version groups (1.16-1.17.41, 1.18, 1.19). The mixed
@@ -155,6 +163,15 @@ QmlBridge::QmlBridge(QObject* parent) : QObject(parent) {
     // "GPU unavailable => disabled switch" dead end).
     const bool gpuPreferred =
         settings.value(QStringLiteral("search/gpuEnabled"), true).toBool();
+    // Load the optional diagnostic-log preference before the first GPU probe
+    // so its start/result lines are captured when logging is enabled.
+    initLogging();
+    LogBus::info(logUtf8(
+        I18n::t("WitchFinder v%1 启动 · 界面语言 %2 · 逻辑核心 %3 · GPU 偏好 %4")
+            .arg(QString::fromLatin1(kAppVersion))
+            .arg(locale())
+            .arg(hardwareThreads())
+            .arg(gpuPreferred ? I18n::t("已开启") : I18n::t("已关闭"))));
     gpuEnabled_ = gpuPreferred;
     gpuChecked_ = false;
     if (gpuPreferred) startGpuDetection();
@@ -189,7 +206,8 @@ QmlBridge::QmlBridge(QObject* parent) : QObject(parent) {
     updateResourceUsage();
 
     terminalBuffer_ = I18n::t(
-        "WitchFinder 命令终端（预览）\n输入 help 查看命令；↑↓ 历史，Tab 补全。\n");
+        "WitchFinder 命令终端\n输入 help 查看命令；↑↓ 历史，Tab 补全。\n");
+    if (logEnabled_) refreshLog(true);
 }
 
 QmlBridge::~QmlBridge() {
@@ -197,6 +215,8 @@ QmlBridge::~QmlBridge() {
     if (resourceThread_.joinable()) resourceThread_.join();
     if (pollTimer_) pollTimer_->stop();
     if (resourceTimer_) resourceTimer_->stop();
+    if (logTimer_) logTimer_->stop();
+    LogBus::shutdown();
     if (running_ || job_.isRunning()) {
         job_.requestCancel();
         job_.wait();
@@ -877,6 +897,206 @@ void QmlBridge::appendProgressLog(const QString& line) {
     emit progressLogChanged();
 }
 
+// Flat chronological feedback list (oldest first), modelled on SlimeFinder's
+// FeedbackPanel: error / warning / info only, warnings and errors counted for
+// the activity-dock badge, successful events deliberately excluded (progress
+// and the log tab already cover those).  The oldest entries are dropped past
+// a hard cap; counts always describe the entries still shown.
+void QmlBridge::addFeedback(int level, const QString& message) {
+    level = std::clamp(level, 0, 2);
+    QVariantMap entry;
+    entry.insert(QStringLiteral("level"), level);
+    entry.insert(QStringLiteral("time"), QTime::currentTime().toString(QStringLiteral("HH:mm:ss")));
+    entry.insert(QStringLiteral("message"), message);
+    feedbackEntries_.append(entry);
+    while (feedbackEntries_.size() > 2000) {
+        const int oldLevel = feedbackEntries_.takeAt(0).toMap().value(QStringLiteral("level")).toInt();
+        if (oldLevel == 1) --feedbackWarningCount_;
+        else if (oldLevel == 0) --feedbackErrorCount_;
+    }
+    if (level == 1) ++feedbackWarningCount_;
+    else if (level == 0) ++feedbackErrorCount_;
+    const QString tag = level == 0 ? I18n::t("错误") : (level == 1 ? I18n::t("警告") : I18n::t("信息"));
+    if (!feedbackLog_.isEmpty()) feedbackLog_ += QLatin1Char('\n');
+    feedbackLog_ += entry.value(QStringLiteral("time")).toString() + QStringLiteral(" [") + tag +
+                    QStringLiteral("] ") + message;
+    emit feedbackLogChanged();
+}
+
+QString QmlBridge::startBlockMessage(const QString& block) const {
+    if (block == QStringLiteral("emptySeed") || block == QStringLiteral("invalidSeed"))
+        return I18n::t("无法开始：请先填写有效的世界种子。");
+    if (block == QStringLiteral("invalidCenter"))
+        return I18n::t("无法开始：中心坐标不是有效整数。");
+    if (block == QStringLiteral("centerOutOfRange"))
+        return I18n::t("无法开始：中心超出世界边界。");
+    if (block == QStringLiteral("invalidRadius"))
+        return I18n::t("无法开始：半径不是有效的非负整数。");
+    if (block == QStringLiteral("radiusTooLarge"))
+        return I18n::t("无法开始：半径超过当前平台上限。");
+    if (block == QStringLiteral("invalidVersion"))
+        return I18n::t("无法开始：当前版本无效。");
+    if (block == QStringLiteral("gpuProbing"))
+        return I18n::t("无法开始：正在检测 GPU，请稍候。");
+    if (block == QStringLiteral("gpuUnavailable"))
+        return I18n::t("无法开始：GPU 不可用，请关闭 GPU 加速或修复 OpenCL 环境。");
+    if (block == QStringLiteral("gpuUnsupportedY"))
+        return I18n::t("无法开始：GPU 在 Y 上限 > 0 时仅支持小范围；请缩小范围、调整 Y 上限或关闭 GPU。");
+    return I18n::t("无法开始：当前搜索范围无效。");
+}
+
+void QmlBridge::initLogging() {
+    QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
+    logEnabled_ = settings.value(QStringLiteral("logging/enabled"), false).toBool();
+    logMode_ = settings.value(QStringLiteral("logging/mode"), QStringLiteral("brief")).toString() ==
+                       QStringLiteral("detailed")
+                   ? 1
+                   : 0;
+    logFilter_ = 0;
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) +
+                        QStringLiteral("/logs");
+    const bool ok = LogBus::init(std::filesystem::path(dir.toStdWString()));
+    logTimer_ = new QTimer(this);
+    logTimer_->setInterval(500);
+    connect(logTimer_, &QTimer::timeout, this, [this]() { refreshLog(false); });
+    logError_ = ok ? QString() : QString::fromStdString(LogBus::lastError());
+    if (!ok) logEnabled_ = false;
+    if (logEnabled_ && !applyLogMode()) {
+        logEnabled_ = false;
+        settings.setValue(QStringLiteral("logging/enabled"), false);
+    }
+    if (logEnabled_) logTimer_->start();
+}
+
+bool QmlBridge::applyLogMode() {
+    const LogMode target = logMode_ == 1 ? LogMode::Detailed : LogMode::Brief;
+    const bool ok = LogBus::setMode(logEnabled_ ? target : LogMode::Off);
+    logError_ = QString::fromStdString(LogBus::lastError());
+    logFile_ = QString::fromStdWString(LogBus::currentFile());
+    return ok;
+}
+
+void QmlBridge::refreshLog(bool force) {
+    if (!logEnabled_) {
+        const bool hadText = !logText_.isEmpty();
+        logText_.clear();
+        logCount_ = 0;
+        logDropped_ = 0;
+        logFile_ = QString::fromStdWString(LogBus::currentFile());
+        logError_ = QString::fromStdString(LogBus::lastError());
+        if (hadText) emit logTextChanged();
+        if (force) emit logChanged();
+        return;
+    }
+    const std::uint64_t rev = LogBus::revision();
+    if (!force && rev == logRevision_) return;
+    logRevision_ = rev;
+    const std::vector<LogEntry> entries = LogBus::snapshot();
+    QStringList lines;
+    lines.reserve(static_cast<int>(entries.size()));
+    for (const LogEntry& e : entries) {
+        const int lv = static_cast<int>(e.level);
+        const bool pass = logFilter_ == 0 || (logFilter_ == 1 && lv >= static_cast<int>(LogLevel::Info)) ||
+                          (logFilter_ == 2 && lv >= static_cast<int>(LogLevel::Warning)) ||
+                          (logFilter_ == 3 && lv >= static_cast<int>(LogLevel::Error));
+        if (!pass) continue;
+        lines << QString::fromStdString(e.time) + QStringLiteral(" [") +
+                     QString::fromLatin1(LogBus::levelName(e.level)) + QStringLiteral("] ") +
+                     QString::fromStdString(e.text);
+    }
+    const QString text = lines.join(QLatin1Char('\n'));
+    const bool textChanged = text != logText_;
+    logText_ = text;
+    logCount_ = static_cast<int>(entries.size());
+    logDropped_ = static_cast<int>(LogBus::droppedCount());
+    logFile_ = QString::fromStdWString(LogBus::currentFile());
+    logError_ = QString::fromStdString(LogBus::lastError());
+    if (textChanged) emit logTextChanged();
+    emit logChanged();
+}
+
+void QmlBridge::setLogEnabled(bool value) {
+    if (value == logEnabled_) return;
+    QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
+    if (!value) {
+        if (logEnabled_) {
+            LogBus::info(logUtf8(I18n::t("日志已关闭")));
+            LogBus::setMode(LogMode::Off);
+        }
+        logEnabled_ = false;
+        settings.setValue(QStringLiteral("logging/enabled"), false);
+        if (logTimer_) logTimer_->stop();
+        logError_ = QString::fromStdString(LogBus::lastError());
+        refreshLog(true);
+        emit logChanged();
+        return;
+    }
+    logEnabled_ = true;
+    if (!applyLogMode()) {
+        logEnabled_ = false;
+        settings.setValue(QStringLiteral("logging/enabled"), false);
+        logError_ = QString::fromStdString(LogBus::lastError());
+        refreshLog(true);
+        emit logChanged();
+        addFeedback(0, I18n::t("日志启用失败：%1").arg(logError_));
+        return;
+    }
+    settings.setValue(QStringLiteral("logging/enabled"), true);
+    if (logTimer_) logTimer_->start();
+    LogBus::info(logUtf8(I18n::t("日志已启用（%1）").arg(logMode_ == 1 ? I18n::t("详细") : I18n::t("简要"))));
+    refreshLog(true);
+    emit logChanged();
+}
+
+void QmlBridge::setLogMode(int value) {
+    value = std::clamp(value, 0, 1);
+    logMode_ = value;
+    QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
+    settings.setValue(QStringLiteral("logging/mode"),
+                      value == 1 ? QStringLiteral("detailed") : QStringLiteral("brief"));
+    if (logEnabled_) {
+        if (applyLogMode()) {
+            LogBus::info(logUtf8(I18n::t("日志级别切换为%1").arg(value == 1 ? I18n::t("详细") : I18n::t("简要"))));
+        } else {
+            logEnabled_ = false;
+            settings.setValue(QStringLiteral("logging/enabled"), false);
+            if (logTimer_) logTimer_->stop();
+            addFeedback(0, I18n::t("日志启用失败：%1").arg(logError_));
+        }
+    }
+    refreshLog(true);
+    emit logChanged();
+}
+
+void QmlBridge::setLogFilter(int value) {
+    value = std::clamp(value, 0, 3);
+    if (logFilter_ == value) return;
+    logFilter_ = value;
+    refreshLog(true);
+    emit logChanged();
+}
+
+void QmlBridge::clearFeedback() {
+    feedbackEntries_.clear();
+    feedbackLog_.clear();
+    feedbackWarningCount_ = 0;
+    feedbackErrorCount_ = 0;
+    emit feedbackLogChanged();
+}
+
+void QmlBridge::clearLog() {
+    LogBus::clear();
+    refreshLog(true);
+    emit logChanged();
+}
+
+void QmlBridge::openLogFolder() {
+    const QString dir = QString::fromStdWString(LogBus::directory());
+    if (dir.isEmpty()) return;
+    QDir().mkpath(dir);
+    QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
+}
+
 bool QmlBridge::running() const { return running_; }
 bool QmlBridge::cancelling() const { return cancelling_; }
 
@@ -887,12 +1107,19 @@ void QmlBridge::start() {
         if (block == QStringLiteral("emptySeed") || block == QStringLiteral("invalidSeed")) {
             setErrorKind(QStringLiteral("invalidSeed"));
         }
+        const int level = (block == QStringLiteral("gpuUnavailable") ||
+                           block == QStringLiteral("invalidVersion")) ? 0 : 1;
+        const QString message = startBlockMessage(block);
+        addFeedback(level, message);
+        LogBus::warning(logUtf8(message));
         return;
     }
     bool ok = false;
     const SearchConfig config = buildConfig(&ok);
     if (!ok) {
         setErrorKind(QStringLiteral("internal"));
+        addFeedback(0, I18n::t("搜索失败：内部错误。"));
+        LogBus::error("start: buildConfig failed");
         return;
     }
 
@@ -917,6 +1144,22 @@ void QmlBridge::start() {
 
     const VersionInfo* info = findVersion(config.versionId);
     const bool bedrock = config.platform == Platform::Bedrock;
+    const QString modeText = searchUsesGpu_ ? QStringLiteral("GPU")
+                             : (exhaustiveRun ? I18n::t("完全穷举档") : QStringLiteral("CPU"));
+    addFeedback(2, I18n::t("开始搜索 · %1 · 半径 %2 格 · %3")
+                       .arg(versionLabel())
+                       .arg(formatCount(config.radius))
+                       .arg(modeText));
+    LogBus::info(logUtf8(
+        I18n::t("搜索参数：种子 %1 · 平台 %2 · 版本 %3 · 中心 (%4, %5) · 半径 %6 格 · 模式 %7 · 线程 %8")
+            .arg(QString::number(static_cast<long long>(config.seed)))
+            .arg(bedrock ? QStringLiteral("Bedrock") : QStringLiteral("Java"))
+            .arg(versionLabel())
+            .arg(formatCount(config.centerX))
+            .arg(formatCount(config.centerZ))
+            .arg(formatCount(config.radius))
+            .arg(modeText)
+            .arg(config.threads)));
     if (bedrock) {
         const BedrockSpawnModel model = resolveBedrockSpawnModel(info, config.bedrockSimDistance);
         appendProgressLog(
@@ -930,7 +1173,10 @@ void QmlBridge::start() {
                 .arg(model.outerRadius)
                 .arg(model.legacySpawn ? I18n::t("不生效") : QString::number(model.simDistance)));
         if (info && info->approximate) {
-            appendProgressLog(I18n::t("注意：0.14–0.16 为早期版本组，群系与生成按 1.0 上游近似。"));
+            const QString note = I18n::t("注意：0.14–0.16 为早期版本组，群系与生成按 1.0 上游近似。");
+            appendProgressLog(note);
+            addFeedback(1, note);
+            LogBus::warning(logUtf8(note));
         }
     } else {
         if (javaNativeExactSupported(config.versionId)) {
@@ -962,7 +1208,11 @@ void QmlBridge::start() {
     }
 
     if (exhaustiveRun && config.gpuAccel) {
-        appendProgressLog(I18n::t("提示：完全穷举档仅使用 CPU；已开启的 GPU 不参与本次搜索（只提醒，不阻止开始）。"));
+        const QString note =
+            I18n::t("提示：完全穷举档仅使用 CPU；已开启的 GPU 不参与本次搜索（只提醒，不阻止开始）。");
+        appendProgressLog(note);
+        addFeedback(1, note);
+        LogBus::warning(logUtf8("GPU 已开启但完全穷举档仅使用 CPU"));
     }
 
     if (!job_.start(config)) {
@@ -970,6 +1220,8 @@ void QmlBridge::start() {
         phase_ = QStringLiteral("failed");
         errorKind_ = QStringLiteral("internal");
         appendProgressLog(I18n::t("搜索失败：内部错误。"));
+        addFeedback(0, I18n::t("搜索失败：内部错误。"));
+        LogBus::error(logUtf8(I18n::t("搜索启动失败：内部错误。")));
         emit progressChanged();
         emit stateChanged();
         return;
@@ -987,6 +1239,7 @@ void QmlBridge::cancel() {
     phase_ = QStringLiteral("cancelling");
     job_.requestCancel();
     appendProgressLog(I18n::t("正在停止搜索…"));
+    LogBus::info("收到取消请求");
     emit stateChanged();
 }
 
@@ -1182,6 +1435,52 @@ void QmlBridge::pollJob() {
         }
     }
 
+    if (outcome.error != SearchError::None || gpuContractBroken) {
+        const bool gpuFailure = gpuRun || outcome.error == SearchError::GpuUnavailable ||
+                                outcome.error == SearchError::GpuFailure;
+        const QString msg = gpuFailure
+                                ? I18n::t("GPU 搜索失败：本次未回退到 CPU；请检查 GPU 状态后重试，或主动关闭 GPU 后改用 CPU 搜索。")
+                                : I18n::t("搜索失败：内部错误。");
+        addFeedback(0, msg);
+        LogBus::error(logUtf8(msg + (outcome.errorDetail.empty()
+                                         ? QString()
+                                         : QStringLiteral(" | ") + QString::fromStdString(outcome.errorDetail))));
+    } else if (outcome.cancelled) {
+        const QString elapsedText = QString::number(elapsed_, 'f', 2);
+        if (bedrock) {
+            const QString msg = I18n::t("搜索已停止 · 用时 %1 s · 已找到小屋 %2 座")
+                                    .arg(elapsedText)
+                                    .arg(liveHits_);
+            addFeedback(2, msg);
+            LogBus::info(logUtf8(msg));
+        } else {
+            const QString msg = I18n::t("搜索已停止 · 用时 %1 s · 保留 %2 条结果")
+                                    .arg(elapsedText)
+                                    .arg(hits_.size());
+            addFeedback(2, msg);
+            LogBus::info(logUtf8(msg));
+        }
+    } else {
+        QString msg;
+        if (bedrock) {
+            const bool valid = newCoverage.value(QStringLiteral("valid")).toBool();
+            if (valid) {
+                msg = I18n::t("搜索完成 · 覆盖 %1 座 · 用时 %2 s")
+                          .arg(newCoverage.value(QStringLiteral("count")).toInt())
+                          .arg(QString::number(elapsed_, 'f', 2));
+            } else {
+                msg = I18n::t("搜索完成 · 无覆盖方案 · 用时 %1 s")
+                          .arg(QString::number(elapsed_, 'f', 2));
+            }
+        } else {
+            msg = I18n::t("搜索完成 · 命中 %1 条 · 用时 %2 s")
+                      .arg(hits_.size())
+                      .arg(QString::number(elapsed_, 'f', 2));
+        }
+        addFeedback(2, msg);
+        LogBus::info(logUtf8(msg + (outcome.usedGpu ? QStringLiteral(" · GPU") : QStringLiteral(" · CPU"))));
+    }
+
     if (bedrock) coverage_ = newCoverage;
     else coverage_ = defaultCoverageMap(resolveBedrockSpawnModel(info, bedrockSimDistance_),
                                         versionLabel());
@@ -1245,17 +1544,22 @@ QStringList QmlBridge::locales() const {
 bool QmlBridge::setLocale(const QString& locale) {
     if (!I18n::availableLocales().contains(locale)) {
         setErrorKind(QStringLiteral("translation"));
+        addFeedback(0, I18n::t("界面语言加载失败：%1").arg(locale));
+        LogBus::warning(logUtf8(I18n::t("界面语言加载失败：%1").arg(locale)));
         emit localeChanged();
         return false;
     }
     if (!I18n::instance().load(locale)) {
         setErrorKind(QStringLiteral("translation"));
+        addFeedback(0, I18n::t("界面语言加载失败：%1").arg(locale));
+        LogBus::warning(logUtf8(I18n::t("界面语言加载失败：%1").arg(locale)));
         emit localeChanged();
         return false;
     }
     QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
     settings.setValue(QStringLiteral("ui/language"), locale);
     if (errorKind_ == QStringLiteral("translation")) errorKind_.clear();
+    LogBus::info(logUtf8(I18n::t("界面语言切换为 %1").arg(locale)));
     emit localeChanged();
     // C++-built display strings (scopeSummary, bedrockSpawnHint) are I18n::t()
     // values, not QML qsTranslate() bindings; QQmlEngine::retranslate() alone
@@ -1294,6 +1598,9 @@ bool QmlBridge::resetPreferences() {
     } else {
         languageOk = false;
         setErrorKind(QStringLiteral("translation"));
+        const QString msg = I18n::t("界面语言加载失败：%1").arg(sys);
+        addFeedback(0, msg);
+        LogBus::warning(logUtf8(msg));
         emit localeChanged();
     }
     // On the Java workbench the default GPU preference is "enabled", which now
@@ -1303,6 +1610,14 @@ bool QmlBridge::resetPreferences() {
         gpuEnabled_ = true;
         startGpuDetection();
     }
+    if (languageOk) {
+        addFeedback(2, I18n::t("已恢复默认设置（主题、语言、搜索线程；Java 会重新检测 GPU）"));
+        LogBus::info("已恢复默认设置（主题/语言/搜索线程）");
+    } else {
+        addFeedback(1, I18n::t("部分默认设置已恢复：界面语言保持当前"));
+        LogBus::warning("恢复默认设置时界面语言加载失败，已保留当前语言");
+    }
+    emit logChanged();
     emit stateChanged();
     return languageOk;
 }
@@ -1435,6 +1750,7 @@ void QmlBridge::startGpuDetection() {
     gpuProbing_ = true;
     gpuChecked_ = false;
     gpuProbeError_.clear();
+    LogBus::info("GPU 检测开始");
     emit gpuChanged();
     emit stateChanged();
     gpuProbeThread_ = std::thread([this]() {
@@ -1469,14 +1785,24 @@ void QmlBridge::finishGpuProbe(bool available, const QString& name, const QStrin
         settings.setValue(QStringLiteral("search/gpuEnabled"), gpuEnabled_);
     }
     if (available) {
-        if (gpuEnabled_)
+        if (gpuEnabled_) {
             appendProgressLog(I18n::t("GPU 检测通过：%1；已切换到 GPU 模式。").arg(name));
-        else
+            const QString msg = I18n::t("GPU 检测通过：%1；已切换到 GPU 模式。").arg(name);
+            addFeedback(2, msg);
+            LogBus::info(logUtf8(msg));
+        } else {
             appendProgressLog(I18n::t("GPU 检测通过：%1。").arg(name));
+            const QString msg = I18n::t("GPU 检测通过：%1。").arg(name);
+            addFeedback(2, msg);
+            LogBus::info(logUtf8(msg));
+        }
     } else {
         QString shortErr = error.simplified();
         if (shortErr.size() > 180) shortErr = shortErr.left(177) + QStringLiteral("…");
-        appendProgressLog(I18n::t("GPU 检测未通过：%1；已保持 CPU 模式。").arg(shortErr));
+        const QString msg = I18n::t("GPU 检测未通过：%1；已保持 CPU 模式。").arg(shortErr);
+        appendProgressLog(msg);
+        addFeedback(0, msg);
+        LogBus::error(logUtf8(msg));
     }
     emit gpuChanged();
     emit stateChanged();
@@ -1490,6 +1816,8 @@ void QmlBridge::setGpuEnabled(bool value) {
         gpuEnabled_ = false;
         QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
         settings.setValue(QStringLiteral("search/gpuEnabled"), false);
+        addFeedback(2, I18n::t("GPU 加速已关闭，后续使用 CPU。"));
+        LogBus::info("GPU 加速已关闭");
         emit gpuChanged();
         emit stateChanged();
         return;
@@ -1663,7 +1991,7 @@ QString QmlBridge::runCommand(const QString& rawLine) {
 
     if (cmd == QStringLiteral("help")) {
         return I18n::t(
-            "可用命令：help · status · version · seed <值> · start · cancel · clear · theme <light|dark> · language <zh_CN|zh_TW|en>\n命令终端目前为界面预览，以上基础命令可用。");
+            "可用命令：help · status · version · seed <值> · start · cancel · clear · theme <light|dark> · language <zh_CN|zh_TW|en>\n以上基础命令可用。");
     }
     if (cmd == QStringLiteral("version")) {
         return QStringLiteral("WitchFinder v") + QString::fromLatin1(kAppVersion);
@@ -1710,18 +2038,10 @@ QString QmlBridge::runCommand(const QString& rawLine) {
         if (running_) return I18n::t("正在搜索中，请稍候。");
         const QString block = startBlockReason();
         if (!block.isEmpty()) {
-            if (block == QStringLiteral("emptySeed") || block == QStringLiteral("invalidSeed")) {
-                return I18n::t("无法开始：请先填写有效的世界种子。");
-            }
-            if (block == QStringLiteral("invalidCenter")) return I18n::t("无法开始：中心坐标不是有效整数。");
-            if (block == QStringLiteral("centerOutOfRange")) return I18n::t("无法开始：中心超出世界边界。");
-            if (block == QStringLiteral("invalidRadius")) return I18n::t("无法开始：半径不是有效的非负整数。");
-            if (block == QStringLiteral("radiusTooLarge")) return I18n::t("无法开始：半径超过当前平台上限。");
-            if (block == QStringLiteral("invalidVersion")) return I18n::t("无法开始：当前版本无效。");
-            if (block == QStringLiteral("gpuProbing")) return I18n::t("无法开始：正在检测 GPU，请稍候。");
-            if (block == QStringLiteral("gpuUnavailable")) return I18n::t("无法开始：GPU 不可用，请关闭 GPU 加速或修复 OpenCL 环境。");
-            if (block == QStringLiteral("gpuUnsupportedY")) return I18n::t("无法开始：GPU 在 Y 上限 > 0 时仅支持小范围；请缩小范围、调整 Y 上限或关闭 GPU。");
-            return I18n::t("无法开始：当前搜索范围无效。");
+            const QString msg = startBlockMessage(block);
+            addFeedback(1, msg);
+            LogBus::warning(logUtf8(msg));
+            return msg;
         }
         start();
         return I18n::t("已开始搜索。");
@@ -1754,7 +2074,10 @@ QString QmlBridge::runCommand(const QString& rawLine) {
         if (setLocale(arg)) return I18n::t("界面语言已切换为 %1。").arg(arg);
         return I18n::t("无法加载语言文件：%1").arg(arg);
     }
-    return I18n::t("未知命令：%1。输入 help 查看命令。").arg(cmd);
+    const QString unknown = I18n::t("未知命令：%1。输入 help 查看命令。").arg(cmd);
+    addFeedback(1, unknown);
+    LogBus::warning(logUtf8(unknown));
+    return unknown;
 }
 
 }  // namespace witchfinder

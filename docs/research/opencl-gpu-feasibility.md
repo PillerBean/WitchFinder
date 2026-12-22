@@ -427,3 +427,23 @@ gatePasses 81 → hits 11（显示 10）。全图 rawScreen 33.36s + CPU 尾部 
   finalBH0.64 s、entrance0.88 s、footBH0.20 s。可选继续点：多 y probe 再压 14,123→~859
   （最多省 ~0.15 s）、baseheightColumns 每 call ~0.1 s 固定开销、nz3_get counts 专化。
 - 日志：`_scratch/gpu-opt/report.md`、`_scratch/opt-results/`（scratch，不发布）。
+
+## 17. v0.5.11：GPU 搜索帧率（chunk 自适应；2048 vs 8192）
+
+- **现象**：v0.5.8 的 chunk=8192 把全图总耗时压到 11.47 s，但 1280×860 窗口置顶后帧探针
+  （`WITCHFINDER_FRAME_LOG`，仅搜索运行中 `frameSwapped`）显示 avg 27.7 ms、p95 100 ms、
+  >33 ms 137 帧、>50 ms 119 帧、约 36 fps；按钮/进度动画明显掉帧。CPU 搜索同机 avg 8.34 ms /
+  p95 24 ms，排除 CPU 线程争抢。
+- **根因**：`screenSwampHutCandidates` 外层每 chunk 一次 blocking dispatch/readback；
+  8192 chunk 约 44 ms（全图 225 chunks），2048 chunk 约 3 ms（3364 chunks），后者让合成器在
+  dispatch 间隙拿到 GPU。8192 下 `screenSwamp` 9.79 s / 225 chunks；2048 下 9.98 s / 3364 chunks，
+  `screenEntrance` 0.93→1.49 s，总 11.68→12.79 s（+1.1 s）。
+- **帧探针（全图 −10，2048，窗口置顶）**：avg 8.37 ms / p95 25 ms / p99 25 ms / max 49 ms /
+  >33 ms 2 / >50 ms 0 / fps≈119.5（1544 帧）；鼠标悬停「取消」按钮（amber 取消层 + 扫光动画）
+  avg 8.37 / p95 25 / max 49 / >50 ms 0。旧 8192：avg 27.7 / p95 100 / max 109 / >50 ms 119。
+- **实现**：`kChunk` 默认 2048；`gxCount*gzCount <= 250000000` 的短范围（默认/r1M/r3M）仍用
+  8192（r3M 0.336 s、default best 0.155 s 保持）；`WF_GPU_CHUNK` 可覆盖（2 的幂 256..16384）。
+- **benchmark（v0.5.11 自适应）**：全图 −10 **13.322 s**（hits 68）、−40 **12.952 s**（hits 11）、
+  r10M **2.266 s**（12 hits）、r3M 0.336 s、default best 0.155 s；hits 对拍 OK。
+  `WF_GPU_CHUNK=8192` 仍可重获约 11.7 s / 1.5 s 最大吞吐，但帧率回落到 ~36 fps。
+- 取舍：全图 −10 比 v0.5.8 慢 1.85 s（+16%）换取 >50 ms 帧 119→0；CPU 路径不变。

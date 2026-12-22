@@ -1,5 +1,18 @@
 # 架构与目录约定（WitchFinder v0.3.2）
 
+> **v0.5.11 活动栏 / 快捷半径 / GPU chunk（现行）**：
+> - 活动栏 4 个 tab 均为真功能。反馈：`QmlBridge::addFeedback(level,msg)` → `feedbackEntries_`
+>   （QVariantList `{level,time,message}`，上限 2000）+ `feedbackWarningCount/ErrorCount` + 可选
+>   `feedbackLog` 文本；事件来自 start/pollJob/GPU probe/setLocale/resetPreferences/runCommand 等真实路径。
+> - 日志：`src/app/log_bus.{h,cpp}`（纯 C++20、线程安全）Off/Brief/Detailed、10000 环 + dropped、
+>   每日 `performance-YYYY-MM-DD.log`（AppLocalDataLocation/logs，保留 7 天）。QmlBridge 负责
+>   `logging/enabled`、`logging/mode` 持久化、500 ms 节流 `logText` 重建（级别过滤）、`logCount/Dropped/File/Error`、
+>   `setLogEnabled/clearLog/openLogFolder`；日志控制只在活动栏日志 tab，不占设置页。QA：`WITCHFINDER_LOG(_MODE)`。
+> - Java 范围快捷 pill：`SearchPage.rangePresets`（局部 10000 / 附近 100000 / 较大 2000000 / 全图 30000000），
+>   位于 `radiusField` 正下方，`visible: !page.isBedrock`，点击写 `backend.radius`；Bedrock 无此控件。
+> - GPU chunk：`kChunk=2048` 用于长范围（UI 帧间隔 p95 25 ms vs 8192 的 100 ms）；`gxCount*gzCount<=250000000`
+>   的短范围仍用 8192；`WF_GPU_CHUNK` 可覆盖（2 的幂 256..16384）。详见 `docs/release-notes-v0.5.11.md`。
+>
 > **v0.5.10 真实生成验证已取消**：`ValidateCandidateOverlay.qml` 已删除；SearchPage 不再有
 > 「验证候选」按钮、`openValidate()`、`validateOverlay` 或 `openOverlay("validate")`；
 > 结果表原「验证」列改名「精度」（精确/估算仅为预测档位，不代表已进游戏验证）；

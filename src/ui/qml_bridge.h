@@ -8,6 +8,7 @@
 #include <QVariantMap>
 
 #include <memory>
+#include <cstdint>
 #include <thread>
 #include <atomic>
 
@@ -103,6 +104,16 @@ class QmlBridge : public QObject {
     Q_PROPERTY(QString feedbackLog READ feedbackLog NOTIFY feedbackLogChanged)
     Q_PROPERTY(QString logText READ logText NOTIFY logTextChanged)
     Q_PROPERTY(QString terminalBuffer READ terminalBuffer NOTIFY terminalBufferChanged)
+    Q_PROPERTY(QVariantList feedbackEntries READ feedbackEntries NOTIFY feedbackLogChanged)
+    Q_PROPERTY(int feedbackWarningCount READ feedbackWarningCount NOTIFY feedbackLogChanged)
+    Q_PROPERTY(int feedbackErrorCount READ feedbackErrorCount NOTIFY feedbackLogChanged)
+    Q_PROPERTY(bool logEnabled READ logEnabled WRITE setLogEnabled NOTIFY logChanged)
+    Q_PROPERTY(int logMode READ logMode WRITE setLogMode NOTIFY logChanged)
+    Q_PROPERTY(int logFilter READ logFilter WRITE setLogFilter NOTIFY logChanged)
+    Q_PROPERTY(int logCount READ logCount NOTIFY logChanged)
+    Q_PROPERTY(int logDropped READ logDropped NOTIFY logChanged)
+    Q_PROPERTY(QString logFile READ logFile NOTIFY logChanged)
+    Q_PROPERTY(QString logError READ logError NOTIFY logChanged)
 
     // ---- GPU / hardware panel (hard GPU-only Java fast search) ----
     Q_PROPERTY(bool gpuEnabled READ gpuEnabled WRITE setGpuEnabled NOTIFY gpuChanged)
@@ -216,6 +227,19 @@ public:
     QString feedbackLog() const { return feedbackLog_; }
     QString logText() const { return logText_; }
     QString terminalBuffer() const { return terminalBuffer_; }
+    QVariantList feedbackEntries() const { return feedbackEntries_; }
+    int feedbackWarningCount() const { return feedbackWarningCount_; }
+    int feedbackErrorCount() const { return feedbackErrorCount_; }
+    bool logEnabled() const { return logEnabled_; }
+    int logMode() const { return logMode_; }
+    int logFilter() const { return logFilter_; }
+    int logCount() const { return logCount_; }
+    int logDropped() const { return logDropped_; }
+    QString logFile() const { return logFile_; }
+    QString logError() const { return logError_; }
+    void setLogEnabled(bool value);
+    void setLogMode(int value);
+    void setLogFilter(int value);
 
     // -- GPU / hardware --
     bool gpuEnabled() const { return gpuEnabled_; }
@@ -252,6 +276,9 @@ public:
     Q_INVOKABLE void toggleTheme();
     Q_INVOKABLE bool resetPreferences();
     Q_INVOKABLE void copyText(const QString& text);
+    Q_INVOKABLE void clearFeedback();
+    Q_INVOKABLE void clearLog();
+    Q_INVOKABLE void openLogFolder();
     Q_INVOKABLE void openUrl(const QString& url);
     Q_INVOKABLE void checkForUpdates();
     Q_INVOKABLE void openReleasesPage();
@@ -278,6 +305,7 @@ signals:
     void progressLogChanged();
     void feedbackLogChanged();
     void logTextChanged();
+    void logChanged();
     void terminalBufferChanged();
     void gpuChanged();
     void resourcesChanged();
@@ -287,6 +315,11 @@ private:
     void pollJob();
     void resetSession();
     void appendProgressLog(const QString& line);
+    void addFeedback(int level, const QString& message);
+    QString startBlockMessage(const QString& block) const;
+    void initLogging();
+    bool applyLogMode();
+    void refreshLog(bool force);
     void setErrorKind(const QString& kind);
     void updateResourceUsage();
     void applyResourceUsage(double cpu, double gpu, double ram);
@@ -349,6 +382,18 @@ private:
     QString feedbackLog_;
     QString logText_;
     QString terminalBuffer_;
+    QVariantList feedbackEntries_;
+    int feedbackWarningCount_ = 0;
+    int feedbackErrorCount_ = 0;
+    bool logEnabled_ = false;
+    int logMode_ = 0;     // 0 = brief, 1 = detailed
+    int logFilter_ = 0;   // 0 = all, 1 = INFO+, 2 = WARN+, 3 = ERROR
+    int logCount_ = 0;
+    int logDropped_ = 0;
+    QString logFile_;
+    QString logError_;
+    std::uint64_t logRevision_ = 0;
+    QTimer* logTimer_ = nullptr;
 
     // hardware sampling
     std::unique_ptr<ResourceMonitor> monitor_;

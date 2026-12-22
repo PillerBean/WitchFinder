@@ -24,6 +24,7 @@
 //
 // The optional `--benchmark` mode is used by benchmarks/benchmark.ps1.
 #include "app/search_job.h"
+#include "app/log_bus.h"
 #include "core/model/types.h"
 #include "core/search/bedrock_coverage.h"
 #include "core/search/bedrock_mechanics.h"
@@ -49,6 +50,8 @@ extern "C" {
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <limits>
 #include <mutex>
 #include <stdexcept>
@@ -512,7 +515,7 @@ void testSeedParsingAndConfig() {
     EXPECT(tpCommand(hit) == "/tp 15008 -55 -2784");
     SearchHit neg{-5, -12, 34};
     EXPECT(tpCommand(neg) == "/tp -12 -5 34");
-    EXPECT(std::string(kAppVersion) == "0.5.10");
+    EXPECT(std::string(kAppVersion) == "0.5.11");
 }
 
 // ---------------------------------------------------------------------------
@@ -2952,6 +2955,79 @@ void testV031Bedrock96AndJavaFallback() {
     }
 }
 
+void testLogBus() {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    const fs::path dir = fs::temp_directory_path(ec) / "witchfinder_logbus_test";
+    fs::remove_all(dir, ec);
+    LogBus::shutdown();
+    LogBus::clear();
+
+    // An empty/unknown directory fails explicitly instead of pretending to log.
+    EXPECT(!LogBus::init(fs::path()));
+    EXPECT(!LogBus::lastError().empty());
+    LogBus::info("off-before-init");
+    EXPECT(LogBus::snapshot().empty());
+
+    EXPECT(LogBus::init(dir));
+    EXPECT(LogBus::mode() == LogMode::Off);
+    LogBus::info("off-must-not-record");
+    EXPECT(LogBus::snapshot().empty());
+
+    EXPECT(LogBus::setMode(LogMode::Brief));
+    const std::uint64_t rev0 = LogBus::revision();
+    LogBus::debug("brief-debug-hidden");
+    LogBus::info("brief-info-visible");
+    LogBus::warning("brief-warn-visible");
+    LogBus::error("brief-error-visible");
+    auto snap = LogBus::snapshot();
+    EXPECT_EQ(snap.size(), 3u);
+    if (snap.size() == 3) {
+        EXPECT(snap[0].text == "brief-info-visible");
+        EXPECT(snap[1].level == LogLevel::Warning);
+        EXPECT(snap[2].level == LogLevel::Error);
+        EXPECT(!snap[0].time.empty());
+    }
+    EXPECT(LogBus::revision() > rev0);
+    const fs::path file = LogBus::currentFile();
+    EXPECT(fs::exists(file));
+    {
+        std::ifstream in(file, std::ios::binary);
+        const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        EXPECT(text.find("brief-info-visible") != std::string::npos);
+        EXPECT(text.find("brief-debug-hidden") == std::string::npos);
+        EXPECT(text.find("[WARN]") != std::string::npos);
+        EXPECT(text.find("[ERROR]") != std::string::npos);
+    }
+
+    EXPECT(LogBus::setMode(LogMode::Detailed));
+    LogBus::debug("detailed-debug-visible");
+    snap = LogBus::snapshot();
+    EXPECT_EQ(snap.size(), 4u);
+    {
+        std::ifstream in(file, std::ios::binary);
+        const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        EXPECT(text.find("detailed-debug-visible") != std::string::npos);
+    }
+
+    LogBus::clear();
+    EXPECT(LogBus::snapshot().empty());
+    EXPECT_EQ(LogBus::droppedCount(), 0u);
+    for (int i = 0; i < static_cast<int>(LogBus::kMaxEntries) + 5; ++i)
+        LogBus::info("cap-" + std::to_string(i));
+    snap = LogBus::snapshot();
+    EXPECT_EQ(snap.size(), LogBus::kMaxEntries);
+    EXPECT_EQ(LogBus::droppedCount(), 5u);
+    if (!snap.empty()) EXPECT(snap.front().text == "cap-5");
+
+    LogBus::clear();
+    EXPECT(LogBus::setMode(LogMode::Off));
+    LogBus::info("after-off");
+    EXPECT(LogBus::snapshot().empty());
+    LogBus::shutdown();
+    fs::remove_all(dir, ec);
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -3094,6 +3170,7 @@ int main(int argc, char** argv) {
     testCancellationAndJob();
     testLowyExactPrecisionTier();
     testV031Bedrock96AndJavaFallback();
+    testLogBus();
 
     if (g_failures == 0) {
         std::printf("ALL TESTS PASSED (%d checks)\n", g_checks);

@@ -7,10 +7,35 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 ## 下载
 
-- **[WitchFinder v0.5.10](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.10)** — `WitchFinder-v0.5.10-win64.zip`
-  - SHA-256 见同目录 `WitchFinder-v0.5.10-win64.zip.sha256`
+- **[WitchFinder v0.5.11](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.11)** — `WitchFinder-v0.5.11-win64.zip`
+  - SHA-256 见同目录 `WitchFinder-v0.5.11-win64.zip.sha256`
 - 解压**整个目录**后双击 `WitchFinder.exe`；无需 JDK / Python / 安装器。
   请保留 Qt DLL、`WitchFinder\`（QML 元数据）、`i18n\` 与 `WitchFinderBedrock.dll`。
+
+## v0.5.11 亮点 — 活动栏反馈/日志真实化、Java 快捷半径、GPU 搜索帧率
+
+> 活动栏（进度 / 反馈 / 日志 / 命令终端）现在全部是真实功能；Java 范围卡加入参考 SlimeFinder 位置的快捷半径；
+> GPU 搜索改用自适应 chunk，长搜索保持按钮/进度动画流畅。搜索算法与结果集不变，CPU 路径无性能回退。
+
+- **活动栏 · 反馈**：真实事件流（搜索开始/完成/取消/失败、GPU 检测通过/失败/重试、参数阻止、语言/重置失败、
+  重试与错误等），扁平时间序、错误/警告/信息配色；活动栏「反馈」tab 显示警告/错误徽标；可复制全部 / 清空；
+  成功级不灌入反馈，上限 2000 条。替换原先「反馈面板规划中」占位。
+- **活动栏 · 日志**：真正的可选用 `LogBus`（默认关闭、零写盘）；日志 tab 可开关、简要（INFO+）/详细（DEBUG+）、
+  级别筛选（全部/信息+/警告+/错误）、复制当前筛选、清空内存缓冲、打开日志文件夹、自动跟随；
+  写入 `%LOCALAPPDATA%/PillerBean/WitchFinder/logs/performance-YYYY-MM-DD.log`（UTF-8，每日文件，保留 7 天，
+  环形 10000 条 + 丢弃计数，500 ms 节流刷新，线程安全）；空态/错误明确显示。QA 钩子
+  `WITCHFINDER_LOG` / `WITCHFINDER_LOG_MODE`。
+- **Java 快捷半径**：搜索范围卡「半径 R」下方（与 SlimeFinder 位置一致）新增 4 个 pill：
+  **局部 10,000 / 附近 100,000 / 较大 2,000,000 / 全图 30,000,000 格**；当前值高亮、Tooltip 显示数值、
+  运行中禁用；**仅 Java**，Bedrock 不显示（其半径上限不同）。
+- **搜索期 GPU 帧率**：长范围默认 `chunk 8192→2048`，full-map 每次 blocking dispatch 从 ~44 ms 降到 ~3 ms：
+  实测 1280×860 `frameSwapped` **avg 27.5→8.4 ms、p95 100→25 ms、>33ms 140→2、>50ms 119→0**；
+  悬停取消按钮触发 amber 动画时同样 **p95 25 ms / >50ms 0**。代价：全图 −10 benchmark 11.47→**13.32 s**
+  （−40 12.95 s）、r10M 1.51→**2.27 s**；**≤250M 网格单元（r≤3M）仍用 8192**（r3M 0.336 s、default best 0.155 s），
+  `WF_GPU_CHUNK=8192` 可强制最大吞吐（但约 36 fps）。CPU 搜索保持流畅（avg 8.34 ms / p95 24 ms / >33ms 0）。
+- 验证：core **2617**（+28 LogBus 文件/模式/上限断言）、probe PASS、UI static **141**、i18n **25（648 条）**、
+  dist smoke **501 checks / 71 scenarios**（新增 GPU 失败反馈、启用日志两个真实活动栏场景）；并实测快捷半径点击
+  （局部→10000、全图→30000000）与帧探针。详见 [release-notes-v0.5.11.md](docs/release-notes-v0.5.11.md)。
 
 ## v0.5.10 亮点 — 取消并移除「真实生成验证」占位
 
@@ -304,11 +329,11 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
   不再提供「验证候选」入口或自动游戏内验证；结果请进游戏确认。Java 已不显示
   农场规划（Bedrock 的刷怪球壳覆盖即其覆盖/农场规划）。
 
-## 验证摘要（v0.5.10）
+## 验证摘要（v0.5.11）
 
 | 检查 | 结果 |
 |---|---|
-| core 回归 | `witchfinder_tests.exe` **ALL TESTS PASSED（2589 checks）**（+54 staged-climate 逐位等价断言） |
+| core 回归 | `witchfinder_tests.exe` **ALL TESTS PASSED（2617 checks）**（v0.5.8 +54 staged-climate；v0.5.11 +28 LogBus 模式/文件/过滤/环上限断言） |
 | Java probe | `witchfinder_java263_probe --selftest` PASS |
 | 公开参考点 / Oracle | 11/11 refs exact；3 个 fast-vs-exhaustive oracle 范围 identical（1 / 33 / 1） |
 | GPU vs CPU | 默认范围 / Y≤0 / oracle 320（generic GPU 33/33）hits 一致；r10M −10 hits 12/12 一致（1 个既有 Y 差 1）；强制 GPU 失败不回落 CPU；GPU+穷举成功但 `usedGpu=false` / CPU-only |
@@ -321,7 +346,8 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 | GPU 收尾细分（v0.5.8） | `screenSwamp` 12.11→9.68 s、`screenEntrance` 1.13→0.88 s、`footBH` 1.32→0.20 s、probe 0.018 s；`finalBH` 0.64 s；sound probe 使 106,324→14,123（−10）/10,339（−40） |
 | 设置页重做（v0.5.9） | 3 类 4 卡；旧 4 张状态卡/假开关/规划占位删除；reset 只重建主题/语言/线程（Java 重检 GPU；Bedrock 保留 GPU 偏好），工作台/结果/日志/终端不动；点击实测 Java 与 Bedrock 重置、导航、运行中禁用、失败重试、1000×650 英文 |
 | 移除验证占位（v0.5.10） | `ValidateCandidateOverlay` 删除；无「验证候选」/`openOverlay("validate")`/「真实生成：未验证」；结果列改「精度」；Help/LowY 明示「不做真实生成验证」；活动栏日志空态不再指向已删除的设置分类；点击/截图核对无残留入口 |
-| UI / i18n | UI static **137 PASS**；i18n **25 PASS**（605 条）；最终 dist smoke **487 checks / 69 scenarios PASS**（69 张截图两两不同、stderr 全空） |
+| 活动栏 / 快捷半径 / 帧率（v0.5.11） | 反馈真实事件 + 警告/错误徽标 + 复制/清空；LogBus 默认关闭、简要/详细、每日文件、保留 7 天、筛选/复制/清空/打开文件夹；`WITCHFINDER_LOG=1` 实测落盘；快捷半径 局部10000/附近100000/较大2000000/全图30000000（点击实测）；GPU full-map 帧探针 p95 100→25 ms、>50ms 119→0（悬停取消按钮同样），r3M 0.336 s、full 13.32 s |
+| UI / i18n | UI static **141 PASS**；i18n **25 PASS**（648 条）；最终 dist smoke **501 checks / 71 scenarios PASS**（71 张截图两两不同、stderr 全空） |
 | 帧探针（v0.5.7） | GPU 全图 841 帧 / avg 14.23 ms / p95 33 / max 42 ms / >50 ms 0；CPU r=8M auto 10T 956 帧 / avg 8.33 / p95 24 / max 26 ms / >33 ms 0；手动 12T avg 8.35 / max 31 ms |
 
 研究文档：[opencl-gpu-feasibility.md](docs/research/opencl-gpu-feasibility.md)、
@@ -343,7 +369,7 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 
 ## 文档
 
-- [docs/release-notes-v0.5.10.md](docs/release-notes-v0.5.10.md) — 本版发布说明（历史版本见 `docs/release-notes-v*.md`）
+- [docs/release-notes-v0.5.11.md](docs/release-notes-v0.5.11.md) — 本版发布说明（历史版本见 `docs/release-notes-v*.md`）
 - [docs/plans/settings-page-redesign-v0.5.7.md](docs/plans/settings-page-redesign-v0.5.7.md) — 设置页重做方案（v0.5.9 已实施）
 - [CHANGELOG.md](CHANGELOG.md) — 完整变更历史
 - [docs/USAGE.md](docs/USAGE.md) — 使用教程

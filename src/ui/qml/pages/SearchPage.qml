@@ -51,6 +51,14 @@ Item {
         return backend.coverage ? backend.coverage : ({})
     }
     readonly property var covHuts: (page.isBedrock && page.coverage && page.coverage.huts) ? page.coverage.huts : []
+    // Java quick radius presets (SlimeFinder-style pills directly under the
+    // radius field; Bedrock keeps its own limits and hides the row).
+    readonly property var rangePresets: [
+        { label: qsTranslate("WitchFinder", "局部"), value: "10000" },
+        { label: qsTranslate("WitchFinder", "附近"), value: "100000" },
+        { label: qsTranslate("WitchFinder", "较大"), value: "2000000" },
+        { label: qsTranslate("WitchFinder", "全图"), value: "30000000" }
+    ]
     readonly property bool covValid: page.isBedrock && page.coverage !== undefined && page.coverage !== null
                                      && page.coverage.valid === true && page.covHuts.length > 0
     readonly property int coveredCount: page.covValid ? page.covHuts.length : 0
@@ -1157,6 +1165,50 @@ Item {
                                 enabled: !backend.running
                                 text: backend.radius
                                 onTextChanged: if (text !== backend.radius) backend.radius = text
+                            }
+
+                            // Quick radius pills: same placement as SlimeFinder
+                            // (directly beneath the range-size field); Java only.
+                            RowLayout {
+                                visible: !page.isBedrock
+                                Layout.fillWidth: true
+                                spacing: 5
+                                Repeater {
+                                    model: page.rangePresets
+                                    Rectangle {
+                                        Layout.fillWidth: true
+                                        height: 26
+                                        radius: 13
+                                        readonly property bool active: String(backend.radius) === modelData.value
+                                        readonly property bool hovered: presetMouse.containsMouse && !backend.running
+                                        color: active ? Theme.brand50
+                                                      : (hovered ? Theme.surfaceHover : Theme.surface2)
+                                        border.width: 1
+                                        border.color: active || hovered ? Theme.brand500 : Theme.line
+                                        Behavior on color { ColorAnimation { duration: Theme.motionFast } }
+                                        Behavior on border.color { ColorAnimation { duration: Theme.motionFast } }
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: modelData.label
+                                            color: active ? Theme.brandText
+                                                          : (hovered ? Theme.brand700 : Theme.muted)
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: 10
+                                            font.weight: active ? Font.DemiBold : Font.Normal
+                                        }
+                                        MouseArea {
+                                            id: presetMouse
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            enabled: !backend.running
+                                            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                            onClicked: backend.radius = modelData.value
+                                        }
+                                        ToolTip.visible: presetMouse.containsMouse
+                                        ToolTip.text: qsTranslate("WitchFinder", "半径 %1 格")
+                                                          .arg(page.fmtInt(Number(modelData.value)))
+                                    }
+                                }
                             }
 
                             // Java Y range + display cap: kept directly under the

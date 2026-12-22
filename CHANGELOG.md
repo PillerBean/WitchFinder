@@ -3,6 +3,43 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.11] - 2026-12-23
+
+### Added — real activity dock feedback/log, Java quick radius, GPU frame pacing
+
+- **Activity dock feedback (real)**: flat chronological error/warning/info events from search
+  lifecycle, GPU detection, blocked starts, locale/reset failures and command errors; no
+  success-level noise; warning+error badge on the tab; copy all / clear; 2000-entry cap.
+  Replaces the 「反馈面板规划中」 placeholder.
+- **Activity dock log (real, opt-in)**: new `src/app/log_bus.{h,cpp}` (C++20, thread-safe):
+  default Off (no allocation/disk), Brief=INFO+, Detailed=DEBUG+, 10000-entry ring + dropped
+  count, daily UTF-8 `performance-YYYY-MM-DD.log` under the local app-data `logs/` folder,
+  7-day cleanup, per-entry flush, explicit errors when the folder/file cannot be opened.
+  Log tab: enable switch, Brief/Detailed, level filter (all/INFO+/WARN+/ERROR), copy filtered
+  text, clear memory buffer (file untouched), open log folder, tail follow, status line
+  (mode · count · dropped · file), empty/error states; 500 ms throttled refresh. Settings are
+  `logging/enabled` (default false) and `logging/mode`; controls live in the log tab (no
+  placeholder added back to Settings). QA hooks `WITCHFINDER_LOG`, `WITCHFINDER_LOG_MODE`.
+- **Java quick-radius pills** (SlimeFinder placement, directly under the radius field):
+  局部=10,000 · 附近=100,000 · 较大=2,000,000 · 全图=30,000,000 blocks. Active highlight,
+  value tooltip, disabled while running, Java-only (hidden on Bedrock), immediate
+  `backend.radius` set. Click tests: local→10000, full→30000000; Bedrock shows no row.
+- **GPU frame pacing (adaptive chunk)**: long ranges default 8192→2048 (blocking dispatch
+  ~44→~3 ms); ranges with ≤250M grid cells (r≤3M/default) keep 8192 for short-run speed;
+  `WF_GPU_CHUNK` override kept. Measured 1280×860 full-map −10 (window topmost,
+  `WITCHFINDER_FRAME_LOG`): avg 27.7→8.37 ms, p95 100→25 ms, >33 ms 137→2, >50 ms 119→0;
+  hover over Cancel with amber animation: avg 8.37 / p95 25 / >50 ms 0. CPU unchanged
+  (avg 8.34 / p95 24 / >33 ms 0). Cost: full −10 11.47→13.32 s, −40 11.08→12.95 s,
+  r10M 1.51→2.27 s; r3M 0.336 s and default best 0.155 s unchanged; hits 68/11 match.
+  `WF_GPU_CHUNK=8192` restores ~11.7 s max throughput but ~36 fps/janky buttons.
+- **Tests/docs**: core **2617** (+28 LogBus assertions: default Off, explicit directory failure,
+  Brief/Detailed filter, daily file, clear, 10000-ring + dropped), Java probe PASS,
+  UI static **141** (+ real activity feedback/log bindings, bridge/LogBus wiring, event sources,
+  quick-radius mapping/position/Java-only, adaptive chunk; marker count 29, threshold 28),
+  i18n **25 (648 messages; +43)**, final-dist smoke **501 checks / 71 scenarios** (+2 activity
+  screenshots; 71 distinct, stderr empty). New release notes v0.5.11; README/USAGE/architecture/
+  verification/research updated. Search algorithms/results unchanged.
+
 ## [0.5.10] - 2026-12-22
 
 ### Removed — real-generation validation placeholder cancelled

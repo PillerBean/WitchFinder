@@ -157,7 +157,7 @@ $markerCount = 0
 foreach ($kw in @($kwPlanned, $kwPreview, $kwNotWired, $kwNotConnected)) {
     $markerCount += ([regex]::Matches($qmlText, $kw)).Count
 }
-Check ($markerCount -ge 30) "remaining placeholder/preview markers appear $markerCount times across QML (preview / planned / not wired; validation placeholder removed)"
+Check ($markerCount -ge 28) "remaining placeholder/preview markers appear $markerCount times across QML (preview / planned / not wired; validation placeholder removed, feedback/log now real)"
 $seedsText = Read-Text (Join-Path $qmlDir "pages\SeedsPage.qml")
 $searchText = Read-Text (Join-Path $qmlDir "pages\SearchPage.qml")
 $settingsText = Read-Text (Join-Path $qmlDir "pages\SettingsPage.qml")
@@ -171,6 +171,8 @@ $mapText = Read-Text (Join-Path $qmlDir "components\MapPanel.qml")
 $mechanicsText = Read-Text (Join-Path $RepoRoot "src\core\search\bedrock_mechanics.cpp")
 $mechanicsHText = Read-Text (Join-Path $RepoRoot "src\core\search\bedrock_mechanics.h")
 $engineText = Read-Text (Join-Path $RepoRoot "src\core\search\search_engine.cpp")
+$openclText = Read-Text (Join-Path $RepoRoot "src\core\gpu\java263_opencl.cpp")
+$cmakeText = Read-Text (Join-Path $RepoRoot "CMakeLists.txt")
 $biomeHeaderText = Read-Text (Join-Path $RepoRoot "src\core\worldgen\biome_map.h")
 Check (([regex]::IsMatch($seedsText, $kwPreview)) -and ([regex]::IsMatch($seedsText, $kwNotWired))) "SeedsPage marks batch filtering as preview / not wired"
 Check ($searchText -notmatch '规划中|验证候选|验证入口|真实生成|openValidate|ValidateCandidate|验证（规划中）' -and $searchText -match 'text: qsTranslate\("WitchFinder", "精度"\)' -and $searchText -notmatch '农场规划|农场评分|低 Y 查找|gpuUnsupportedMode|exhaustiveAck|exhaustiveTooLarge') "SearchPage has no planning/validation entry; result column is 精度 and Java farm/refusal gates stay gone"
@@ -179,7 +181,12 @@ Check ($moreText -match 'backend\.threadSetting' -and $moreText -match 'backend\
 Check (-not (Test-Path (Join-Path $qmlDir "components\ValidateCandidateOverlay.qml"))) "ValidateCandidateOverlay.qml is removed"
 Check ($qmlText -notmatch 'ValidateCandidate|openValidate|openOverlay\("validate"\)|验证候选|验证入口|未验证（规划中）|开始验证' -and $searchText -notmatch '验证入口|真实生成：未验证|选择一行以查看候选详情与验证') "no validation candidate entry/overlay/hook remains in QML"
 Check ($helpText -match '不做真实生成验证' -and $helpText -notmatch '验证候选|验证入口|真实生成验证（官方 oracle）仍规划中|真实生成验证（官方 oracle）：规划中' -and $lowYText -match '不做真实生成验证' -and $lowYText -notmatch '真实生成验证（官方 oracle）仍规划中|真实生成验证（官方 oracle）：规划中|真实生成验证、可建农场|验证」列') "Help and LowY notes state no real-generation validation and carry no planned validation copy"
-Check ($activityText -notmatch '设置 → 日志' -and $activityText -match '日志落盘功能仍在规划中') "activity-dock log empty state no longer points at the removed Settings → 日志 category"
+# v0.5.11: real feedback ring + opt-in diagnostic log (no placeholder tabs).
+Check ($activityText -match 'backend\.feedbackEntries' -and $activityText -match 'backend\.feedbackWarningCount' -and $activityText -match 'backend\.feedbackErrorCount' -and $activityText -match 'backend\.clearFeedback\(\)' -and $activityText -match 'backend\.copyText\(backend\.feedbackLog\)' -and $activityText -match 'backend\.logEnabled' -and $activityText -match 'backend\.logMode' -and $activityText -match 'backend\.logFilter' -and $activityText -match 'backend\.logText' -and $activityText -match 'backend\.clearLog\(\)' -and $activityText -match 'backend\.openLogFolder\(\)' -and $activityText -match 'backend\.logFile' -and $activityText -notmatch '规划中|占位|日志未启用|设置 → 日志') "activity dock uses real feedback/log state, badge and log controls; no placeholder copy remains"
+Check ($bridgeText -match 'void QmlBridge::addFeedback' -and $bridgeText -match 'feedbackEntries_\.append' -and $bridgeText -match 'feedbackWarningCount_' -and $bridgeText -match 'void QmlBridge::setLogEnabled' -and $bridgeText -match 'void QmlBridge::refreshLog' -and $bridgeText -match 'LogBus::snapshot' -and $bridgeText -match 'LogBus::revision' -and $bridgeText -match 'LogBus::info' -and $bridgeText -match 'LogBus::error' -and $cmakeText -match 'src/app/log_bus\.cpp' -and (Test-Path (Join-Path $RepoRoot "src\app\log_bus.h"))) "feedback ring and LogBus-backed log are real and wired into QmlBridge/CMake"
+Check ($bridgeText -match 'addFeedback\(0, msg\)' -and $bridgeText -match 'addFeedback\(1, note\)' -and $bridgeText -match 'addFeedback\(2, I18n::t\("开始搜索' -and $bridgeText -match 'finishGpuProbe' -and $bridgeText -match 'GPU 检测未通过' -and $bridgeText -match 'startBlockMessage\(block\)') "feedback is fed by real search/GPU/blocked-start events, not static text"
+Check ($searchText -match 'readonly property var rangePresets' -and $searchText -match '局部[\s\S]{0,80}10000[\s\S]{0,120}附近[\s\S]{0,80}100000[\s\S]{0,120}较大[\s\S]{0,80}2000000[\s\S]{0,120}全图[\s\S]{0,80}30000000' -and $searchText -match 'visible: !page\.isBedrock[\s\S]{0,500}model: page\.rangePresets[\s\S]{0,4000}onClicked: backend\.radius = modelData\.value' -and $searchText -match 'id: radiusField[\s\S]{0,1800}model: page\.rangePresets') "Java quick-radius pills 局部/附近/较大/全图 = 10000/100000/2000000/30000000 sit under the radius field and are Java-only"
+Check ($openclText -match 'constexpr int kChunk = 2048;' -and $openclText -match 'gxCount \* gzCount <= 250000000LL' -and $openclText -match 'chunk = 8192;' -and $openclText -match 'WF_GPU_CHUNK' -and $openclText -match 'UI frame pacing') "GPU chunk is adaptive: 2048 for long ranges (UI frame pacing), 8192 for <=250M-cell short ranges; WF_GPU_CHUNK override kept for QA"
 # v0.5.9 settings redesign: 3 categories / 4 real cards; no status lists,
 # placeholders, fake switches or workbench writes.  Reset = app-level only.
 Check (($settingsText -match 'readonly property var categoryDefs') -and ($settingsText -match '"通用"') -and ($settingsText -match '"搜索与 GPU"') -and ($settingsText -match '"高级"') -and ($settingsText -notmatch '设置分类[\s\S]{0,600}"日志"')) "SettingsPage has exactly the 3-category rail (通用 / 搜索与 GPU / 高级), no 日志 category"
@@ -246,7 +253,7 @@ $hooks = @("WITCHFINDER_SEED", "WITCHFINDER_AUTOSTART", "WITCHFINDER_SHOT", "WIT
     "WITCHFINDER_LOCALE_AFTER", "WITCHFINDER_LOCALE_AFTER_MS",
     "WITCHFINDER_VERSION", "WITCHFINDER_CENTER_X", "WITCHFINDER_CENTER_Z",
     "WITCHFINDER_RADIUS", "WITCHFINDER_SIM_DISTANCE", "WITCHFINDER_RESET_SETTINGS",
-    "WITCHFINDER_FRAME_LOG")
+    "WITCHFINDER_FRAME_LOG", "WITCHFINDER_LOG", "WITCHFINDER_LOG_MODE")
 $missingHooks = @($hooks | Where-Object { $mainText -notmatch [regex]::Escape($_) })
 Check ($missingHooks.Count -eq 0) ("main.cpp implements all $($hooks.Count) WITCHFINDER_* QA env hooks (missing: " + ($missingHooks -join ", ") + ")")
 Check ($mainText -match 'WITCHFINDER_RESET_SETTINGS[\s\S]{0,300}settings\.clear\(\)') "WITCHFINDER_RESET_SETTINGS clears QSettings before the bridge is constructed"
@@ -256,8 +263,8 @@ Check ($mainText -match 'engine\.loadFromModule\(QStringLiteral\("WitchFinder"\)
 # 9. Version / branding ------------------------------------------------------
 $typesText = Read-Text (Join-Path $RepoRoot "src\core\model\types.h")
 $cmakeText = Read-Text (Join-Path $RepoRoot "CMakeLists.txt")
-Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.10"') "kAppVersion is 0.5.10"
-Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.10') "CMake project is WitchFinder 0.5.10"
+Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.11"') "kAppVersion is 0.5.11"
+Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.11') "CMake project is WitchFinder 0.5.11"
 Check ($cmakeText -match 'WITCHFINDER_BUILD_GUI' -and $cmakeText -match 'WITCHFINDER_BUILD_TESTS') "CMake uses WITCHFINDER_BUILD_GUI / WITCHFINDER_BUILD_TESTS options"
 
 

@@ -123,9 +123,9 @@
     "en": "Low-Y Witch Hut Finder",
     "zh_TW": "低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder"
   },
-  "面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.10 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。": {
-    "en": "Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.10 preview: exact results, estimated Y and coverage are not official in-game measurements.",
-    "zh_TW": "面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.10 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。"
+  "面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.11 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。": {
+    "en": "Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.11 preview: exact results, estimated Y and coverage are not official in-game measurements.",
+    "zh_TW": "面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.11 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。"
   },
   "版本": {
     "en": "Version",
@@ -207,13 +207,101 @@
     "en": "Cumulative progress will appear here once the search starts.",
     "zh_TW": "搜尋開始後，這裡會顯示累積進度。"
   },
-  "暂无反馈。\n\n反馈面板规划中：后续会在这里汇总失败原因、重试建议与可读的诊断信息。": {
-    "en": "No feedback yet.\n\nThe feedback panel is planned: failure reasons, retry suggestions, and readable diagnostics will be summarized here in a future version.",
-    "zh_TW": "暫無反饋。\n\n反饋面板規劃中：後續會在這裡彙總失敗原因、重試建議與可讀的診斷資訊。"
+  "反馈 %1 条": {
+    "en": "Feedback: %1",
+    "zh_TW": "回饋 %1 則"
   },
-  "日志未启用。当前版本不写入日志文件，日志落盘功能仍在规划中。": {
-    "en": "Logging is off. This version does not write log files; log persistence is still planned.",
-    "zh_TW": "日誌未啟用。目前版本不寫入日誌檔案，日誌落盤功能仍在規劃中。"
+  "警告 %1": {
+    "en": "Warnings: %1",
+    "zh_TW": "警告 %1"
+  },
+  "错误 %1": {
+    "en": "Errors: %1",
+    "zh_TW": "錯誤 %1"
+  },
+  "复制全部": {
+    "en": "Copy all",
+    "zh_TW": "複製全部"
+  },
+  "清空": {
+    "en": "Clear",
+    "zh_TW": "清空"
+  },
+  "错误": {
+    "en": "Error",
+    "zh_TW": "錯誤"
+  },
+  "警告": {
+    "en": "Warning",
+    "zh_TW": "警告"
+  },
+  "信息": {
+    "en": "Info",
+    "zh_TW": "資訊"
+  },
+  "暂无反馈。\n\n搜索开始/完成、GPU 检测未通过、错误与重试信息会显示在这里。": {
+    "en": "No feedback yet.\n\nSearch start/completion, failed GPU checks, errors and retry hints will appear here.",
+    "zh_TW": "暫無回饋。\n\n搜尋開始／完成、GPU 偵測未通過、錯誤與重試資訊會顯示在這裡。"
+  },
+  "日志已启用": {
+    "en": "Logging enabled",
+    "zh_TW": "日誌已啟用"
+  },
+  "启用日志": {
+    "en": "Enable logging",
+    "zh_TW": "啟用日誌"
+  },
+  "简要": {
+    "en": "Brief",
+    "zh_TW": "簡要"
+  },
+  "详细": {
+    "en": "Detailed",
+    "zh_TW": "詳細"
+  },
+  "全部": {
+    "en": "All",
+    "zh_TW": "全部"
+  },
+  "信息+": {
+    "en": "INFO+",
+    "zh_TW": "資訊+"
+  },
+  "警告+": {
+    "en": "WARN+",
+    "zh_TW": "警告+"
+  },
+  "复制当前筛选下的全部日志": {
+    "en": "Copy all logs under the current filter",
+    "zh_TW": "複製目前篩選下的全部日誌"
+  },
+  "清空内存日志缓冲（不删除已写入的文件）": {
+    "en": "Clear the in-memory log buffer (does not delete written files)",
+    "zh_TW": "清空記憶體日誌緩衝（不刪除已寫入的檔案）"
+  },
+  "打开日志文件夹": {
+    "en": "Open log folder",
+    "zh_TW": "開啟日誌資料夾"
+  },
+  "%1 条": {
+    "en": "%1 entries",
+    "zh_TW": "%1 則"
+  },
+  "丢弃 %1": {
+    "en": "%1 dropped",
+    "zh_TW": "丟棄 %1"
+  },
+  "已启用日志，等待事件…": {
+    "en": "Logging enabled; waiting for events…",
+    "zh_TW": "已啟用日誌，等待事件…"
+  },
+  "日志默认关闭，不写入任何文件，也不收集遥测。": {
+    "en": "Logging is off by default: no files are written and no telemetry is collected.",
+    "zh_TW": "日誌預設關閉，不寫入任何檔案，也不收集遙測。"
+  },
+  "开启后写入本机 logs 目录的每日 performance-YYYY-MM-DD.log（保留 7 天）；关闭时零写盘。": {
+    "en": "When enabled, writes daily performance-YYYY-MM-DD.log files under the local logs folder (kept 7 days); zero disk writes when off.",
+    "zh_TW": "開啟後寫入本機 logs 目錄的每日 performance-YYYY-MM-DD.log（保留 7 天）；關閉時零寫盤。"
   },
   "Tab 补全 · Enter 执行 · ↑↓ 历史": {
     "en": "Tab to complete · Enter to run · ↑↓ history",
@@ -511,9 +599,9 @@
     "en": "④ Clicking any result selects it and jumps the map to it (Java focuses the hit; Bedrock focuses the covered hut); the Copy / tp chip at the row end also selects it and copies /tp (Bedrock uses ~ for Y).",
     "zh_TW": "④ 點擊任意一筆結果會自動選取並讓地圖跳轉到該結果（Java 聚焦命中點、Bedrock 聚焦覆蓋小屋）；列尾「複製 / tp」會同時選取並複製 /tp（Bedrock 的 Y 使用 ~）。"
   },
-  "当前版本（v0.5.10）提供什么": {
-    "en": "What the current version (v0.5.10) offers",
-    "zh_TW": "當前版本（v0.5.10）提供什麼"
+  "当前版本（v0.5.11）提供什么": {
+    "en": "What the current version (v0.5.11) offers",
+    "zh_TW": "當前版本（v0.5.11）提供什麼"
   },
   "Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。": {
     "en": "Java: formal version groups by biome-algorithm change (full list and current selection in the Search settings dropdown, newest→oldest, default newest 26.4); all 7 groups (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4) use the native exact tier. Only candidates with Y ≤ −40 are kept, ordered Y asc → X asc → Z asc.",
@@ -535,9 +623,9 @@
     "en": "The seed list (batch screening) and range presets are still preview / planned and do not produce results. This tool is an offline screening aid and does not perform real-generation validation (official oracle); confirm results in-game. Full OpenCL GPU search is used only for the Java native fast tier; the exhaustive tier only warns and uses CPU only (an enabled GPU does not participate); Bedrock is CPU only. Turning GPU on runs a full check first; failure reverts the switch to off and keeps CPU; click the switch or Check again to retry.",
     "zh_TW": "種子列表（批次篩選）與範圍預設檔位目前仍是預覽／規劃中，不會產生結果。本工具是離線篩選輔助，不做真實生成驗證（官方 oracle）；結果請進遊戲確認。OpenCL GPU 全程搜尋僅用於 Java 原生精準檔；完全窮舉檔只提醒、僅使用 CPU（已開啟的 GPU 不參與）；Bedrock 僅 CPU。開啟 GPU 時會先做完整偵測，失敗則開關回復並保持 CPU，可再次點擊開關或「重新偵測」重試。"
   },
-  "Java 精度档（v0.5.10）": {
-    "en": "Java accuracy tiers (v0.5.10)",
-    "zh_TW": "Java 精度檔（v0.5.10）"
+  "Java 精度档（v0.5.11）": {
+    "en": "Java accuracy tiers (v0.5.11)",
+    "zh_TW": "Java 精度檔（v0.5.11）"
   },
   "精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。": {
     "en": "Exact tier: WitchFinder native exact engine (version-specific real RTree / biome gate + exact footprint terrain heights + early-structure risk flags). Takes and averages surface heights over the actual 7×9 / 9×7 footprint; both 26.2 and 26.4 match the 11 public reference points at trueY 11/11.",
@@ -946,6 +1034,22 @@
   "近似": {
     "en": "Approx.",
     "zh_TW": "近似"
+  },
+  "局部": {
+    "en": "Local",
+    "zh_TW": "區域性"
+  },
+  "附近": {
+    "en": "Nearby",
+    "zh_TW": "附近"
+  },
+  "较大": {
+    "en": "Larger",
+    "zh_TW": "較大"
+  },
+  "全图": {
+    "en": "Whole map",
+    "zh_TW": "全圖"
   },
   "已复制 /tp": {
     "en": "Copied /tp",
@@ -1535,6 +1639,10 @@
     "en": "blocks",
     "zh_TW": "格"
   },
+  "半径 %1 格": {
+    "en": "Radius %1 blocks",
+    "zh_TW": "半徑 %1 格"
+  },
   "Y 下限": {
     "en": "Y min",
     "zh_TW": "Y 下限"
@@ -1790,10 +1898,6 @@
   "粘贴示例": {
     "en": "Paste sample",
     "zh_TW": "貼上範例"
-  },
-  "清空": {
-    "en": "Clear",
-    "zh_TW": "清空"
   },
   "支持空行与 # 注释；每行一个 64 位有符号整数种子。以上计数仅为本地预览。": {
     "en": "Blank lines and # comments are supported; one 64-bit signed integer seed per line. The counts above are a local preview only.",
@@ -2159,9 +2263,13 @@
     "en": "Restore defaults only affects app-level preferences: theme, language, search threads and GPU preference. Workbench parameters, current results, activity log and terminal stay unchanged. Unavailable while a search or GPU detection is running.",
     "zh_TW": "恢復預設只影響應用層級偏好：主題、語言、搜尋執行緒與 GPU 偏好。工作台參數、目前結果、活動日誌與終端保持不變；搜尋或 GPU 偵測進行中不可用。"
   },
-  "WitchFinder 命令终端（预览）\n输入 help 查看命令；↑↓ 历史，Tab 补全。\n": {
-    "en": "WitchFinder command terminal (preview)\nType help to see commands; ↑↓ history, Tab completion.\n",
-    "zh_TW": "WitchFinder 命令終端（預覽）\n輸入 help 查看命令；↑↓ 歷史，Tab 補全。\n"
+  "WitchFinder v%1 启动 · 界面语言 %2 · 逻辑核心 %3 · GPU 偏好 %4": {
+    "en": "WitchFinder v%1 started · UI language %2 · logical cores %3 · GPU preference %4",
+    "zh_TW": "WitchFinder v%1 啟動 · 介面語言 %2 · 邏輯核心 %3 · GPU 偏好 %4"
+  },
+  "WitchFinder 命令终端\n输入 help 查看命令；↑↓ 历史，Tab 补全。\n": {
+    "en": "WitchFinder command terminal\nType help for commands; ↑↓ history, Tab completion.\n",
+    "zh_TW": "WitchFinder 命令終端\n輸入 help 查看命令；↑↓ 歷史，Tab 補全。\n"
   },
   "精确档：WitchFinder 原生精确引擎（支持 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）": {
     "en": "Exact tier: WitchFinder native exact engine (supports 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4)",
@@ -2207,6 +2315,74 @@
     "en": " · pre-1.20.50 D≥6 96-block limit not modeled",
     "zh_TW": " · 1.20.50 前 D≥6 的 96 格限制未建模"
   },
+  "无法开始：请先填写有效的世界种子。": {
+    "en": "Cannot start: enter a valid world seed first.",
+    "zh_TW": "無法開始：請先填寫有效的世界種子。"
+  },
+  "无法开始：中心坐标不是有效整数。": {
+    "en": "Cannot start: center coordinates are not valid integers.",
+    "zh_TW": "無法開始：中心座標不是有效整數。"
+  },
+  "无法开始：中心超出世界边界。": {
+    "en": "Cannot start: center is outside the world border.",
+    "zh_TW": "無法開始：中心超出世界邊界。"
+  },
+  "无法开始：半径不是有效的非负整数。": {
+    "en": "Cannot start: radius is not a valid non-negative integer.",
+    "zh_TW": "無法開始：半徑不是有效的非負整數。"
+  },
+  "无法开始：半径超过当前平台上限。": {
+    "en": "Cannot start: radius exceeds the current platform limit.",
+    "zh_TW": "無法開始：半徑超過當前平臺上限。"
+  },
+  "无法开始：当前版本无效。": {
+    "en": "Cannot start: the current version is invalid.",
+    "zh_TW": "無法開始：當前版本無效。"
+  },
+  "无法开始：正在检测 GPU，请稍候。": {
+    "en": "Cannot start: GPU is still being probed, please wait.",
+    "zh_TW": "無法開始：正在偵測 GPU，請稍候。"
+  },
+  "无法开始：GPU 不可用，请关闭 GPU 加速或修复 OpenCL 环境。": {
+    "en": "Cannot start: GPU unavailable. Turn GPU acceleration off or fix the OpenCL environment.",
+    "zh_TW": "無法開始：GPU 不可用，請關閉 GPU 加速或修復 OpenCL 環境。"
+  },
+  "无法开始：GPU 在 Y 上限 > 0 时仅支持小范围；请缩小范围、调整 Y 上限或关闭 GPU。": {
+    "en": "Cannot start: with Y max > 0, GPU search supports small ranges only. Shrink the range, adjust Y max or turn GPU off.",
+    "zh_TW": "無法開始：GPU 在 Y 上限 > 0 時僅支援小範圍；請縮小範圍、調整 Y 上限或關閉 GPU。"
+  },
+  "无法开始：当前搜索范围无效。": {
+    "en": "Cannot start: the current search range is invalid.",
+    "zh_TW": "無法開始：當前搜尋範圍無效。"
+  },
+  "日志已关闭": {
+    "en": "Logging turned off",
+    "zh_TW": "日誌已關閉"
+  },
+  "日志启用失败：%1": {
+    "en": "Could not enable logging: %1",
+    "zh_TW": "日誌啟用失敗：%1"
+  },
+  "日志已启用（%1）": {
+    "en": "Logging enabled (%1)",
+    "zh_TW": "日誌已啟用（%1）"
+  },
+  "日志级别切换为%1": {
+    "en": "Log level switched to %1",
+    "zh_TW": "日誌級別切換為%1"
+  },
+  "搜索失败：内部错误。": {
+    "en": "Search failed: internal error.",
+    "zh_TW": "搜尋失敗：內部錯誤。"
+  },
+  "开始搜索 · %1 · 半径 %2 格 · %3": {
+    "en": "Search started · %1 · radius %2 blocks · %3",
+    "zh_TW": "開始搜尋 · %1 · 半徑 %2 格 · %3"
+  },
+  "搜索参数：种子 %1 · 平台 %2 · 版本 %3 · 中心 (%4, %5) · 半径 %6 格 · 模式 %7 · 线程 %8": {
+    "en": "Search params: seed %1 · platform %2 · version %3 · centre (%4, %5) · radius %6 blocks · mode %7 · threads %8",
+    "zh_TW": "搜尋參數：種子 %1 · 平台 %2 · 版本 %3 · 中心 (%4, %5) · 半徑 %6 格 · 模式 %7 · 執行緒 %8"
+  },
   "开始搜索：种子 %1 · Minecraft Bedrock %2 · 中心 (%3, %4) · 半径 %5 格 · 球壳 %6–%7 格 · 模拟距离 %8": {
     "en": "Start search: seed %1 · Minecraft Bedrock %2 · center (%3, %4) · radius %5 blocks · shell %6–%7 blocks · simulation distance %8",
     "zh_TW": "開始搜尋：種子 %1 · Minecraft Bedrock %2 · 中心 (%3, %4) · 半徑 %5 格 · 球殼 %6–%7 格 · 模擬距離 %8"
@@ -2235,9 +2411,9 @@
     "en": "Note: the exhaustive tier uses CPU only; an enabled GPU does not participate in this search (warning only, Start is not blocked).",
     "zh_TW": "提示：完全窮舉檔僅使用 CPU；已開啟的 GPU 不參與本次搜尋（只提醒，不阻止開始）。"
   },
-  "搜索失败：内部错误。": {
-    "en": "Search failed: internal error.",
-    "zh_TW": "搜尋失敗：內部錯誤。"
+  "搜索启动失败：内部错误。": {
+    "en": "Search failed to start: internal error.",
+    "zh_TW": "搜尋啟動失敗：內部錯誤。"
   },
   "正在停止搜索…": {
     "en": "Stopping the search…",
@@ -2287,6 +2463,38 @@
     "en": "Search complete · hits %1 · time %2 s",
     "zh_TW": "搜尋完成 · 命中 %1 條 · 用時 %2 s"
   },
+  "搜索已停止 · 用时 %1 s · 已找到小屋 %2 座": {
+    "en": "Search stopped · %1 s · %2 huts found",
+    "zh_TW": "搜尋已停止 · 用時 %1 s · 已找到小屋 %2 座"
+  },
+  "搜索已停止 · 用时 %1 s · 保留 %2 条结果": {
+    "en": "Search stopped · %1 s · %2 results kept",
+    "zh_TW": "搜尋已停止 · 用時 %1 s · 保留 %2 筆結果"
+  },
+  "搜索完成 · 覆盖 %1 座 · 用时 %2 s": {
+    "en": "Search complete · %1 covered · %2 s",
+    "zh_TW": "搜尋完成 · 覆蓋 %1 座 · 用時 %2 s"
+  },
+  "搜索完成 · 无覆盖方案 · 用时 %1 s": {
+    "en": "Search complete · no coverage plan · %1 s",
+    "zh_TW": "搜尋完成 · 無覆蓋方案 · 用時 %1 s"
+  },
+  "界面语言加载失败：%1": {
+    "en": "Could not load UI language: %1",
+    "zh_TW": "介面語言載入失敗：%1"
+  },
+  "界面语言切换为 %1": {
+    "en": "UI language switched to %1",
+    "zh_TW": "介面語言切換為 %1"
+  },
+  "已恢复默认设置（主题、语言、搜索线程；Java 会重新检测 GPU）": {
+    "en": "Default settings restored (theme, language, search threads; Java re-checks GPU)",
+    "zh_TW": "已恢復預設設定（主題、語言、搜尋執行緒；Java 會重新偵測 GPU）"
+  },
+  "部分默认设置已恢复：界面语言保持当前": {
+    "en": "Some defaults restored; the current UI language was kept.",
+    "zh_TW": "部分預設設定已恢復：介面語言保持目前。"
+  },
   "GPU 检测通过：%1；已切换到 GPU 模式。": {
     "en": "GPU check passed: %1; switched to GPU mode.",
     "zh_TW": "GPU 偵測通過：%1；已切換到 GPU 模式。"
@@ -2299,9 +2507,13 @@
     "en": "GPU check failed: %1; staying in CPU mode.",
     "zh_TW": "GPU 偵測未通過：%1；已保持 CPU 模式。"
   },
-  "可用命令：help · status · version · seed <值> · start · cancel · clear · theme <light|dark> · language <zh_CN|zh_TW|en>\n命令终端目前为界面预览，以上基础命令可用。": {
-    "en": "Available commands: help · status · version · seed <value> · start · cancel · clear · theme <light|dark> · language <zh_CN|zh_TW|en>\nThe command terminal is currently a UI preview; the basic commands above are available.",
-    "zh_TW": "可用命令：help · status · version · seed <值> · start · cancel · clear · theme <light|dark> · language <zh_CN|zh_TW|en>\n命令終端目前為介面預覽，以上基礎命令可用。"
+  "GPU 加速已关闭，后续使用 CPU。": {
+    "en": "GPU acceleration turned off; using CPU.",
+    "zh_TW": "GPU 加速已關閉，後續使用 CPU。"
+  },
+  "可用命令：help · status · version · seed <值> · start · cancel · clear · theme <light|dark> · language <zh_CN|zh_TW|en>\n以上基础命令可用。": {
+    "en": "Available commands: help · status · version · seed <value> · start · cancel · clear · theme <light|dark> · language <zh_CN|zh_TW|en>\nThe basic commands above are available.",
+    "zh_TW": "可用命令：help · status · version · seed <值> · start · cancel · clear · theme <light|dark> · language <zh_CN|zh_TW|en>\n以上基礎命令可用。"
   },
   "正在搜索… %1% · 已扫描 %2 / %3 · 已找到小屋 %4 座": {
     "en": "Searching… %1% · scanned %2 / %3 · %4 hut(s) found",
@@ -2334,46 +2546,6 @@
   "正在搜索中，请稍候。": {
     "en": "A search is running; please wait.",
     "zh_TW": "正在搜尋中，請稍候。"
-  },
-  "无法开始：请先填写有效的世界种子。": {
-    "en": "Cannot start: enter a valid world seed first.",
-    "zh_TW": "無法開始：請先填寫有效的世界種子。"
-  },
-  "无法开始：中心坐标不是有效整数。": {
-    "en": "Cannot start: center coordinates are not valid integers.",
-    "zh_TW": "無法開始：中心座標不是有效整數。"
-  },
-  "无法开始：中心超出世界边界。": {
-    "en": "Cannot start: center is outside the world border.",
-    "zh_TW": "無法開始：中心超出世界邊界。"
-  },
-  "无法开始：半径不是有效的非负整数。": {
-    "en": "Cannot start: radius is not a valid non-negative integer.",
-    "zh_TW": "無法開始：半徑不是有效的非負整數。"
-  },
-  "无法开始：半径超过当前平台上限。": {
-    "en": "Cannot start: radius exceeds the current platform limit.",
-    "zh_TW": "無法開始：半徑超過當前平臺上限。"
-  },
-  "无法开始：当前版本无效。": {
-    "en": "Cannot start: the current version is invalid.",
-    "zh_TW": "無法開始：當前版本無效。"
-  },
-  "无法开始：正在检测 GPU，请稍候。": {
-    "en": "Cannot start: GPU is still being probed, please wait.",
-    "zh_TW": "無法開始：正在偵測 GPU，請稍候。"
-  },
-  "无法开始：GPU 不可用，请关闭 GPU 加速或修复 OpenCL 环境。": {
-    "en": "Cannot start: GPU unavailable. Turn GPU acceleration off or fix the OpenCL environment.",
-    "zh_TW": "無法開始：GPU 不可用，請關閉 GPU 加速或修復 OpenCL 環境。"
-  },
-  "无法开始：GPU 在 Y 上限 > 0 时仅支持小范围；请缩小范围、调整 Y 上限或关闭 GPU。": {
-    "en": "Cannot start: with Y max > 0, GPU search supports small ranges only. Shrink the range, adjust Y max or turn GPU off.",
-    "zh_TW": "無法開始：GPU 在 Y 上限 > 0 時僅支援小範圍；請縮小範圍、調整 Y 上限或關閉 GPU。"
-  },
-  "无法开始：当前搜索范围无效。": {
-    "en": "Cannot start: the current search range is invalid.",
-    "zh_TW": "無法開始：當前搜尋範圍無效。"
   },
   "已开始搜索。": {
     "en": "Search started.",

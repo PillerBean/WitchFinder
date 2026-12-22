@@ -4,7 +4,8 @@ import QtQuick.Layouts
 import WitchFinder
 
 // Floating activity dock: 进度 / 反馈 / 日志 / 命令终端.
-// Progress and terminal are real; feedback/log are honest placeholders.
+// All four tabs are real: progress stream, flat feedback log with warning/error
+// badge, opt-in diagnostic log viewer + daily file, and the live command terminal.
 Rectangle {
     id: root
 
@@ -15,6 +16,8 @@ Rectangle {
     property var history: []
     property int historyIndex: 0
     property bool progressFollow: true
+    property bool feedbackFollow: true
+    property bool logFollow: true
     property int maxPreferredHeight: 304
 
     height: expanded ? Math.min(maxPreferredHeight, Math.max(220, parent ? parent.height - 24 : maxPreferredHeight)) : 0
@@ -102,6 +105,17 @@ Rectangle {
                 root.transcript = backend.terminalBuffer
             }
         }
+        function onFeedbackLogChanged() {
+            if (root.tab === 1 && root.feedbackFollow)
+                Qt.callLater(function() { if (feedbackList.count > 0) feedbackList.positionViewAtEnd() })
+        }
+        function onLogTextChanged() {
+            if (root.tab === 2 && root.logFollow)
+                Qt.callLater(function() {
+                    const ci = logScroll.contentItem
+                    if (ci) ci.contentY = Math.max(0, ci.contentHeight - ci.height)
+                })
+        }
     }
 
     ColumnLayout {
@@ -126,19 +140,39 @@ Rectangle {
                 model: [qsTranslate("WitchFinder", "进度"), qsTranslate("WitchFinder", "反馈"),
                         qsTranslate("WitchFinder", "日志"), qsTranslate("WitchFinder", "命令终端")]
                 Rectangle {
-                    Layout.preferredWidth: tabText.implicitWidth + 16
+                    Layout.preferredWidth: tabRow.implicitWidth + 16
                     height: 28
                     radius: 7
                     color: index === root.tab ? Theme.brand700 : (tabMouse.containsMouse ? Theme.surfaceHover : "transparent")
                     Behavior on color { ColorAnimation { duration: Theme.motionFast } }
-                    Text {
-                        id: tabText
+                    Row {
+                        id: tabRow
                         anchors.centerIn: parent
-                        text: modelData
-                        color: index === root.tab ? "#FFFFFF" : Theme.muted
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 10
-                        font.weight: index === root.tab ? Font.DemiBold : Font.Normal
+                        spacing: 4
+                        Text {
+                            id: tabText
+                            text: modelData
+                            color: index === root.tab ? "#FFFFFF" : Theme.muted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 10
+                            font.weight: index === root.tab ? Font.DemiBold : Font.Normal
+                        }
+                        Rectangle {
+                            visible: index === 1 && (backend.feedbackWarningCount + backend.feedbackErrorCount) > 0
+                            width: badgeText.implicitWidth + 8
+                            height: 14
+                            radius: 7
+                            color: backend.feedbackErrorCount > 0 ? Theme.danger : Theme.amber
+                            Text {
+                                id: badgeText
+                                anchors.centerIn: parent
+                                text: String(backend.feedbackWarningCount + backend.feedbackErrorCount)
+                                color: "#FFFFFF"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 8
+                                font.weight: Font.DemiBold
+                            }
+                        }
                     }
                     MouseArea {
                         id: tabMouse
@@ -262,58 +296,279 @@ Rectangle {
                 }
             }
 
-            // ---- 反馈（占位） -------------------------------------------------
+            // ---- 反馈（真实事件；错误/警告/信息，不显示成功级） ------------------
             Item {
                 anchors.fill: parent
                 visible: root.tab === 1
-                anchors.margins: 10
+                anchors.margins: 8
 
-                ScrollView {
+                ColumnLayout {
                     anchors.fill: parent
-                    clip: true
-                    ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-                    ScrollBar.vertical: AppScrollBar { policy: ScrollBar.AsNeeded }
-                    TextArea {
-                        width: parent.width
-                        readOnly: true
-                        text: backend.feedbackLog.length > 0
-                              ? backend.feedbackLog
-                              : qsTranslate("WitchFinder", "暂无反馈。\n\n反馈面板规划中：后续会在这里汇总失败原因、重试建议与可读的诊断信息。")
+                    spacing: 6
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 7
+                        Text {
+                            text: qsTranslate("WitchFinder", "反馈 %1 条").arg(backend.feedbackEntries.length)
+                            color: Theme.ink2
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 10
+                        }
+                        Text {
+                            visible: backend.feedbackWarningCount > 0
+                            text: qsTranslate("WitchFinder", "警告 %1").arg(backend.feedbackWarningCount)
+                            color: Theme.amber
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 10
+                        }
+                        Text {
+                            visible: backend.feedbackErrorCount > 0
+                            text: qsTranslate("WitchFinder", "错误 %1").arg(backend.feedbackErrorCount)
+                            color: Theme.danger
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 10
+                        }
+                        Item { Layout.fillWidth: true }
+                        AppButton {
+                            text: qsTranslate("WitchFinder", "复制全部")
+                            small: true
+                            ghost: true
+                            enabled: backend.feedbackLog.length > 0
+                            onClicked: backend.copyText(backend.feedbackLog)
+                        }
+                        AppButton {
+                            text: qsTranslate("WitchFinder", "清空")
+                            small: true
+                            ghost: true
+                            enabled: backend.feedbackEntries.length > 0
+                            onClicked: backend.clearFeedback()
+                        }
+                    }
+
+                    ListView {
+                        id: feedbackList
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        visible: backend.feedbackEntries.length > 0
+                        clip: true
+                        spacing: 4
+                        boundsBehavior: Flickable.StopAtBounds
+                        model: backend.feedbackEntries
+                        ScrollBar.vertical: AppScrollBar { policy: ScrollBar.AsNeeded }
+                        onMovementEnded: root.feedbackFollow = atYEnd
+                        delegate: Rectangle {
+                            width: ListView.view.width
+                            height: fbMessage.implicitHeight + 12
+                            radius: 7
+                            color: modelData.level === 0 ? Theme.dangerSoft
+                                   : (modelData.level === 1 ? Theme.amberSoft : Theme.surface)
+                            border.width: 1
+                            border.color: modelData.level === 0 ? Theme.alpha(Theme.danger, 0.32)
+                                          : (modelData.level === 1 ? Theme.alpha(Theme.amber, 0.3) : Theme.line)
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 7
+                                anchors.rightMargin: 7
+                                spacing: 6
+                                Text {
+                                    text: modelData.time
+                                    color: Theme.muted
+                                    font.family: Theme.monoFamily
+                                    font.pixelSize: 9
+                                    Layout.alignment: Qt.AlignTop
+                                    Layout.topMargin: 2
+                                }
+                                Text {
+                                    text: modelData.level === 0 ? qsTranslate("WitchFinder", "错误")
+                                          : (modelData.level === 1 ? qsTranslate("WitchFinder", "警告")
+                                                                   : qsTranslate("WitchFinder", "信息"))
+                                    color: modelData.level === 0 ? Theme.danger
+                                           : (modelData.level === 1 ? Theme.amber : Theme.brandText)
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 9
+                                    font.weight: Font.DemiBold
+                                    Layout.alignment: Qt.AlignTop
+                                    Layout.topMargin: 2
+                                }
+                                Text {
+                                    id: fbMessage
+                                    Layout.fillWidth: true
+                                    text: modelData.message
+                                    color: Theme.ink2
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 10
+                                    wrapMode: Text.Wrap
+                                    lineHeight: 1.35
+                                }
+                            }
+                        }
+                    }
+                    Text {
+                        visible: backend.feedbackEntries.length === 0
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        text: qsTranslate("WitchFinder", "暂无反馈。\n\n搜索开始/完成、GPU 检测未通过、错误与重试信息会显示在这里。")
                         color: Theme.muted
-                        selectionColor: Theme.brand600
-                        selectedTextColor: "#FFFFFF"
-                        wrapMode: TextArea.Wrap
                         font.family: Theme.fontFamily
                         font.pixelSize: 10
-                        background: null
+                        wrapMode: Text.Wrap
                     }
                 }
             }
 
-            // ---- 日志（占位） -------------------------------------------------
+            // ---- 日志（默认关闭；简要/详细；本机每日文件 + 500ms 节流视图） ----------
             Item {
                 anchors.fill: parent
                 visible: root.tab === 2
-                anchors.margins: 10
+                anchors.margins: 8
 
-                ScrollView {
+                ColumnLayout {
                     anchors.fill: parent
-                    clip: true
-                    ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-                    ScrollBar.vertical: AppScrollBar { policy: ScrollBar.AsNeeded }
-                    TextArea {
-                        width: parent.width
-                        readOnly: true
-                        text: backend.logText.length > 0
-                              ? backend.logText
-                              : qsTranslate("WitchFinder", "日志未启用。当前版本不写入日志文件，日志落盘功能仍在规划中。")
-                        color: Theme.muted
-                        selectionColor: Theme.brand600
-                        selectedTextColor: "#FFFFFF"
-                        wrapMode: TextArea.WrapAnywhere
-                        font.family: Theme.monoFamily
-                        font.pixelSize: 10
-                        background: null
+                    spacing: 6
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+                        AppSwitch {
+                            checked: backend.logEnabled
+                            onToggled: backend.logEnabled = nextChecked
+                        }
+                        Text {
+                            text: backend.logEnabled ? qsTranslate("WitchFinder", "日志已启用")
+                                                     : qsTranslate("WitchFinder", "启用日志")
+                            color: backend.logEnabled ? Theme.ink2 : Theme.muted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 10
+                        }
+                        AppComboBox {
+                            visible: backend.logEnabled
+                            Layout.preferredWidth: 78
+                            model: [qsTranslate("WitchFinder", "简要"), qsTranslate("WitchFinder", "详细")]
+                            currentIndex: backend.logMode
+                            enabled: backend.logEnabled
+                            onActivated: function(index) { backend.logMode = index }
+                        }
+                        AppComboBox {
+                            visible: backend.logEnabled
+                            Layout.preferredWidth: 88
+                            model: [qsTranslate("WitchFinder", "全部"), qsTranslate("WitchFinder", "信息+"),
+                                    qsTranslate("WitchFinder", "警告+"), qsTranslate("WitchFinder", "错误")]
+                            currentIndex: backend.logFilter
+                            enabled: backend.logEnabled
+                            onActivated: function(index) { backend.logFilter = index }
+                        }
+                        Item { Layout.fillWidth: true }
+                        AppButton {
+                            visible: backend.logEnabled
+                            iconName: "copy"
+                            small: true
+                            ghost: true
+                            enabled: backend.logText.length > 0
+                            onClicked: backend.copyText(backend.logText)
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTranslate("WitchFinder", "复制当前筛选下的全部日志")
+                        }
+                        AppButton {
+                            visible: backend.logEnabled
+                            iconName: "trash"
+                            small: true
+                            ghost: true
+                            enabled: backend.logCount > 0
+                            onClicked: backend.clearLog()
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTranslate("WitchFinder", "清空内存日志缓冲（不删除已写入的文件）")
+                        }
+                        AppButton {
+                            iconName: "folder"
+                            small: true
+                            ghost: true
+                            onClicked: backend.openLogFolder()
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTranslate("WitchFinder", "打开日志文件夹")
+                        }
+                    }
+
+                    Text {
+                        visible: backend.logEnabled && backend.logError.length > 0
+                        Layout.fillWidth: true
+                        text: backend.logError
+                        color: Theme.danger
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 9
+                        wrapMode: Text.Wrap
+                    }
+                    Text {
+                        visible: backend.logEnabled
+                        Layout.fillWidth: true
+                        elide: Text.ElideMiddle
+                        text: (backend.logMode === 0 ? qsTranslate("WitchFinder", "简要")
+                                                     : qsTranslate("WitchFinder", "详细"))
+                              + " · " + qsTranslate("WitchFinder", "%1 条").arg(backend.logCount)
+                              + (backend.logDropped > 0
+                                 ? " · " + qsTranslate("WitchFinder", "丢弃 %1").arg(backend.logDropped) : "")
+                              + " · " + backend.logFile
+                        color: Theme.faint
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 9
+                        ToolTip.visible: logInfoMouse.containsMouse
+                        ToolTip.text: backend.logFile
+                        MouseArea { id: logInfoMouse; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
+                    }
+
+                    ScrollView {
+                        id: logScroll
+                        visible: backend.logEnabled
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        clip: true
+                        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                        ScrollBar.vertical: AppScrollBar { policy: ScrollBar.AsNeeded }
+                        TextArea {
+                            width: logScroll.availableWidth
+                            readOnly: true
+                            text: backend.logText.length > 0
+                                  ? backend.logText
+                                  : qsTranslate("WitchFinder", "已启用日志，等待事件…")
+                            color: Theme.ink2
+                            selectionColor: Theme.brand600
+                            selectedTextColor: "#FFFFFF"
+                            wrapMode: TextArea.WrapAnywhere
+                            font.family: Theme.monoFamily
+                            font.pixelSize: 10
+                            background: null
+                        }
+                    }
+
+                    Item {
+                        visible: !backend.logEnabled
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        ColumnLayout {
+                            anchors.centerIn: parent
+                            width: Math.min(parent.width - 24, 440)
+                            spacing: 5
+                            Text {
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignHCenter
+                                text: qsTranslate("WitchFinder", "日志默认关闭，不写入任何文件，也不收集遥测。")
+                                color: Theme.muted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 10
+                                wrapMode: Text.Wrap
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignHCenter
+                                text: qsTranslate("WitchFinder", "开启后写入本机 logs 目录的每日 performance-YYYY-MM-DD.log（保留 7 天）；关闭时零写盘。")
+                                color: Theme.faint
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 9
+                                wrapMode: Text.Wrap
+                            }
+                        }
                     }
                 }
             }

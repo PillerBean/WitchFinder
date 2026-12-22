@@ -128,8 +128,8 @@
       <translation>低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.10 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.10 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.11 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.11 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</translation>
     </message>
     <message>
       <source>版本</source>
@@ -212,16 +212,104 @@
       <translation>搜索开始后，这里会显示累积进度。</translation>
     </message>
     <message>
-      <source>暂无反馈。
-
-反馈面板规划中：后续会在这里汇总失败原因、重试建议与可读的诊断信息。</source>
-      <translation>暂无反馈。
-
-反馈面板规划中：后续会在这里汇总失败原因、重试建议与可读的诊断信息。</translation>
+      <source>反馈 %1 条</source>
+      <translation>反馈 %1 条</translation>
     </message>
     <message>
-      <source>日志未启用。当前版本不写入日志文件，日志落盘功能仍在规划中。</source>
-      <translation>日志未启用。当前版本不写入日志文件，日志落盘功能仍在规划中。</translation>
+      <source>警告 %1</source>
+      <translation>警告 %1</translation>
+    </message>
+    <message>
+      <source>错误 %1</source>
+      <translation>错误 %1</translation>
+    </message>
+    <message>
+      <source>复制全部</source>
+      <translation>复制全部</translation>
+    </message>
+    <message>
+      <source>清空</source>
+      <translation>清空</translation>
+    </message>
+    <message>
+      <source>错误</source>
+      <translation>错误</translation>
+    </message>
+    <message>
+      <source>警告</source>
+      <translation>警告</translation>
+    </message>
+    <message>
+      <source>信息</source>
+      <translation>信息</translation>
+    </message>
+    <message>
+      <source>暂无反馈。
+
+搜索开始/完成、GPU 检测未通过、错误与重试信息会显示在这里。</source>
+      <translation>暂无反馈。
+
+搜索开始/完成、GPU 检测未通过、错误与重试信息会显示在这里。</translation>
+    </message>
+    <message>
+      <source>日志已启用</source>
+      <translation>日志已启用</translation>
+    </message>
+    <message>
+      <source>启用日志</source>
+      <translation>启用日志</translation>
+    </message>
+    <message>
+      <source>简要</source>
+      <translation>简要</translation>
+    </message>
+    <message>
+      <source>详细</source>
+      <translation>详细</translation>
+    </message>
+    <message>
+      <source>全部</source>
+      <translation>全部</translation>
+    </message>
+    <message>
+      <source>信息+</source>
+      <translation>信息+</translation>
+    </message>
+    <message>
+      <source>警告+</source>
+      <translation>警告+</translation>
+    </message>
+    <message>
+      <source>复制当前筛选下的全部日志</source>
+      <translation>复制当前筛选下的全部日志</translation>
+    </message>
+    <message>
+      <source>清空内存日志缓冲（不删除已写入的文件）</source>
+      <translation>清空内存日志缓冲（不删除已写入的文件）</translation>
+    </message>
+    <message>
+      <source>打开日志文件夹</source>
+      <translation>打开日志文件夹</translation>
+    </message>
+    <message>
+      <source>%1 条</source>
+      <translation>%1 条</translation>
+    </message>
+    <message>
+      <source>丢弃 %1</source>
+      <translation>丢弃 %1</translation>
+    </message>
+    <message>
+      <source>已启用日志，等待事件…</source>
+      <translation>已启用日志，等待事件…</translation>
+    </message>
+    <message>
+      <source>日志默认关闭，不写入任何文件，也不收集遥测。</source>
+      <translation>日志默认关闭，不写入任何文件，也不收集遥测。</translation>
+    </message>
+    <message>
+      <source>开启后写入本机 logs 目录的每日 performance-YYYY-MM-DD.log（保留 7 天）；关闭时零写盘。</source>
+      <translation>开启后写入本机 logs 目录的每日 performance-YYYY-MM-DD.log（保留 7 天）；关闭时零写盘。</translation>
     </message>
     <message>
       <source>Tab 补全 · Enter 执行 · ↑↓ 历史</source>
@@ -520,8 +608,8 @@
       <translation>④ 点击任意一条结果会自动选中并让地图跳转到该结果（Java 聚焦命中点、Bedrock 聚焦覆盖小屋）；行尾「复制 / tp」会同时选中并复制 /tp（Bedrock 的 Y 使用 ~）。</translation>
     </message>
     <message>
-      <source>当前版本（v0.5.10）提供什么</source>
-      <translation>当前版本（v0.5.10）提供什么</translation>
+      <source>当前版本（v0.5.11）提供什么</source>
+      <translation>当前版本（v0.5.11）提供什么</translation>
     </message>
     <message>
       <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
@@ -544,8 +632,8 @@
       <translation>种子列表（批量筛选）与范围预设档位目前仍是预览 / 规划中，不会产生结果。本工具是离线筛选辅助，不做真实生成验证（官方 oracle）；结果请进游戏确认。OpenCL GPU 全程搜索仅用于 Java 原生精准档；完全穷举档只提醒、仅使用 CPU（已开启的 GPU 不参与）；Bedrock 仅 CPU。开启 GPU 时会先做完整检测，失败则开关回退并保持 CPU，可再次点击开关或「重新检测」重试。</translation>
     </message>
     <message>
-      <source>Java 精度档（v0.5.10）</source>
-      <translation>Java 精度档（v0.5.10）</translation>
+      <source>Java 精度档（v0.5.11）</source>
+      <translation>Java 精度档（v0.5.11）</translation>
     </message>
     <message>
       <source>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。</source>
@@ -954,6 +1042,22 @@
     <message>
       <source>近似</source>
       <translation>近似</translation>
+    </message>
+    <message>
+      <source>局部</source>
+      <translation>局部</translation>
+    </message>
+    <message>
+      <source>附近</source>
+      <translation>附近</translation>
+    </message>
+    <message>
+      <source>较大</source>
+      <translation>较大</translation>
+    </message>
+    <message>
+      <source>全图</source>
+      <translation>全图</translation>
     </message>
     <message>
       <source>已复制 /tp</source>
@@ -1544,6 +1648,10 @@
       <translation>格</translation>
     </message>
     <message>
+      <source>半径 %1 格</source>
+      <translation>半径 %1 格</translation>
+    </message>
+    <message>
       <source>Y 下限</source>
       <translation>Y 下限</translation>
     </message>
@@ -1804,10 +1912,6 @@
     <message>
       <source>粘贴示例</source>
       <translation>粘贴示例</translation>
-    </message>
-    <message>
-      <source>清空</source>
-      <translation>清空</translation>
     </message>
     <message>
       <source>支持空行与 # 注释；每行一个 64 位有符号整数种子。以上计数仅为本地预览。</source>
@@ -2174,10 +2278,14 @@
       <translation>恢复默认只影响应用级偏好：主题、语言、搜索线程与 GPU 偏好。工作台参数、当前结果、活动日志与终端保持不变；搜索或 GPU 检测进行中不可用。</translation>
     </message>
     <message>
-      <source>WitchFinder 命令终端（预览）
+      <source>WitchFinder v%1 启动 · 界面语言 %2 · 逻辑核心 %3 · GPU 偏好 %4</source>
+      <translation>WitchFinder v%1 启动 · 界面语言 %2 · 逻辑核心 %3 · GPU 偏好 %4</translation>
+    </message>
+    <message>
+      <source>WitchFinder 命令终端
 输入 help 查看命令；↑↓ 历史，Tab 补全。
 </source>
-      <translation>WitchFinder 命令终端（预览）
+      <translation>WitchFinder 命令终端
 输入 help 查看命令；↑↓ 历史，Tab 补全。
 </translation>
     </message>
@@ -2226,6 +2334,74 @@
       <translation> · 1.20.50 前 D≥6 的 96 格限制未建模</translation>
     </message>
     <message>
+      <source>无法开始：请先填写有效的世界种子。</source>
+      <translation>无法开始：请先填写有效的世界种子。</translation>
+    </message>
+    <message>
+      <source>无法开始：中心坐标不是有效整数。</source>
+      <translation>无法开始：中心坐标不是有效整数。</translation>
+    </message>
+    <message>
+      <source>无法开始：中心超出世界边界。</source>
+      <translation>无法开始：中心超出世界边界。</translation>
+    </message>
+    <message>
+      <source>无法开始：半径不是有效的非负整数。</source>
+      <translation>无法开始：半径不是有效的非负整数。</translation>
+    </message>
+    <message>
+      <source>无法开始：半径超过当前平台上限。</source>
+      <translation>无法开始：半径超过当前平台上限。</translation>
+    </message>
+    <message>
+      <source>无法开始：当前版本无效。</source>
+      <translation>无法开始：当前版本无效。</translation>
+    </message>
+    <message>
+      <source>无法开始：正在检测 GPU，请稍候。</source>
+      <translation>无法开始：正在检测 GPU，请稍候。</translation>
+    </message>
+    <message>
+      <source>无法开始：GPU 不可用，请关闭 GPU 加速或修复 OpenCL 环境。</source>
+      <translation>无法开始：GPU 不可用，请关闭 GPU 加速或修复 OpenCL 环境。</translation>
+    </message>
+    <message>
+      <source>无法开始：GPU 在 Y 上限 &gt; 0 时仅支持小范围；请缩小范围、调整 Y 上限或关闭 GPU。</source>
+      <translation>无法开始：GPU 在 Y 上限 &gt; 0 时仅支持小范围；请缩小范围、调整 Y 上限或关闭 GPU。</translation>
+    </message>
+    <message>
+      <source>无法开始：当前搜索范围无效。</source>
+      <translation>无法开始：当前搜索范围无效。</translation>
+    </message>
+    <message>
+      <source>日志已关闭</source>
+      <translation>日志已关闭</translation>
+    </message>
+    <message>
+      <source>日志启用失败：%1</source>
+      <translation>日志启用失败：%1</translation>
+    </message>
+    <message>
+      <source>日志已启用（%1）</source>
+      <translation>日志已启用（%1）</translation>
+    </message>
+    <message>
+      <source>日志级别切换为%1</source>
+      <translation>日志级别切换为%1</translation>
+    </message>
+    <message>
+      <source>搜索失败：内部错误。</source>
+      <translation>搜索失败：内部错误。</translation>
+    </message>
+    <message>
+      <source>开始搜索 · %1 · 半径 %2 格 · %3</source>
+      <translation>开始搜索 · %1 · 半径 %2 格 · %3</translation>
+    </message>
+    <message>
+      <source>搜索参数：种子 %1 · 平台 %2 · 版本 %3 · 中心 (%4, %5) · 半径 %6 格 · 模式 %7 · 线程 %8</source>
+      <translation>搜索参数：种子 %1 · 平台 %2 · 版本 %3 · 中心 (%4, %5) · 半径 %6 格 · 模式 %7 · 线程 %8</translation>
+    </message>
+    <message>
       <source>开始搜索：种子 %1 · Minecraft Bedrock %2 · 中心 (%3, %4) · 半径 %5 格 · 球壳 %6–%7 格 · 模拟距离 %8</source>
       <translation>开始搜索：种子 %1 · Minecraft Bedrock %2 · 中心 (%3, %4) · 半径 %5 格 · 球壳 %6–%7 格 · 模拟距离 %8</translation>
     </message>
@@ -2254,8 +2430,8 @@
       <translation>提示：完全穷举档仅使用 CPU；已开启的 GPU 不参与本次搜索（只提醒，不阻止开始）。</translation>
     </message>
     <message>
-      <source>搜索失败：内部错误。</source>
-      <translation>搜索失败：内部错误。</translation>
+      <source>搜索启动失败：内部错误。</source>
+      <translation>搜索启动失败：内部错误。</translation>
     </message>
     <message>
       <source>正在停止搜索…</source>
@@ -2306,6 +2482,38 @@
       <translation>搜索完成 · 命中 %1 条 · 用时 %2 s</translation>
     </message>
     <message>
+      <source>搜索已停止 · 用时 %1 s · 已找到小屋 %2 座</source>
+      <translation>搜索已停止 · 用时 %1 s · 已找到小屋 %2 座</translation>
+    </message>
+    <message>
+      <source>搜索已停止 · 用时 %1 s · 保留 %2 条结果</source>
+      <translation>搜索已停止 · 用时 %1 s · 保留 %2 条结果</translation>
+    </message>
+    <message>
+      <source>搜索完成 · 覆盖 %1 座 · 用时 %2 s</source>
+      <translation>搜索完成 · 覆盖 %1 座 · 用时 %2 s</translation>
+    </message>
+    <message>
+      <source>搜索完成 · 无覆盖方案 · 用时 %1 s</source>
+      <translation>搜索完成 · 无覆盖方案 · 用时 %1 s</translation>
+    </message>
+    <message>
+      <source>界面语言加载失败：%1</source>
+      <translation>界面语言加载失败：%1</translation>
+    </message>
+    <message>
+      <source>界面语言切换为 %1</source>
+      <translation>界面语言切换为 %1</translation>
+    </message>
+    <message>
+      <source>已恢复默认设置（主题、语言、搜索线程；Java 会重新检测 GPU）</source>
+      <translation>已恢复默认设置（主题、语言、搜索线程；Java 会重新检测 GPU）</translation>
+    </message>
+    <message>
+      <source>部分默认设置已恢复：界面语言保持当前</source>
+      <translation>部分默认设置已恢复：界面语言保持当前</translation>
+    </message>
+    <message>
       <source>GPU 检测通过：%1；已切换到 GPU 模式。</source>
       <translation>GPU 检测通过：%1；已切换到 GPU 模式。</translation>
     </message>
@@ -2318,10 +2526,14 @@
       <translation>GPU 检测未通过：%1；已保持 CPU 模式。</translation>
     </message>
     <message>
+      <source>GPU 加速已关闭，后续使用 CPU。</source>
+      <translation>GPU 加速已关闭，后续使用 CPU。</translation>
+    </message>
+    <message>
       <source>可用命令：help · status · version · seed &lt;值&gt; · start · cancel · clear · theme &lt;light|dark&gt; · language &lt;zh_CN|zh_TW|en&gt;
-命令终端目前为界面预览，以上基础命令可用。</source>
+以上基础命令可用。</source>
       <translation>可用命令：help · status · version · seed &lt;值&gt; · start · cancel · clear · theme &lt;light|dark&gt; · language &lt;zh_CN|zh_TW|en&gt;
-命令终端目前为界面预览，以上基础命令可用。</translation>
+以上基础命令可用。</translation>
     </message>
     <message>
       <source>正在搜索… %1% · 已扫描 %2 / %3 · 已找到小屋 %4 座</source>
@@ -2354,46 +2566,6 @@
     <message>
       <source>正在搜索中，请稍候。</source>
       <translation>正在搜索中，请稍候。</translation>
-    </message>
-    <message>
-      <source>无法开始：请先填写有效的世界种子。</source>
-      <translation>无法开始：请先填写有效的世界种子。</translation>
-    </message>
-    <message>
-      <source>无法开始：中心坐标不是有效整数。</source>
-      <translation>无法开始：中心坐标不是有效整数。</translation>
-    </message>
-    <message>
-      <source>无法开始：中心超出世界边界。</source>
-      <translation>无法开始：中心超出世界边界。</translation>
-    </message>
-    <message>
-      <source>无法开始：半径不是有效的非负整数。</source>
-      <translation>无法开始：半径不是有效的非负整数。</translation>
-    </message>
-    <message>
-      <source>无法开始：半径超过当前平台上限。</source>
-      <translation>无法开始：半径超过当前平台上限。</translation>
-    </message>
-    <message>
-      <source>无法开始：当前版本无效。</source>
-      <translation>无法开始：当前版本无效。</translation>
-    </message>
-    <message>
-      <source>无法开始：正在检测 GPU，请稍候。</source>
-      <translation>无法开始：正在检测 GPU，请稍候。</translation>
-    </message>
-    <message>
-      <source>无法开始：GPU 不可用，请关闭 GPU 加速或修复 OpenCL 环境。</source>
-      <translation>无法开始：GPU 不可用，请关闭 GPU 加速或修复 OpenCL 环境。</translation>
-    </message>
-    <message>
-      <source>无法开始：GPU 在 Y 上限 &gt; 0 时仅支持小范围；请缩小范围、调整 Y 上限或关闭 GPU。</source>
-      <translation>无法开始：GPU 在 Y 上限 &gt; 0 时仅支持小范围；请缩小范围、调整 Y 上限或关闭 GPU。</translation>
-    </message>
-    <message>
-      <source>无法开始：当前搜索范围无效。</source>
-      <translation>无法开始：当前搜索范围无效。</translation>
     </message>
     <message>
       <source>已开始搜索。</source>

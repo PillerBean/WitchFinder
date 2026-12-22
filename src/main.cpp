@@ -112,6 +112,14 @@ int main(int argc, char** argv) {
     if (qEnvironmentVariableIsSet("WITCHFINDER_SEED")) {
         bridge.setSeed(qEnvironmentVariable("WITCHFINDER_SEED"));
     }
+    // QA hooks: opt in to the real diagnostic log (default off) and pick its mode
+    // so smoke screenshots can capture both the disabled and enabled log tabs.
+    if (qEnvironmentVariableIsSet("WITCHFINDER_LOG_MODE")) {
+        bridge.setLogMode(qEnvironmentVariable("WITCHFINDER_LOG_MODE") == QStringLiteral("detailed") ? 1 : 0);
+    }
+    if (qEnvironmentVariableIsSet("WITCHFINDER_LOG")) {
+        bridge.setLogEnabled(qEnvironmentVariableIntValue("WITCHFINDER_LOG") != 0);
+    }
 
     QQmlApplicationEngine engine;
     // QML does not re-evaluate qsTranslate() bindings on its own after a new

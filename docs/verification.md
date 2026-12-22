@@ -1,5 +1,16 @@
 # 验证记录（WitchFinder v0.3.2）
 
+> **v0.5.11 活动栏/快捷半径/GPU 帧率（2026-12-23）**：core **2617 PASS**（+28 LogBus：默认 Off、
+> 目录失败显式报错、Brief/Detailed 过滤、每日文件、清空、10000 环+dropped）、probe PASS、UI static
+> **141 PASS**（+活动栏真实反馈/日志绑定与真实事件、快捷半径值/顺序/位置/Java-only、GPU 自适应 chunk）、
+> i18n **25 PASS（648 条）**、最终 dist smoke **501 checks / 71 scenarios PASS**（新增 GPU 失败反馈、
+> 启用日志两个活动栏场景；stderr 空）。
+> 实测：快捷半径点击 局部→10000 / 全图→30000000、Bedrock 无预设行；`WITCHFINDER_LOG=1` 实际落盘
+> `performance-YYYY-MM-DD.log`；GPU 全图 −10 帧探针（窗置顶，含悬停取消按钮）**avg 8.37 ms / p95 25 /
+> max 49 / >33 ms 2 / >50 ms 0**（旧 8192：p95 100 / >50 ms 119），CPU auto r4M avg 8.34 / p95 24 /
+> >33 ms 0；benchmark full −10 **13.32 s** / −40 **12.95 s** / r10M **2.27 s** / r3M **0.336 s** /
+> default best **0.155 s**，hits 68/11 对拍 OK。详见 [release-notes-v0.5.11.md](release-notes-v0.5.11.md)。
+>
 > **v0.5.10 移除真实生成验证占位（2026-12-22）**：core **2589 PASS**（未改核心）、Java probe PASS、
 > UI static **137 PASS**（新增 `ValidateCandidateOverlay` 删除、无验证入口/钩子、SearchPage 列名
 > 「精度」、Help/LowY 明示「不做真实生成验证」且无规划中验证文案、ActivityDock 无「设置 → 日志」
