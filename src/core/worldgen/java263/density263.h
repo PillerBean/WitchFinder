@@ -24,6 +24,24 @@ float d263_psl_vol(int bx, int bz);         /* upperBound sampleVolume + probes 
 float d263_chunk_surface_level_get(int bx, int by, int bz);
 float d263_final_get(int bx, int by, int bz);
 
+/* Staged climate gate (fast tier only): derive the shifted (x,z) position once
+ * from the two offset lookups, then evaluate each climate field lazily on
+ * demand.  Every expression and float rounding is identical to the original
+ * climate263() used by d263_*_get(), so the returned values are bit-identical;
+ * each field getter memoises its result in *c.  Callers must apply the same
+ * thresholds/order as before (nothing is skipped by this API itself). */
+typedef struct {
+    double x, z;
+    float ero, temp, ridge, cont, veg;
+    unsigned char got; /* bit0 ero, bit1 temp, bit2 ridge, bit3 cont, bit4 veg */
+} d263_climate_pos;
+void d263_climate_begin(int bx, int bz, d263_climate_pos *c);
+float d263_climate_erosion(d263_climate_pos *c);
+float d263_climate_temperature(d263_climate_pos *c);
+float d263_climate_ridge(d263_climate_pos *c);
+float d263_climate_continent(d263_climate_pos *c);
+float d263_climate_vegetation(d263_climate_pos *c);
+
 /* 26.4 UpscaleFunction interpolation variant (x then z, (1-a)v0+a v1, y by
  * multiplication instead of accumulation).  Affects final_density chunk
  * evaluation only; 26.3 behaviour is the default. */

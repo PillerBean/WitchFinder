@@ -1,6 +1,6 @@
-# 使用教程 · WitchFinder v0.5.7
+# 使用教程 · WitchFinder v0.5.8
 
-适用版本：**WitchFinder v0.5.7（预览版，Windows 10/11 x64）**。
+适用版本：**WitchFinder v0.5.8（预览版，Windows 10/11 x64）**。
 当前能力：Java 1.21–26.4（7 个版本组）原生精确筛选、Bedrock 0.14.0–26.71（17 组）刷怪球壳覆盖、
 真实群系上色地图、OpenCL GPU 预筛（Java 原生精准档）。
 
@@ -24,7 +24,9 @@
 3. 选择搜索档（位于「搜索设置」下方、「搜索范围」上方）：
    - **原生精准档（默认）**：GPU 全程（预筛 + 收尾）或 CPU fast 预筛 + native exact 预测。
      候选发现是 **lossy**（可能漏候选）；GPU 开启时整条 fast 搜索在 GPU 内完成，不再把
-     PSL/baseheight/gate/HPos 交给 CPU 逐候选收尾。
+     PSL/baseheight/gate/HPos 交给 CPU 逐候选收尾。v0.5.8 起 CPU fast 在 `Y 上限 ≤ 0` 时
+     与 GPU 使用同一 low-Y 代理（entrance y40..60 + PSL≥56 → baseheight），−10 与 −40 都
+     不再走昂贵的 `final_get` 探针；这仍是 lossy fast 代理，exhaustive 不使用。
    - **完全穷举档**：枚举全部 placement candidate，仅用 lossless `gate263_precheck` 修枝，
      **不会漏候选**，但仅 CPU 且慢。**只提醒、不阻止开始**：UI 显示预计耗时并说明仅使用 CPU
      （已开启的 GPU 不参与）；没有确认开关、没有大范围拒绝、也不会因开了 GPU 被拒绝。
@@ -66,9 +68,31 @@
   完全保留。其他 seed 的 fast 档本来就 lossy，不能保证与 double fast / 穷举档逐候选一致。
 - OpenCL 编译结果缓存到 `%LOCALAPPDATA%\PillerBean\WitchFinder\opencl-cache\`；首次完整预检需
   编译 fast/strict/density 程序（首次数秒至十余秒），之后加载缓存；预检在后台进行，不冻结窗口。
-- 目标机（RX 6750 GRE 10GB / Ryzen 5 5600）实测（干净环境、缓存后）：默认范围 GPU 全程 **0.18 s**；
-  全图 Y≤−40 **16.2 s**（hits 11）；全图 Y≤−10 **16.2 s**（hits 68）；oracle 320 小范围 **0.11 s**
-  （33/33）。默认范围 CPU 仍为 0.314 s。其他硬件/首次冷启动会更慢。
+- **v0.5.8 优化**：`GRAD` 常量表改 float4（同表达式）使 `screenSwamp` 12.11→9.68 s；chunk
+  4096→8192、修复候选 vector 二次方复制（readPairs 0.77→0.12 s）使 entrance 1.13→0.88 s；
+  PSL 后用 **sound final-density probe**（只采样 footprint centre `y=maxY+17`）把进入完整
+  baseheight 的候选 106,324→14,123（−10）/10,339（−40），`footBH` 1.32→0.20 s；base/gate/hits
+  不变（probe 是 baseheight 通过集的数学超集）。
+- 目标机（RX 6750 GRE 10GB / Ryzen 5 5600）实测（v0.5.8，缓存后）：默认范围 GPU 全程
+  **0.154 s**（best）；全图 Y≤−40 **11.08 s**（hits 11）；全图 Y≤−10 **11.47 s**（hits 68，
+  16.21→11.47，−29%）；r10M **1.51 s**（12 hits）；oracle 320 小范围 **0.11 s**（33/33）。
+  默认范围 CPU fast **0.125 s**（−40）/ **0.126 s**（−10）；r=1M −10 **0.878 s**（旧 ~7.6 s，
+  8.6×）；CPU full-map −10 实测 **801.98 s（13 min 22 s，t12）**，68 hits 坐标集合与 GPU 一致
+  （5 个既有 GPU 均值 Y 差 1–3）。其他硬件/首次冷启动会更慢。
+
+### CPU fast 优化（v0.5.8）
+
+- **单次分阶段 climate gate**：旧路径 4 个 `d263_*_get` wrapper 每次都会重算全部 climate
+  字段（每个候选约 208 Perlin）；现 `d263_climate_begin` 只算一次 offset，字段按
+  `ero → temp → ridge → cont` 懒计算并记忆化（约 20 Perlin/候选）。字段值与阈值逐位不变。
+- **noise263 热路径**：TLS hash 查找缓存、解析一次噪声句柄、y=0 与 z=0 的 Perlin 特化
+  （offset 的第二项是转置 `(bz,bx,0)`，用 z=0 特化）、float GRAD 表、`__forceinline`。
+  逐位验证：20k 坐标×5 字段、xz 1.2M、宽坐标 140k、z0 50k，全部 0 mismatch。
+- **`maxY ≤ 0` 统一 entrance+PSL**：CPU fast 与 GPU 用同一代理；旧 −10 分支对 1,469 个
+  climate-pass 候选调用 ~12 µs 的 8 角 `final_get` 插值，现只 58 个 entrance 候选。
+  召回验证：68/68 full-map GPU −10 hits 位于 ±8192 CPU fast 窗口内；10/10 代表窗口
+  fast==exhaustive；r10M CPU vs GPU hits 12/12 一致（1 个既有 HPos 均值 Y 差 1）。
+  这是 fast 档 lossy 语义；exhaustive/`maxY>0` 路径不用该代理。
 
 ### 搜索按钮、动画与流畅度（v0.5.7）
 
@@ -134,7 +158,8 @@
 ## 6. 准确性与边界
 
 - **fast / 原生精准档**：候选发现是 lossy 预筛；已知 11 公开参考点与 oracle 范围已对拍，
-  但任意未知 seed 不保证与完全穷举档完全相同。
+  但任意未知 seed 不保证与完全穷举档完全相同。v0.5.8 起 CPU `maxY≤0` 与 GPU 使用同一
+  entrance+PSL 代理（−10 / −40 都适用）；`maxY>0` 仍是旧通用 `final_get` 探针。
 - **完全穷举档**：保证不漏 placement candidate；仍共用同一 exact 预测器；CPU-only，仅提醒
   不阻止；全图不可实际完成，默认范围约 4–5 分钟。
 - **Java 版本**：7 组均为 native 精确档；26.4 高度 288,000/288,000 exact；旧 era 仍有
@@ -152,5 +177,5 @@
 - **首次 GPU 启动较慢**：完整预检会编译 fast/strict/density OpenCL 程序（首次数秒至十余秒）；之后使用磁盘缓存。
 - **结果与参考不同**：确认版本组、种子、中心/半径、Y 上限与搜索档；fast 档为 lossy。
 
-更多细节见 [README](../README.md)、[release-notes-v0.5.7.md](release-notes-v0.5.7.md)、
+更多细节见 [README](../README.md)、[release-notes-v0.5.8.md](release-notes-v0.5.8.md)、
 [research/opencl-gpu-feasibility.md](research/opencl-gpu-feasibility.md) 与 [CHANGELOG.md](../CHANGELOG.md)。

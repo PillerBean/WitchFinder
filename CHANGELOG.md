@@ -3,6 +3,54 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.8] - 2026-12-22
+
+### Changed — CPU/GPU fast-path algorithm speedups (results unchanged)
+
+- **CPU staged climate gate**: `fastSwampClimatePass` called four `d263_*_get` wrappers that
+  each recomputed the full climate (offset ×2, temp, veg, continentalness, erosion, ridge;
+  ~208 Perlin/candidate). Added `d263_climate_pos` / `d263_climate_begin()` + lazy, memoised
+  `erosion/temperature/ridge/continent/vegetation` getters: offset is computed once and each
+  field only after earlier thresholds pass (~20 Perlin/candidate; values/thresholds/order
+  bit-identical). `climate263(MODE_GET)` uses the same path; `MODE_VOL` untouched.
+- **CPU noise263 hot path**: TLS hash lookup cache for `get_nz` (cleared on seed rebuild);
+  `nz263_handle` / `nz263_generation` + `nz263_get_xz_h` (y=0) and `nz263_get_xy_h` (z=0)
+  Perlin specialisations (offset's second shift is transposed `(bz*0.25, bx*0.25, 0)` — z=0,
+  not y=0; first attempt caught by tests); float GRAD table; `__forceinline` on hot helpers.
+  Bit-identical probes: 20k coords ×5 fields; xz 1.2M / wide 140k / z0 50k samples, 0 mismatch.
+- **CPU `maxY ≤ 0` unified with the GPU entrance+PSL proxy**: previously only `≤−40` used
+  entrance(y40..60)+PSL≥56; `−10` used a ~12 µs 8-corner `d263_final_get(fbx, maxY+8, fbz)`
+  probe for 1,469 climate-pass candidates. Now all `maxY≤0` use the GPU's same proxy (58
+  entrance candidates at default range); `maxY>0` keeps the old generic probe. This is the
+  lossy fast proxy only; exhaustive still uses the lossless precheck. Recalls: 68/68 full-map
+  GPU −10 hits found in ±8192 CPU windows; 10/10 representative windows fast==exhaustive;
+  target ±10239 at −10/−30/−40 fast=exhaustive=1; r10M CPU vs GPU hits 12/12 (one existing
+  HPos-mean Y difference of 1); 11/11 refs kept.
+- **CPU timings (Ryzen 5 5600 12T)**: default −10 0.569→**0.126 s** (4.5×), −40
+  0.296→**0.125 s** (2.4×), r1M −10 7.59–7.83→**0.878 s** (8.6×), r1M −40 **0.851 s**,
+  default 1T 1.834→**0.400 s** (4.6×), r10M −10 **86.1 s**; **full-map 30M −10 t12 measured
+  801.98 s (13 min 22 s, 17.12M regions/s)** with 68 hits whose coordinate set equals the GPU
+  68 hits exactly (0 missing / 0 extra; 5 known mean-HPos Y differences).
+- **GPU float4 gradient table**: `__constant int GRAD[16][3]` → `__constant float4 GRAD4[16]`
+  with the same dot-product expression; `screenSwamp` 12.11→**9.68 s** (−20%), r10M swamp
+  1.33→1.06–1.07 s. (Arithmetic select-gradient variant was slower and reverted; local size
+  4×8 stayed best; atomics removal showed no gain.)
+- **GPU chunk/host cleanup**: `kChunk` 4096→**8192** (`WF_GPU_CHUNK` QA override), buffers
+  sized to actual range, and fixed quadratic `candidates.reserve(size+nEnt)` growth (≈2 GB
+  copied on full map): readPairs 0.766→0.121 s, rawScreen 14.26→10.60 s, entrance 1.13→0.88 s.
+- **GPU sound final-density probe**: new `density_final_probe` kernel + `finalDensityProbe()`
+  samples the exact single-y `dg_final_col_y()` value at footprint centre, `probeY=maxY+17`.
+  Since low-Y keeps `base≤maxY+17` and base is highest non-air y+1, every passer must have
+  density≤0 at that y (density>0 ⇒ SOLID), so the pass set is a strict superset — no epsilon,
+  no change to base/gate/hits. 106,324→**14,123** (−10) / **10,339** (−40) candidates survive;
+  `footBH` 1.32→**0.20 s** (probe 0.018 s), base=859/129 and gate=430/81 unchanged.
+- **GPU timings**: full −10 16.213→**11.466 s** (−29.3%), full −40 16.19→**11.083 s**
+  (−31.5%); r10M 1.875→**1.507 s**; r3M 0.333 s flat; default best 0.18→**0.154 s**.
+  Full-map counts and 68/11 hit lines diff-empty against the v0.5.7 baseline dump.
+- Tests: core **2589** checks (added 54 bit-identical staged-climate assertions), Java probe
+  PASS, UI static 124 / i18n 25 (664) / dist smoke 445 checks · 63 scenarios (UI unchanged).
+  Version **0.5.8**; no UI, settings, policy, or result-definition changes.
+
 ## [0.5.7] - 2026-12-22
 
 ### Fixed / Changed — UI fixes, on-demand GPU detection, exhaustive warns only

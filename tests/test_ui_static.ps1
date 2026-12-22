@@ -233,8 +233,8 @@ Check ($mainText -match 'engine\.loadFromModule\(QStringLiteral\("WitchFinder"\)
 # 9. Version / branding ------------------------------------------------------
 $typesText = Read-Text (Join-Path $RepoRoot "src\core\model\types.h")
 $cmakeText = Read-Text (Join-Path $RepoRoot "CMakeLists.txt")
-Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.7"') "kAppVersion is 0.5.7"
-Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.7') "CMake project is WitchFinder 0.5.7"
+Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.8"') "kAppVersion is 0.5.8"
+Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.8') "CMake project is WitchFinder 0.5.8"
 Check ($cmakeText -match 'WITCHFINDER_BUILD_GUI' -and $cmakeText -match 'WITCHFINDER_BUILD_TESTS') "CMake uses WITCHFINDER_BUILD_GUI / WITCHFINDER_BUILD_TESTS options"
 
 

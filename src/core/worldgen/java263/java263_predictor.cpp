@@ -271,18 +271,24 @@ namespace {
 // -> ridge -> continentalness (expensive).  Bit-identical quantized rules to
 // the GPU kernel's swamp_conditions_eval().
 bool fastSwampClimatePass(int bx, int bz) {
-    const float ero = d263_erosion_get(bx, 56, bz);
+    // Staged gate: the shift (offset noise) is computed once and each field
+    // only after the previous field's threshold accepted the candidate.  The
+    // field values/thresholds are exactly those of the four d263_*_get calls
+    // this replaces, so the accept/reject decision is bit-identical.
+    d263_climate_pos climate;
+    d263_climate_begin(bx, bz, &climate);
+    const float ero = d263_climate_erosion(&climate);
     if (ero < 0.50f || ero > 1.30f) return false;
     const long eroQ = static_cast<long>(ero * 10000.0f);
     if (eroQ <= 5499) return false;
-    const float temp = d263_temperature_get(bx, 56, bz);
+    const float temp = d263_climate_temperature(&climate);
     const long tempQ = static_cast<long>(temp * 10000.0f);
     if (tempQ < -4499 || tempQ > 2000) return false;
-    const float ridge = d263_ridges_get(bx, 56, bz);
+    const float ridge = d263_climate_ridge(&climate);
     const long ridgeQ = static_cast<long>(ridge * 10000.0f);
     if (!(ridgeQ <= -9328 || (ridgeQ >= -4000 && ridgeQ <= 4000) || ridgeQ >= 9354))
         return false;
-    const float cont = d263_continents_get(bx, 56, bz);
+    const float cont = d263_climate_continent(&climate);
     const long contQ = static_cast<long>(cont * 10000.0f);
     if (contQ < -1100) return false;
     return true;
@@ -493,18 +499,22 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                 // Fast swamp gate: same union-tree conditions as GPU, with the
                 // cheaper fields first (erosion -> temp -> ridge -> cont).
                 if (!fastSwampClimatePass(bx, bz)) continue;
-                if (maxY <= -40) {
-                    // Fast-tier low-Y proxy shared with the GPU path:
-                    // entrance(y=40..60) + PSL>=56, then the baseheight column.
-                    // Validated on all 11 public references and the -40 oracle
-                    // ranges; lossy by design and never used by exhaustive mode.
+                if (maxY <= 0) {
+                    // Fast-tier low-Y proxy shared with the GPU path (the GPU
+                    // pipeline uses the same entrance+PSL filter for every
+                    // maxY <= 0, not just <= -40): entrance(y=40..60) +
+                    // PSL>=56, then the baseheight column.  Validated on all 11
+                    // public references, the -40 oracle ranges, and all 68
+                    // full-map GPU -10 hits; lossy by design and never used by
+                    // exhaustive mode.  (The old final_get probe at maxY+8 was
+                    // the hot spot for -10: 1469 candidates/pass vs 58 here.)
                     int fbx = 0, fbz = 0;
                     swampHutFootprintCenter(seed, cx, cz, fbx, fbz);
                     if (!fastLowYEntrancePass(fbx, fbz)) continue;
                     if (d263_psl_get(fbx, fbz) < 56.0f) continue;
                     if (swampHutFootprintCenterBaseY(seed, cx, cz) > maxY + 16) continue;
                 } else {
-                    // Y > -40 keeps the original generic fast proxy.
+                    // Y > 0 keeps the original generic fast proxy.
                     const int probeY = std::clamp(maxY + 8, -64, 319);
                     if (!swampHutFootprintCenterLowYQuick(seed, cx, cz, probeY)) continue;
                     if (swampHutFootprintCenterBaseY(seed, cx, cz) > maxY + 16) continue;

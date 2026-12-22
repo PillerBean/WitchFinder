@@ -338,6 +338,55 @@ java263::ExactSearchResult searchNativeGpu(
         cands = std::move(entranceCands);
     }
 
+    // ---- 2b. Sound low-Y probe before the exact baseheight columns ----
+    // The baseheight low-Y filter below keeps startY = base-1 <= maxY+16, i.e.
+    // base <= maxY+17.  A candidate can only satisfy that when the exact
+    // density_final_col value at (footprint centre, maxY+17) is <= 0 (a
+    // positive density makes compute_substance return SOLID at that y, so
+    // base >= maxY+18 and the filter rejects it).  The strict-FP GPU probe
+    // samples exactly that column value, so its pass set is a superset of the
+    // baseheight passers: filtering by it only skips columns that the
+    // baseheight stage would have rejected.  It therefore leaves base/gate/
+    // hits unchanged while avoiding ~99% of the 384-sample columns.
+    std::int64_t probePassTotal = -1;
+    std::int64_t probeInTotal = 0;
+    double probeSeconds = 0.0;
+    if (useEntranceFilter && !cands.empty()) {
+        const int probeY = maxY + 17;
+        if (probeY >= -64 && probeY <= 319) {
+            auto probe = java263::gpu::finalDensityProbe(seed, cands, probeY, cancelRequested);
+            if (probe.cancelled) {
+                result.cancelled = true;
+                *gpuOk = true;
+                return result;
+            }
+            if (!probe.ok) {
+                if (gpuError)
+                    *gpuError = "GPU final-density low-Y probe failed: " + probe.error;
+                return result;
+            }
+            if (probe.pass.size() != cands.size()) {
+                if (gpuError) *gpuError = "GPU final-density low-Y probe result size mismatch";
+                return result;
+            }
+            probeInTotal = static_cast<std::int64_t>(cands.size());
+            std::vector<std::pair<int, int>> probed;
+            probed.reserve(cands.size());
+            for (std::size_t i = 0; i < cands.size(); ++i) {
+                if (probe.pass[i]) probed.push_back(cands[i]);
+            }
+            probePassTotal = static_cast<std::int64_t>(probed.size());
+            probeSeconds = probe.seconds;
+            cands.swap(probed);
+            if (std::getenv("WF_GPU_DEBUG")) {
+                std::fprintf(stderr,
+                             "gpu-opt: probeY=%d probeIn=%lld probePass=%lld probeSec=%.3f\n",
+                             probeY, static_cast<long long>(probeInTotal),
+                             static_cast<long long>(probePassTotal), probeSeconds);
+            }
+        }
+    }
+
     // ---- 3. Exact GPU baseheight at footprint centres; low-Y filter ----
     struct CandidateInfo {
         int cx = 0, cz = 0;

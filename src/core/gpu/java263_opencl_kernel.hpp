@@ -5,9 +5,11 @@ static const char kJava263OpenClKernelSource[] = R"WFOCL(
 #define MAXL 9
 #define NZ_INPUT_FACTOR 1.0181268882175227
 
-__constant int GRAD[16][3] = {
-    {1,1,0},{-1,1,0},{1,-1,0},{-1,-1,0},{1,0,1},{-1,0,1},{1,0,-1},{-1,0,-1},
-    {0,1,1},{0,-1,1},{0,1,-1},{0,-1,-1},{1,1,0},{0,-1,1},{-1,1,0},{0,-1,-1}
+__constant float4 GRAD4[16] = {
+    {1.0f,1.0f,0.0f,0.0f},{-1.0f,1.0f,0.0f,0.0f},{1.0f,-1.0f,0.0f,0.0f},{-1.0f,-1.0f,0.0f,0.0f},
+    {1.0f,0.0f,1.0f,0.0f},{-1.0f,0.0f,1.0f,0.0f},{1.0f,0.0f,-1.0f,0.0f},{-1.0f,0.0f,-1.0f,0.0f},
+    {0.0f,1.0f,1.0f,0.0f},{0.0f,-1.0f,1.0f,0.0f},{0.0f,1.0f,-1.0f,0.0f},{0.0f,-1.0f,-1.0f,0.0f},
+    {1.0f,1.0f,0.0f,0.0f},{0.0f,-1.0f,1.0f,0.0f},{-1.0f,1.0f,0.0f,0.0f},{0.0f,-1.0f,-1.0f,0.0f}
 };
 
 static inline float flerp(float a, float p0, float p1) { return p0 + a * (p1 - p0); }
@@ -23,9 +25,9 @@ static inline float flerp3(float a1, float a2, float a3,
 static inline float fsmoothstep(float x) { return x * x * x * (x * (x * 6.0f - 15.0f) + 10.0f); }
 
 static inline float grad_dot(int hash, float x, float y, float z) {
-    int h = hash & 15;
-    float t = (float)GRAD[h][0] * x + (float)GRAD[h][1] * y;
-    return t + (float)GRAD[h][2] * z;
+    float4 g = GRAD4[hash & 15];
+    float t = g.x * x + g.y * y;
+    return t + g.z * z;
 }
 
 static inline float perlin_get(__global const uchar *perm, __global const double *off,

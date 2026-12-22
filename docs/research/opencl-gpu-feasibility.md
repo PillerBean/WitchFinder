@@ -402,3 +402,28 @@ gatePasses 81 → hits 11（显示 10）。全图 rawScreen 33.36s + CPU 尾部 
 - 复核：33.05% 时左圆角可见、sheen 在进度边界内硬切、右侧平切；100.00% 四角圆角与按钮一致；
   stderr 无 QML/Canvas 警告。新增静态断言（UI static119=118+1）；smoke53/7、i18n25/683、core2533
   均保持通过。版本 v0.5.6。
+
+## 16. v0.5.8：GPU 全图 16.2 s → 11.1–11.5 s（float4 梯度、chunk 8192、sound probe）
+
+- **float4 梯度表**：`__constant int GRAD[16][3]` → `__constant float4 GRAD4[16]`，
+  `grad_dot` 表达式顺序不变；`screenSwamp` 12.11→9.68 s（r10M 1.33→1.06 s），
+  `screenEntrance` 1.13→0.88 s；counts/hits 逐位不变。算术 select 梯度版更慢（回退）。
+- **host/chunk**：`kChunk` 4096→8192（`WF_GPU_CHUNK` 可调 256..16384）；候选 vector
+  `reserve(size+nEnt)` 每次精确扩容导致全图约 2 GB 二次方复制 → 几何增长（readPairs
+  0.766→0.121 s），rawScreen −0.58 s；候选 buffer 按实际 range 大小分配。
+- **sound final-density probe**：PSL 后新增 `density_final_probe`，对 footprint centre
+  只采样 `probeY=maxY+17` 的 exact 单点列值（`dg_final_col_y` 逐位复刻 `dg_final_col`）。
+  low-Y 过滤 `base≤maxY+17` ⇒ y=maxY+17 为 AIR ⇒ density≤0（density>0 必 SOLID），
+  故 `d<=0` 是 baseheight 通过集的超集、无需 epsilon。106,324→14,123（−10）/10,339（−40），
+  `footBH` 1.32→0.20 s、probe 0.018 s；base=859/129、gate=430/81、hits=68/11 逐项不变。
+- **最终全图**（RX 6750 GRE / Ryzen5 5600，缓存后，t12，`--max-results 0`）：
+  −10 **11.466 s**（16.213→，−29.3%；rawScreen10.60、screenSwamp9.68、entrance0.88、
+  PSL0.010、probe0.018、footBH0.209、finalBH0.640、gate0.002）；−40 **11.083 s**
+  （16.19→，−31.5%；footBH0.166、finalBH0.293）。r10M 1.875→1.507 s；r3M 0.333 s 持平；
+  default best 0.18→0.154 s。全图 counts 与 68/11 `hit` 行对 v0.5.7 dump diff 为空。
+- **回退/否定**：去 atomic 变体 1.08–1.13 vs 1.06–1.07 s（atomics≈0）；local 4×8 最优；
+  offset 三层展开无收益；算术 select/float 标量表梯度无收益。
+- 剩余瓶颈：screenSwamp 9.68 s 占 84%（offset 噪声≈44% Perlin 调用，指令/访存吞吐受限）；
+  finalBH0.64 s、entrance0.88 s、footBH0.20 s。可选继续点：多 y probe 再压 14,123→~859
+  （最多省 ~0.15 s）、baseheightColumns 每 call ~0.1 s 固定开销、nz3_get counts 专化。
+- 日志：`_scratch/gpu-opt/report.md`、`_scratch/opt-results/`（scratch，不发布）。

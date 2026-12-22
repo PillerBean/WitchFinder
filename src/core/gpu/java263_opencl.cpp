@@ -46,7 +46,11 @@ namespace witchfinder::java263::gpu {
 namespace {
 
 constexpr int kMaxNoiseLayers = 9;
-constexpr int kChunk = 4096;
+// 8192: fewer per-chunk blocking syncs/readbacks and a larger 2D launch per
+// chunk than 4096 (r10M/full-map sweeps: same swamp kernel throughput, lower
+// entrance + host overhead); 16384 loses entrance throughput and allocates
+// multi-GB candidate buffers.  WF_GPU_CHUNK can override for QA/tuning.
+constexpr int kChunk = 8192;
 
 // Exact finalizer programs (separate strict-FP programs; never merged into
 // the fast prefilter program, whose fast-math build is not bit-exact).
@@ -191,6 +195,7 @@ struct Runtime {
     cl_program densityProgram = nullptr;
     cl_kernel kFinalCol = nullptr;
     cl_kernel kFinalBase = nullptr;
+    cl_kernel kFinalProbe = nullptr;
 
     // Seed-dependent packs, cached across the finalizer calls of one search:
     //  - strict climate pack: 6 noises, MAXL=9
@@ -483,6 +488,11 @@ bool ensureRuntime(std::string* err) {
     rt.kFinalBase = rt.api.CreateKernel(rt.densityProgram, "density_baseheight", &e);
     if (!rt.kFinalBase) {
         rt.error = "CreateKernel(density_baseheight) failed";
+        return false;
+    }
+    rt.kFinalProbe = rt.api.CreateKernel(rt.densityProgram, "density_final_probe", &e);
+    if (!rt.kFinalProbe) {
+        rt.error = "CreateKernel(density_final_probe) failed";
         return false;
     }
     rt.ready = true;
@@ -926,6 +936,8 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
     }
     const OclApi& api = rt.api;
     const auto runScreen = [&]() -> bool {
+        const bool dbg = std::getenv("WF_GPU_DEBUG") != nullptr;
+        const auto tInit0 = std::chrono::steady_clock::now();
         Buffers bufs;
         struct Cleanup {
             const OclApi& api;
@@ -934,8 +946,18 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
         } cleanup{api, bufs};
         if (!buildNoiseBuffers(api, rt.context, bufs, seed, errp)) return false;
 
+        int chunk = kChunk;
+        if (const char* chunkEnv = std::getenv("WF_GPU_CHUNK")) {
+            const int v = std::atoi(chunkEnv);
+            if (v >= 256 && v <= 16384 && (v & (v - 1)) == 0) chunk = v;
+        }
+        // Size the candidate buffers by the largest chunk this range can
+        // actually produce (not chunk^2) so small ranges do not allocate
+        // hundreds of MB of unused device memory.
+        const std::int64_t wCap = std::min<std::int64_t>(chunk, gxCount);
+        const std::int64_t hCap = std::min<std::int64_t>(chunk, gzCount);
         const std::size_t maxChunkCands =
-            static_cast<std::size_t>(kChunk) * static_cast<std::size_t>(kChunk);
+            static_cast<std::size_t>(wCap) * static_cast<std::size_t>(hCap);
         cl_int e = 0;
         bufs.swampIdx = api.CreateBuffer(rt.context, CL_MEM_READ_WRITE,
                                          maxChunkCands * sizeof(cl_uint), nullptr, &e);
@@ -959,20 +981,26 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
             localY = ly;
         }
     }
+        const double detailInitSec =
+            std::chrono::duration<double>(std::chrono::steady_clock::now() - tInit0).count();
+        double detailZeroArgSec = 0.0, detailEnqSec = 0.0, detailReadSwampSec = 0.0,
+               detailReadPairsSec = 0.0, detailProgSec = 0.0;
+        int detailChunks = 0;
         std::uint64_t swampTotal = 0;
         std::uint64_t entranceTotal = 0;
         double swampKernelSec = 0.0;
         double entranceKernelSec = 0.0;
         const cl_uint zero = 0;
         bool cancelled = false;
-        for (std::int64_t gz0 = minGz; gz0 <= maxGz && !cancelled; gz0 += kChunk) {
-            const std::int64_t h = std::min<std::int64_t>(kChunk, maxGz - gz0 + 1);
-            for (std::int64_t gx0 = minGx; gx0 <= maxGx && !cancelled; gx0 += kChunk) {
+        for (std::int64_t gz0 = minGz; gz0 <= maxGz && !cancelled; gz0 += chunk) {
+            const std::int64_t h = std::min<std::int64_t>(chunk, maxGz - gz0 + 1);
+            for (std::int64_t gx0 = minGx; gx0 <= maxGx && !cancelled; gx0 += chunk) {
             if (cancelRequested && cancelRequested->load(std::memory_order_relaxed)) {
                 cancelled = true;
                 break;
             }
-            const std::int64_t w = std::min<std::int64_t>(kChunk, maxGx - gx0 + 1);
+            const auto tDetailC0 = std::chrono::steady_clock::now();
+            const std::int64_t w = std::min<std::int64_t>(chunk, maxGx - gx0 + 1);
             const cl_uint cw = static_cast<cl_uint>(w);
             const cl_uint chh = static_cast<cl_uint>(h);
             const cl_int gxi = static_cast<cl_int>(gx0);
@@ -999,14 +1027,19 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
             size_t gsw[2] = {static_cast<size_t>((w + localX - 1) / localX * localX),
                              static_cast<size_t>((h + localY - 1) / localY * localY)};
             size_t lsw[2] = {static_cast<size_t>(localX), static_cast<size_t>(localY)};
+            const auto tDetailA = std::chrono::steady_clock::now();
+            detailZeroArgSec += std::chrono::duration<double>(tDetailA - tDetailC0).count();
             const auto tSwamp0 = std::chrono::steady_clock::now();
             WF_CLCHK(api.EnqueueNDRangeKernel(rt.queue, rt.kSwampIndices, 2, nullptr, gsw, lsw, 0,
                                               nullptr, nullptr));
+            const auto tDetailB = std::chrono::steady_clock::now();
+            detailEnqSec += std::chrono::duration<double>(tDetailB - tSwamp0).count();
             cl_uint nSwamp = 0;
             WF_CLCHK(api.EnqueueReadBuffer(rt.queue, bufs.swampCount, CL_TRUE, 0, sizeof(cl_uint),
                                            &nSwamp, 0, nullptr, nullptr));
-            swampKernelSec += std::chrono::duration<double>(
-                std::chrono::steady_clock::now() - tSwamp0).count();
+            const auto tDetailC = std::chrono::steady_clock::now();
+            detailReadSwampSec += std::chrono::duration<double>(tDetailC - tDetailB).count();
+            swampKernelSec += std::chrono::duration<double>(tDetailC - tSwamp0).count();
             swampTotal += nSwamp;
             cl_uint nEnt = 0;
             if (nSwamp > 0) {
@@ -1036,22 +1069,42 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
                 entranceKernelSec += std::chrono::duration<double>(
                     std::chrono::steady_clock::now() - tEnt0).count();
             }
+            const auto tDetailD = std::chrono::steady_clock::now();
             entranceTotal += nEnt;
             if (nEnt > 0) {
                 std::vector<cl_uint> pairs(static_cast<size_t>(nEnt) * 2);
                 WF_CLCHK(api.EnqueueReadBuffer(rt.queue, bufs.pairs, CL_TRUE, 0,
                                                pairs.size() * sizeof(cl_uint), pairs.data(), 0,
                                                nullptr, nullptr));
-                out.candidates.reserve(out.candidates.size() + nEnt);
+                // Grow geometrically: reserving exactly size+nEnt every chunk makes
+                // the vector reallocate and copy all previous candidates on every
+                // chunk (quadratic: ~2 GB copied on a full-map run).
+                if (out.candidates.capacity() < out.candidates.size() + nEnt) {
+                    const std::size_t want = out.candidates.size() + nEnt;
+                    out.candidates.reserve(
+                        std::max<std::size_t>(want, out.candidates.capacity() * 2 + 1024));
+                }
                 for (cl_uint k = 0; k < nEnt; ++k) {
                     const auto cx = static_cast<std::int32_t>(pairs[static_cast<size_t>(k) * 2]);
                     const auto cz = static_cast<std::int32_t>(pairs[static_cast<size_t>(k) * 2 + 1]);
                     out.candidates.emplace_back(cx, cz);
                 }
             }
+            const auto tDetailE = std::chrono::steady_clock::now();
+            detailReadPairsSec += std::chrono::duration<double>(tDetailE - tDetailD).count();
                 out.scannedGrid += w * h;
                 if (onProgress) onProgress(out.scannedGrid, out.totalGrid);
+            const auto tDetailF = std::chrono::steady_clock::now();
+            detailProgSec += std::chrono::duration<double>(tDetailF - tDetailE).count();
+            ++detailChunks;
             }
+        }
+        if (dbg) {
+            std::fprintf(stderr,
+                         "gpu-screen-detail: init=%.3f zeroArg=%.3f enq=%.3f readSwamp=%.3f "
+                         "readPairs=%.3f prog=%.3f chunks=%d\n",
+                         detailInitSec, detailZeroArgSec, detailEnqSec, detailReadSwampSec,
+                         detailReadPairsSec, detailProgSec, detailChunks);
         }
         out.swampCount = static_cast<std::int64_t>(swampTotal);
         out.entranceCount = static_cast<std::int64_t>(entranceTotal);
@@ -1178,6 +1231,86 @@ PslFilterResult pslFilterCandidates(std::uint64_t seed,
     return out;
 }
 
+FinalProbeResult finalDensityProbe(std::uint64_t seed,
+                                    const std::vector<std::pair<int, int>>& candidates,
+                                    int probeY,
+                                    const std::atomic<bool>* cancelRequested) {
+    FinalProbeResult out;
+    const auto started = std::chrono::steady_clock::now();
+    const std::size_t n = candidates.size();
+    out.pass.assign(n, 0);
+    Runtime& rt = runtime();
+    std::lock_guard<std::mutex> lock(rt.mutex);
+    std::string err;
+    auto fail = [&](const std::string& e) {
+        out.ok = false;
+        out.error = e;
+        out.seconds = secondsSince(started);
+        return out;
+    };
+    const auto cancelledResult = [&]() {
+        out.ok = true;
+        out.cancelled = true;
+        out.seconds = secondsSince(started);
+        return out;
+    };
+    if (!ensureRuntime(&err)) return fail(err);
+    if (n == 0) {
+        out.ok = true;
+        out.seconds = secondsSince(started);
+        return out;
+    }
+    if (cancelRequested && cancelRequested->load(std::memory_order_relaxed))
+        return cancelledResult();
+    if (n > 0xffffffffull) return fail("final probe input too large");
+    if (probeY < -64 || probeY > 319) return fail("final probe Y out of range");
+    if (!ensureSeedPacks(rt, seed, &err)) return fail(err);
+
+    const OclApi& api = rt.api;
+    const cl_uint nu = static_cast<cl_uint>(n);
+    const cl_ulong seedArg = static_cast<cl_ulong>(seed);
+    const cl_int probeYArg = static_cast<cl_int>(probeY);
+    std::vector<cl_uint> inPairs(n * 2);
+    for (std::size_t i = 0; i < n; ++i) {
+        inPairs[i * 2 + 0] =
+            static_cast<cl_uint>(static_cast<std::uint32_t>(candidates[i].first));
+        inPairs[i * 2 + 1] =
+            static_cast<cl_uint>(static_cast<std::uint32_t>(candidates[i].second));
+    }
+    ScopedMems mem(api);
+    cl_mem* inBuf = mem.slot();
+    cl_mem* passBuf = mem.slot();
+    if (!inBuf || !passBuf) return fail("internal buffer slot overflow");
+    *inBuf = createBufferChecked(api, rt.context, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR,
+                                 inPairs.size() * sizeof(cl_uint), inPairs.data(), "probeIn", &err);
+    if (!*inBuf) return fail(err);
+    *passBuf = createBufferChecked(api, rt.context, CL_MEM_READ_WRITE, n * sizeof(cl_uchar),
+                                   nullptr, "probePass", &err);
+    if (!*passBuf) return fail(err);
+
+    // density_final_probe: 0..11 noise pack, 12 seed, 13 pairs, 14 n, 15 probeY,
+    //                       16 outPass.
+    if (!setDensityNoiseArgs(api, rt.kFinalProbe, rt, &err) ||
+        !setArgValue(api, rt.kFinalProbe, 12, seedArg, &err) ||
+        !setArgValue(api, rt.kFinalProbe, 13, *inBuf, &err) ||
+        !setArgValue(api, rt.kFinalProbe, 14, nu, &err) ||
+        !setArgValue(api, rt.kFinalProbe, 15, probeYArg, &err) ||
+        !setArgValue(api, rt.kFinalProbe, 16, *passBuf, &err))
+        return fail(err);
+    const size_t global = roundUp64(n);
+    const size_t local = 64;
+    if (api.EnqueueNDRangeKernel(rt.queue, rt.kFinalProbe, 1, nullptr, &global, &local, 0, nullptr,
+                                 nullptr) != CL_SUCCESS)
+        return fail("clEnqueueNDRangeKernel(density_final_probe) failed");
+    if (api.Finish(rt.queue) != CL_SUCCESS) return fail("density_final_probe execution failed");
+    if (api.EnqueueReadBuffer(rt.queue, *passBuf, CL_TRUE, 0, n * sizeof(cl_uchar), out.pass.data(),
+                              0, nullptr, nullptr) != CL_SUCCESS)
+        return fail("clEnqueueReadBuffer(probePass) failed");
+    out.ok = true;
+    out.seconds = secondsSince(started);
+    return out;
+}
+
 BaseheightBatchResult baseheightColumns(std::uint64_t seed,
                                         const std::vector<std::pair<int, int>>& columns,
                                         const std::atomic<bool>* cancelRequested) {
@@ -1276,6 +1409,10 @@ BaseheightBatchResult baseheightColumns(std::uint64_t seed,
     }
     out.ok = true;
     out.seconds = secondsSince(started);
+    if (std::getenv("WF_GPU_DEBUG")) {
+        std::fprintf(stderr, "gpu-bh: n=%zu batches=%zu sec=%.3f\n", n,
+                     (n + kBaseheightBatch - 1) / kBaseheightBatch, out.seconds);
+    }
     return out;
 }
 

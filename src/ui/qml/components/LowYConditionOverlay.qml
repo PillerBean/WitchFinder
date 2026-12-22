@@ -106,7 +106,7 @@ AppModal {
     // ======================= Java: third-party exact tier =======================
     InfoSection {
         visible: !backend.isBedrock && backend.javaExact
-        heading: qsTranslate("WitchFinder", "Java 精度档（v0.5.7）")
+        heading: qsTranslate("WitchFinder", "Java 精度档（v0.5.8）")
         lines: [
             qsTranslate("WitchFinder", "精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。"),
             qsTranslate("WitchFinder", "支持全部 7 个 Java 组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 仍有 1 列残余（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。"),

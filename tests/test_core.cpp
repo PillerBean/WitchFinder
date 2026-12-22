@@ -33,6 +33,10 @@
 #include "core/worldgen/biome_map.h"
 #include "core/worldgen/biome_palette.h"
 #include "core/worldgen/cubiomes_adapter.h"
+extern "C" {
+#include "core/worldgen/java263/density263.h"
+#include "core/worldgen/java263/noise263.h"
+}
 #include "core/worldgen/version_registry.h"
 #include "core/worldgen/world_gen_adapter.h"
 #include "cubiomes_port/biomes.h"
@@ -508,7 +512,7 @@ void testSeedParsingAndConfig() {
     EXPECT(tpCommand(hit) == "/tp 15008 -55 -2784");
     SearchHit neg{-5, -12, 34};
     EXPECT(tpCommand(neg) == "/tp -12 -5 34");
-    EXPECT(std::string(kAppVersion) == "0.5.7");
+    EXPECT(std::string(kAppVersion) == "0.5.8");
 }
 
 // ---------------------------------------------------------------------------
@@ -1195,6 +1199,48 @@ void testJavaRangeModesAndLimits() {
 // Fast (lossy native discovery) vs full exhaustive (lossless precheck) oracle
 // on feasible ranges: exhaustive must not miss anything; on these ranges fast
 // currently finds exactly the same sets.
+// v0.5.8 CPU fast gate: the staged climate accessors (one offset evaluation,
+// lazy fields, y=0/z=0 Perlin specialisations and resolved noise handles) must
+// return bit-identical float values to the original full-formula path.
+void testFastClimateStagedEquivalence() {
+    d263_init(kKnownSeed);
+    struct Pt { int x, z; };
+    const Pt pts[] = {
+        {0, 0}, {56, 56}, {8, 0}, {0, 8}, {15008, -2784},
+        {-2784, 15008}, {12345, -6789}, {-29999900, 29999900}, {262144, -262144},
+    };
+    for (const Pt& p : pts) {
+        d263_climate_pos c;
+        d263_climate_begin(p.x, p.z, &c);
+        const float ero = d263_climate_erosion(&c);
+        const float temp = d263_climate_temperature(&c);
+        const float ridge = d263_climate_ridge(&c);
+        const float cont = d263_climate_continent(&c);
+        const float veg = d263_climate_vegetation(&c);
+        // Original climate263(MODE_GET) formula, using the public generic
+        // noise263 calls (not the fast handles/specialisations).
+        const float sx = 4.0f * nz263_get("offset", (double)p.x * 0.25, 0.0, (double)p.z * 0.25);
+        const float sz = 4.0f * nz263_get("offset", (double)p.z * 0.25, (double)p.x * 0.25, 0.0);
+        const double x = (double)p.x * 0.25 + (double)sx;
+        const double z = (double)p.z * 0.25 + (double)sz;
+        const float eEro = nz263_get("erosion", x, 0.0, z);
+        const float eTemp = nz263_get("temperature", x, 0.0, z);
+        const float eRidge = nz263_get("ridge", x, 0.0, z);
+        const float eCont = nz263_get("continentalness", x, 0.0, z);
+        const float eVeg = nz263_get("vegetation", x, 0.0, z);
+        // Re-request one field: memoisation must return the same bits.
+        const float eroAgain = d263_climate_erosion(&c);
+        EXPECT(std::memcmp(&ero, &eEro, sizeof(float)) == 0);
+        EXPECT(std::memcmp(&temp, &eTemp, sizeof(float)) == 0);
+        EXPECT(std::memcmp(&ridge, &eRidge, sizeof(float)) == 0);
+        EXPECT(std::memcmp(&cont, &eCont, sizeof(float)) == 0);
+        EXPECT(std::memcmp(&veg, &eVeg, sizeof(float)) == 0);
+        EXPECT(std::memcmp(&ero, &eroAgain, sizeof(float)) == 0);
+    }
+    std::printf("staged climate equivalence: %zu coords x 5 fields bit-identical\n",
+                sizeof(pts) / sizeof(pts[0]));
+}
+
 void testFastVsExhaustiveOracle() {
     struct Range { int cx; int cz; int radius; int threshold; std::size_t expected; };
     const Range ranges[] = {
@@ -3036,6 +3082,7 @@ int main(int argc, char** argv) {
     testSearchSmallRange();
     testThreadConsistencyAndSorting();
     testJavaRangeModesAndLimits();
+    testFastClimateStagedEquivalence();
     testFastVsExhaustiveOracle();
     testGpuFastPath();
     testBedrockSpawnModel();

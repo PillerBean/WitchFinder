@@ -7,10 +7,43 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 ## 下载
 
-- **[WitchFinder v0.5.7](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.7)** — `WitchFinder-v0.5.7-win64.zip`
-  - SHA-256 见同目录 `WitchFinder-v0.5.7-win64.zip.sha256`
+- **[WitchFinder v0.5.8](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.8)** — `WitchFinder-v0.5.8-win64.zip`
+  - SHA-256 见同目录 `WitchFinder-v0.5.8-win64.zip.sha256`
 - 解压**整个目录**后双击 `WitchFinder.exe`；无需 JDK / Python / 安装器。
   请保留 Qt DLL、`WitchFinder\`（QML 元数据）、`i18n\` 与 `WitchFinderBedrock.dll`。
+
+## v0.5.8 亮点 — CPU fast 最高约 9×、GPU 全图 11.1–11.5 s
+
+> **只做 CPU / GPU 搜索算法优化**，不改界面、设置页、版本策略或结果定义。全图 Y≤−10 的
+> **68 hits**（坐标/Y）、Y≤−40 的 **11 hits**、11/11 refs、target 与 Oracle 全部保持；
+> GPU 搜集中仍为逐位精确的 PSL/RTree/density 收尾，失败不回落 CPU。
+
+- **GPU 全图：16.213 → 11.466 s（−29.3%）**；Y≤−40：16.19 → **11.083 s**（−31.5%）；
+  r10M 1.875 → **1.507 s**；default best 0.18 → **0.154 s**；r3M 0.333 s 持平。
+  - `GRAD` 常量表 int[16][3] → **float4**（同表达式），`screenSwamp` 12.11 → **9.68 s**；
+  - `kChunk` 4096 → **8192**；修复 `candidates.reserve(size+n)` 全图约 2 GB 的二次方复制
+    （readPairs 0.77→0.12 s），`screenEntrance` 1.13 → **0.88 s**；
+  - **Sound final-density probe**：PSL 后只对 `y=maxY+17` 的单点 exact 列值 ≤0 者跑完整
+    baseheight（low-Y 过滤的数学超集、无需 epsilon）：106,324 → **14,123**（−10）/
+    **10,339**（−40）；`footBH` 1.32 → **0.20 s**；base/gate/hits 逐位不变。
+  - 全图分段：`screenSwamp 9.68 + screenEntrance 0.88 + PSL 0.01 + probe 0.02 + footBH 0.21
+    + finalBH 0.64 + overhead ≈ 11.47 s`。
+- **CPU fast：默认范围 −10 0.569 → 0.126 s（4.5×）；−40 0.296 → 0.125 s（2.4×）；
+  r=1M −10 7.59 → 0.878 s（8.6×）；1T default 1.834 → 0.400 s（4.6×）；全图 −10 12T 实测
+  801.98 s（13 min 22 s，旧外推 ~1.9 h，~8.5×），68 hits 坐标集合与 GPU 68 完全一致。**
+  - **单次分阶段 climate gate**：旧 `fastSwampClimatePass` 的 4 个 wrapper 每次都重算整份
+    climate（208 Perlin/候选）；现 offset 只算一次、`ero→temp→ridge→cont` 懒计算/记忆化
+    （≈20 Perlin/候选；字段逐位相同）。
+  - **noise263 热路径**：TLS hash 查找缓存、解析一次噪声句柄、y=0 与 z=0 的 Perlin 特化
+    （注意 offset 的第二项是转置 `(bz,bx,0)`，走 z=0 特化并逐位验证）、float GRAD 表。
+  - **`maxY≤0` 统一 entrance(y40..60)+PSL≥56 代理**（与 GPU 自 v0.5.2 起一致）：−10 不再对
+    1,469 个候选做 ~12 µs 的 8 角 `final_get` 插值（只 58 个 entrance 候选）；−10 与 −40
+    耗时持平。召回：68/68 full-map GPU −10 hits 在各自 ±8192 CPU 窗口找到；r10M CPU/GPU
+    hits 12/12 一致（1 个既有 HPos 均值 Y 差 1）；11 refs / Oracle 保持。
+- 验证：core **2589 checks PASS**（+54 staged-climate 逐位等价断言）；GPU full-map counts
+  与 68/11 hits 对基线 diff 为空；Java probe PASS；UI static 124、i18n 25（664 条）、
+  最终 dist smoke 445 checks / 63 scenarios PASS（UI 未改）。详见
+  [release-notes-v0.5.8.md](docs/release-notes-v0.5.8.md)。
 
 ## v0.5.7 亮点 — 交互修正、GPU 按需检测、穷举只提醒、搜索更流畅
 
@@ -194,7 +227,7 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 ## 快速开始
 
-1. 解压 `WitchFinder-v0.5.7-win64.zip`，双击 `WitchFinder.exe`。
+1. 解压 `WitchFinder-v0.5.8-win64.zip`，双击 `WitchFinder.exe`。
 2. 默认 Java 26.4、种子 `-143551518615525778`、中心 0/0、半径 262144 → 命中 `(15008, −54, −2784)`，
    复制 `/tp 15008 -54 -2784`。
 3. 在「设置 → 后端与 GPU」或侧栏确认 GPU 状态；全图搜索可将半径设为 `30000000`。
@@ -208,6 +241,11 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 - **fast 档 lossy**：GPU / CPU 快速预筛不保证穷尽；已知公开参考点 / Oracle 范围已对拍，
   任意未知 seed 不能保证与穷举档完全一致。
+- **CPU fast 与 GPU 使用同一代理（v0.5.8）**：`Y 上限 ≤ 0` 时两者都先做
+  entrance(y=40..60) + PSL≥56，再 footprint-centre baseheight；旧 CPU 在 −40<Y≤0 的
+  `final_get` 探针已移除（与 GPU 一致，仍为 lossy fast）。验证：68/68 full-map GPU −10
+  hits 均在各自 ±8192 CPU fast 窗口命中、10/10 代表窗口 fast==exhaustive；r10M CPU/GPU
+  hits 12/12 一致（1 个既有 HPos 均值 Y 差 1）；exhaustive 仍走 lossless precheck，不用代理。
 - **GPU fast 预筛**：v0.5.4 的 float32 swamp 预筛是 lossy fast 档的一部分；默认范围 entrance 集与
   double 版一致，全图 counts 有约 0.16% 的临界差异，但 68 hits 坐标/Y 与 v0.5.3 完全相同、11/11 refs 保留。
 - **GPU fast 收尾**：Y 使用 63 列 `gate263_baseheight` 均值近似 exact HPos（全图 68 命中中
@@ -224,18 +262,21 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 - 占位功能（种子列表批量筛选、真实生成验证、范围预设档等）仍为预览 / 规划中；Java 已不显示
   农场规划（Bedrock 的刷怪球壳覆盖即其覆盖/农场规划）。
 
-## 验证摘要（v0.5.7）
+## 验证摘要（v0.5.8）
 
 | 检查 | 结果 |
 |---|---|
-| core 回归 | `witchfinder_tests.exe` **ALL TESTS PASSED（2535 checks）**（+2：GPU+穷举现为 CPU-only 成功） |
+| core 回归 | `witchfinder_tests.exe` **ALL TESTS PASSED（2589 checks）**（+54 staged-climate 逐位等价断言） |
 | Java probe | `witchfinder_java263_probe --selftest` PASS |
 | 公开参考点 / Oracle | 11/11 refs exact；3 个 fast-vs-exhaustive oracle 范围 identical（1 / 33 / 1） |
-| GPU vs CPU | 默认范围 / Y≤0 / oracle 320（generic GPU 33/33）hits 一致；强制 GPU 失败不回落 CPU；GPU+穷举成功但 `usedGpu=false` / CPU-only |
+| GPU vs CPU | 默认范围 / Y≤0 / oracle 320（generic GPU 33/33）hits 一致；r10M −10 hits 12/12 一致（1 个既有 Y 差 1）；强制 GPU 失败不回落 CPU；GPU+穷举成功但 `usedGpu=false` / CPU-only |
 | GPU 收尾对拍 | PSL 657,169/657,169 bitwise；final_col 1,744 列、baseheight 1,744 列、RTree 850→435 全 0 mismatch |
 | float32 快筛 | 默认 13,976 swamp / 58 entrance（与 double 版 58/58 相同）；r3M 1,839,263 / 6,431；全图 183,945,393 / 658,082；oracle 33 |
 | 全图计数 | Y≤−40：entrance 658,082 → PSL 106,324 → base 129 → gate 81 → hits 11；Y≤−10：→ base 859 → gate 430 → hits 68 |
 | 全图结果集 | v0.5.4 与 v0.5.3 的 68 hits 坐标/Y **完全一致**（含 11/11 refs；v0.5.3 计数 183,643,907→657,173→105,552→850→435→68） |
+| v0.5.8 加速 | **GPU full −10 16.213→11.466 s（−29.3%）；−40 16.19→11.083 s（−31.5%）**；CPU default −10 0.569→0.126 s（4.5×）、−40 0.296→0.125 s（2.4×）、r1M −10 7.59→0.878 s（8.6×）；全图 counts/68 hits/11 hits 与基线 diff 为空 |
+| CPU 全图（v0.5.8） | r30M −10 t12 **801.98 s（13 min 22 s）**；68 hits 与 GPU 68 坐标集合 0 缺失/0 多余；5 个既有 GPU 均值 Y 差（CPU exact） |
+| GPU 收尾细分（v0.5.8） | `screenSwamp` 12.11→9.68 s、`screenEntrance` 1.13→0.88 s、`footBH` 1.32→0.20 s、probe 0.018 s；`finalBH` 0.64 s；sound probe 使 106,324→14,123（−10）/10,339（−40） |
 | UI / i18n | UI static **124 PASS**；i18n **25 PASS**（664 条）；最终 dist smoke **445 checks / 63 scenarios PASS**（截图两两不同、stderr 全空） |
 | 帧探针（v0.5.7） | GPU 全图 841 帧 / avg 14.23 ms / p95 33 / max 42 ms / >50 ms 0；CPU r=8M auto 10T 956 帧 / avg 8.33 / p95 24 / max 26 ms / >33 ms 0；手动 12T avg 8.35 / max 31 ms |
 
@@ -258,7 +299,7 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 
 ## 文档
 
-- [docs/release-notes-v0.5.7.md](docs/release-notes-v0.5.7.md) — 本版发布说明（历史版本见 `docs/release-notes-v*.md`）
+- [docs/release-notes-v0.5.8.md](docs/release-notes-v0.5.8.md) — 本版发布说明（历史版本见 `docs/release-notes-v*.md`）
 - [docs/plans/settings-page-redesign-v0.5.7.md](docs/plans/settings-page-redesign-v0.5.7.md) — 设置页重做方案（待批准，尚未实施）
 - [CHANGELOG.md](CHANGELOG.md) — 完整变更历史
 - [docs/USAGE.md](docs/USAGE.md) — 使用教程

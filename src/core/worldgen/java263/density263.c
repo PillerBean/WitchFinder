@@ -41,18 +41,82 @@ static inline float lerp_alpha(float alpha, float first, float second) {
 
 typedef struct { float temp, veg, cont, ero, ridge; } Clim;
 
+/* Per-thread climate noise handles: resolved once per nz263 table generation
+ * instead of hashing the id string on every field evaluation.  Handles become
+ * stale only when nz263_init() rebuilds for a different seed, which bumps
+ * nz263_generation(); we re-resolve then. */
+static WF_J263_TLS unsigned g_clim_gen;
+static WF_J263_TLS int g_clim_handles_ready;
+static WF_J263_TLS const void *g_clim_offset, *g_clim_temp, *g_clim_veg;
+static WF_J263_TLS const void *g_clim_cont, *g_clim_ero, *g_clim_ridge;
+
+static void resolve_climate_handles(void) {
+    unsigned gen = nz263_generation();
+    if (g_clim_handles_ready && g_clim_gen == gen) return;
+    g_clim_offset = nz263_handle("offset");
+    g_clim_temp = nz263_handle("temperature");
+    g_clim_veg = nz263_handle("vegetation");
+    g_clim_cont = nz263_handle("continentalness");
+    g_clim_ero = nz263_handle("erosion");
+    g_clim_ridge = nz263_handle("ridge");
+    g_clim_gen = gen;
+    g_clim_handles_ready = 1;
+}
+
+/* Staged climate gate (fast tier): the shifted (x,z) position is derived once
+ * from the two offset noise lookups and each field is evaluated lazily.  The
+ * expressions below are the exact ones the original climate263() used, so the
+ * values are bit-identical; only the redundant recomputation is removed. */
+void d263_climate_begin(int bx, int bz, d263_climate_pos *c) {
+    resolve_climate_handles();
+    float sx = 4.0f * nz263_get_xz_h(g_clim_offset, (double)bx * 0.25, (double)bz * 0.25);
+    /* ShiftB is transposed: x = bz*0.25, y = bx*0.25, z = 0 (NOT y=0), so it
+     * uses the z=0 handle variant, which is bit-identical to the generic
+     * 3-coordinate nz263_get("offset", bz*0.25, bx*0.25, 0.0). */
+    float sz = 4.0f * nz263_get_xy_h(g_clim_offset, (double)bz * 0.25, (double)bx * 0.25);
+    c->x = (double)bx * 0.25 + (double)sx;
+    c->z = (double)bz * 0.25 + (double)sz;
+    c->got = 0;
+}
+
+float d263_climate_erosion(d263_climate_pos *c) {
+    if (!(c->got & 1u)) { c->ero = nz263_get_xz_h(g_clim_ero, c->x, c->z); c->got |= 1u; }
+    return c->ero;
+}
+float d263_climate_temperature(d263_climate_pos *c) {
+    if (!(c->got & 2u)) { c->temp = nz263_get_xz_h(g_clim_temp, c->x, c->z); c->got |= 2u; }
+    return c->temp;
+}
+float d263_climate_ridge(d263_climate_pos *c) {
+    if (!(c->got & 4u)) { c->ridge = nz263_get_xz_h(g_clim_ridge, c->x, c->z); c->got |= 4u; }
+    return c->ridge;
+}
+float d263_climate_continent(d263_climate_pos *c) {
+    if (!(c->got & 8u)) { c->cont = nz263_get_xz_h(g_clim_cont, c->x, c->z); c->got |= 8u; }
+    return c->cont;
+}
+float d263_climate_vegetation(d263_climate_pos *c) {
+    if (!(c->got & 16u)) { c->veg = nz263_get_xz_h(g_clim_veg, c->x, c->z); c->got |= 16u; }
+    return c->veg;
+}
+
 /* temperature/vegetation/continents/erosion/ridge: shifted noise, xz_scale=0.25, y_scale=0. */
 static void climate263(int bx, int bz, int mode, Clim *out) {
-    float sx, sz;
     if (mode == MODE_GET) {
-        sx = 4.0f * nz263_get("offset", (double)bx * 0.25, 0.0, (double)bz * 0.25);
-        sz = 4.0f * nz263_get("offset", (double)bz * 0.25, (double)bx * 0.25, 0.0);
-    } else {
-        /* ShiftA.sampleVolume: NoiseFunction(offset,0.25,0.0) addToVolume then *4.0F */
-        sx = 4.0f * nz263_vol("offset", bx, 0, bz, 0.25, 0.0, 1.0f);
-        /* ShiftB.sampleVolume: transposed volume, noise.addToVolume(...,0.25,0.25,4.0F) */
-        sz = nz263_vol("offset", bz, bx, 0, 0.25, 0.25, 4.0f);
+        d263_climate_pos c;
+        d263_climate_begin(bx, bz, &c);
+        out->temp = d263_climate_temperature(&c);
+        out->veg = d263_climate_vegetation(&c);
+        out->cont = d263_climate_continent(&c);
+        out->ero = d263_climate_erosion(&c);
+        out->ridge = d263_climate_ridge(&c);
+        return;
     }
+    float sx, sz;
+    /* ShiftA.sampleVolume: NoiseFunction(offset,0.25,0.0) addToVolume then *4.0F */
+    sx = 4.0f * nz263_vol("offset", bx, 0, bz, 0.25, 0.0, 1.0f);
+    /* ShiftB.sampleVolume: transposed volume, noise.addToVolume(...,0.25,0.25,4.0F) */
+    sz = nz263_vol("offset", bz, bx, 0, 0.25, 0.25, 4.0f);
     double x = (double)bx * 0.25 + (double)sx;
     double z = (double)bz * 0.25 + (double)sz;
     out->temp = nz263_get("temperature", x, 0.0, z);

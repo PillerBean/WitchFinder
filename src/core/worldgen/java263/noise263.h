@@ -20,6 +20,19 @@ float nz263_get(const char *id, double x, double y, double z);
 /* Noise.addToVolume for one block: noise.addToVolume(buf, 1x1x1 volume, xzScale, yScale, amp). */
 float nz263_vol(const char *id, int bx, int by, int bz, double xzScale, double yScale, float amp);
 
+/* Resolve an id once into an opaque thread-local handle (NULL for an unknown
+ * id, with the same stderr diagnostic as nz263_get).  The handle is valid only
+ * until nz263_init() rebuilds the noise table for a different seed;
+ * nz263_generation() changes on every rebuild so callers can detect staleness
+ * (same-seed init keeps the table and generation). */
+const void *nz263_handle(const char *id);
+unsigned nz263_generation(void);
+/* nz263_get(id, x, 0.0, z) for a resolved handle, skipping the per-call id
+ * lookup and the constant y=0 Perlin setup.  Bit-identical to nz263_get(). */
+float nz263_get_xz_h(const void *handle, double x, double z);
+/* nz263_get(id, x, y, 0.0) for a resolved handle (constant z=0 Perlin setup). */
+float nz263_get_xy_h(const void *handle, double x, double y);
+
 /* old_blended_noise (base_3d_noise) with 26.3 BlendedNoise(0.25,0.125,80,160,8). */
 float blended263_get(int bx, int by, int bz);
 float blended263_vol(int bx, int by, int bz);

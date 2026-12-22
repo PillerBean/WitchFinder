@@ -1014,6 +1014,101 @@ static void dg_final_col(NOISE_ARGS, int bx, int bz, __private float *out) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Sound low-Y probe: exact single-y sample of dg_final_col().         */
+/*                                                                      */
+/* dg_final_col_y() reproduces, for one y, the same cell-corner values  */
+/* (mode 1), the same x/z lerp and the same 8-step y accumulation as    */
+/* dg_final_col(), so its result is bit-identical to the column value   */
+/* that density_baseheight() consumes.  The PSL->baseheight filter      */
+/* keeps a candidate iff startY = base-1 <= maxY+16  <=>  base <=       */
+/* maxY+17  <=>  y=maxY+17 is AIR (substance at that y != SOLID).       */
+/* A SOLID substance requires density > 0, so base <= maxY+17 implies   */
+/* dg_final_col()[maxY+17] <= 0.  Passing only candidates whose exact   */
+/* column value at probeY=maxY+17 is <= 0 is therefore a superset of    */
+/* the baseheight low-Y passers (sound in strict FP; no epsilon).       */
+/* ------------------------------------------------------------------ */
+static inline float dg_col_interp2(const float *c8, int sx, int sz, int xc, int zc, int yc) {
+    float alphaX = (float)xc * 0.25f, alphaZ = (float)zc * 0.25f;
+    float v000 = c8[(0 * 2 + 0) * 2 + 0];
+    float v100 = (sx == 2) ? c8[(1 * 2 + 0) * 2 + 0] : v000;
+    float v010 = c8[(0 * 2 + 0) * 2 + 1];
+    float v110 = (sx == 2) ? c8[(1 * 2 + 0) * 2 + 1] : v010;
+    float v001 = (sz == 2) ? c8[(0 * 2 + 1) * 2 + 0] : v000;
+    float v101 = (sx == 2) ? ((sz == 2) ? c8[(1 * 2 + 1) * 2 + 0] : c8[(1 * 2 + 0) * 2 + 0]) : v001;
+    float v011 = (sz == 2) ? c8[(0 * 2 + 1) * 2 + 1] : v010;
+    float v111 = (sx == 2) ? ((sz == 2) ? c8[(1 * 2 + 1) * 2 + 1] : c8[(1 * 2 + 0) * 2 + 1]) : v011;
+    float v00_ = dg_lerp(alphaZ, v000, v001);
+    float v01_ = dg_lerp(alphaZ, v010, v011);
+    float v10_ = dg_lerp(alphaZ, v100, v101);
+    float v11_ = dg_lerp(alphaZ, v110, v111);
+    float v_0_ = dg_lerp(alphaX, v00_, v10_);
+    float v_1_ = dg_lerp(alphaX, v01_, v11_);
+    float step = (v_1_ - v_0_) * 0.125f;
+    float value = v_0_;
+    for (int y = 0; y < yc; y++) value += step;
+    return value;
+}
+
+static float dg_final_col_y(NOISE_ARGS, int bx, int by, int bz) {
+    int xc = dg_floormod(bx, 4), zc = dg_floormod(bz, 4);
+    int x0 = bx - xc, z0 = bz - zc;
+    int yc = dg_floormod(by, 8);
+    int y0 = by - yc;
+    int sx = (xc == 0) ? 1 : 2;
+    int sz = (zc == 0) ? 1 : 2;
+    __private float mc[8] = {0}, nc[8] = {0}, tc[8] = {0}, rac[8] = {0}, rbc[8] = {0};
+    for (int ix = 0; ix < sx; ix++) {
+        for (int iz = 0; iz < sz; iz++) {
+            int cx = x0 + ix * 4, cz = z0 + iz * 4;
+            for (int iy = 0; iy < 2; iy++) {
+                int cy = y0 + iy * 8;
+                int idx = (ix * 2 + iz) * 2 + iy;
+                mc[idx] = dg_final_inner(NOISE_PASS, cx, cy, cz, 1) * 0.64f;
+                nc[idx] = dg_noodle_fn(NOISE_PASS, 0, cx, cy, cz, 1);
+                tc[idx] = dg_noodle_fn(NOISE_PASS, 1, cx, cy, cz, 1);
+                rac[idx] = dg_noodle_fn(NOISE_PASS, 2, cx, cy, cz, 1);
+                rbc[idx] = dg_noodle_fn(NOISE_PASS, 3, cx, cy, cz, 1);
+            }
+        }
+    }
+    float mv = dg_col_interp2(mc, sx, sz, xc, zc, yc);
+    float nv = dg_col_interp2(nc, sx, sz, xc, zc, yc);
+    float tv = dg_col_interp2(tc, sx, sz, xc, zc, yc);
+    float rav = dg_col_interp2(rac, sx, sz, xc, zc, yc);
+    float rbv = dg_col_interp2(rbc, sx, sz, xc, zc, yc);
+    float sq = dg_squeeze(mv);
+    float nd;
+    if (nv >= -1000000.0f && nv < 0.0f) nd = 64.0f;
+    else nd = tv + dg_maxf(fabs(rav), fabs(rbv)) * 1.5f;
+    return dg_minf(sq, nd) + 0.0f;
+}
+
+/* Footprint-centre RNG (identical to psl_foot_center in the strict kernel
+ * and to the fseed logic in entrance_dense_collect). */
+static inline uint dg_next_bits(ulong *st, int bits) {
+    *st = (*st * 0x5DEECE66DUL + 0xBUL) & 0xFFFFFFFFFFFFUL;
+    return (uint)(*st >> (48 - bits));
+}
+static inline ulong dg_next_long(ulong *st) {
+    ulong hi = (ulong)dg_next_bits(st, 32);
+    long lo = (long)(int)dg_next_bits(st, 32);
+    return (hi << 32) + (ulong)lo;
+}
+static inline void dg_foot_center(ulong seed, int cx, int cz, int *bxOut, int *bzOut) {
+    ulong st = (seed ^ 0x5DEECE66DUL) & 0xFFFFFFFFFFFFUL;
+    ulong a = dg_next_long(&st);
+    ulong b = dg_next_long(&st);
+    ulong s = a * (ulong)(long)cx ^ b * (ulong)(long)cz ^ seed;
+    st = (s ^ 0x5DEECE66DUL) & 0xFFFFFFFFFFFFUL;
+    int ori = (int)(dg_next_bits(&st, 31) >> 29);
+    int wide = (ori == 1 || ori == 3);
+    int x0 = cx * 16, z0 = cz * 16;
+    int x1 = x0 + (wide ? 8 : 6), z1 = z0 + (wide ? 6 : 8);
+    *bxOut = (x0 + x1) / 2;
+    *bzOut = (z0 + z1) / 2;
+}
+
+/* ------------------------------------------------------------------ */
 /* aquifer263 (per-column state lives in private memory)               */
 /* ------------------------------------------------------------------ */
 
@@ -1416,5 +1511,26 @@ __kernel void density_baseheight(
         if (sub != AQ_AIR) { base = by + 1; break; }
     }
     outBase[i] = base;
+}
+
+/* Sound PSL -> baseheight low-Y prefilter.  For every (cx, cz) candidate it
+ * samples the exact density_final_col value at (footprint centre, probeY)
+ * and sets outPass[i] = (value <= 0).  Callers must pass probeY = maxY + 17
+ * (the low-Y baseheight filter keeps base <= maxY+17); see the soundness
+ * argument at dg_final_col_y.  No epsilon is needed: the value is bit-equal
+ * to the column sample density_baseheight() would consume. */
+__kernel void density_final_probe(
+    NOISE_ARGS,
+    ulong seed, __global const uint *pairs, uint n, int probeY,
+    __global uchar *outPass)
+{
+    uint i = get_global_id(0);
+    if (i >= n) return;
+    int cx = (int)pairs[(size_t)i * 2 + 0];
+    int cz = (int)pairs[(size_t)i * 2 + 1];
+    int bx, bz;
+    dg_foot_center(seed, cx, cz, &bx, &bz);
+    float d = dg_final_col_y(NOISE_PASS, bx, probeY, bz);
+    outPass[i] = (d <= 0.0f) ? (uchar)1 : (uchar)0;
 }
 )WFDENSITY_CL";

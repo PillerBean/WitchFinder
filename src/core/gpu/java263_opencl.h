@@ -95,6 +95,26 @@ BaseheightBatchResult baseheightColumns(
     std::uint64_t seed, const std::vector<std::pair<int, int>>& columns,
     const std::atomic<bool>* cancelRequested = nullptr);
 
+/// Sound low-Y prefilter for the baseheight stage (strict-FP density program).
+/// For each (cx, cz) candidate chunk it evaluates the exact single-y sample of
+/// density_final_col at (footprint centre, probeY) - bit-identical to the
+/// column value density_baseheight would read at that y - and sets pass[i] = 1
+/// iff that value is <= 0.  With probeY = maxY + 17, every candidate that can
+/// pass the baseheight low-Y filter (base <= maxY + 17, i.e. y=maxY+17 is AIR)
+/// has column value <= 0, so pass is a superset of the baseheight passers:
+/// filtering by it changes no baseheight/gate/hit outcome while skipping the
+/// full 384-sample column for the rejected majority.
+struct FinalProbeResult {
+    bool ok = false;
+    bool cancelled = false;
+    std::string error;
+    std::vector<unsigned char> pass; ///< 1 = may pass the baseheight low-Y filter
+    double seconds = 0.0;
+};
+FinalProbeResult finalDensityProbe(
+    std::uint64_t seed, const std::vector<std::pair<int, int>>& candidates,
+    int probeY, const std::atomic<bool>* cancelRequested = nullptr);
+
 /// Exact RTree swamp gate for a batch of (chunk cx, cz, chunk-centre start_y)
 /// points, using the version's exact tree and strict climate/depth sampling.
 struct GatePoint {
