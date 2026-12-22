@@ -132,9 +132,8 @@ bool validateSearchConfig(const SearchConfig& config, std::string* reason) {
     if (config.gpuAccel && config.platform != Platform::Java) {
         return fail("GPU acceleration requires the Java platform");
     }
-    if (config.gpuAccel && config.javaSearchMode != 0) {
-        return fail("GPU acceleration supports native fast mode only (not exhaustive)");
-    }
+    // Exhaustive mode is CPU-only by design (warn in the UI); a retained GPU
+    // preference is valid and simply is not used by the exhaustive run.
     if (config.threads < 0) return fail("threads must be >= 0 (0 means auto)");
     if (config.bedrockSimDistance < kMinBedrockSimDistance ||
         config.bedrockSimDistance > kMaxBedrockSimDistance) {

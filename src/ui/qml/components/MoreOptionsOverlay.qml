@@ -2,34 +2,61 @@ import QtQuick
 import QtQuick.Layouts
 import WitchFinder
 
+// Hidden, rarely-changed parameters only.  Platform / version / range / search
+// tier / max results live on the search workbench; they must not be duplicated
+// here as read-only rows.  The one real knob here is the CPU search thread
+// count (auto leaves headroom for the UI, or an explicit 1..logical-cores
+// value); it is persisted by QmlBridge and applied to the next CPU search.
 AppModal {
     id: root
 
     title: qsTranslate("WitchFinder", "更多选项")
-    subtitle: qsTranslate("WitchFinder", "平台、版本与搜索范围之外的设置（其余规划中）")
+    subtitle: qsTranslate("WitchFinder", "隐藏的高级参数：只放不常用的可调项")
     iconName: "sliders"
-    cardWidth: 660
-    cardHeight: 610
+    cardWidth: 590
+    cardHeight: 318
     footerHint: root.footerText()
+
+    function threadChoices() {
+        const hw = Math.max(1, Number(backend.hardwareThreads) || 1)
+        const out = [{ value: 0,
+                       label: qsTranslate("WitchFinder", "自动（%1 线程）").arg(backend.autoThreadCount) }]
+        for (let n = 1; n <= hw; ++n) {
+            out.push({ value: n, label: n + qsTranslate("WitchFinder", " 线程") })
+        }
+        return out
+    }
+
+    readonly property var threadModel: {
+        const _l = backend.locale
+        const _t = backend.threadSetting
+        return threadChoices()
+    }
+    readonly property int threadIndex: {
+        const arr = root.threadModel
+        for (let i = 0; i < arr.length; ++i) {
+            if (arr[i].value === backend.threadSetting) return i
+        }
+        return 0
+    }
 
     function footerText() {
         const _l = backend.locale
-        let s = qsTranslate("WitchFinder", "当前实际搜索：")
-        s += (backend.isBedrock ? "Bedrock · " : "Java · ") + backend.versionLabel
-        s += " · " + backend.scopeSummary
-        s += backend.isBedrock ? (" · " + qsTranslate("WitchFinder", "球壳覆盖搜索"))
-                               : (" · " + (backend.javaExact ? qsTranslate("WitchFinder", "精确 Y ≤ ")
-                                                             : qsTranslate("WitchFinder", "估算 Y ≤ ")) + backend.threshold)
-        return s
+        const _t = backend.threadSetting
+        const _c = backend.threadCount
+        if (backend.running) return qsTranslate("WitchFinder", "搜索进行中：线程设置暂不可改，下一次搜索生效。")
+        return backend.threadSetting === 0
+                ? qsTranslate("WitchFinder", "当前：自动 %1 线程（逻辑核心 %2，为界面保留余量）").arg(backend.threadCount).arg(backend.hardwareThreads)
+                : qsTranslate("WitchFinder", "当前：手动 %1 线程（逻辑核心 %2）").arg(backend.threadCount).arg(backend.hardwareThreads)
     }
 
     Rectangle {
         Layout.fillWidth: true
-        height: 44
+        height: 48
         radius: 10
-        color: Theme.amberSoft
+        color: Theme.brand50
         border.width: 1
-        border.color: Theme.alpha(Theme.amber, 0.32)
+        border.color: Theme.lineStrong
 
         RowLayout {
             anchors.fill: parent
@@ -40,98 +67,90 @@ AppModal {
             AppIcon { name: "info"; iconSize: 15; tone: "auto"; Layout.alignment: Qt.AlignVCenter }
             Text {
                 Layout.fillWidth: true
-                text: qsTranslate("WitchFinder", "平台、游戏版本与搜索范围已在「搜索设置 / 搜索范围」中开放；下列其余选项仍固定或尚未接入，修改它们不会改变实际搜索行为。")
+                text: qsTranslate("WitchFinder", "这里只放不常用的可调参数。平台、版本、搜索范围、搜索档与最大结果数都在搜索工作台调整，无需重复显示。")
                 color: Theme.ink2
                 font.family: Theme.fontFamily
                 font.pixelSize: 10
                 wrapMode: Text.Wrap
+                lineHeight: 1.35
             }
         }
     }
 
-    Repeater {
-        model: {
-            const _l = backend.locale
-            return [
-                { title: qsTranslate("WitchFinder", "游戏版本"), value: backend.versionLabel,
-                  hint: qsTranslate("WitchFinder", "已在「搜索设置」按平台分组可选；更多版本随上游更新补充"),
-                  pill: qsTranslate("WitchFinder", "可选"), tone: "brand" },
-                { title: qsTranslate("WitchFinder", "平台"), value: backend.isBedrock ? qsTranslate("WitchFinder", "基岩版") : "Java",
-                  hint: qsTranslate("WitchFinder", "Java 低 Y 筛选（原生精确档）与 Bedrock 球壳覆盖均可搜索"),
-                  pill: qsTranslate("WitchFinder", "可用"), tone: "brand" },
-                { title: qsTranslate("WitchFinder", "搜索范围"), value: qsTranslate("WitchFinder", "自定义中心 + 半径"),
-                  hint: qsTranslate("WitchFinder", "中心 X/Z 与半径 R 可调（已按世界边界裁剪）；快捷范围预设规划中"),
-                  pill: qsTranslate("WitchFinder", "可调"), tone: "brand" },
-                { title: qsTranslate("WitchFinder", "世界类型"), value: qsTranslate("WitchFinder", "普通世界"),
-                  hint: qsTranslate("WitchFinder", "巨型生物群系、单一沼泽群系规划中"),
-                  pill: qsTranslate("WitchFinder", "规划中"), tone: "amber" },
-                { title: qsTranslate("WitchFinder", "精度模式"),
-                  value: backend.isBedrock
-                         ? qsTranslate("WitchFinder", "球壳覆盖模型")
-                         : (backend.javaExact ? qsTranslate("WitchFinder", "原生精确档")
-                                              : qsTranslate("WitchFinder", "近似估算")),
-                  hint: backend.isBedrock
-                        ? qsTranslate("WitchFinder", "旧组 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；真实生成验证规划中")
-                        : (backend.javaExact
-                           ? qsTranslate("WitchFinder", "原生精确档；支持 26.3/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3/26.4")
-                           : qsTranslate("WitchFinder", "当前版本暂无原生精确引擎；真实生成验证规划中")),
-                  pill: backend.isBedrock
-                        ? qsTranslate("WitchFinder", "模型")
-                        : (backend.javaExact ? qsTranslate("WitchFinder", "精确档")
-                                             : qsTranslate("WitchFinder", "估算")),
-                  tone: backend.isBedrock ? "amber" : (backend.javaExact ? "brand" : "amber") },
-                { title: qsTranslate("WitchFinder", "线程数"), value: backend.threadCount + qsTranslate("WitchFinder", " 线程（自动）"),
-                  hint: qsTranslate("WitchFinder", "逻辑核心 ") + backend.hardwareThreads + qsTranslate("WitchFinder", "；自定义线程数规划中"),
-                  pill: qsTranslate("WitchFinder", "自动"), tone: "brand" },
-                { title: qsTranslate("WitchFinder", "最大结果数"), value: backend.isBedrock ? qsTranslate("WitchFinder", "最佳单方案") : qsTranslate("WitchFinder", "全部"),
-                  hint: qsTranslate("WitchFinder", "限制返回数量规划中；Bedrock 始终只输出覆盖最多的一座方案"),
-                  pill: qsTranslate("WitchFinder", "规划中"), tone: "amber" }
-            ]
-        }
-        delegate: Rectangle {
-            Layout.fillWidth: true
-            height: 50
-            radius: 9
-            color: Theme.surface2
-            border.width: 1
-            border.color: Theme.line
+    Rectangle {
+        Layout.fillWidth: true
+        height: 92
+        radius: 10
+        color: Theme.surface2
+        border.width: 1
+        border.color: Theme.line
 
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 12
-                anchors.rightMargin: 10
-                spacing: 10
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 13
+            anchors.rightMargin: 12
+            spacing: 10
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 1
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 2
+                RowLayout {
+                    spacing: 7
                     Text {
-                        text: modelData.title
+                        text: qsTranslate("WitchFinder", "搜索线程")
                         color: Theme.ink2
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
                         font.weight: Font.DemiBold
                     }
-                    Text {
-                        Layout.fillWidth: true
-                        text: modelData.hint
-                        color: Theme.muted
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 10
-                        elide: Text.ElideRight
-                    }
+                    StatusPill { text: qsTranslate("WitchFinder", "可调"); tone: "brand" }
                 }
                 Text {
-                    text: modelData.value
-                    color: Theme.ink
+                    Layout.fillWidth: true
+                    text: qsTranslate("WitchFinder", "自动为界面保留 2 个逻辑核心（%1 / %2 线程）；手动可选 1–%2 线程。仅影响 CPU 搜索（CPU 原生精准档 / 完全穷举档），GPU 全程搜索主要使用 GPU。运行中不可改。")
+                          .arg(backend.autoThreadCount).arg(backend.hardwareThreads)
+                    color: Theme.muted
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
-                }
-                StatusPill {
-                    text: modelData.pill
-                    tone: modelData.tone
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    lineHeight: 1.35
                 }
             }
+
+            AppComboBox {
+                Layout.preferredWidth: 142
+                model: root.threadModel
+                textRole: "label"
+                currentIndex: root.threadIndex
+                enabled: !backend.running
+                onActivated: function(index) {
+                    if (index >= 0 && index < root.threadModel.length)
+                        backend.threadSetting = root.threadModel[index].value
+                }
+            }
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 8
+        AppIcon { name: "info"; iconSize: 13; tone: "auto" }
+        Text {
+            Layout.fillWidth: true
+            text: qsTranslate("WitchFinder", "线程数保存在本机，下一次搜索生效。界面线程始终不受搜索线程数限制影响；GPU 搜索期间 CPU 占用很低。")
+            color: Theme.muted
+            font.family: Theme.fontFamily
+            font.pixelSize: 10
+            wrapMode: Text.Wrap
+            lineHeight: 1.35
+        }
+        AppButton {
+            text: qsTranslate("WitchFinder", "恢复自动")
+            small: true
+            ghost: true
+            visible: backend.threadSetting !== 0
+            enabled: !backend.running
+            onClicked: backend.threadSetting = 0
         }
     }
 }

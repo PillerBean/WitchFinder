@@ -3,6 +3,59 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.7] - 2026-12-22
+
+### Fixed / Changed — UI fixes, on-demand GPU detection, exhaustive warns only
+
+- **Progress rounded-corner leak at tiny fills**: the v0.5.6 Canvas still used a width-based
+  pill branch (`w <= 2r`); at 0.27% (~1 px) its square middle leaked outside the rounded button.
+  `progressCanvas` now double-clips: (1) the complete rounded button shape, (2) a flat horizontal
+  cut at the real progress edge. Fill + sheen share the clip. All fractions (≤2r, mid, 100%) use
+  the same path; pixel-verified at the first visible 0.61% fill (outside corner = page background).
+- **Click a result → map auto-jumps**: Java focuses the selected hit at 1.0 px/block; Bedrock
+  focuses the selected covered hut (fallback to coverage fit). Both row clicks and copy chips call
+  `activateRow()` → `MapPanel.focusSelection()`. The old in-map focus/target button is removed;
+  zoom, 居中 and `resetView()` remain.
+- **Friendly GPU names**: read the Windows display adapter `DriverDesc` (skip Microsoft Basic /
+  GameViewer / virtual adapters), matching by vendor; fall back to gfx-family labels. On the dev
+  machine `gfx1031` now shows **AMD Radeon RX 6750 GRE 10GB**; `gpuArchitecture` shows
+  `gfx1031 · RDNA 2 · RX 6700/6750` as secondary text.
+- **GPU switch runs real on-demand detection**: turning GPU on launches the complete probe
+  (device + context/queue + fast/strict/density kernels). Pass → enabled + persisted; fail → the
+  switch reverts to off, stays on CPU, keeps `gpuProbeError` and shows an error banner + 重新检测
+  (and the switch remains retryable — no permanent "unavailable ⇒ disabled" dead end). Startup
+  auto-probes only when the saved preference is on; otherwise it shows 尚未检测/待检测. New:
+  `gpuChecked`, `gpuToggleEnabled`, `gpuArchitecture`.
+- **Exhaustive tier only warns**: removed core `gpuAccel + exhaustive = InvalidConfiguration`,
+  the `>6,000,000` region refusal, `exhaustiveAck(Required)` / `exhaustiveNeedsAck` gating and
+  `gpuUnsupportedMode` refusal. UI keeps the ETA warning and states CPU-only / GPU not
+  participating. A retained GPU preference stays in config, but exhaustive runs on CPU with
+  `searchUsesGpu=false`; no GPU-failure/fallback interpretation. Log: 加速后端：CPU 多线程（完全
+  穷举档；GPU 不参与）. The fast GPU Y>0 large-range guard remains.
+- **Java result-kind toggle / farm preview removed**: Java is low-Y search, Bedrock is coverage /
+  farm planning. Removed the 低 Y 查找 / 农场规划 segmented control, the Java farm preview card,
+  the 农场 result column / 农场评分 text; `WITCHFINDER_MODE` and `smoke-07-farm-mode` removed.
+  `WITCHFINDER_JAVA_MODE` QA hook added. Search tier card now precedes search range.
+- **More options = only real knobs**: removed the read-only 游戏版本 / 平台 / 搜索范围 / 世界类型 /
+  精度模式 / 最大结果数 rows and planned/preview pills. Only **搜索线程** remains: auto (leaves
+  2 logical cores for the UI; 10/12 on dev) or manual 1–12, persisted as
+  `search/threadSetting` and passed to `SearchConfig.threads`. New: `threadSetting`,
+  `autoThreadCount`; `threadCount` is no longer CONSTANT.
+- **UI smoothness while searching**: fan uses a static Canvas + scene-graph `RotationAnimator`
+  instead of a 60 fps Canvas repaint; progress sheen is driven at 30 fps (1.35 s InQuad loop
+  unchanged); CPU heat timer 16→33 ms; `ResourceMonitor::sample()` (PDH GPU query) moved off the
+  UI thread with queued results; auto threads reserve 2 logical cores. New QA hook
+  `WITCHFINDER_FRAME_LOG=<path>` records frameSwapped gaps only while running. Measured:
+  GPU full map — 841 frames / 11.97 s, avg 14.23 ms, p95 33 ms, p99 37 ms, max 42 ms, >50 ms: 0;
+  CPU r=8M auto 10 threads — 956 frames / 7.96 s, avg 8.33 ms, p95 24 ms, max 26 ms, >33 ms: 0;
+  manual 12 threads — avg 8.35 ms, p95 25 ms, max 31 ms, >33 ms: 0.
+- **Settings page redesign is proposal-only**: `docs/plans/settings-page-redesign-v0.5.7.md`
+  (3 categories, real writable settings only, app-level reset semantics, deferred items).
+  SettingsPage structure was not rewritten this release; only required GPU / thread copy synced.
+- Version **0.5.7**; tests: core **2535**, UI static **124**, i18n **25 (664 messages)**,
+  final-dist UI smoke **445 checks / 63 scenarios**, probe PASS; no search-algorithm /
+  result-set changes.
+
 ## [0.5.6] - 2026-12-22
 
 ### Fixed — running progress fill covered the button's left rounded corners

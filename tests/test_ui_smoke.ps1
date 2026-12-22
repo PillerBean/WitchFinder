@@ -112,12 +112,13 @@ if ($hadReg) {
 $hookNames = @(
     "WITCHFINDER_SEED", "WITCHFINDER_AUTOSTART", "WITCHFINDER_SHOT", "WITCHFINDER_SHOT_DELAY",
     "WITCHFINDER_PAGE", "WITCHFINDER_OVERLAY", "WITCHFINDER_DARK", "WITCHFINDER_LOCALE",
-    "WITCHFINDER_MODE", "WITCHFINDER_PLATFORM", "WITCHFINDER_ACTIVITY", "WITCHFINDER_ACTIVITY_TAB",
+    "WITCHFINDER_PLATFORM", "WITCHFINDER_ACTIVITY", "WITCHFINDER_ACTIVITY_TAB",
     "WITCHFINDER_CHECK_UPDATES", "WITCHFINDER_WIDTH", "WITCHFINDER_HEIGHT",
     "WITCHFINDER_LOCALE_AFTER", "WITCHFINDER_LOCALE_AFTER_MS",
     "WITCHFINDER_VERSION", "WITCHFINDER_CENTER_X", "WITCHFINDER_CENTER_Z",
     "WITCHFINDER_RADIUS", "WITCHFINDER_SIM_DISTANCE", "WITCHFINDER_RESET_SETTINGS",
     "WITCHFINDER_LOWY_MIN", "WITCHFINDER_LOWY_MAX",
+    "WITCHFINDER_JAVA_MODE", "WITCHFINDER_FRAME_LOG",
     "WF_GPU_DISABLE", "WF_GPU_FORCE_FAIL", "WF_GPU_DEBUG"
 )
 function Clear-Hooks {
@@ -137,7 +138,6 @@ $scenarios = @(
     @{ Name = "smoke-04-nohit-123456789"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_SEED = "123456789"; WITCHFINDER_AUTOSTART = "1" } },
     @{ Name = "smoke-05-invalid-seed-abc"; Delay = 2600; Timeout = 35000; Env = @{ WITCHFINDER_SEED = "abc"; WITCHFINDER_AUTOSTART = "1" } },
     @{ Name = "smoke-06-bedrock-idle-d4"; Delay = 1800; Env = @{ WITCHFINDER_PLATFORM = "1" } },
-    @{ Name = "smoke-07-farm-mode"; Delay = 1800; Env = @{ WITCHFINDER_MODE = "1" } },
     @{ Name = "smoke-08-seeds-page"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "1" } },
     @{ Name = "smoke-09-settings-page"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "2" } },
     @{ Name = "smoke-10-overlay-help"; Delay = 1800; Env = @{ WITCHFINDER_OVERLAY = "help" } },
@@ -217,7 +217,12 @@ $scenarios = @(
     # Max range idle: viewScale 1.0 must NOT fit the 60M-block range; only a local window.
     @{ Name = "smoke-59-map-max-range-idle"; Delay = 2200; Env = @{ WITCHFINDER_RADIUS = "30000000" } },
     # 1000x650 local map + below-map legend; no in-map text.
-    @{ Name = "smoke-60-map-min-size"; Delay = 2200; Width = 1000; Height = 650; Env = @{ WITCHFINDER_WIDTH = "1000"; WITCHFINDER_HEIGHT = "650" } }
+    @{ Name = "smoke-60-map-min-size"; Delay = 2200; Width = 1000; Height = 650; Env = @{ WITCHFINDER_WIDTH = "1000"; WITCHFINDER_HEIGHT = "650" } },
+    # ---- v0.5.7 feature scenarios ------------------------------------------
+    # Exhaustive tier selected with GPU enabled: warning + CPU-only only; no ack/refusal.
+    @{ Name = "smoke-61-exhaustive-warn"; Delay = 1800; Env = @{ WITCHFINDER_JAVA_MODE = "1" } },
+    # Exhaustive small range (30k) with GPU enabled still runs and completes on CPU (target hit).
+    @{ Name = "smoke-62-exhaustive-complete"; Delay = 5000; Timeout = 35000; Slow = $true; Env = @{ WITCHFINDER_JAVA_MODE = "1"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_LOWY_MAX = "-40"; WITCHFINDER_AUTOSTART = "1" } }
 )
 foreach ($s in $scenarios) {
     if (-not $s.ContainsKey("Env")) { $s["Env"] = @{} }

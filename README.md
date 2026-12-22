@@ -7,10 +7,57 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 ## 下载
 
-- **[WitchFinder v0.5.6](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.6)** — `WitchFinder-v0.5.6-win64.zip`
-  - SHA-256 见同目录 `WitchFinder-v0.5.6-win64.zip.sha256`
+- **[WitchFinder v0.5.7](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.7)** — `WitchFinder-v0.5.7-win64.zip`
+  - SHA-256 见同目录 `WitchFinder-v0.5.7-win64.zip.sha256`
 - 解压**整个目录**后双击 `WitchFinder.exe`；无需 JDK / Python / 安装器。
   请保留 Qt DLL、`WitchFinder\`（QML 元数据）、`i18n\` 与 `WitchFinderBedrock.dll`。
+
+## v0.5.7 亮点 — 交互修正、GPU 按需检测、穷举只提醒、搜索更流畅
+
+> **一轮针对真实使用问题的修正**：点击结果自动跳转到地图；进度不再在 0.27% 时溢出圆角按钮；
+> GPU 显示可读名称；开启 GPU 时才做检测、失败回退并提示；完全穷举档不再拒绝，只提醒（CPU-only）；
+> 更多选项只保留可调线程数；移除 Java 的农场规划切换；搜索期间界面帧率实测无长卡顿。
+> **设置页整体重做只出方案、本轮未实施**：[docs/plans/settings-page-redesign-v0.5.7.md](docs/plans/settings-page-redesign-v0.5.7.md)。
+
+### 交互与显示
+
+- **进度条圆角**：`progressCanvas` 改为**双层裁剪**——完整按钮圆角形状 + 真实进度水平平切，删除
+  小进度胶囊分支。0.27% 细竖线不再可能画到圆角之外；0.61% 首个可见帧像素采样确认圆角外为页面背景。
+- **点击结果自动跳转**：Java 聚焦命中点、Bedrock 聚焦所选覆盖小屋；行点击与复制 chip 都走
+  `activateRow() → mapPanel.focusSelection()`。移除地图聚焦/target 按钮；「居中」、±缩放保留。
+- **GPU 友好名称**：读取 Windows 显示适配器注册表 `DriverDesc`（过滤虚拟适配器），失败再按
+  gfx 系列映射；本机 `gfx1031` 显示 **AMD Radeon RX 6750 GRE 10GB**，并在下方保留
+  `gfx1031 · RDNA 2 · RX 6700/6750` 架构说明。NVIDIA / Intel 直接使用其可读 OpenCL 名称。
+- **顺序与结果种类**：搜索档移到搜索范围之前；Java 不再有「低 Y 查找 / 农场规划」切换、农场
+  占位卡、农场列与「农场评分」文案（Bedrock 才是覆盖/农场规划）。
+- **更多选项**：只保留真正可调的**搜索线程**（自动：为界面留 2 核心，本机 10/12 线程；手动
+  1–12），持久化到 `search/threadSetting` 并传入下一次 CPU 搜索。其余只读行/规划中标签全部移除。
+
+### GPU 切换与完全穷举
+
+- **按需检测**：每次尝试开启 GPU 都发起完整预检（设备 + context/queue + fast/strict/density
+  内核）。通过 → 开启并保存；失败 → **开关回退关闭、保持 CPU**、显示错误摘要与「重新检测」，
+  开关仍可再次点击重试。启动时仅在已保存偏好为开启时自动检测；偏好关闭则显示「尚未检测/待检测」。
+  搜索中的 GPU 硬契约不变：GPU 失败直接报错，绝不静默回退 CPU。
+- **穷举只提醒**：删除 core/UI 的 GPU+穷举非法配置、>6,000,000 区域拒绝、确认开关与
+  `gpuUnsupportedMode`。UI 保留 ETA 提醒并说明「只使用 CPU；已开启的 GPU 不参与」；保留 GPU
+  偏好但本次 `searchUsesGpu=false`，不会误报 GPU 失败。`Y 上限 > 0` 大范围的 GPU fast 限制仍保留。
+
+### 流畅度（含实测帧探针）
+
+- GPU 风扇改用**静态 Canvas + 场景图 `RotationAnimator`**（不再 60 fps 重绘 Canvas）；进度 sheen
+  30 fps（1.35 s InQuad 循环不变）；CPU 热浪 16→33 ms；PDH 资源采样移到后台线程；自动线程留 2 核。
+- 新增 `WITCHFINDER_FRAME_LOG=<path>`，仅统计搜索运行中的 `frameSwapped` 间隔。本机 1280×860：
+  GPU 全图约 12 s 样本 **841 帧 / 平均 14.23 ms / p95 33 ms / p99 37 ms / 最大 42 ms / >50 ms 0 次**；
+  CPU 半径 8M 自动 10 线程 **956 帧 / 平均 8.33 ms / p95 24 ms / 最大 26 ms / >33 ms 0 次**；
+  手动 12 线程也平滑（平均 8.35 ms / p95 25 ms / 最大 31 ms / >33 ms 0 次）。
+
+### 设置页（待批准，不实施）
+
+- 方案文档：[docs/plans/settings-page-redesign-v0.5.7.md](docs/plans/settings-page-redesign-v0.5.7.md)。
+  建议缩为「通用 / 搜索与 GPU / 高级」3 类，只留真实可写项（主题、语言、GPU 开关/错误重试、
+  线程入口、恢复默认），删除只读状态/假开关；工作台只管本次搜索，设置页只放应用级偏好；
+  「恢复默认」改为不动当前工作台与结果（运行/探测中禁用）。**经你批准后才实施。**
 
 ## v0.5.6 亮点 — 运行中进度条圆角修复
 
@@ -147,11 +194,13 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 ## 快速开始
 
-1. 解压 `WitchFinder-v0.5.6-win64.zip`，双击 `WitchFinder.exe`。
+1. 解压 `WitchFinder-v0.5.7-win64.zip`，双击 `WitchFinder.exe`。
 2. 默认 Java 26.4、种子 `-143551518615525778`、中心 0/0、半径 262144 → 命中 `(15008, −54, −2784)`，
    复制 `/tp 15008 -54 -2784`。
 3. 在「设置 → 后端与 GPU」或侧栏确认 GPU 状态；全图搜索可将半径设为 `30000000`。
-   GPU 不可用时开关禁用；搜索中 GPU 失败会报错且不会自动改用 CPU（可主动关 GPU 后用 CPU 重搜）。
+   开启 GPU 时才检测：通过则开启，失败则开关回退并保持 CPU（可点开关或「重新检测」重试）；
+   搜索中 GPU 失败会报错且不会自动改用 CPU（可主动关 GPU 后用 CPU 重搜）。完全穷举档只提醒、
+   仅使用 CPU（已开启的 GPU 不参与），不会阻止开始。
 4. Bedrock：平台选「基岩版」、版本 `26.60–26.71`、种子 `12345`、半径 30000、D=8 可得到覆盖方案。
 5. 操作与界面说明：[docs/USAGE.md](docs/USAGE.md)。
 
@@ -164,27 +213,31 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 - **GPU fast 收尾**：Y 使用 63 列 `gate263_baseheight` 均值近似 exact HPos（全图 68 命中中
   63 个 Y 完全相等、另 5 个差 1–3；命中坐标集合与 CPU exact 收尾 68/68 一致、0 误报）；
   GPU fast 档不计算 CPU-only early-risk flags。需要 exact HPos / flags 请关闭 GPU 用 CPU 原生精准档。
-- **GPU 硬模式**：GPU 失败不会回退 CPU；GPU 不可用/不支持（完全穷举档、Y>0 大范围）在开始前阻止。
-  `Y 上限 ≤ 0` 任意合法范围走 GPU 完整预筛+收尾；`Y 上限 > 0` 仅小范围（≤20,000 区域）。
-- **exhaustive 档**：CPU-only，不适用于全图；完全穷举全图不可实际完成。
+- **GPU 硬模式**：GPU 失败不会回退 CPU；GPU 未通过检测时不能以 GPU 开始。`Y 上限 ≤ 0`
+  任意合法范围走 GPU 完整预筛+收尾；GPU fast 的 `Y 上限 > 0` 仅小范围（≤20,000 区域），
+  大范围在开始前阻止。完全穷举档不是 GPU 搜索：只提醒、仅 CPU（已开启 GPU 也不参与）。
+- **exhaustive 档**：CPU-only，不再有确认/大范围拒绝或 GPU+穷举互相阻止；默认/大范围很慢
+  （默认约 4–5 分钟，全图不可实际完成），UI 只给 ETA 提醒。
 - **Beardifier / camp / trial 等**未逐列写回 HPos；flagged 候选不是 certified exact。
 - **旧 era 1 列高度边界**：287,999/288,000 列一致；26.4 为 288,000/288,000。
 - **Bedrock 覆盖**为球壳几何模型，不是 BDS oracle；1.20–1.20.41 子集 96 格限制未建模。
-- 占位功能（种子列表批量筛选、农场规划、真实生成验证、范围预设档等）仍为预览 / 规划中。
+- 占位功能（种子列表批量筛选、真实生成验证、范围预设档等）仍为预览 / 规划中；Java 已不显示
+  农场规划（Bedrock 的刷怪球壳覆盖即其覆盖/农场规划）。
 
-## 验证摘要（v0.5.6）
+## 验证摘要（v0.5.7）
 
 | 检查 | 结果 |
 |---|---|
-| core 回归 | `witchfinder_tests.exe` **ALL TESTS PASSED（2533 checks）** |
+| core 回归 | `witchfinder_tests.exe` **ALL TESTS PASSED（2535 checks）**（+2：GPU+穷举现为 CPU-only 成功） |
 | Java probe | `witchfinder_java263_probe --selftest` PASS |
 | 公开参考点 / Oracle | 11/11 refs exact；3 个 fast-vs-exhaustive oracle 范围 identical（1 / 33 / 1） |
-| GPU vs CPU | 默认范围 / Y≤0 / oracle 320（generic GPU 33/33）hits 一致；强制 GPU 失败不回落 CPU；GPU+穷举拒绝 |
+| GPU vs CPU | 默认范围 / Y≤0 / oracle 320（generic GPU 33/33）hits 一致；强制 GPU 失败不回落 CPU；GPU+穷举成功但 `usedGpu=false` / CPU-only |
 | GPU 收尾对拍 | PSL 657,169/657,169 bitwise；final_col 1,744 列、baseheight 1,744 列、RTree 850→435 全 0 mismatch |
 | float32 快筛 | 默认 13,976 swamp / 58 entrance（与 double 版 58/58 相同）；r3M 1,839,263 / 6,431；全图 183,945,393 / 658,082；oracle 33 |
 | 全图计数 | Y≤−40：entrance 658,082 → PSL 106,324 → base 129 → gate 81 → hits 11；Y≤−10：→ base 859 → gate 430 → hits 68 |
 | 全图结果集 | v0.5.4 与 v0.5.3 的 68 hits 坐标/Y **完全一致**（含 11/11 refs；v0.5.3 计数 183,643,907→657,173→105,552→850→435→68） |
-| UI / i18n | UI static **119 PASS**；i18n 25 PASS（683 条）；动画 smoke **53 checks / 7 scenarios** PASS（初始、GPU/CPU 运行中、完成、无结果、GPU overlay、GPU 不可用） |
+| UI / i18n | UI static **124 PASS**；i18n **25 PASS**（664 条）；最终 dist smoke **445 checks / 63 scenarios PASS**（截图两两不同、stderr 全空） |
+| 帧探针（v0.5.7） | GPU 全图 841 帧 / avg 14.23 ms / p95 33 / max 42 ms / >50 ms 0；CPU r=8M auto 10T 956 帧 / avg 8.33 / p95 24 / max 26 ms / >33 ms 0；手动 12T avg 8.35 / max 31 ms |
 
 研究文档：[opencl-gpu-feasibility.md](docs/research/opencl-gpu-feasibility.md)、
 [cpu-full-map-limit.md](docs/research/cpu-full-map-limit.md)、
@@ -205,7 +258,8 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 
 ## 文档
 
-- [docs/release-notes-v0.5.6.md](docs/release-notes-v0.5.6.md) — 本版发布说明（v0.5.0 说明见 `docs/release-notes-v0.5.0.md`）
+- [docs/release-notes-v0.5.7.md](docs/release-notes-v0.5.7.md) — 本版发布说明（历史版本见 `docs/release-notes-v*.md`）
+- [docs/plans/settings-page-redesign-v0.5.7.md](docs/plans/settings-page-redesign-v0.5.7.md) — 设置页重做方案（待批准，尚未实施）
 - [CHANGELOG.md](CHANGELOG.md) — 完整变更历史
 - [docs/USAGE.md](docs/USAGE.md) — 使用教程
 - [docs/research/README.md](docs/research/README.md) — 研究 / 验证索引

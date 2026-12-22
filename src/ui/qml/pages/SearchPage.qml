@@ -43,7 +43,7 @@ Item {
     // ---------------------------------------------------------------- rows (Java hits / Bedrock covered huts)
     readonly property var activeHits: {
         const _phase = backend.phase
-        return (!page.isBedrock && backend.mode === 0) ? backend.hits : []
+        return !page.isBedrock ? backend.hits : []
     }
     readonly property int hitCount: page.activeHits ? page.activeHits.length : 0
     readonly property var coverage: {
@@ -199,6 +199,9 @@ Item {
     function activateRow(index) {
         if (index < 0 || index >= page.rowCount) return
         page.selectedIndex = index
+        // Clicking a result jumps the map to it (the old map "focus" button
+        // was removed in favour of this automatic jump).
+        mapPanel.focusSelection()
     }
 
     function selectFromMap(index) {
@@ -271,8 +274,7 @@ Item {
                 || r === "radiusTooLarge" || r === "emptyScope"
                 || r === "invalidLowYMin" || r === "invalidLowYMax" || r === "lowYRange"
                 || r === "invalidMaxResults" || r === "invalidSearchMode"
-                || r === "exhaustiveAckRequired" || r === "exhaustiveTooLarge"
-                || r === "gpuUnavailable" || r === "gpuUnsupportedMode" || r === "gpuUnsupportedY"
+                || r === "gpuUnavailable" || r === "gpuUnsupportedY"
     }
 
     function rangeIssueText() {
@@ -288,11 +290,8 @@ Item {
         if (r === "lowYRange") return qsTranslate("WitchFinder", "Y 下限不能大于 Y 上限。")
         if (r === "invalidMaxResults") return qsTranslate("WitchFinder", "最大结果数无效：请输入 0（不限）到 1,000,000 之间的整数。")
         if (r === "invalidSearchMode") return qsTranslate("WitchFinder", "搜索档位无效，请重新选择。")
-        if (r === "exhaustiveAckRequired") return qsTranslate("WitchFinder", "完全穷举档大范围搜索：请先打开“我已知晓预计耗时”确认开关。")
-        if (r === "exhaustiveTooLarge") return qsTranslate("WitchFinder", "完全穷举档范围过大（预计超过约 30 分钟）：请缩小范围或改用原生精准档。")
         if (r === "gpuProbing") return qsTranslate("WitchFinder", "正在检测 GPU，请稍候。")
-        if (r === "gpuUnavailable") return qsTranslate("WitchFinder", "GPU 不可用：请关闭 GPU 加速，或修复 OpenCL 环境后重启。")
-        if (r === "gpuUnsupportedMode") return qsTranslate("WitchFinder", "GPU 搜索不支持完全穷举档：请切回原生精准档，或关闭 GPU 加速。")
+        if (r === "gpuUnavailable") return qsTranslate("WitchFinder", "GPU 检测未通过：请重新开启 GPU 重试检测，或保持关闭 GPU 使用 CPU。")
         if (r === "gpuUnsupportedY") return qsTranslate("WitchFinder", "GPU 搜索在 Y 上限 > 0 时仅支持小范围：请缩小范围、调整 Y 上限，或关闭 GPU 加速。")
         return ""
     }
@@ -331,7 +330,7 @@ Item {
         if (backend.errorKind === "gpuFailed")
             return qsTranslate("WitchFinder", "GPU 搜索失败：未回退到 CPU。请查看活动栏或 GPU 状态后重试。")
         if (backend.errorKind === "gpuUnavailable")
-            return qsTranslate("WitchFinder", "GPU 不可用：请关闭 GPU 加速后重试，或修复 OpenCL 环境。")
+            return qsTranslate("WitchFinder", "GPU 检测未通过：请重新开启 GPU 重试检测，或关闭 GPU 使用 CPU。")
         if (backend.errorKind === "translation")
             return qsTranslate("WitchFinder", "界面语言加载失败：已保留当前语言。")
         return qsTranslate("WitchFinder", "出现错误，请重试。")
@@ -357,14 +356,12 @@ Item {
         if (r === "lowYRange") return qsTranslate("WitchFinder", "Y 范围无效") + " · " + qsTranslate("WitchFinder", "下限不能大于上限")
         if (r === "invalidMaxResults") return qsTranslate("WitchFinder", "最大结果数无效") + " · " + qsTranslate("WitchFinder", "请输入 0..1,000,000 的整数")
         if (r === "invalidSearchMode") return qsTranslate("WitchFinder", "搜索档位无效") + " · " + qsTranslate("WitchFinder", "请重新选择")
-        if (r === "exhaustiveAckRequired") return qsTranslate("WitchFinder", "完全穷举档待确认") + " · " + qsTranslate("WitchFinder", "请先确认预计耗时")
-        if (r === "exhaustiveTooLarge") return qsTranslate("WitchFinder", "完全穷举档范围过大") + " · " + qsTranslate("WitchFinder", "请缩小范围或改用原生精准档")
         if (r === "gpuProbing") return qsTranslate("WitchFinder", "正在检测 GPU…")
-        if (r === "gpuUnavailable") return qsTranslate("WitchFinder", "GPU 不可用") + " · " + qsTranslate("WitchFinder", "请关闭 GPU 或修复 OpenCL")
-        if (r === "gpuUnsupportedMode") return qsTranslate("WitchFinder", "GPU 不支持穷举档") + " · " + qsTranslate("WitchFinder", "请切换档位或关闭 GPU")
+        if (r === "gpuUnavailable") return qsTranslate("WitchFinder", "GPU 检测未通过") + " · " + qsTranslate("WitchFinder", "请重新开启 GPU 重试检测或继续 CPU")
         if (r === "gpuUnsupportedY") return qsTranslate("WitchFinder", "GPU 大范围仅支持 Y 上限 ≤ 0") + " · " + qsTranslate("WitchFinder", "请缩小范围或关闭 GPU")
         if (r === "invalidVersion") return qsTranslate("WitchFinder", "版本无效") + " · " + qsTranslate("WitchFinder", "请重新选择版本")
-        if (r === "farmMode") return qsTranslate("WitchFinder", "农场规划暂未接入") + " · " + qsTranslate("WitchFinder", "点击「低 Y 查找」可返回")
+        if (backend.javaSearchMode === 1 && backend.phase === "idle" && !page.isBedrock)
+            return qsTranslate("WitchFinder", "完全穷举档仅使用 CPU（已开启的 GPU 不参与）；只提醒、不阻止开始 · 预计耗时约 %1").arg(page.fmtElapsed(backend.exhaustiveEtaSeconds))
         if (backend.phase === "completed") {
             if (page.isBedrock) {
                 if (page.covValid) return qsTranslate("WitchFinder", "搜索完成 · 覆盖 %1 座小屋 · 用时 %2").arg(page.coveredCount).arg(page.fmtElapsed(backend.elapsedSeconds))
@@ -387,7 +384,8 @@ Item {
         if (r === "invalidSeed" || page.isRangeError(r) || r === "invalidVersion" || backend.phase === "failed")
             return Theme.danger
         if (r === "gpuProbing") return Theme.muted
-        if (r === "farmMode") return Theme.amber
+        if (backend.javaSearchMode === 1 && backend.phase === "idle" && !page.isBedrock && r.length === 0)
+            return Theme.amber
         return Theme.muted
     }
 
@@ -416,7 +414,6 @@ Item {
                                                                      : qsTranslate("WitchFinder", "查找中…")
             return qsTranslate("WitchFinder", "还没有结果")
         }
-        if (backend.mode === 1) return qsTranslate("WitchFinder", "农场规划 · 预览")
         if (page.hitCount > 0) return qsTranslate("WitchFinder", "点击行查看，点击复制按钮复制 /tp 命令")
         return qsTranslate("WitchFinder", "还没有结果")
     }
@@ -465,7 +462,6 @@ Item {
     }
 
     function emptyIconName() {
-        if (backend.mode === 1 && !page.isBedrock) return "target"
         if (backend.running) return "refresh"
         if (backend.phase === "failed") return "warning"
         if (backend.phase === "cancelled") return "stop"
@@ -475,14 +471,12 @@ Item {
 
     function emptyAccent() {
         if (backend.phase === "failed") return Theme.danger
-        if (backend.phase === "completed" || backend.phase === "cancelled" || backend.running
-                || (backend.mode === 1 && !page.isBedrock)) return Theme.amber
+        if (backend.phase === "completed" || backend.phase === "cancelled" || backend.running) return Theme.amber
         return Theme.brandText
     }
 
     function emptyTitle() {
         const _localeTag = backend.locale
-        if (backend.mode === 1 && !page.isBedrock) return qsTranslate("WitchFinder", "农场规划尚未接入")
         if (backend.running) {
             if (backend.phase === "coverage") return qsTranslate("WitchFinder", "正在计算最佳覆盖方案…")
             return backend.cancelling ? qsTranslate("WitchFinder", "正在停止…") : qsTranslate("WitchFinder", "正在搜索…")
@@ -506,8 +500,6 @@ Item {
 
     function emptySub() {
         const _localeTag = backend.locale
-        if (backend.mode === 1 && !page.isBedrock)
-            return qsTranslate("WitchFinder", "可建农场评分、覆盖率与 AFK 挂机点规划中；点击左侧「返回低 Y 查找」回到当前可用模式。")
         if (backend.running) {
             if (backend.phase === "coverage")
                 return qsTranslate("WitchFinder", "已找到 %1 座沼泽小屋，正在求解最佳 AFK 覆盖中心…").arg(backend.liveHits)
@@ -573,10 +565,10 @@ Item {
         const hit = page.selectedRow()
         if (!hit) return qsTranslate("WitchFinder", "选择一行以查看候选详情与验证入口")
         if (page.javaExact) {
-            return qsTranslate("WitchFinder", "已选 #%1 · 精确 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入")
+            return qsTranslate("WitchFinder", "已选 #%1 · 精确 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中）")
                     .arg(hit.rank).arg(hit.approxY)
         }
-        return qsTranslate("WitchFinder", "已选 #%1 · 估算 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入")
+        return qsTranslate("WitchFinder", "已选 #%1 · 估算 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中）")
                 .arg(hit.rank).arg(hit.approxY)
     }
 
@@ -874,20 +866,17 @@ Item {
                                 }
                             }
 
-                            // mode (Java only) / coverage notice (Bedrock)
+                            // Result kind is fixed by platform: Java = low-Y search,
+                            // Bedrock = coverage / AFK farm planning.  The old
+                            // Java-side 低 Y/农场切换 (and its preview placeholder)
+                            // is intentionally removed.
                             RowLayout {
                                 Layout.fillWidth: true
                                 visible: !page.isBedrock
                                 spacing: 8
                                 Layout.topMargin: 1
 
-                                SegmentedControl {
-                                    Layout.fillWidth: true
-                                    options: [qsTranslate("WitchFinder", "低 Y 查找"), qsTranslate("WitchFinder", "农场规划")]
-                                    currentIndex: backend.mode
-                                    enabled: !backend.running
-                                    onActivated: function(index) { backend.mode = index }
-                                }
+                                Item { Layout.fillWidth: true }
                                 AppButton {
                                     text: qsTranslate("WitchFinder", "更多选项")
                                     iconName: "sliders"
@@ -1051,7 +1040,36 @@ Item {
                             }
                         }
 
-                        // ---------- 2. 搜索范围 ----------
+                        // ---------- 2. Java 搜索档 ----------
+                        AppCard {
+                            Layout.fillWidth: true
+                            visible: !page.isBedrock
+                            title: qsTranslate("WitchFinder", "搜索档")
+                            tag: qsTranslate("WitchFinder", "Java")
+
+                            SegmentedControl {
+                                Layout.fillWidth: true
+                                options: [qsTranslate("WitchFinder", "原生精准档"), qsTranslate("WitchFinder", "完全穷举档")]
+                                currentIndex: backend.javaSearchMode
+                                enabled: !backend.running
+                                onActivated: function(index) { backend.javaSearchMode = index }
+                            }
+
+                            Text {
+                                visible: backend.javaSearchMode === 1
+                                Layout.fillWidth: true
+                                text: qsTranslate("WitchFinder", "完全穷举档预计耗时约 %1（并行估算；默认范围约 4–5 分钟，会明显更慢）。仅提醒、不阻止开始；该档位只使用 CPU，已开启的 GPU 也不会参与本次搜索。").arg(page.fmtElapsed(backend.exhaustiveEtaSeconds))
+                                color: Theme.amber
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 9
+                                wrapMode: Text.Wrap
+                                lineHeight: 1.35
+                            }
+
+
+                        }
+
+                        // ---------- 3. 搜索范围 ----------
                         AppCard {
                             Layout.fillWidth: true
                             title: qsTranslate("WitchFinder", "搜索范围")
@@ -1265,157 +1283,6 @@ Item {
 
                         }
 
-                        // ---------- 3a. Java 搜索档 ----------
-                        AppCard {
-                            Layout.fillWidth: true
-                            visible: !page.isBedrock && backend.mode === 0
-                            title: qsTranslate("WitchFinder", "搜索档")
-                            tag: qsTranslate("WitchFinder", "Java")
-
-                            SegmentedControl {
-                                Layout.fillWidth: true
-                                options: [qsTranslate("WitchFinder", "原生精准档"), qsTranslate("WitchFinder", "完全穷举档")]
-                                currentIndex: backend.javaSearchMode
-                                enabled: !backend.running
-                                onActivated: function(index) { backend.javaSearchMode = index }
-                            }
-
-                            Text {
-                                visible: backend.javaSearchMode === 1
-                                Layout.fillWidth: true
-                                text: qsTranslate("WitchFinder", "完全穷举档预计耗时约 %1（并行估算；默认范围约 4–5 分钟，仍需确认；小范围更合适）。").arg(page.fmtElapsed(backend.exhaustiveEtaSeconds))
-                                color: Theme.amber
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 9
-                                wrapMode: Text.Wrap
-                                lineHeight: 1.35
-                            }
-
-                            Rectangle {
-                                visible: backend.javaSearchMode === 1 && backend.exhaustiveNeedsAck
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: exhaustiveAckRow.implicitHeight + 16
-                                radius: 8
-                                color: Theme.amberSoft
-                                border.width: 1
-                                border.color: Theme.alpha(Theme.amber, 0.42)
-
-                                RowLayout {
-                                    id: exhaustiveAckRow
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 10
-                                    anchors.rightMargin: 8
-                                    anchors.topMargin: 8
-                                    anchors.bottomMargin: 8
-                                    spacing: 8
-
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: qsTranslate("WitchFinder", "范围较大：请确认已知晓预计耗时；完全穷举档可能运行数分钟至数十分钟。")
-                                        color: Theme.amber
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 9
-                                        wrapMode: Text.Wrap
-                                        lineHeight: 1.35
-                                    }
-                                    AppSwitch {
-                                        checked: backend.exhaustiveAck
-                                        enabled: !backend.running
-                                        onToggled: backend.exhaustiveAck = nextChecked
-                                    }
-                                }
-                            }
-
-                        }
-
-                        // ---------- 3b. Java 农场规划占位（预览） ----------
-                        AppCard {
-                            Layout.fillWidth: true
-                            visible: !page.isBedrock && backend.mode === 1
-                            title: qsTranslate("WitchFinder", "农场规划")
-                            tag: qsTranslate("WitchFinder", "预览")
-                            hint: qsTranslate("WitchFinder", "规划中")
-
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: farmCol.implicitHeight + 24
-                                radius: 10
-                                color: Theme.brand50
-                                border.width: 1
-                                border.color: Theme.lineStrong
-
-                                ColumnLayout {
-                                    id: farmCol
-                                    anchors.left: parent.left
-                                    anchors.right: parent.right
-                                    anchors.top: parent.top
-                                    anchors.leftMargin: 12
-                                    anchors.rightMargin: 12
-                                    anchors.topMargin: 11
-                                    spacing: 6
-
-                                    RowLayout {
-                                        spacing: 6
-                                        AppIcon { name: "target"; iconSize: 14; tone: "auto" }
-                                        Text {
-                                            text: qsTranslate("WitchFinder", "农场规划 · 预览")
-                                            color: Theme.ink
-                                            font.family: Theme.fontFamily
-                                            font.pixelSize: 11
-                                            font.weight: Font.DemiBold
-                                        }
-                                        Item { Layout.fillWidth: true }
-                                        StatusPill { text: qsTranslate("WitchFinder", "尚未接入"); tone: "amber" }
-                                    }
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: qsTranslate("WitchFinder", "规划中的能力：")
-                                        color: Theme.muted
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 9
-                                        topPadding: 2
-                                    }
-                                    Repeater {
-                                        model: [
-                                            qsTranslate("WitchFinder", "可建农场评分：评估候选能否改建为高效女巫小屋农场"),
-                                            qsTranslate("WitchFinder", "覆盖率：农场平台覆盖与刷怪范围估算"),
-                                            qsTranslate("WitchFinder", "AFK 挂机点：建议的挂机位置与安全距离")
-                                        ]
-                                        delegate: RowLayout {
-                                            Layout.fillWidth: true
-                                            spacing: 6
-                                            Rectangle { width: 4; height: 4; radius: 2; color: Theme.amber; Layout.alignment: Qt.AlignTop; Layout.topMargin: 5 }
-                                            Text {
-                                                Layout.fillWidth: true
-                                                text: modelData
-                                                color: Theme.ink2
-                                                font.family: Theme.fontFamily
-                                                font.pixelSize: 10
-                                                wrapMode: Text.Wrap
-                                                lineHeight: 1.35
-                                            }
-                                        }
-                                    }
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: qsTranslate("WitchFinder", "当前为预览，不会执行农场规划计算，也不会生成任何结果。")
-                                        color: Theme.muted
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 9
-                                        wrapMode: Text.Wrap
-                                        topPadding: 1
-                                    }
-                                    AppButton {
-                                        text: qsTranslate("WitchFinder", "返回低 Y 查找")
-                                        iconName: "arrow-right"
-                                        small: true
-                                        primary: true
-                                        onClicked: backend.mode = 0
-                                    }
-                                }
-                            }
-                        }
-
                         // ---------- 3c. Bedrock 覆盖搜索（球壳模型） ----------
                         AppCard {
                             Layout.fillWidth: true
@@ -1605,6 +1472,7 @@ Item {
                             z: 1
                             property real progressFrac: actionBar.progressFrac
                             property real sheenX: -width * 0.77
+                            property real sheenT: 0
                             property bool darkMode: Theme.dark
                             onProgressFracChanged: requestPaint()
                             onSheenXChanged: if (visible) requestPaint()
@@ -1612,17 +1480,6 @@ Item {
                             onWidthChanged: requestPaint()
                             onHeightChanged: requestPaint()
                             onVisibleChanged: if (visible) requestPaint()
-
-                            // 70%-wide sheen with a hard bright leading edge, moving
-                            // at full-button scale (speed does not shrink with progress).
-                            NumberAnimation on sheenX {
-                                from: -progressCanvas.width * 0.77
-                                to: progressCanvas.width * 1.75
-                                duration: 1350
-                                loops: Animation.Infinite
-                                easing.type: Easing.InQuad
-                                running: backend.running && !backend.cancelling
-                            }
 
                             onPaint: {
                                 const ctx = getContext("2d")
@@ -1632,38 +1489,26 @@ Item {
                                 if (w <= 0.01) return
                                 const r = Math.min(actionBar.radius, height / 2)
 
-                                // Rounded-left clip; tiny fills become a pill and a
-                                // complete fill rounds all four corners like actionBar.
-                                // The in-between shape keeps a flat cut at progress x.
+                                // Two clips: (1) the COMPLETE rounded button shape,
+                                // so even a 0.27% sliver can never paint in the corner
+                                // outside the button (the old single rounded-left path
+                                // used a tiny pill whose square middle leaked outside
+                                // the rounded corners at very small progress);
+                                // (2) a flat horizontal cut at the real progress edge.
                                 ctx.save()
                                 ctx.beginPath()
-                                if (w <= 2 * r) {
-                                    const rr = w / 2
-                                    ctx.moveTo(rr, 0); ctx.lineTo(w - rr, 0)
-                                    ctx.quadraticCurveTo(w, 0, w, rr)
-                                    ctx.lineTo(w, height - rr)
-                                    ctx.quadraticCurveTo(w, height, w - rr, height)
-                                    ctx.lineTo(rr, height)
-                                    ctx.quadraticCurveTo(0, height, 0, height - rr)
-                                    ctx.lineTo(0, rr)
-                                    ctx.quadraticCurveTo(0, 0, rr, 0)
-                                } else if (frac >= 0.9995) {
-                                    ctx.moveTo(r, 0); ctx.lineTo(width - r, 0)
-                                    ctx.quadraticCurveTo(width, 0, width, r)
-                                    ctx.lineTo(width, height - r)
-                                    ctx.quadraticCurveTo(width, height, width - r, height)
-                                    ctx.lineTo(r, height)
-                                    ctx.quadraticCurveTo(0, height, 0, height - r)
-                                    ctx.lineTo(0, r)
-                                    ctx.quadraticCurveTo(0, 0, r, 0)
-                                } else {
-                                    ctx.moveTo(r, 0); ctx.lineTo(w, 0)
-                                    ctx.lineTo(w, height); ctx.lineTo(r, height)
-                                    ctx.quadraticCurveTo(0, height, 0, height - r)
-                                    ctx.lineTo(0, r)
-                                    ctx.quadraticCurveTo(0, 0, r, 0)
-                                }
+                                ctx.moveTo(r, 0); ctx.lineTo(width - r, 0)
+                                ctx.quadraticCurveTo(width, 0, width, r)
+                                ctx.lineTo(width, height - r)
+                                ctx.quadraticCurveTo(width, height, width - r, height)
+                                ctx.lineTo(r, height)
+                                ctx.quadraticCurveTo(0, height, 0, height - r)
+                                ctx.lineTo(0, r)
+                                ctx.quadraticCurveTo(0, 0, r, 0)
                                 ctx.closePath()
+                                ctx.clip()
+                                ctx.beginPath()
+                                ctx.rect(0, 0, w, height)
                                 ctx.clip()
 
                                 const fill = ctx.createLinearGradient(0, 0, width, 0)
@@ -1693,6 +1538,31 @@ Item {
                                 ctx.fillStyle = sg
                                 ctx.fillRect(0, 0, width, height)
                                 ctx.restore()
+                            }
+                        }
+
+                        // 70%-wide sheen with a hard bright leading edge, moving at
+                        // full-button scale (speed does not shrink with progress).
+                        // 30 fps timer: Canvas is a software/raster layer, so this
+                        // halves its main-thread paint cost versus 60 fps and keeps
+                        // the rest of the UI fluid while a GPU/CPU search runs.
+                        Timer {
+                            id: sheenTimer
+                            interval: 33
+                            repeat: true
+                            running: backend.running && !backend.cancelling
+                            onRunningChanged: {
+                                if (running) {
+                                    progressCanvas.sheenT = 0
+                                    progressCanvas.sheenX = -progressCanvas.width * 0.77
+                                    if (progressCanvas.visible) progressCanvas.requestPaint()
+                                }
+                            }
+                            onTriggered: {
+                                progressCanvas.sheenT = (progressCanvas.sheenT + 33) % 1350
+                                const f = progressCanvas.sheenT / 1350
+                                progressCanvas.sheenX = -progressCanvas.width * 0.77 +
+                                                         f * f * progressCanvas.width * 2.52
                             }
                         }
                         // Real percentage from processed/total (thin, no outline).
@@ -2042,7 +1912,6 @@ Item {
                             selectedIndex: page.selectedIndex
                             seed: backend.seed.trim()
                             platform: backend.platform
-                            mode: backend.mode
                             versionId: backend.versionId
                             versionLabel: backend.versionLabel
                             scopeValid: page.rangeValid
@@ -2158,7 +2027,6 @@ Item {
                             Layout.rightMargin: 12
                             Layout.bottomMargin: 6
                             visible: (backend.phase === "cancelled" || backend.phase === "failed")
-                                     && (page.isBedrock || backend.mode === 0)
                             height: 28
                             radius: 8
                             color: page.noticeBg()
@@ -2329,16 +2197,6 @@ Item {
                                 visible: !page.compactCols
                                 Layout.preferredWidth: 48
                                 text: qsTranslate("WitchFinder", "验证")
-                                color: Theme.muted
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 9
-                                horizontalAlignment: Text.AlignHCenter
-                                elide: Text.ElideRight
-                            }
-                            Text {
-                                visible: !page.compactCols
-                                Layout.preferredWidth: 44
-                                text: qsTranslate("WitchFinder", "农场")
                                 color: Theme.muted
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 9
@@ -2542,16 +2400,6 @@ Item {
                                             tone: page.javaExact ? "brand" : "amber"
                                         }
                                     }
-                                    Text {
-                                        visible: !page.compactCols
-                                        Layout.preferredWidth: 44
-                                        text: "—"
-                                        color: Theme.faint
-                                        font.family: Theme.monoFamily
-                                        font.pixelSize: 11
-                                        horizontalAlignment: Text.AlignHCenter
-                                    }
-
                                     // copy /tp chip
                                     Item {
                                         Layout.preferredWidth: page.colTp
@@ -2586,7 +2434,7 @@ Item {
                                                 hoverEnabled: true
                                                 cursorShape: Qt.PointingHandCursor
                                                 onClicked: {
-                                                    page.selectedIndex = index
+                                                    page.activateRow(index)
                                                     page.copyRow(modelData)
                                                 }
                                             }
@@ -2746,7 +2594,7 @@ Item {
                                                 hoverEnabled: true
                                                 cursorShape: Qt.PointingHandCursor
                                                 onClicked: {
-                                                    page.selectedIndex = index
+                                                    page.activateRow(index)
                                                     page.copyRow(modelData)
                                                 }
                                             }

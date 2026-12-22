@@ -508,7 +508,7 @@ void testSeedParsingAndConfig() {
     EXPECT(tpCommand(hit) == "/tp 15008 -55 -2784");
     SearchHit neg{-5, -12, 34};
     EXPECT(tpCommand(neg) == "/tp -12 -5 34");
-    EXPECT(std::string(kAppVersion) == "0.5.6");
+    EXPECT(std::string(kAppVersion) == "0.5.7");
 }
 
 // ---------------------------------------------------------------------------
@@ -1345,20 +1345,23 @@ void testGpuFastPath() {
     const SearchOutcome highOracleOut = runSearch(highOracle);
     EXPECT(highOracleOut.usedGpu);
     EXPECT_EQ(highOracleOut.hits.size(), 33u);
-    // GPU + exhaustive is rejected up-front as invalid configuration; explicit
-    // CPU exhaustive still works.  A GPU request never silently becomes CPU.
-    SearchConfig exhaustive = cfg;
-    exhaustive.javaSearchMode = 1;
-    const SearchOutcome exhaustiveOut = runSearch(exhaustive);
-    EXPECT(exhaustiveOut.error == SearchError::InvalidConfiguration);
-    EXPECT(!exhaustiveOut.usedGpu);
-    SearchConfig exhaustiveCpu = exhaustive;
+// Exhaustive mode is CPU-only and only warns (no refusal): a retained GPU
+// preference is allowed, but the exhaustive run is not a GPU run
+// (usedGpu=false, no GPU->CPU fallback interpretation).
+SearchConfig exhaustive = cfg;
+exhaustive.javaSearchMode = 1;
+const SearchOutcome exhaustiveOut = runSearch(exhaustive);
+EXPECT(exhaustiveOut.error == SearchError::None);
+EXPECT(exhaustiveOut.progress.completed);
+EXPECT(!exhaustiveOut.usedGpu);
+EXPECT_EQ(exhaustiveOut.hits.size(), 1u);
+SearchConfig exhaustiveCpu = exhaustive;
     exhaustiveCpu.gpuAccel = false;
     const SearchOutcome exhaustiveCpuOut = runSearch(exhaustiveCpu);
     EXPECT(exhaustiveCpuOut.error == SearchError::None);
     EXPECT(!exhaustiveCpuOut.usedGpu);
     EXPECT_EQ(exhaustiveCpuOut.hits.size(), 1u);
-    std::printf("GPU fast path: default/oracle/Y<=0 match CPU; forced GPU failure & exhaustive GPU rejected without CPU fallback\n");
+std::printf("GPU fast path: default/oracle/Y<=0 match CPU; forced GPU failure has no CPU fallback; exhaustive + retained GPU runs CPU-only\n");
 }
 
 void testBedrockSpawnModel() {

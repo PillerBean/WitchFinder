@@ -9,6 +9,7 @@
 
 #include <memory>
 #include <thread>
+#include <atomic>
 
 #include "app/search_job.h"
 #include "core/model/types.h"
@@ -45,8 +46,6 @@ class QmlBridge : public QObject {
     Q_PROPERTY(QString maxResults READ maxResults WRITE setMaxResults NOTIFY rangeChanged)
     Q_PROPERTY(int javaSearchMode READ javaSearchMode WRITE setJavaSearchMode NOTIFY javaSearchModeChanged)
     Q_PROPERTY(double exhaustiveEtaSeconds READ exhaustiveEtaSeconds NOTIFY rangeChanged)
-    Q_PROPERTY(bool exhaustiveNeedsAck READ exhaustiveNeedsAck NOTIFY rangeChanged)
-    Q_PROPERTY(bool exhaustiveAck READ exhaustiveAck WRITE setExhaustiveAck NOTIFY exhaustiveAckChanged)
     Q_PROPERTY(QString centerX READ centerX WRITE setCenterX NOTIFY rangeChanged)
     Q_PROPERTY(QString centerZ READ centerZ WRITE setCenterZ NOTIFY rangeChanged)
     Q_PROPERTY(QString radius READ radius WRITE setRadius NOTIFY rangeChanged)
@@ -68,8 +67,10 @@ class QmlBridge : public QObject {
     Q_PROPERTY(qint64 regionCount READ regionCount NOTIFY rangeChanged)
     Q_PROPERTY(int blockExtent READ blockExtent NOTIFY rangeChanged)
     Q_PROPERTY(int gridColumns READ gridColumns NOTIFY rangeChanged)
-    Q_PROPERTY(int threadCount READ threadCount CONSTANT)
+    Q_PROPERTY(int threadCount READ threadCount NOTIFY threadSettingChanged)
     Q_PROPERTY(int hardwareThreads READ hardwareThreads CONSTANT)
+    Q_PROPERTY(int threadSetting READ threadSetting WRITE setThreadSetting NOTIFY threadSettingChanged)
+    Q_PROPERTY(int autoThreadCount READ autoThreadCount NOTIFY threadSettingChanged)
     Q_PROPERTY(int bedrockSimDistance READ bedrockSimDistance WRITE setBedrockSimDistance NOTIFY bedrockSimDistanceChanged)
     Q_PROPERTY(QString bedrockSpawnHint READ bedrockSpawnHint NOTIFY bedrockSimDistanceChanged)
     Q_PROPERTY(bool isBedrock READ isBedrock NOTIFY platformChanged)
@@ -103,15 +104,18 @@ class QmlBridge : public QObject {
     Q_PROPERTY(QString logText READ logText NOTIFY logTextChanged)
     Q_PROPERTY(QString terminalBuffer READ terminalBuffer NOTIFY terminalBufferChanged)
 
-// ---- GPU / hardware panel (hard GPU-only Java fast search) ----
-Q_PROPERTY(bool gpuEnabled READ gpuEnabled WRITE setGpuEnabled NOTIFY gpuChanged)
-Q_PROPERTY(bool gpuProbing READ gpuProbing NOTIFY gpuChanged)
-Q_PROPERTY(bool gpuAvailable READ gpuAvailable NOTIFY gpuChanged)
-Q_PROPERTY(bool gpuSelectable READ gpuSelectable NOTIFY gpuChanged)
-Q_PROPERTY(bool gpuActive READ gpuActive NOTIFY gpuChanged)
-Q_PROPERTY(QString gpuProbeError READ gpuProbeError NOTIFY gpuChanged)
-Q_PROPERTY(bool searchUsesGpu READ searchUsesGpu NOTIFY gpuChanged)
-Q_PROPERTY(QString gpuDeviceName READ gpuDeviceName NOTIFY gpuChanged)
+    // ---- GPU / hardware panel (hard GPU-only Java fast search) ----
+    Q_PROPERTY(bool gpuEnabled READ gpuEnabled WRITE setGpuEnabled NOTIFY gpuChanged)
+    Q_PROPERTY(bool gpuProbing READ gpuProbing NOTIFY gpuChanged)
+    Q_PROPERTY(bool gpuChecked READ gpuChecked NOTIFY gpuChanged)
+    Q_PROPERTY(bool gpuAvailable READ gpuAvailable NOTIFY gpuChanged)
+    Q_PROPERTY(bool gpuSelectable READ gpuSelectable NOTIFY gpuChanged)
+    Q_PROPERTY(bool gpuActive READ gpuActive NOTIFY gpuChanged)
+    Q_PROPERTY(bool gpuToggleEnabled READ gpuToggleEnabled NOTIFY stateChanged)
+    Q_PROPERTY(QString gpuProbeError READ gpuProbeError NOTIFY gpuChanged)
+    Q_PROPERTY(bool searchUsesGpu READ searchUsesGpu NOTIFY gpuChanged)
+    Q_PROPERTY(QString gpuDeviceName READ gpuDeviceName NOTIFY gpuChanged)
+    Q_PROPERTY(QString gpuArchitecture READ gpuArchitecture NOTIFY gpuChanged)
     Q_PROPERTY(QString resourceText READ resourceText NOTIFY resourcesChanged)
     Q_PROPERTY(int cpuPercent READ cpuPercent NOTIFY resourcesChanged)
     Q_PROPERTY(int gpuPercent READ gpuPercent NOTIFY resourcesChanged)
@@ -150,9 +154,6 @@ public:
     int javaSearchMode() const { return javaSearchMode_; }
     void setJavaSearchMode(int value);
     double exhaustiveEtaSeconds() const;
-    bool exhaustiveNeedsAck() const;
-    bool exhaustiveAck() const { return exhaustiveAck_; }
-    void setExhaustiveAck(bool value);
     QString centerX() const { return centerX_; }
     QString centerZ() const { return centerZ_; }
     QString radius() const { return radius_; }
@@ -179,6 +180,9 @@ public:
     int gridColumns() const;
     int threadCount() const;
     int hardwareThreads() const;
+    int threadSetting() const { return threadSetting_; }
+    int autoThreadCount() const;
+    void setThreadSetting(int value);
     int bedrockSimDistance() const { return bedrockSimDistance_; }
     void setBedrockSimDistance(int value);
     QString bedrockSpawnHint() const;
@@ -214,16 +218,20 @@ public:
     QString terminalBuffer() const { return terminalBuffer_; }
 
     // -- GPU / hardware --
-bool gpuEnabled() const { return gpuEnabled_; }
-void setGpuEnabled(bool value);
-bool gpuProbing() const { return gpuProbing_; }
-bool gpuAvailable() const { return gpuAvailable_; }
-bool gpuSelectable() const;
-bool gpuActive() const;
-QString gpuProbeError() const { return gpuProbeError_; }
-void finishGpuProbe(bool available, const QString& name, const QString& error);
-bool searchUsesGpu() const { return searchUsesGpu_; }
-QString gpuDeviceName() const { return gpuDeviceName_; }
+    bool gpuEnabled() const { return gpuEnabled_; }
+    void setGpuEnabled(bool value);
+    bool gpuProbing() const { return gpuProbing_; }
+    bool gpuChecked() const { return gpuChecked_; }
+    bool gpuAvailable() const { return gpuAvailable_; }
+    bool gpuSelectable() const;
+    bool gpuActive() const;
+    bool gpuToggleEnabled() const;
+    QString gpuProbeError() const { return gpuProbeError_; }
+    void finishGpuProbe(bool available, const QString& name, const QString& architecture,
+                        const QString& error);
+    bool searchUsesGpu() const { return searchUsesGpu_; }
+    QString gpuDeviceName() const { return gpuDeviceName_; }
+    QString gpuArchitecture() const { return gpuArchitecture_; }
     QString resourceText() const { return resourceText_; }
     int cpuPercent() const { return cpuPercent_; }
     int gpuPercent() const { return gpuPercent_; }
@@ -258,7 +266,7 @@ signals:
     void versionChanged();
     void modeChanged();
     void javaSearchModeChanged();
-    void exhaustiveAckChanged();
+    void threadSettingChanged();
     void rangeChanged();
     void bedrockSimDistanceChanged();
     void darkChanged();
@@ -281,6 +289,8 @@ private:
     void appendProgressLog(const QString& line);
     void setErrorKind(const QString& kind);
     void updateResourceUsage();
+    void applyResourceUsage(double cpu, double gpu, double ram);
+    void startGpuDetection();
     void applyUpdateReply(QNetworkReply* reply);
     QString seedError(const QString& text) const;
     SearchConfig buildConfig(bool* ok = nullptr) const;
@@ -309,9 +319,8 @@ private:
     QString maxResults_ = QStringLiteral("10");
     QString lowYMax_ = QStringLiteral("-40");
     int javaSearchMode_ = 0;
-    bool exhaustiveAck_ = false;
-    void clearExhaustiveAck();
     int bedrockSimDistance_ = kDefaultBedrockSimDistance;
+    int threadSetting_ = 0;   // 0 = auto (leave headroom for the UI)
 
     QVariantList hits_;
     QVariantMap coverage_;
@@ -326,12 +335,15 @@ private:
 
     bool dark_ = false;
     bool gpuEnabled_ = false;
-bool gpuProbing_ = false;
-bool gpuAvailable_ = false;
-bool searchUsesGpu_ = false;
-QString gpuDeviceName_;
-QString gpuProbeError_;
-std::thread gpuProbeThread_;
+    bool gpuProbing_ = false;
+    bool gpuChecked_ = false;
+    bool gpuAvailable_ = false;
+    bool searchUsesGpu_ = false;
+    QString gpuDeviceName_;
+    QString gpuArchitecture_;
+    QString gpuProbeError_;
+    std::thread gpuProbeThread_;
+    std::thread resourceThread_;
 
     QString progressLog_;
     QString feedbackLog_;
@@ -340,6 +352,7 @@ std::thread gpuProbeThread_;
 
     // hardware sampling
     std::unique_ptr<ResourceMonitor> monitor_;
+    std::atomic<bool> resourceBusy_{false};
     QString resourceText_ = QStringLiteral("CPU — · GPU — · RAM —");
     int cpuPercent_ = -1;
     int gpuPercent_ = -1;

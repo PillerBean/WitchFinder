@@ -591,7 +591,10 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
         return outcome;
     }
 
-    if (config.gpuAccel && config.lowYThreshold > 0 &&
+    // Exhaustive mode is CPU-only; a retained GPU request only applies to the
+    // native fast path.  It is never an error and never a GPU->CPU fallback.
+    const bool gpuEligible = config.gpuAccel && config.javaSearchMode == 0;
+    if (gpuEligible && config.lowYThreshold > 0 &&
         total > kGpuGenericMaxRegions) {
         // Generic (Y max > 0) GPU finalization runs the 63-column baseheight
         // pipeline for every swamp candidate; large ranges are not practical.
@@ -605,7 +608,6 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
 
     java263::ExactSearchResult result;
     const int threadCount = resolveJavaThreadCount(config.threads, total);
-    const bool gpuEligible = config.gpuAccel;
     bool ranGpu = false;
     auto lastReport = Clock::now();
     std::string gpuError;

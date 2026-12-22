@@ -220,10 +220,10 @@ Item {
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "结果说明")
                             hint: backend.isBedrock
-                                  ? qsTranslate("WitchFinder", "刷怪球壳覆盖为几何模型；旧组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模；真实生成验证与农场评分规划中")
+                                  ? qsTranslate("WitchFinder", "刷怪球壳覆盖为几何模型；旧组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模；真实生成验证规划中")
                                   : (backend.javaExact
-                                     ? qsTranslate("WitchFinder", "原生精确档结果；仍非官方游戏内实测，真实生成验证与农场评分规划中")
-                                     : qsTranslate("WitchFinder", "估算 Y 为近似值；真实生成验证与农场评分规划中"))
+                                     ? qsTranslate("WitchFinder", "原生精确档结果；仍非官方游戏内实测，真实生成验证规划中")
+                                     : qsTranslate("WitchFinder", "估算 Y 为近似值；真实生成验证规划中"))
                             StatusPill {
                                 text: backend.isBedrock ? qsTranslate("WitchFinder", "几何模型")
                                                         : (backend.javaExact ? qsTranslate("WitchFinder", "精确模式")
@@ -257,7 +257,7 @@ Item {
 
                         Text {
                             Layout.fillWidth: true
-            text: qsTranslate("WitchFinder", "WitchFinder v0.5.6 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 全程搜索）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：")
+            text: qsTranslate("WitchFinder", "WitchFinder v0.5.7 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 全程搜索）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：")
                             color: Theme.ink2
                             font.family: Theme.fontFamily
                             font.pixelSize: 10
@@ -288,7 +288,6 @@ Item {
                                 Layout.preferredHeight: childrenRect.height
                                 spacing: 6
                                 StatusPill { text: qsTranslate("WitchFinder", "种子列表 · 预览"); tone: "amber" }
-                                StatusPill { text: qsTranslate("WitchFinder", "农场规划 · 预览"); tone: "amber" }
                                 StatusPill { text: qsTranslate("WitchFinder", "真实生成验证 · 规划中"); tone: "amber" }
                                 StatusPill { text: qsTranslate("WitchFinder", "GPU / OpenCL · 已接入"); tone: "ok" }
                             }
@@ -405,14 +404,16 @@ Item {
                         hint: backend.gpuProbing
                               ? qsTranslate("WitchFinder", "正在检测 GPU…")
                               : (backend.gpuAvailable ? qsTranslate("WitchFinder", "OpenCL GPU 全程搜索（预筛 + 收尾）")
-                                                      : qsTranslate("WitchFinder", "GPU 不可用 · 仅可使用 CPU"))
+                                                      : (backend.gpuChecked
+                                                         ? qsTranslate("WitchFinder", "GPU 检测未通过 · 保持 CPU")
+                                                         : qsTranslate("WitchFinder", "尚未检测 GPU · 开启时自动检测")))
 
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "GPU 加速（OpenCL）")
-                            hint: qsTranslate("WitchFinder", "仅 Java 原生精准档支持；GPU 负责预筛与收尾；完全穷举档 / Bedrock 不使用 GPU")
+                            hint: qsTranslate("WitchFinder", "开启时先做完整检测，未通过则开关回退并保持 CPU；完全穷举档只提醒、仅 CPU；Bedrock 仅 CPU")
                             AppSwitch {
-                                checked: backend.gpuEnabled
-                                enabled: !backend.running && !backend.gpuProbing && (backend.gpuEnabled || backend.gpuSelectable)
+                                checked: backend.gpuEnabled && backend.platform === 0
+                                enabled: backend.gpuToggleEnabled
                                 onToggled: backend.gpuEnabled = nextChecked
                             }
                         }
@@ -420,14 +421,22 @@ Item {
                             title: qsTranslate("WitchFinder", "当前搜索后端")
                             hint: qsTranslate("WitchFinder", "搜索运行时显示实际后端；空闲时显示下次搜索将使用的后端")
                             StatusPill {
-                                text: backend.gpuProbing
+                                text: backend.isBedrock
+                                      ? qsTranslate("WitchFinder", "Bedrock · 仅 CPU")
+                                      : backend.gpuProbing
                                       ? qsTranslate("WitchFinder", "GPU 检测中…")
                                       : backend.running
-                                      ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "GPU 全程搜索") : qsTranslate("WitchFinder", "CPU 多线程"))
+                                      ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "GPU 全程搜索")
+                                                               : (backend.javaSearchMode === 1 ? qsTranslate("WitchFinder", "完全穷举档 · 仅 CPU")
+                                                                                               : qsTranslate("WitchFinder", "CPU 多线程")))
                                       : (backend.gpuActive
                                          ? qsTranslate("WitchFinder", "GPU 待命")
                                          : (backend.gpuEnabled
-                                            ? qsTranslate("WitchFinder", "当前档位不支持 GPU")
+                                            ? (backend.javaSearchMode === 1
+                                               ? qsTranslate("WitchFinder", "完全穷举档 · 仅 CPU")
+                                               : (backend.gpuChecked && !backend.gpuAvailable
+                                                  ? qsTranslate("WitchFinder", "GPU 检测未通过")
+                                                  : qsTranslate("WitchFinder", "GPU 检测中…")))
                                             : qsTranslate("WitchFinder", "CPU 多线程")))
                                 tone: "ok"
                                 dot: true
@@ -437,15 +446,20 @@ Item {
                             title: qsTranslate("WitchFinder", "OpenCL / GPU 加速")
                             hint: backend.gpuAvailable ? (backend.gpuDeviceName || qsTranslate("WitchFinder", "OpenCL GPU 可用"))
                                                        : (backend.gpuProbing ? qsTranslate("WitchFinder", "正在检测 GPU…")
-                                                                             : qsTranslate("WitchFinder", "GPU 不可用 · 仅可使用 CPU"))
+                                                                             : (backend.gpuChecked
+                                                                                ? qsTranslate("WitchFinder", "GPU 检测未通过 · 保持 CPU")
+                                                                                : qsTranslate("WitchFinder", "尚未检测 GPU · 开启时自动检测")))
                             StatusPill {
-                                text: backend.gpuAvailable ? qsTranslate("WitchFinder", "可用") : qsTranslate("WitchFinder", "不可用")
+                                text: backend.gpuAvailable ? qsTranslate("WitchFinder", "可用")
+                                                           : (backend.gpuProbing ? qsTranslate("WitchFinder", "检测中")
+                                                                                 : (backend.gpuChecked ? qsTranslate("WitchFinder", "不可用")
+                                                                                                       : qsTranslate("WitchFinder", "待检测")))
                                 tone: backend.gpuAvailable ? "ok" : "amber"
                             }
                         }
                         SettingsRow {
                             title: qsTranslate("WitchFinder", "逻辑核心 / 搜索线程")
-                            hint: qsTranslate("WitchFinder", "由硬件与运行时自动决定")
+                            hint: qsTranslate("WitchFinder", "自动为界面保留 2 个逻辑核心；可在「更多选项」调整")
                             Text {
                                 text: backend.hardwareThreads + " / " + backend.threadCount
                                 color: Theme.ink2

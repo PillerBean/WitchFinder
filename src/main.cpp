@@ -1,4 +1,6 @@
 #include <QDebug>
+#include <QElapsedTimer>
+#include <QFile>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QQmlApplicationEngine>
@@ -7,8 +9,12 @@
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QSettings>
+#include <QTextStream>
 #include <QTimer>
+#include <QVector>
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 
 #ifdef _WIN32
@@ -78,8 +84,8 @@ int main(int argc, char** argv) {
     if (qEnvironmentVariableIsSet("WITCHFINDER_PLATFORM")) {
         bridge.setPlatform(qEnvironmentVariableIntValue("WITCHFINDER_PLATFORM"));
     }
-    if (qEnvironmentVariableIsSet("WITCHFINDER_MODE")) {
-        bridge.setMode(qEnvironmentVariableIntValue("WITCHFINDER_MODE"));
+    if (qEnvironmentVariableIsSet("WITCHFINDER_JAVA_MODE")) {
+        bridge.setJavaSearchMode(qEnvironmentVariableIntValue("WITCHFINDER_JAVA_MODE"));
     }
     if (qEnvironmentVariableIsSet("WITCHFINDER_CENTER_X")) {
         bridge.setCenterX(qEnvironmentVariable("WITCHFINDER_CENTER_X"));
@@ -159,6 +165,67 @@ int main(int argc, char** argv) {
     }
     if (qEnvironmentVariableIsSet("WITCHFINDER_CHECK_UPDATES")) {
         QTimer::singleShot(1200, &bridge, [&bridge]() { bridge.checkForUpdates(); });
+    }
+    // Optional QA frame-time probe: while a search is running, record frameSwapped
+    // timestamps and write gap statistics on quit.  Used to verify that the UI
+    // stays fluid during GPU and CPU searches (frames over 33/50 ms, p95, max).
+    const QString frameLogPath = qEnvironmentVariable("WITCHFINDER_FRAME_LOG");
+    if (!frameLogPath.isEmpty()) {
+        if (auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().constFirst())) {
+            auto* frameStamps = new QVector<qint64>();
+            auto* frameClock = new QElapsedTimer();
+            frameClock->start();
+            QObject::connect(window, &QQuickWindow::frameSwapped, &app,
+                             [frameStamps, frameClock, &bridge]() {
+                                 if (bridge.running()) frameStamps->append(frameClock->elapsed());
+                             });
+            QObject::connect(&app, &QCoreApplication::aboutToQuit, &app,
+                             [frameStamps, frameClock, frameLogPath]() {
+                                 QVector<qint64> gaps;
+                                 for (int i = 1; i < frameStamps->size(); ++i)
+                                     gaps.append(frameStamps->at(i) - frameStamps->at(i - 1));
+                                 std::sort(gaps.begin(), gaps.end());
+                                 auto percentile = [&gaps](double p) -> qint64 {
+                                     if (gaps.isEmpty()) return 0;
+                                     const int n = static_cast<int>(gaps.size());
+                                     const int i = std::clamp(
+                                         static_cast<int>(std::lround(p * (n - 1))), 0, n - 1);
+                                     return gaps.at(i);
+                                 };
+                                 double avg = 0.0;
+                                 for (qint64 g : gaps) avg += static_cast<double>(g);
+                                 if (!gaps.isEmpty()) avg /= static_cast<double>(gaps.size());
+                                 int over33 = 0, over50 = 0;
+                                 for (qint64 g : gaps) {
+                                     if (g > 33) ++over33;
+                                     if (g > 50) ++over50;
+                                 }
+                                 const qint64 span =
+                                     frameStamps->size() > 1
+                                         ? frameStamps->last() - frameStamps->first() : 0;
+                                 QFile f(frameLogPath);
+                                 if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+                                     QTextStream out(&f);
+                                     out << "frames=" << gaps.size() << "\n";
+                                     out << "span_ms=" << span << "\n";
+                                     out << "avg_gap_ms=" << QString::number(avg, 'f', 2) << "\n";
+                                     out << "p50_gap_ms=" << percentile(0.50) << "\n";
+                                     out << "p95_gap_ms=" << percentile(0.95) << "\n";
+                                     out << "p99_gap_ms=" << percentile(0.99) << "\n";
+                                     out << "max_gap_ms=" << (gaps.isEmpty() ? 0 : gaps.last()) << "\n";
+                                     out << "over_33ms=" << over33 << "\n";
+                                     out << "over_50ms=" << over50 << "\n";
+                                     out << "fps="
+                                         << QString::number(gaps.isEmpty() || span <= 0
+                                                                ? 0.0
+                                                                : gaps.size() * 1000.0 / span,
+                                                            'f', 1)
+                                         << "\n";
+                                 }
+                                 delete frameStamps;
+                                 delete frameClock;
+                             });
+        }
     }
     // Optional QA/screenshot hook: grab the QML window contents to a PNG and quit.
     const QString shotPath = qEnvironmentVariable("WITCHFINDER_SHOT");

@@ -128,8 +128,8 @@
       <translation>低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.6 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.6 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.7 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.7 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。</translation>
     </message>
     <message>
       <source>版本</source>
@@ -240,6 +240,10 @@
       <translation>GPU 與硬體加速</translation>
     </message>
     <message>
+      <source>Bedrock 覆盖搜索仅使用 CPU（GPU 仅 Java 原生精准档）</source>
+      <translation>Bedrock 覆蓋搜尋僅使用 CPU（GPU 僅 Java 原生精準檔）</translation>
+    </message>
+    <message>
       <source>正在检测 GPU…</source>
       <translation>正在偵測 GPU…</translation>
     </message>
@@ -248,20 +252,24 @@
       <translation>OpenCL GPU 全程搜尋已開啟</translation>
     </message>
     <message>
-      <source>当前档位不支持 GPU 搜索</source>
-      <translation>目前檔位不支援 GPU 搜尋</translation>
+      <source>完全穷举档仅使用 CPU · GPU 开关已保留</source>
+      <translation>完全窮舉檔僅使用 CPU · GPU 開關已保留</translation>
     </message>
     <message>
       <source>OpenCL GPU 可用 · 当前已关闭</source>
       <translation>OpenCL GPU 可用 · 目前已關閉</translation>
     </message>
     <message>
-      <source>GPU 不可用 · 仅可使用 CPU（GPU 开关已禁用）</source>
-      <translation>GPU 不可用 · 僅可使用 CPU（GPU 開關已停用）</translation>
+      <source>GPU 检测未通过 · 仅可使用 CPU（可重试）</source>
+      <translation>GPU 偵測未通過 · 僅可使用 CPU（可重試）</translation>
     </message>
     <message>
-      <source>GPU 全程搜索仅支持 Java 原生精准档 · 完全穷举档 / Bedrock 仅 CPU</source>
-      <translation>GPU 全程搜尋僅支援 Java 原生精準檔 · 完全窮舉檔 / Bedrock 僅 CPU</translation>
+      <source>尚未检测 GPU · 开启时自动检测</source>
+      <translation>尚未偵測 GPU · 開啟時自動偵測</translation>
+    </message>
+    <message>
+      <source>GPU 全程搜索仅用于 Java 原生精准档 · 完全穷举档只提醒、仅 CPU · Bedrock 仅 CPU</source>
+      <translation>GPU 全程搜尋僅用於 Java 原生精準檔 · 完全窮舉檔只提醒、僅 CPU · Bedrock 僅 CPU</translation>
     </message>
     <message>
       <source>当前搜索后端</source>
@@ -276,12 +284,20 @@
       <translation>本次搜尋使用 CPU</translation>
     </message>
     <message>
+      <source>Bedrock · 仅 CPU</source>
+      <translation>Bedrock · 僅 CPU</translation>
+    </message>
+    <message>
       <source>下次搜索将使用 GPU（全程）</source>
       <translation>下次搜尋將使用 GPU（全程）</translation>
     </message>
     <message>
-      <source>当前档位不支持 GPU</source>
-      <translation>目前檔位不支援 GPU</translation>
+      <source>完全穷举档仅使用 CPU</source>
+      <translation>完全窮舉檔僅使用 CPU</translation>
+    </message>
+    <message>
+      <source>GPU 检测未通过 · 保持 CPU</source>
+      <translation>GPU 偵測未通過 · 保持 CPU</translation>
     </message>
     <message>
       <source>CPU 多线程</source>
@@ -300,24 +316,44 @@
       <translation>可用</translation>
     </message>
     <message>
-      <source>未检测到 GPU</source>
-      <translation>未偵測到 GPU</translation>
+      <source>检测未通过</source>
+      <translation>偵測未通過</translation>
+    </message>
+    <message>
+      <source>未检测</source>
+      <translation>未偵測</translation>
+    </message>
+    <message>
+      <source>检测中</source>
+      <translation>偵測中</translation>
     </message>
     <message>
       <source>不可用</source>
       <translation>不可用</translation>
     </message>
     <message>
+      <source>待检测</source>
+      <translation>待偵測</translation>
+    </message>
+    <message>
       <source>GPU 加速（OpenCL）</source>
       <translation>GPU 加速（OpenCL）</translation>
     </message>
     <message>
-      <source>仅 Java 原生精准档支持 GPU 全程搜索；完全穷举档与 Bedrock 不使用 GPU；关闭后仅使用 CPU</source>
-      <translation>僅 Java 原生精準檔支援 GPU 全程搜尋；完全窮舉檔與 Bedrock 不使用 GPU；關閉後僅使用 CPU</translation>
+      <source>开启时先执行完整检测（设备 + OpenCL 内核），未通过则开关回退并保持 CPU；完全穷举档只提醒、仅用 CPU，Bedrock 仅 CPU</source>
+      <translation>開啟時先執行完整偵測（裝置 + OpenCL 核心），未通過則開關回復並保持 CPU；完全窮舉檔只提醒、僅用 CPU，Bedrock 僅 CPU</translation>
     </message>
     <message>
-      <source>GPU 负责候选预筛与收尾（全程 GPU，不把逐候选收尾交给 CPU）。首次使用会编译或加载 OpenCL 内核（约 1–2 秒），之后复用缓存。</source>
-      <translation>GPU 負責候選預篩與收尾（全程 GPU，不把逐候選收尾交給 CPU）。首次使用會編譯或載入 OpenCL 核心（約 1–2 秒），之後重用快取。</translation>
+      <source>GPU 检测未通过，开关已回退为关闭，当前保持 CPU 模式。</source>
+      <translation>GPU 偵測未通過，開關已回復為關閉，目前保持 CPU 模式。</translation>
+    </message>
+    <message>
+      <source>重新检测</source>
+      <translation>重新偵測</translation>
+    </message>
+    <message>
+      <source>GPU 负责候选预筛与收尾（全程 GPU，不把逐候选收尾交给 CPU）。每次开启 GPU 都会先做完整检测；首次会编译或加载 OpenCL 内核（约数秒），之后复用缓存。</source>
+      <translation>GPU 負責候選預篩與收尾（全程 GPU，不把逐候選收尾交給 CPU）。每次開啟 GPU 都會先做完整偵測；首次會編譯或載入 OpenCL 核心（約數秒），之後重複使用快取。</translation>
     </message>
     <message>
       <source>逻辑核心</source>
@@ -360,12 +396,16 @@
       <translation>後端說明</translation>
     </message>
     <message>
-      <source>GPU 不可用或当前档位不支持时，GPU 开关被禁用且不能开始 GPU 搜索；不会在搜索中降级为 CPU。</source>
-      <translation>GPU 不可用或目前檔位不支援時，GPU 開關被停用且不能開始 GPU 搜尋；不會在搜尋中降級為 CPU。</translation>
+      <source>开启 GPU 时会先执行完整检测；未通过则开关回退为关闭并保持 CPU 模式，可再次点击开关或“重新检测”重试。</source>
+      <translation>開啟 GPU 時會先執行完整偵測；未通過則開關回復為關閉並保持 CPU 模式，可再次點擊開關或「重新偵測」重試。</translation>
     </message>
     <message>
-      <source>搜索中 GPU/OpenCL 出错会直接报错终止，不静默回退 CPU；完全穷举档与 Bedrock 仅使用 CPU。</source>
-      <translation>搜尋中 GPU/OpenCL 出錯會直接報錯終止，不靜默回退 CPU；完全窮舉檔與 Bedrock 僅使用 CPU。</translation>
+      <source>完全穷举档只提醒、不阻止开始，但只使用 CPU（已开启的 GPU 不参与）；Bedrock 仅 CPU。</source>
+      <translation>完全窮舉檔只提醒、不阻止開始，但只使用 CPU（已開啟的 GPU 不參與）；Bedrock 僅 CPU。</translation>
+    </message>
+    <message>
+      <source>搜索中 GPU/OpenCL 出错会直接报错终止，不静默回退 CPU。</source>
+      <translation>搜尋中 GPU/OpenCL 出錯會直接報錯終止，不靜默回退 CPU。</translation>
     </message>
     <message>
       <source>GPU 搜索中</source>
@@ -380,6 +420,10 @@
       <translation>GPU 檢測中…</translation>
     </message>
     <message>
+      <source>完全穷举档 · 仅 CPU</source>
+      <translation>完全窮舉檔 · 僅 CPU</translation>
+    </message>
+    <message>
       <source>GPU 全程加速已开启</source>
       <translation>GPU 全程加速已開啟</translation>
     </message>
@@ -392,6 +436,10 @@
       <translation>OpenCL 全程運算（預篩 + 收尾）</translation>
     </message>
     <message>
+      <source>完全穷举档 · 仅使用 CPU</source>
+      <translation>完全窮舉檔 · 僅使用 CPU</translation>
+    </message>
+    <message>
       <source>CPU 多线程搜索中</source>
       <translation>CPU 多執行緒搜尋中</translation>
     </message>
@@ -400,8 +448,16 @@
       <translation>正在編譯或載入 OpenCL 核心</translation>
     </message>
     <message>
-      <source>请切回原生精准档或关闭 GPU</source>
-      <translation>請切回原生精準檔或關閉 GPU</translation>
+      <source>Bedrock 覆盖搜索 · 仅 CPU</source>
+      <translation>Bedrock 覆蓋搜尋 · 僅 CPU</translation>
+    </message>
+    <message>
+      <source>GPU 已开启，本次仅使用 CPU</source>
+      <translation>GPU 已開啟，本次僅使用 CPU</translation>
+    </message>
+    <message>
+      <source>GPU 检测未通过 · 保持 CPU 模式</source>
+      <translation>GPU 偵測未通過 · 保持 CPU 模式</translation>
     </message>
     <message>
       <source>GPU 负责预筛与收尾</source>
@@ -416,16 +472,20 @@
       <translation>搜尋中 · 模式已鎖定</translation>
     </message>
     <message>
+      <source>穷举档仅用 CPU · 点击可切换 GPU 开关</source>
+      <translation>窮舉檔僅用 CPU · 點擊可切換 GPU 開關</translation>
+    </message>
+    <message>
+      <source>GPU 检测未通过 · 点击重试</source>
+      <translation>GPU 偵測未通過 · 點擊重試</translation>
+    </message>
+    <message>
       <source>点击切换</source>
       <translation>點擊切換</translation>
     </message>
     <message>
       <source>点击开启 GPU 加速</source>
       <translation>點擊開啟 GPU 加速</translation>
-    </message>
-    <message>
-      <source>GPU 不可用</source>
-      <translation>GPU 不可用</translation>
     </message>
     <message>
       <source>帮助与快速开始</source>
@@ -456,12 +516,12 @@
       <translation>③ 點擊「開始搜尋」：Java 按 Y 門檻篩選低 Y 候選（精度說明見下方「Java 精度檔」）；Bedrock 在「Bedrock 覆蓋搜尋」中設定模擬距離，求解覆蓋最多小屋的 AFK 中心。</translation>
     </message>
     <message>
-      <source>④ 结果中点击任意一行可复制 /tp（Bedrock 的 Y 使用 ~）；选中行后地图会高亮命中 / 覆盖小屋，也可用「验证候选」查看验证入口（规划中）。</source>
-      <translation>④ 結果中點選任意一行可複製 /tp（Bedrock 的 Y 使用 ~）；選取行後地圖會高亮命中 / 覆蓋小屋，也可用「驗證候選」查看驗證入口（規劃中）。</translation>
+      <source>④ 点击任意一条结果会自动选中并让地图跳转到该结果（Java 聚焦命中点、Bedrock 聚焦覆盖小屋）；行尾「复制 / tp」会同时选中并复制 /tp（Bedrock 的 Y 使用 ~）。也可用「验证候选」查看验证入口（规划中）。</source>
+      <translation>④ 點擊任意一筆結果會自動選取並讓地圖跳轉到該結果（Java 聚焦命中點、Bedrock 聚焦覆蓋小屋）；列尾「複製 / tp」會同時選取並複製 /tp（Bedrock 的 Y 使用 ~）。也可用「驗證候選」查看驗證入口（規劃中）。</translation>
     </message>
     <message>
-      <source>当前版本（v0.5.6）提供什么</source>
-      <translation>當前版本（v0.5.6）提供什麼</translation>
+      <source>当前版本（v0.5.7）提供什么</source>
+      <translation>當前版本（v0.5.7）提供什麼</translation>
     </message>
     <message>
       <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
@@ -480,12 +540,12 @@
       <translation>地圖：按當前版本、種子與可視範圍繪製真實群系顏色（y=63 取樣），並顯示有效搜尋框、區域網格、命中點 / 覆蓋球殼、覆蓋小屋與群系圖例；無種子或群系不可用時保留紫色底圖。</translation>
     </message>
     <message>
-      <source>种子列表（批量筛选）、农场规划、真实生成验证与范围预设档位目前仍是预览 / 规划中，不会产生结果。OpenCL GPU 全程搜索已接入 Java 原生精准档（预筛与收尾均在 GPU）；完全穷举档与 Bedrock 仅使用 CPU；GPU 不可用或不受支持时无法选择/开始 GPU 搜索。</source>
-      <translation>種子清單（批次篩選）、農場規劃、真實生成驗證與範圍預設檔位目前仍是預覽 / 規劃中，不會產生結果。OpenCL GPU 全程搜尋已接入 Java 原生精準檔（預篩與收尾均在 GPU）；完全窮舉檔與 Bedrock 僅使用 CPU；GPU 不可用或不受支援時無法選擇/開始 GPU 搜尋。</translation>
+      <source>种子列表（批量筛选）、真实生成验证与范围预设档位目前仍是预览 / 规划中，不会产生结果。OpenCL GPU 全程搜索仅用于 Java 原生精准档；完全穷举档只提醒、仅使用 CPU（已开启的 GPU 不参与）；Bedrock 仅 CPU。开启 GPU 时会先做完整检测，失败则开关回退并保持 CPU，可再次点击开关或「重新检测」重试。</source>
+      <translation>種子清單（批次篩選）、真實生成驗證與範圍預設檔位目前仍是預覽 / 規劃中，不會產生結果。OpenCL GPU 全程搜尋僅用於 Java 原生精準檔；完全窮舉檔只提醒、僅使用 CPU（已開啟的 GPU 不參與）；Bedrock 僅 CPU。開啟 GPU 時會先做完整偵測，失敗則開關回復並保持 CPU，可再次點擊開關或「重新偵測」重試。</translation>
     </message>
     <message>
-      <source>Java 精度档（v0.5.6）</source>
-      <translation>Java 精度檔（v0.5.6）</translation>
+      <source>Java 精度档（v0.5.7）</source>
+      <translation>Java 精度檔（v0.5.7）</translation>
     </message>
     <message>
       <source>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。</source>
@@ -496,8 +556,8 @@
       <translation>支援全部 7 個 Java 組（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 高度已與 Oracle 288,000/288,000 一致；僅舊 era 仍有 1 列殘餘（見研究文件），其餘經 Oracle 迴歸驗證；結果仍建議進遊戲確認。</translation>
     </message>
     <message>
-      <source>两档（仅 Java）：原生精准档（默认）用 native qy14 climate 嗅探 + 实际 footprint 中心 baseheight 预筛，再精确重算；速度快但候选发现不保证穷尽。完全穷举档逐个 placement candidate、仅用无损 precheck，不漏候选但慢：默认范围约 4–5 分钟（12 线程；单线程约 15 分钟），需打开确认开关；预计超过约 30 分钟的范围（约 600 万区域）被守卫阻止。</source>
-      <translation>兩檔（僅 Java）：原生精準檔（預設）以 native qy14 climate 嗅探 + 實際 footprint 中心 baseheight 預篩，再精確重算；速度快但候選發現不保證窮盡。完全窮舉檔逐個 placement candidate、僅用無損 precheck，不漏候選但慢：預設範圍約 4–5 分鐘（12 執行緒；單執行緒約 15 分鐘），需開啟確認開關；預計超過約 30 分鐘的範圍（約 600 萬區域）會被守衛阻止。</translation>
+      <source>两档（仅 Java）：原生精准档（默认）用 native qy14 climate 嗅探 + 实际 footprint 中心 baseheight 预筛，再精确重算；速度快但候选发现不保证穷尽。完全穷举档逐个 placement candidate、仅用无损 precheck，不漏候选但慢：默认范围约 4–5 分钟（自动 10 线程 / 12 线程；单线程约 15 分钟）。只提醒、不阻止开始：显示预计耗时，并说明仅使用 CPU，已开启的 GPU 不参与。</source>
+      <translation>兩檔（僅 Java）：原生精準檔（預設）用 native qy14 climate 嗅探 + 實際 footprint 中心 baseheight 預篩，再精確重算；速度快但候選發現不保證窮盡。完全窮舉檔逐個 placement candidate、僅用無損 precheck，不漏候選但慢：預設範圍約 4–5 分鐘（自動 10 執行緒 / 12 執行緒；單執行緒約 15 分鐘）。只提醒、不阻止開始：顯示預計耗時，並說明僅使用 CPU，已開啟的 GPU 不參與。</translation>
     </message>
     <message>
       <source>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，原生精准档为 Y −54，约 0.65 s（12 线程）/3.4 s 单线程（erosion 早退 + final_get 低 Y 代理 + TLS 并行）；进度与提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 仅保留群系地图与 RTree 数据表用途。</source>
@@ -620,16 +680,12 @@
       <translation>不包含什麼 / 規劃中（精確檔）</translation>
     </message>
     <message>
-      <source>原生精确档不是官方游戏内实测，也不运行真实结构 piece 生成、碰撞、玩家站立脚底 Y 或真实刷怪；不保证候选在游戏内一定生成。原生精准档为 lossy 候选发现，不保证穷尽；如需完整枚举请用完全穷举档（慢，仍受确认/范围守卫约束）。两档都保留 early/Beardifier risk 与旧 era 1 列边界，请进游戏确认。</source>
-      <translation>原生精確檔不是官方遊戲內實測，也不執行真實結構 piece 生成、碰撞、玩家站立腳底 Y 或真實刷怪；不保證候選在遊戲內一定生成。原生精準檔為 lossy 候選發現，不保證窮盡；如需完整枚舉請用完全窮舉檔（慢，仍受確認／範圍守衛約束）。兩檔都保留 early/Beardifier risk 與舊 era 1 列邊界，請進遊戲確認。</translation>
+      <source>原生精确档不是官方游戏内实测，也不运行真实结构 piece 生成、碰撞、玩家站立脚底 Y 或真实刷怪；不保证候选在游戏内一定生成。原生精准档为 lossy 候选发现，不保证穷尽；如需完整枚举请用完全穷举档（慢，仅提醒不阻止、只用 CPU）。两档都保留 early/Beardifier risk 与旧 era 1 列边界，请进游戏确认。</source>
+      <translation>原生精準檔不是官方遊戲內實測，也不執行真實結構 piece 生成、碰撞、玩家站立腳底 Y 或真實刷怪；不保證候選在遊戲內一定生成。原生精準檔為 lossy 候選發現，不保證窮盡；如需完整枚舉請用完全窮舉檔（慢，僅提醒不阻止、只用 CPU）。兩檔都保留 early/Beardifier risk 與舊 era 1 列邊界，請進遊戲確認。</translation>
     </message>
     <message>
       <source>真实生成验证（官方 oracle）仍规划中；结果表中的「验证」列在精确档显示「精确」（原生精确档），不代表已进游戏验证。</source>
       <translation>真實生成驗證（官方 oracle）仍規劃中；結果表中的「驗證」欄在精確檔顯示「精確」（原生精確檔），不代表已進遊戲驗證。</translation>
-    </message>
-    <message>
-      <source>可建农场评分、覆盖率与 AFK 挂机点：规划中，结果表中的「农场」列目前显示为「—」。</source>
-      <translation>可建農場評分、覆蓋率與 AFK 掛機點：規劃中，結果表中的「農場」欄目前顯示為「—」。</translation>
     </message>
     <message>
       <source>精度参考（精确档 · 11 个参考点）</source>
@@ -756,16 +812,8 @@
       <translation>不模擬真實刷怪、生物上限、洞穴層、基岩層或玩家可達性，也不含結構碰撞；1.16–1.17.41 / 1.18 / 1.19 群組 D≥6 的 96 格水平限制已建模，但 1.20–1.21.44 混合群組中的 1.20–1.20.41 子集仍未建模；不是官方精確結果。</translation>
     </message>
     <message>
-      <source>真实生成验证、可建农场评分与覆盖率（含平台 / 挂机安全点）仍为规划中；覆盖方案仅用于筛选 AFK 中心候选，建议进游戏验证。</source>
-      <translation>真實生成驗證、可建農場評分與覆蓋率（含平台 / 掛機安全點）仍為規劃中；覆蓋方案僅用於篩選 AFK 中心候選，建議進遊戲驗證。</translation>
-    </message>
-    <message>
-      <source>聚焦覆盖方案</source>
-      <translation>聚焦覆蓋方案</translation>
-    </message>
-    <message>
-      <source>聚焦命中</source>
-      <translation>聚焦命中</translation>
+      <source>真实生成验证、可建农场评分（含平台 / 挂机安全点）仍为规划中；覆盖方案仅用于筛选 AFK 中心候选，建议进游戏验证。</source>
+      <translation>真實生成驗證、可建農場評分（含平台 / 掛機安全點）仍為規劃中；覆蓋方案僅用於篩選 AFK 中心候選，建議進遊戲驗證。</translation>
     </message>
     <message>
       <source>放大</source>
@@ -780,144 +828,48 @@
       <translation>更多選項</translation>
     </message>
     <message>
-      <source>平台、版本与搜索范围之外的设置（其余规划中）</source>
-      <translation>平臺、版本與搜尋範圍之外的設定（其餘規劃中）</translation>
+      <source>隐藏的高级参数：只放不常用的可调项</source>
+      <translation>隱藏的高級參數：只放不常用的可調項</translation>
     </message>
     <message>
-      <source>当前实际搜索：</source>
-      <translation>當前實際搜尋：</translation>
+      <source>自动（%1 线程）</source>
+      <translation>自動（%1 執行緒）</translation>
     </message>
     <message>
-      <source>球壳覆盖搜索</source>
-      <translation>球殼覆蓋搜尋</translation>
+      <source> 线程</source>
+      <translation> 執行緒</translation>
     </message>
     <message>
-      <source>平台、游戏版本与搜索范围已在「搜索设置 / 搜索范围」中开放；下列其余选项仍固定或尚未接入，修改它们不会改变实际搜索行为。</source>
-      <translation>平臺、遊戲版本與搜尋範圍已在「搜尋設定 / 搜尋範圍」中開放；下列其餘選項仍固定或尚未接入，修改它們不會改變實際搜尋行為。</translation>
+      <source>搜索进行中：线程设置暂不可改，下一次搜索生效。</source>
+      <translation>搜尋進行中：執行緒設定暫不可改，下一次搜尋生效。</translation>
     </message>
     <message>
-      <source>游戏版本</source>
-      <translation>遊戲版本</translation>
+      <source>当前：自动 %1 线程（逻辑核心 %2，为界面保留余量）</source>
+      <translation>目前：自動 %1 執行緒（邏輯核心 %2，為介面保留餘裕）</translation>
     </message>
     <message>
-      <source>已在「搜索设置」按平台分组可选；更多版本随上游更新补充</source>
-      <translation>已在「搜尋設定」按平臺分組可選；更多版本隨上游更新補充</translation>
+      <source>当前：手动 %1 线程（逻辑核心 %2）</source>
+      <translation>目前：手動 %1 執行緒（邏輯核心 %2）</translation>
     </message>
     <message>
-      <source>可选</source>
-      <translation>可選</translation>
-    </message>
-    <message>
-      <source>平台</source>
-      <translation>平臺</translation>
-    </message>
-    <message>
-      <source>基岩版</source>
-      <translation>基岩版</translation>
-    </message>
-    <message>
-      <source>Java 低 Y 筛选（原生精确档）与 Bedrock 球壳覆盖均可搜索</source>
-      <translation>Java 低 Y 篩選（原生精確檔）與 Bedrock 球殼覆蓋均可搜尋</translation>
-    </message>
-    <message>
-      <source>搜索范围</source>
-      <translation>搜尋範圍</translation>
-    </message>
-    <message>
-      <source>自定义中心 + 半径</source>
-      <translation>自訂中心 + 半徑</translation>
-    </message>
-    <message>
-      <source>中心 X/Z 与半径 R 可调（已按世界边界裁剪）；快捷范围预设规划中</source>
-      <translation>中心 X/Z 與半徑 R 可調（已按世界邊界裁切）；快速範圍預設規劃中</translation>
+      <source>这里只放不常用的可调参数。平台、版本、搜索范围、搜索档与最大结果数都在搜索工作台调整，无需重复显示。</source>
+      <translation>這裡只放不常用的可調參數。平台、版本、搜尋範圍、搜尋檔與最大結果數都在搜尋工作台調整，無需重複顯示。</translation>
     </message>
     <message>
       <source>可调</source>
       <translation>可調</translation>
     </message>
     <message>
-      <source>世界类型</source>
-      <translation>世界類型</translation>
+      <source>自动为界面保留 2 个逻辑核心（%1 / %2 线程）；手动可选 1–%2 线程。仅影响 CPU 搜索（CPU 原生精准档 / 完全穷举档），GPU 全程搜索主要使用 GPU。运行中不可改。</source>
+      <translation>自動為介面保留 2 個邏輯核心（%1 / %2 執行緒）；手動可選 1–%2 執行緒。僅影響 CPU 搜尋（CPU 原生精準檔 / 完全窮舉檔），GPU 全程搜尋主要使用 GPU。執行中不可改。</translation>
     </message>
     <message>
-      <source>普通世界</source>
-      <translation>普通世界</translation>
+      <source>线程数保存在本机，下一次搜索生效。界面线程始终不受搜索线程数限制影响；GPU 搜索期间 CPU 占用很低。</source>
+      <translation>執行緒數儲存在本機，下一次搜尋生效。介面執行緒始終不受搜尋執行緒數限制影響；GPU 搜尋期間 CPU 佔用很低。</translation>
     </message>
     <message>
-      <source>巨型生物群系、单一沼泽群系规划中</source>
-      <translation>巨型生物群系、單一沼澤群系規劃中</translation>
-    </message>
-    <message>
-      <source>规划中</source>
-      <translation>規劃中</translation>
-    </message>
-    <message>
-      <source>精度模式</source>
-      <translation>精度模式</translation>
-    </message>
-    <message>
-      <source>球壳覆盖模型</source>
-      <translation>球殼覆蓋模型</translation>
-    </message>
-    <message>
-      <source>旧组 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；真实生成验证规划中</source>
-      <translation>舊群組 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；真實生成驗證規劃中</translation>
-    </message>
-    <message>
-      <source>原生精确档；支持 26.3/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3/26.4</source>
-      <translation>原生精確檔；支援 26.3/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3/26.4</translation>
-    </message>
-    <message>
-      <source>当前版本暂无原生精确引擎；真实生成验证规划中</source>
-      <translation>目前版本尚無原生精確引擎；真實生成驗證規劃中</translation>
-    </message>
-    <message>
-      <source>模型</source>
-      <translation>模型</translation>
-    </message>
-    <message>
-      <source>精确档</source>
-      <translation>精確檔</translation>
-    </message>
-    <message>
-      <source>估算</source>
-      <translation>估算</translation>
-    </message>
-    <message>
-      <source>线程数</source>
-      <translation>執行緒數</translation>
-    </message>
-    <message>
-      <source> 线程（自动）</source>
-      <translation> 執行緒（自動）</translation>
-    </message>
-    <message>
-      <source>逻辑核心 </source>
-      <translation>邏輯核心 </translation>
-    </message>
-    <message>
-      <source>；自定义线程数规划中</source>
-      <translation>；自訂執行緒數規劃中</translation>
-    </message>
-    <message>
-      <source>自动</source>
-      <translation>自動</translation>
-    </message>
-    <message>
-      <source>最大结果数</source>
-      <translation>最大結果數</translation>
-    </message>
-    <message>
-      <source>最佳单方案</source>
-      <translation>最佳單方案</translation>
-    </message>
-    <message>
-      <source>全部</source>
-      <translation>全部</translation>
-    </message>
-    <message>
-      <source>限制返回数量规划中；Bedrock 始终只输出覆盖最多的一座方案</source>
-      <translation>限制返回數量規劃中；Bedrock 始終僅輸出覆蓋最多的一個方案</translation>
+      <source>恢复自动</source>
+      <translation>恢復自動</translation>
     </message>
     <message>
       <source>仅从 GitHub Releases 获取更新</source>
@@ -1140,24 +1092,12 @@
       <translation>搜尋檔位無效，請重新選擇。</translation>
     </message>
     <message>
-      <source>完全穷举档大范围搜索：请先打开“我已知晓预计耗时”确认开关。</source>
-      <translation>完全窮舉檔大範圍搜尋：請先開啟「我已知曉預計耗時」確認開關。</translation>
-    </message>
-    <message>
-      <source>完全穷举档范围过大（预计超过约 30 分钟）：请缩小范围或改用原生精准档。</source>
-      <translation>完全窮舉檔範圍過大（預計超過約 30 分鐘）：請縮小範圍或改用原生精準檔。</translation>
-    </message>
-    <message>
       <source>正在检测 GPU，请稍候。</source>
       <translation>正在偵測 GPU，請稍候。</translation>
     </message>
     <message>
-      <source>GPU 不可用：请关闭 GPU 加速，或修复 OpenCL 环境后重启。</source>
-      <translation>GPU 不可用：請關閉 GPU 加速，或修復 OpenCL 環境後重新啟動。</translation>
-    </message>
-    <message>
-      <source>GPU 搜索不支持完全穷举档：请切回原生精准档，或关闭 GPU 加速。</source>
-      <translation>GPU 搜尋不支援完全窮舉檔：請切回原生精準檔，或關閉 GPU 加速。</translation>
+      <source>GPU 检测未通过：请重新开启 GPU 重试检测，或保持关闭 GPU 使用 CPU。</source>
+      <translation>GPU 偵測未通過：請重新開啟 GPU 重試偵測，或保持關閉 GPU 使用 CPU。</translation>
     </message>
     <message>
       <source>GPU 搜索在 Y 上限 &gt; 0 时仅支持小范围：请缩小范围、调整 Y 上限，或关闭 GPU 加速。</source>
@@ -1176,8 +1116,8 @@
       <translation>GPU 搜尋失敗：未回退到 CPU。請查看活動列或 GPU 狀態後重試。</translation>
     </message>
     <message>
-      <source>GPU 不可用：请关闭 GPU 加速后重试，或修复 OpenCL 环境。</source>
-      <translation>GPU 不可用：請關閉 GPU 加速後重試，或修復 OpenCL 環境。</translation>
+      <source>GPU 检测未通过：请重新开启 GPU 重试检测，或关闭 GPU 使用 CPU。</source>
+      <translation>GPU 偵測未通過：請重新開啟 GPU 重試偵測，或關閉 GPU 使用 CPU。</translation>
     </message>
     <message>
       <source>界面语言加载失败：已保留当前语言。</source>
@@ -1288,32 +1228,12 @@
       <translation>請重新選擇</translation>
     </message>
     <message>
-      <source>完全穷举档待确认</source>
-      <translation>完全窮舉檔待確認</translation>
+      <source>GPU 检测未通过</source>
+      <translation>GPU 偵測未通過</translation>
     </message>
     <message>
-      <source>请先确认预计耗时</source>
-      <translation>請先確認預計耗時</translation>
-    </message>
-    <message>
-      <source>完全穷举档范围过大</source>
-      <translation>完全窮舉檔範圍過大</translation>
-    </message>
-    <message>
-      <source>请缩小范围或改用原生精准档</source>
-      <translation>請縮小範圍或改用原生精準檔</translation>
-    </message>
-    <message>
-      <source>请关闭 GPU 或修复 OpenCL</source>
-      <translation>請關閉 GPU 或修復 OpenCL</translation>
-    </message>
-    <message>
-      <source>GPU 不支持穷举档</source>
-      <translation>GPU 不支援窮舉檔</translation>
-    </message>
-    <message>
-      <source>请切换档位或关闭 GPU</source>
-      <translation>請切換檔位或關閉 GPU</translation>
+      <source>请重新开启 GPU 重试检测或继续 CPU</source>
+      <translation>請重新開啟 GPU 重試偵測或繼續 CPU</translation>
     </message>
     <message>
       <source>GPU 大范围仅支持 Y 上限 ≤ 0</source>
@@ -1332,12 +1252,8 @@
       <translation>請重新選擇版本</translation>
     </message>
     <message>
-      <source>农场规划暂未接入</source>
-      <translation>農場規劃暫未接入</translation>
-    </message>
-    <message>
-      <source>点击「低 Y 查找」可返回</source>
-      <translation>點選「低 Y 查找」可返回</translation>
+      <source>完全穷举档仅使用 CPU（已开启的 GPU 不参与）；只提醒、不阻止开始 · 预计耗时约 %1</source>
+      <translation>完全窮舉檔僅使用 CPU（已開啟的 GPU 不參與）；只提醒、不阻止開始 · 預計耗時約 %1</translation>
     </message>
     <message>
       <source>搜索完成 · 覆盖 %1 座小屋 · 用时 %2</source>
@@ -1390,10 +1306,6 @@
     <message>
       <source>还没有结果</source>
       <translation>還沒有結果</translation>
-    </message>
-    <message>
-      <source>农场规划 · 预览</source>
-      <translation>農場規劃 · 預覽</translation>
     </message>
     <message>
       <source>点击行查看，点击复制按钮复制 /tp 命令</source>
@@ -1452,10 +1364,6 @@
       <translation>開始搜尋後，命中點會顯示在這裡</translation>
     </message>
     <message>
-      <source>农场规划尚未接入</source>
-      <translation>農場規劃尚未接入</translation>
-    </message>
-    <message>
       <source>正在搜索…</source>
       <translation>正在搜尋…</translation>
     </message>
@@ -1482,10 +1390,6 @@
     <message>
       <source>等待开始搜索</source>
       <translation>等待開始搜尋</translation>
-    </message>
-    <message>
-      <source>可建农场评分、覆盖率与 AFK 挂机点规划中；点击左侧「返回低 Y 查找」回到当前可用模式。</source>
-      <translation>可建農場評分、覆蓋率與 AFK 掛機點規劃中；點選左側「返回低 Y 查找」回到當前可用模式。</translation>
     </message>
     <message>
       <source>已找到 %1 座沼泽小屋，正在求解最佳 AFK 覆盖中心…</source>
@@ -1564,12 +1468,12 @@
       <translation>選擇一行以查看候選詳情與驗證入口</translation>
     </message>
     <message>
-      <source>已选 #%1 · 精确 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入</source>
-      <translation>已選 #%1 · 精確 Y %2 · 群系：沼澤（群系門通過） · 真實生成：未驗證（規劃中） · 農場評分：未接入</translation>
+      <source>已选 #%1 · 精确 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中）</source>
+      <translation>已選 #%1 · 精確 Y %2 · 群系：沼澤（群系門通過） · 真實生成：未驗證（規劃中）</translation>
     </message>
     <message>
-      <source>已选 #%1 · 估算 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中） · 农场评分：未接入</source>
-      <translation>已選 #%1 · 估算 Y %2 · 群系：沼澤（群系門通過） · 真實生成：未驗證（規劃中） · 農場評分：未接入</translation>
+      <source>已选 #%1 · 估算 Y %2 · 群系：沼泽（群系门通过） · 真实生成：未验证（规划中）</source>
+      <translation>已選 #%1 · 估算 Y %2 · 群系：沼澤（群系門通過） · 真實生成：未驗證（規劃中）</translation>
     </message>
     <message>
       <source>球壳 %1–%2 格</source>
@@ -1608,8 +1512,16 @@
       <translation>搜尋設定</translation>
     </message>
     <message>
+      <source>基岩版</source>
+      <translation>基岩版</translation>
+    </message>
+    <message>
       <source>平台、版本与种子</source>
       <translation>平臺、版本與種子</translation>
+    </message>
+    <message>
+      <source>游戏版本</source>
+      <translation>遊戲版本</translation>
     </message>
     <message>
       <source>按群系算法变化分组的正式版本；切换平台后列表与默认值会自动切换</source>
@@ -1632,14 +1544,6 @@
       <translation>填寫種子，例如 -143551518615525778</translation>
     </message>
     <message>
-      <source>低 Y 查找</source>
-      <translation>低 Y 查找</translation>
-    </message>
-    <message>
-      <source>农场规划</source>
-      <translation>農場規劃</translation>
-    </message>
-    <message>
       <source>球壳覆盖</source>
       <translation>球殼覆蓋</translation>
     </message>
@@ -1654,6 +1558,30 @@
     <message>
       <source>旧版忽略 D</source>
       <translation>舊版忽略 D</translation>
+    </message>
+    <message>
+      <source>搜索档</source>
+      <translation>搜尋檔</translation>
+    </message>
+    <message>
+      <source>Java</source>
+      <translation>Java</translation>
+    </message>
+    <message>
+      <source>原生精准档</source>
+      <translation>原生精準檔</translation>
+    </message>
+    <message>
+      <source>完全穷举档</source>
+      <translation>完全窮舉檔</translation>
+    </message>
+    <message>
+      <source>完全穷举档预计耗时约 %1（并行估算；默认范围约 4–5 分钟，会明显更慢）。仅提醒、不阻止开始；该档位只使用 CPU，已开启的 GPU 也不会参与本次搜索。</source>
+      <translation>完全窮舉檔預計耗時約 %1（並行估算；預設範圍約 4–5 分鐘，會明顯更慢）。僅提醒、不阻止開始；該檔位只使用 CPU，已開啟的 GPU 也不會參與本次搜尋。</translation>
+    </message>
+    <message>
+      <source>搜索范围</source>
+      <translation>搜尋範圍</translation>
     </message>
     <message>
       <source>中心 + 半径</source>
@@ -1704,64 +1632,16 @@
       <translation>Y 上限</translation>
     </message>
     <message>
+      <source>最大结果数</source>
+      <translation>最大結果數</translation>
+    </message>
+    <message>
       <source>条</source>
       <translation>條</translation>
     </message>
     <message>
       <source>范围超出上限 ±30,000,000 格，已自动裁剪。</source>
       <translation>範圍超出上限 ±30,000,000 格，已自動裁剪。</translation>
-    </message>
-    <message>
-      <source>搜索档</source>
-      <translation>搜尋檔</translation>
-    </message>
-    <message>
-      <source>Java</source>
-      <translation>Java</translation>
-    </message>
-    <message>
-      <source>原生精准档</source>
-      <translation>原生精準檔</translation>
-    </message>
-    <message>
-      <source>完全穷举档</source>
-      <translation>完全窮舉檔</translation>
-    </message>
-    <message>
-      <source>完全穷举档预计耗时约 %1（并行估算；默认范围约 4–5 分钟，仍需确认；小范围更合适）。</source>
-      <translation>完全窮舉檔預計耗時約 %1（並行估算；預設範圍約 4–5 分鐘，仍需確認；小範圍更合適）。</translation>
-    </message>
-    <message>
-      <source>范围较大：请确认已知晓预计耗时；完全穷举档可能运行数分钟至数十分钟。</source>
-      <translation>範圍較大：請確認已知曉預計耗時；完全窮舉檔可能執行數分鐘至數十分鐘。</translation>
-    </message>
-    <message>
-      <source>尚未接入</source>
-      <translation>尚未接入</translation>
-    </message>
-    <message>
-      <source>规划中的能力：</source>
-      <translation>規劃中的能力：</translation>
-    </message>
-    <message>
-      <source>可建农场评分：评估候选能否改建为高效女巫小屋农场</source>
-      <translation>可建農場評分：評估候選能否改建為高效女巫小屋農場</translation>
-    </message>
-    <message>
-      <source>覆盖率：农场平台覆盖与刷怪范围估算</source>
-      <translation>覆蓋率：農場平台覆蓋與刷怪範圍估算</translation>
-    </message>
-    <message>
-      <source>AFK 挂机点：建议的挂机位置与安全距离</source>
-      <translation>AFK 掛機點：建議的掛機位置與安全距離</translation>
-    </message>
-    <message>
-      <source>当前为预览，不会执行农场规划计算，也不会生成任何结果。</source>
-      <translation>當前為預覽，不會執行農場規劃計算，也不會生成任何結果。</translation>
-    </message>
-    <message>
-      <source>返回低 Y 查找</source>
-      <translation>返回低 Y 查找</translation>
     </message>
     <message>
       <source>Bedrock 覆盖搜索</source>
@@ -1900,10 +1780,6 @@
       <translation>驗證</translation>
     </message>
     <message>
-      <source>农场</source>
-      <translation>農場</translation>
-    </message>
-    <message>
       <source>覆盖小屋坐标 (X / Z)</source>
       <translation>覆蓋小屋座標 (X / Z)</translation>
     </message>
@@ -1914,6 +1790,10 @@
     <message>
       <source>精确</source>
       <translation>精確</translation>
+    </message>
+    <message>
+      <source>估算</source>
+      <translation>估算</translation>
     </message>
     <message>
       <source>复制</source>
@@ -1970,6 +1850,10 @@
     <message>
       <source>预览 · 批量筛选尚未接入</source>
       <translation>預覽 · 批次篩選尚未接入</translation>
+    </message>
+    <message>
+      <source>规划中</source>
+      <translation>規劃中</translation>
     </message>
     <message>
       <source>以下为界面预览：可以编辑或粘贴种子列表，但不会启动批量搜索，也不会生成任何结果。当前可用的真实功能是「搜索工作台」的单种子搜索（Java 多版本低 Y、Bedrock 球壳覆盖与可调范围）。</source>
@@ -2034,6 +1918,14 @@
       <translation>Bedrock 批次篩選尚未接入（介面預覽）；單種子 Bedrock 覆蓋搜尋已可用</translation>
     </message>
     <message>
+      <source>世界类型</source>
+      <translation>世界類型</translation>
+    </message>
+    <message>
+      <source>普通世界</source>
+      <translation>普通世界</translation>
+    </message>
+    <message>
       <source>跟随工作台（按平台分组）</source>
       <translation>跟隨工作台（平臺）</translation>
     </message>
@@ -2056,6 +1948,10 @@
     <message>
       <source>线程</source>
       <translation>執行緒</translation>
+    </message>
+    <message>
+      <source> 线程（自动）</source>
+      <translation> 執行緒（自動）</translation>
     </message>
     <message>
       <source>Y 门槛</source>
@@ -2202,16 +2098,16 @@
       <translation>結果說明</translation>
     </message>
     <message>
-      <source>刷怪球壳覆盖为几何模型；旧组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模；真实生成验证与农场评分规划中</source>
-      <translation>刷怪球殼覆蓋為幾何模型；舊群組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模；真實生成驗證與農場評分規劃中</translation>
+      <source>刷怪球壳覆盖为几何模型；旧组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模；真实生成验证规划中</source>
+      <translation>刷怪球殼覆蓋為幾何模型；舊組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模；真實生成驗證規劃中</translation>
     </message>
     <message>
-      <source>原生精确档结果；仍非官方游戏内实测，真实生成验证与农场评分规划中</source>
-      <translation>原生精確檔結果；仍非官方遊戲內實測，真實生成驗證與農場評分規劃中</translation>
+      <source>原生精确档结果；仍非官方游戏内实测，真实生成验证规划中</source>
+      <translation>原生精準檔結果；仍非官方遊戲內實測，真實生成驗證規劃中</translation>
     </message>
     <message>
-      <source>估算 Y 为近似值；真实生成验证与农场评分规划中</source>
-      <translation>估算 Y 為近似值；真實生成驗證與農場評分規劃中</translation>
+      <source>估算 Y 为近似值；真实生成验证规划中</source>
+      <translation>估算 Y 為近似值；真實生成驗證規劃中</translation>
     </message>
     <message>
       <source>几何模型</source>
@@ -2246,8 +2142,8 @@
       <translation>預覽版</translation>
     </message>
     <message>
-      <source>WitchFinder v0.5.6 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 全程搜索）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
-      <translation>WitchFinder v0.5.6 支援 Java 多版本低 Y 篩選（7 個版本組均為原生精準檔，支援 OpenCL GPU 全程搜尋）、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是目前各模組的開放狀態：</translation>
+      <source>WitchFinder v0.5.7 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 全程搜索）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
+      <translation>WitchFinder v0.5.7 支援 Java 多版本低 Y 篩選（7 個版本組均為原生精準檔，支援 OpenCL GPU 全程搜尋）、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是目前各模組的開放狀態：</translation>
     </message>
     <message>
       <source>单种子搜索 · 可用</source>
@@ -2302,8 +2198,8 @@
       <translation>自動使用全部邏輯核心；自訂執行緒數規劃中</translation>
     </message>
     <message>
-      <source> 线程</source>
-      <translation> 執行緒</translation>
+      <source>自动</source>
+      <translation>自動</translation>
     </message>
     <message>
       <source>中心 X/Z 与半径 R 可在「搜索范围」中自定义；超出世界边界自动裁剪，预设档位规划中</source>
@@ -2318,12 +2214,20 @@
       <translation>按群系演算法變化分組；切換平臺後版本清單與預設版本會自動切換</translation>
     </message>
     <message>
+      <source>可选</source>
+      <translation>可選</translation>
+    </message>
+    <message>
       <source>普通世界；其他世界类型规划中</source>
       <translation>普通世界；其他世界類型規劃中</translation>
     </message>
     <message>
       <source>固定</source>
       <translation>固定</translation>
+    </message>
+    <message>
+      <source>精度模式</source>
+      <translation>精度模式</translation>
     </message>
     <message>
       <source>刷怪球壳几何模型；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；不估算 Y</source>
@@ -2338,6 +2242,10 @@
       <translation>目前版本尚無原生精確引擎；近似回退口徑（未來版本預留）</translation>
     </message>
     <message>
+      <source>模型</source>
+      <translation>模型</translation>
+    </message>
+    <message>
       <source>只输出覆盖数量最多的一个 AFK 中心方案</source>
       <translation>僅輸出覆蓋數量最多的一個 AFK 中心方案</translation>
     </message>
@@ -2348,6 +2256,14 @@
     <message>
       <source>返回全部估算 Y ≤ −40 的候选</source>
       <translation>返回全部估算 Y ≤ −40 的候選</translation>
+    </message>
+    <message>
+      <source>最佳单方案</source>
+      <translation>最佳單方案</translation>
+    </message>
+    <message>
+      <source>全部</source>
+      <translation>全部</translation>
     </message>
     <message>
       <source>搜索参数在「搜索工作台」中按当前平台 / 版本 / 范围实时设置；此页展示当前值与固定约定，更多编辑能力（范围预设、线程数等）规划中。</source>
@@ -2362,12 +2278,8 @@
       <translation>OpenCL GPU 全程搜尋（預篩 + 收尾）</translation>
     </message>
     <message>
-      <source>GPU 不可用 · 仅可使用 CPU</source>
-      <translation>GPU 不可用 · 僅可使用 CPU</translation>
-    </message>
-    <message>
-      <source>仅 Java 原生精准档支持；GPU 负责预筛与收尾；完全穷举档 / Bedrock 不使用 GPU</source>
-      <translation>僅 Java 原生精準檔支援；GPU 負責預篩與收尾；完全窮舉檔 / Bedrock 不使用 GPU</translation>
+      <source>开启时先做完整检测，未通过则开关回退并保持 CPU；完全穷举档只提醒、仅 CPU；Bedrock 仅 CPU</source>
+      <translation>開啟時先做完整偵測，未通過則開關回復並保持 CPU；完全窮舉檔只提醒、僅 CPU；Bedrock 僅 CPU</translation>
     </message>
     <message>
       <source>搜索运行时显示实际后端；空闲时显示下次搜索将使用的后端</source>
@@ -2390,8 +2302,8 @@
       <translation>邏輯核心 / 搜尋執行緒</translation>
     </message>
     <message>
-      <source>由硬件与运行时自动决定</source>
-      <translation>由硬體與執行環境自動決定</translation>
+      <source>自动为界面保留 2 个逻辑核心；可在「更多选项」调整</source>
+      <translation>自動為介面保留 2 個邏輯核心；可在「更多選項」調整</translation>
     </message>
     <message>
       <source>实时资源：</source>
@@ -2574,6 +2486,10 @@
       <translation>開始搜尋：種子 %1 · Minecraft Java %2 · 普通世界 · 中心 (%3, %4) · 半徑 %5 格 · 估算 Y ≤ %6</translation>
     </message>
     <message>
+      <source>提示：完全穷举档仅使用 CPU；已开启的 GPU 不参与本次搜索（只提醒，不阻止开始）。</source>
+      <translation>提示：完全窮舉檔僅使用 CPU；已開啟的 GPU 不參與本次搜尋（只提醒，不阻止開始）。</translation>
+    </message>
+    <message>
       <source>搜索失败：内部错误。</source>
       <translation>搜尋失敗：內部錯誤。</translation>
     </message>
@@ -2598,6 +2514,10 @@
       <translation>加速後端：OpenCL GPU 全程搜尋（預篩 + 收尾）</translation>
     </message>
     <message>
+      <source>加速后端：CPU 多线程（完全穷举档；GPU 不参与）</source>
+      <translation>加速後端：CPU 多執行緒（完全窮舉檔；GPU 不參與）</translation>
+    </message>
+    <message>
       <source>GPU 搜索失败：本次未回退到 CPU；请检查 GPU 状态后重试，或主动关闭 GPU 后改用 CPU 搜索。</source>
       <translation>GPU 搜尋失敗：本次未回退到 CPU；請檢查 GPU 狀態後重試，或主動關閉 GPU 後改用 CPU 搜尋。</translation>
     </message>
@@ -2620,6 +2540,18 @@
     <message>
       <source>搜索完成 · 命中 %1 条 · 用时 %2 s</source>
       <translation>搜尋完成 · 命中 %1 條 · 用時 %2 s</translation>
+    </message>
+    <message>
+      <source>GPU 检测通过：%1；已切换到 GPU 模式。</source>
+      <translation>GPU 偵測通過：%1；已切換到 GPU 模式。</translation>
+    </message>
+    <message>
+      <source>GPU 检测通过：%1。</source>
+      <translation>GPU 偵測通過：%1。</translation>
+    </message>
+    <message>
+      <source>GPU 检测未通过：%1；已保持 CPU 模式。</source>
+      <translation>GPU 偵測未通過：%1；已保持 CPU 模式。</translation>
     </message>
     <message>
       <source>可用命令：help · status · version · seed &lt;值&gt; · start · cancel · clear · theme &lt;light|dark&gt; · language &lt;zh_CN|zh_TW|en&gt;
@@ -2660,10 +2592,6 @@
       <translation>正在搜尋中，請稍候。</translation>
     </message>
     <message>
-      <source>无法开始：农场规划尚未接入。</source>
-      <translation>無法開始：農場規劃尚未接入。</translation>
-    </message>
-    <message>
       <source>无法开始：请先填写有效的世界种子。</source>
       <translation>無法開始：請先填寫有效的世界種子。</translation>
     </message>
@@ -2694,10 +2622,6 @@
     <message>
       <source>无法开始：GPU 不可用，请关闭 GPU 加速或修复 OpenCL 环境。</source>
       <translation>無法開始：GPU 不可用，請關閉 GPU 加速或修復 OpenCL 環境。</translation>
-    </message>
-    <message>
-      <source>无法开始：GPU 搜索不支持完全穷举档，请切回原生精准档或关闭 GPU。</source>
-      <translation>無法開始：GPU 搜尋不支援完全窮舉檔，請切回原生精準檔或關閉 GPU。</translation>
     </message>
     <message>
       <source>无法开始：GPU 在 Y 上限 &gt; 0 时仅支持小范围；请缩小范围、调整 Y 上限或关闭 GPU。</source>

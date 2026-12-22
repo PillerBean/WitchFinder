@@ -3,8 +3,9 @@ import QtQuick.Layouts
 import WitchFinder
 
 // Sidebar hardware panel. Java native fast mode can run the complete search on
-// the OpenCL GPU (prefilter + finalize); paths not covered by GPU stay CPU-only
-// and are blocked before start when GPU is selected.
+// the OpenCL GPU (prefilter + finalize); exhaustive mode only warns and runs
+// on CPU.  GPU detection runs when switching GPU on (and at startup for a saved
+// GPU preference).
 Rectangle {
     id: panel
 
@@ -16,18 +17,23 @@ Rectangle {
     border.color: Theme.sidebarLine
 
     readonly property bool running: backend.searchRunning
-    readonly property bool selectedGpu: backend.gpuEnabled
+    readonly property bool selectedGpu: backend.gpuEnabled && backend.platform === 0
     readonly property bool previewGpu: backend.gpuActive
-    readonly property bool gpuUnsupported: backend.gpuEnabled && !backend.gpuActive && !backend.gpuProbing
+    readonly property bool gpuDetecting: backend.gpuProbing && backend.gpuEnabled
+    readonly property bool gpuView: previewGpu || gpuDetecting
+    readonly property bool gpuFailed: backend.gpuChecked && !backend.gpuAvailable && !backend.gpuProbing
+    readonly property bool exhaustiveCpu: backend.platform === 0 && backend.gpuEnabled && backend.gpuAvailable &&
+                                          backend.javaSearchMode === 1 && !backend.gpuProbing
     readonly property bool cpuRunning: running && !backend.searchUsesGpu
     // Idle GPU fan stays still (faint blades).  It spins while a GPU search is
-    // actually running and briefly "spins up" when GPU mode is switched on;
-    // CPU gets no self-test spin.
+    // running or GPU detection is in progress and briefly "spins up" when GPU
+    // mode is switched on; CPU gets no self-test spin.  Rotation itself is a
+    // GPU-side RotationAnimator (not a 60 fps Canvas repaint), so the UI stays
+    // fluid while the search runs.
     property bool gpuSelfTest: false
-    readonly property bool fanSpin: (running && backend.searchUsesGpu) || gpuSelfTest
+    readonly property bool fanSpin: (running && backend.searchUsesGpu) || gpuDetecting || gpuSelfTest
     readonly property bool compact: height < 184
 
-    property real fanAngle: 0
     property real heatPhase: 0   // seconds while CPU search runs
     property real heatOpacity: 0
 
@@ -39,15 +45,11 @@ Rectangle {
 
     Timer {
         id: animTimer
-        interval: 16
+        interval: 33   // 30 fps heat waves: lighter on the UI thread than 60
         repeat: true
-        running: panel.running || panel.gpuSelfTest
+        running: panel.cpuRunning
         onTriggered: {
-            if (panel.fanSpin) {
-                const step = (panel.running && backend.searchUsesGpu) ? 32 : 18
-                panel.fanAngle = (panel.fanAngle + step) % 360
-            }
-            if (panel.cpuRunning) panel.heatPhase += 0.016
+            if (panel.cpuRunning) panel.heatPhase += 0.033
         }
     }
 
@@ -95,7 +97,6 @@ Rectangle {
 
     Connections {
         target: panel
-        function onFanAngleChanged() { fanCanvas.requestPaint() }
         function onFanSpinChanged() { fanCanvas.requestPaint() }
         function onHeatPhaseChanged() { heatCanvas.requestPaint() }
         function onHeatOpacityChanged() { heatCanvas.requestPaint() }
@@ -120,8 +121,8 @@ Rectangle {
                 anchors.centerIn: parent
                 width: 96
                 height: 70
-                opacity: panel.previewGpu ? 0 : 1
-                scale: panel.previewGpu ? 0.78 : 1
+                opacity: panel.gpuView ? 0 : 1
+                scale: panel.gpuView ? 0.78 : 1
                 Behavior on opacity { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
                 Behavior on scale { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
 
@@ -213,8 +214,8 @@ Rectangle {
                 anchors.centerIn: parent
                 width: 104
                 height: 70
-                opacity: panel.previewGpu ? 1 : 0
-                scale: panel.previewGpu ? 1 : 0.78
+                opacity: panel.gpuView ? 1 : 0
+                scale: panel.gpuView ? 1 : 0.78
                 Behavior on opacity { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
                 Behavior on scale { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
 
@@ -246,6 +247,19 @@ Rectangle {
                     height: 44
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 9
+                    transformOrigin: Item.Center
+                    // Rotation runs in the scene graph (RotationAnimator), so
+                    // the fan no longer repaints a Canvas at 60 fps during a
+                    // GPU search; the canvas only repaints when spin state
+                    // changes (idle 0.32 alpha vs bright running blades).
+                    RotationAnimator {
+                        target: fanCanvas
+                        from: 0
+                        to: 360
+                        duration: (panel.running && backend.searchUsesGpu) ? 280 : 620
+                        loops: Animation.Infinite
+                        running: panel.fanSpin
+                    }
                     onPaint: {
                         const ctx = getContext("2d")
                         ctx.clearRect(0, 0, width, height)
@@ -257,10 +271,9 @@ Rectangle {
                         ctx.beginPath()
                         ctx.arc(0, 0, 15, 0, Math.PI * 2)
                         ctx.stroke()
-                        // Idle: faint, still blades.  Running / self-test: full
-                        // opacity, spinning by panel.fanAngle.
+                        // Idle: faint, still blades.  Running / self-test:
+                        // full opacity; rotation comes from RotationAnimator.
                         ctx.globalAlpha = panel.fanSpin ? 1.0 : 0.32
-                        ctx.rotate(panel.fanAngle * Math.PI / 180)
                         ctx.fillStyle = panel.gpuColor
                         for (let i = 0; i < 4; ++i) {
                             ctx.beginPath()
@@ -288,13 +301,13 @@ Rectangle {
                   ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "GPU 搜索中")
                                            : qsTranslate("WitchFinder", "CPU 计算中"))
                   : (backend.gpuProbing ? qsTranslate("WitchFinder", "GPU 检测中…")
-                                        : (panel.gpuUnsupported ? qsTranslate("WitchFinder", "当前档位不支持 GPU")
+                                        : (panel.exhaustiveCpu ? qsTranslate("WitchFinder", "完全穷举档 · 仅 CPU")
                                                                 : (panel.previewGpu ? qsTranslate("WitchFinder", "GPU 全程加速已开启")
                                                                                     : qsTranslate("WitchFinder", "CPU 模式"))))
             color: panel.running
                    ? (backend.searchUsesGpu ? Theme.amberBright : panel.cpuColor)
-                   : (backend.gpuProbing || panel.gpuUnsupported ? Theme.sidebarMuted
-                                                                 : (panel.previewGpu ? Theme.amberBright : Theme.brand500))
+                   : (backend.gpuProbing ? Theme.sidebarMuted
+                                         : (panel.previewGpu || panel.exhaustiveCpu ? Theme.amberBright : Theme.brand500))
             font.family: Theme.fontFamily
             font.pixelSize: panel.compact ? 10 : 12
             font.weight: Font.DemiBold
@@ -304,13 +317,18 @@ Rectangle {
             Layout.topMargin: 1
             text: panel.running
                   ? (backend.searchUsesGpu ? qsTranslate("WitchFinder", "OpenCL 全程计算（预筛 + 收尾）")
-                                           : qsTranslate("WitchFinder", "CPU 多线程搜索中"))
+                                           : (panel.exhaustiveCpu ? qsTranslate("WitchFinder", "完全穷举档 · 仅使用 CPU")
+                                                                  : qsTranslate("WitchFinder", "CPU 多线程搜索中")))
                   : (backend.gpuProbing
                      ? qsTranslate("WitchFinder", "正在编译或加载 OpenCL 内核")
-                     : (panel.gpuUnsupported
-                        ? qsTranslate("WitchFinder", "请切回原生精准档或关闭 GPU")
-                        : (panel.previewGpu ? qsTranslate("WitchFinder", "GPU 负责预筛与收尾")
-                                            : qsTranslate("WitchFinder", "CPU 多线程 · 空闲"))))
+                     : (backend.isBedrock
+                        ? qsTranslate("WitchFinder", "Bedrock 覆盖搜索 · 仅 CPU")
+                        : (panel.exhaustiveCpu
+                        ? qsTranslate("WitchFinder", "GPU 已开启，本次仅使用 CPU")
+                        : (panel.gpuFailed
+                           ? qsTranslate("WitchFinder", "GPU 检测未通过 · 保持 CPU 模式")
+                           : (panel.previewGpu ? qsTranslate("WitchFinder", "GPU 负责预筛与收尾")
+                                               : qsTranslate("WitchFinder", "CPU 多线程 · 空闲"))))))
             color: Theme.sidebarMuted
             font.family: Theme.fontFamily
             font.pixelSize: panel.compact ? 8 : 9
@@ -326,7 +344,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 x: 0
                 text: "CPU"
-                color: !panel.previewGpu ? (panel.cpuRunning ? Theme.amberBright : Theme.brand500) : Theme.sidebarFaint
+                color: !panel.gpuView ? (panel.cpuRunning ? Theme.amberBright : Theme.brand500) : Theme.sidebarFaint
                 font.family: Theme.fontFamily
                 font.pixelSize: 9
             }
@@ -334,7 +352,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.right: parent.right
                 text: "GPU"
-                color: panel.previewGpu ? Theme.amberBright : Theme.sidebarFaint
+                color: panel.gpuView ? Theme.amberBright : Theme.sidebarFaint
                 font.family: Theme.fontFamily
                 font.pixelSize: 9
             }
@@ -343,9 +361,9 @@ Rectangle {
                 height: 21
                 radius: 11
                 anchors.centerIn: parent
-                color: panel.previewGpu ? "#5A4424" : "#35234D"
+                color: panel.selectedGpu ? "#5A4424" : "#35234D"
                 border.width: 1
-                border.color: panel.previewGpu ? Theme.alpha(Theme.amber, 0.65) : Theme.brand600
+                border.color: panel.selectedGpu ? Theme.alpha(Theme.amber, 0.65) : Theme.brand600
                 Behavior on color { ColorAnimation { duration: 240 } }
 
                 Rectangle {
@@ -353,14 +371,14 @@ Rectangle {
                     height: 15
                     radius: 8
                     y: 2
-                    x: panel.previewGpu ? 24 : 2
-                    color: panel.previewGpu ? Theme.amber : Theme.brand500
+                    x: panel.selectedGpu ? 24 : 2
+                    color: panel.selectedGpu ? Theme.amber : Theme.brand500
                     Behavior on x { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
                     Behavior on color { ColorAnimation { duration: 240 } }
                 }
                 MouseArea {
                     anchors.fill: parent
-                    enabled: !panel.running && !backend.gpuProbing && (backend.gpuEnabled || backend.gpuSelectable)
+                    enabled: backend.gpuToggleEnabled
                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: backend.gpuEnabled = !backend.gpuEnabled
                 }
@@ -371,11 +389,12 @@ Rectangle {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 3
             text: panel.running ? qsTranslate("WitchFinder", "搜索中 · 模式已锁定")
-                                : (backend.gpuProbing ? qsTranslate("WitchFinder", "正在检测 GPU…")
-                                                      : (panel.gpuUnsupported ? qsTranslate("WitchFinder", "当前档位不支持 GPU")
-                                                                              : (panel.selectedGpu ? qsTranslate("WitchFinder", "点击切换")
-                                                                                                   : (backend.gpuSelectable ? qsTranslate("WitchFinder", "点击开启 GPU 加速")
-                                                                                                                            : qsTranslate("WitchFinder", "GPU 不可用")))))
+                                : (backend.isBedrock ? qsTranslate("WitchFinder", "Bedrock 覆盖搜索 · 仅 CPU")
+                                                     : (backend.gpuProbing ? qsTranslate("WitchFinder", "正在检测 GPU…")
+                                                                           : (panel.exhaustiveCpu ? qsTranslate("WitchFinder", "穷举档仅用 CPU · 点击可切换 GPU 开关")
+                                                                                                  : (panel.gpuFailed ? qsTranslate("WitchFinder", "GPU 检测未通过 · 点击重试")
+                                                                                                                     : (panel.previewGpu ? qsTranslate("WitchFinder", "点击切换")
+                                                                                                                                          : qsTranslate("WitchFinder", "点击开启 GPU 加速"))))))
             color: Theme.sidebarFaint
             font.family: Theme.fontFamily
             font.pixelSize: 8

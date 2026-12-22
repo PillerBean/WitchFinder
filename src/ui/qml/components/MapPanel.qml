@@ -85,7 +85,6 @@ Item {
     readonly property var covHuts: (root.coverage && root.coverage.valid && root.coverage.huts) ? root.coverage.huts : []
     readonly property bool covValid: root.isBedrock && root.coverage !== undefined && root.coverage !== null
                                        && root.coverage.valid === true && root.covHuts.length > 0
-    readonly property bool hasMarkers: root.isBedrock ? root.covValid : (root.hits && root.hits.length > 0)
 
     // ---- biome layer: world-aligned tiles in a bounded LRU cache ----
     readonly property int tileCells: 48
@@ -183,6 +182,27 @@ Item {
         root.viewCenterX = c.centerX
         root.viewCenterZ = c.centerZ
         root.clampView()
+    }
+
+    // Clicking a result row calls this: Java jumps to the selected hit,
+    // Bedrock jumps to the selected covered hut (falls back to coverage fit).
+    function focusSelection() {
+        if (root.isBedrock) {
+            if (!root.covValid) { root.resetView(); return }
+            const idx = (root.selectedIndex >= 0 && root.selectedIndex < root.covHuts.length)
+                        ? root.selectedIndex : 0
+            const h = root.covHuts[idx]
+            if (h && h.x !== undefined && h.z !== undefined) {
+                root.viewScale = 1.0
+                root.viewCenterX = h.x
+                root.viewCenterZ = h.z
+                root.clampView()
+                return
+            }
+            root.focusCoverage()
+            return
+        }
+        root.focusHits()
     }
 
     function zoomBy(factor) {
@@ -558,7 +578,9 @@ Item {
         }
     }
 
-    // ---- zoom / focus buttons ------------------------------------------------
+    // ---- zoom buttons --------------------------------------------------------
+    // Result-row clicks now jump the map (focusSelection), so the old "focus"
+    // target button is intentionally gone; 居中 still resets to the search view.
     Column {
         id: zoomCol
         visible: root.seed.length > 0 && root.plotReady
@@ -566,32 +588,6 @@ Item {
         y: root.plotY + root.plotH - height - 26
         spacing: 4
 
-        Rectangle {
-            width: 26
-            height: 26
-            radius: 8
-            color: focusMouse.containsMouse ? "#3C2C59" : "#D91A1027"
-            border.width: 1
-            border.color: focusMouse.containsMouse ? "#9B75CC" : "#24FFFFFF"
-            visible: root.hasMarkers
-            AppIcon {
-                anchors.centerIn: parent
-                name: "target"
-                iconSize: 13
-                tone: "white"
-                opacity: 0.9
-            }
-            MouseArea {
-                id: focusMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.isBedrock ? root.focusCoverage() : root.focusHits()
-            }
-            ToolTip.visible: focusMouse.containsMouse
-            ToolTip.text: root.isBedrock ? qsTranslate("WitchFinder", "聚焦覆盖方案")
-                                         : qsTranslate("WitchFinder", "聚焦命中")
-        }
         Rectangle {
             width: 26
             height: 26

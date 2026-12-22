@@ -144,31 +144,20 @@ QmlBridge::QmlBridge(QObject* parent) : QObject(parent) {
     QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
     dark_ = settings.value(QStringLiteral("ui/theme"), QStringLiteral("light")).toString() ==
             QStringLiteral("dark");
-    // Hard GPU policy: the GPU is selectable only after a complete startup
-    // preflight (device + context + compiled/linked kernels).  The preflight
-    // runs asynchronously so first-time kernel compilation does not freeze the
-    // UI; until it finishes a saved GPU preference keeps the start blocked
-    // (gpuProbing) instead of running CPU.  When it fails the effective choice
-    // is forced off and the switch is disabled (saved preference preserved for
-    // a later launch on a working device).
+    threadSetting_ = std::clamp(
+        settings.value(QStringLiteral("search/threadSetting"), 0).toInt(), 0, hardwareThreads());
+    // GPU detection is a real on-demand step: it runs when a saved GPU
+    // preference is restored at startup, and again every time the user tries
+    // to switch GPU on.  Until the full preflight (device + context + all
+    // kernels) passes, the effective GPU mode stays off / start is blocked.
+    // If a switch attempt fails, the switch reverts to off and the error is
+    // kept in gpuProbeError; the switch stays retryable (no more permanent
+    // "GPU unavailable => disabled switch" dead end).
     const bool gpuPreferred =
         settings.value(QStringLiteral("search/gpuEnabled"), true).toBool();
     gpuEnabled_ = gpuPreferred;
-    gpuProbing_ = true;
-    gpuProbeThread_ = std::thread([this]() {
-        const java263::gpu::DeviceInfo info = java263::gpu::probe();
-        const bool available = info.available;
-        const QString name = available ? QString::fromStdString(info.name) : QString();
-        QString error = available ? QString()
-                                  : QString::fromStdString(info.error).trimmed();
-        if (!available && error.isEmpty())
-            error = QStringLiteral("OpenCL preflight failed");
-        QMetaObject::invokeMethod(
-            this, [this, available, name, error]() {
-                finishGpuProbe(available, name, error);
-            },
-            Qt::QueuedConnection);
-    });
+    gpuChecked_ = false;
+    if (gpuPreferred) startGpuDetection();
 
     // The saved UI language is applied before QML is loaded (main calls
     // I18n::initialize first). A missing/corrupt catalog silently keeps the
@@ -205,6 +194,7 @@ QmlBridge::QmlBridge(QObject* parent) : QObject(parent) {
 
 QmlBridge::~QmlBridge() {
     if (gpuProbeThread_.joinable()) gpuProbeThread_.join();
+    if (resourceThread_.joinable()) resourceThread_.join();
     if (pollTimer_) pollTimer_->stop();
     if (resourceTimer_) resourceTimer_->stop();
     if (running_ || job_.isRunning()) {
@@ -326,7 +316,6 @@ void QmlBridge::setVersionId(int value) {
     if (!info || info->platform != (platform_ == 1 ? Platform::Bedrock : Platform::Java)) return;
     if (versionId_ == value) return;
     versionId_ = value;
-    clearExhaustiveAck();
     if (platform_ == 0) versionIdJava_ = value;
     else versionIdBedrock_ = value;
     resetSession();
@@ -350,6 +339,88 @@ QVariantList QmlBridge::versionOptions() const {
         out.append(m);
     }
     return out;
+}
+
+// ---- GPU display names -----------------------------------------------------
+// OpenCL on Windows returns architecture codes for AMD ("gfx1031"), which are
+// not meaningful to most users.  Prefer the Windows display-adapter marketing
+// name when available; otherwise map common gfx codes to a family label and
+// keep the raw architecture code as secondary text (gpuArchitecture).
+QString windowsAdapterNameFor(const QString& rawName, const QString& vendor) {
+#ifdef Q_OS_WIN
+    QSettings reg(QStringLiteral("HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}"),
+                  QSettings::NativeFormat);
+    const QStringList keys = reg.childGroups();
+    const bool amd = rawName.startsWith(QStringLiteral("gfx"), Qt::CaseInsensitive) ||
+                     vendor.contains(QStringLiteral("Advanced Micro Devices"), Qt::CaseInsensitive) ||
+                     vendor.contains(QStringLiteral("AMD"), Qt::CaseInsensitive);
+    const bool nvidia = vendor.contains(QStringLiteral("NVIDIA"), Qt::CaseInsensitive);
+    const bool intel = vendor.contains(QStringLiteral("Intel"), Qt::CaseInsensitive);
+    QString fallback;
+    for (const QString& key : keys) {
+        reg.beginGroup(key);
+        const QString desc = reg.value(QStringLiteral("DriverDesc")).toString().trimmed();
+        const QString provider = reg.value(QStringLiteral("ProviderName")).toString().trimmed();
+        reg.endGroup();
+        if (desc.isEmpty()) continue;
+        if (desc.contains(QStringLiteral("Microsoft Basic"), Qt::CaseInsensitive) ||
+            provider.contains(QStringLiteral("GameViewer"), Qt::CaseInsensitive) ||
+            provider.contains(QStringLiteral("Virtual"), Qt::CaseInsensitive)) {
+            continue;
+        }
+        const bool amdDesc = desc.contains(QStringLiteral("Radeon"), Qt::CaseInsensitive) ||
+                             desc.contains(QStringLiteral("AMD"), Qt::CaseInsensitive);
+        const bool nvDesc = desc.contains(QStringLiteral("NVIDIA"), Qt::CaseInsensitive) ||
+                            desc.contains(QStringLiteral("GeForce"), Qt::CaseInsensitive) ||
+                            desc.contains(QStringLiteral("RTX"), Qt::CaseInsensitive);
+        const bool intelDesc = desc.contains(QStringLiteral("Intel"), Qt::CaseInsensitive);
+        if ((amd && amdDesc) || (nvidia && nvDesc) || (intel && intelDesc)) return desc;
+        if (fallback.isEmpty()) fallback = desc;
+    }
+    return fallback;
+#else
+    Q_UNUSED(rawName);
+    Q_UNUSED(vendor);
+    return QString();
+#endif
+}
+
+QString gpuArchitectureLabel(const QString& rawName) {
+    const QString raw = rawName.trimmed();
+    const QString key = raw.toLower();
+    auto family = [&](const char* name) { return raw + QStringLiteral(" · ") + QString::fromLatin1(name); };
+    if (key == QStringLiteral("gfx1030")) return family("RDNA 2 · RX 6800/6900");
+    if (key == QStringLiteral("gfx1031")) return family("RDNA 2 · RX 6700/6750");
+    if (key == QStringLiteral("gfx1032")) return family("RDNA 2 · RX 6600");
+    if (key == QStringLiteral("gfx1033") || key == QStringLiteral("gfx1034")) return family("RDNA 2 · RX 6400/6500");
+    if (key == QStringLiteral("gfx1100")) return family("RDNA 3 · RX 7900");
+    if (key == QStringLiteral("gfx1101")) return family("RDNA 3 · RX 7700/7800");
+    if (key == QStringLiteral("gfx1102")) return family("RDNA 3 · RX 7600");
+    if (key == QStringLiteral("gfx1200") || key == QStringLiteral("gfx1201")) return family("RDNA 4");
+    if (key.startsWith(QStringLiteral("gfx10"))) return family("RDNA");
+    if (key == QStringLiteral("gfx900") || key == QStringLiteral("gfx906")) return family("Vega / Radeon VII");
+    if (key.startsWith(QStringLiteral("gfx9"))) return family("GCN / CDNA");
+    return raw;
+}
+
+QString friendlyGpuName(const QString& rawName, const QString& vendor) {
+    const QString raw = rawName.trimmed();
+    if (raw.isEmpty()) return QStringLiteral("OpenCL GPU");
+    // NVIDIA / Intel OpenCL names are already marketing strings.
+    if (!raw.startsWith(QStringLiteral("gfx"), Qt::CaseInsensitive)) return raw;
+    const QString adapter = windowsAdapterNameFor(raw, vendor);
+    if (!adapter.isEmpty()) return adapter;
+    const QString key = raw.toLower();
+    if (key == QStringLiteral("gfx1031")) return QStringLiteral("AMD Radeon RX 6700/6750 系列");
+    if (key == QStringLiteral("gfx1030")) return QStringLiteral("AMD Radeon RX 6800/6900 系列");
+    if (key == QStringLiteral("gfx1032")) return QStringLiteral("AMD Radeon RX 6600 系列");
+    if (key == QStringLiteral("gfx1033") || key == QStringLiteral("gfx1034")) return QStringLiteral("AMD Radeon RX 6400/6500 系列");
+    if (key == QStringLiteral("gfx1100")) return QStringLiteral("AMD Radeon RX 7900 系列");
+    if (key == QStringLiteral("gfx1101")) return QStringLiteral("AMD Radeon RX 7700/7800 系列");
+    if (key == QStringLiteral("gfx1102")) return QStringLiteral("AMD Radeon RX 7600 系列");
+    if (key == QStringLiteral("gfx1200") || key == QStringLiteral("gfx1201")) return QStringLiteral("AMD Radeon RX 9000 系列");
+    if (key.startsWith(QStringLiteral("gfx"))) return QStringLiteral("AMD Radeon（%1）").arg(raw);
+    return raw;
 }
 
 QString QmlBridge::versionLabel() const {
@@ -474,7 +545,29 @@ int QmlBridge::hardwareThreads() const {
 }
 
 int QmlBridge::threadCount() const {
-    return hardwareThreads();
+    const int hw = hardwareThreads();
+    if (threadSetting_ > 0) return std::clamp(threadSetting_, 1, hw);
+    return autoThreadCount();
+}
+
+int QmlBridge::autoThreadCount() const {
+    // Leave two logical cores for the Qt UI thread / compositor so animations
+    // and input stay responsive while a CPU search is running.  The old auto
+    // behaviour used every logical core, which could starve the interface.
+    const int hw = hardwareThreads();
+    if (hw <= 1) return 1;
+    return std::max(1, hw - std::min(2, hw - 1));
+}
+
+void QmlBridge::setThreadSetting(int value) {
+    if (running_ || cancelling_) return;
+    value = std::clamp(value, 0, hardwareThreads());
+    if (threadSetting_ == value) return;
+    threadSetting_ = value;
+    QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
+    settings.setValue(QStringLiteral("search/threadSetting"), threadSetting_);
+    emit threadSettingChanged();
+    emit stateChanged();
 }
 
 void QmlBridge::setSeed(const QString& value) {
@@ -509,7 +602,6 @@ void QmlBridge::setPlatform(int value) {
                       .toString();
     }
     platform_ = value;
-    clearExhaustiveAck();
     versionId_ = platform_ == 0 ? versionIdJava_ : versionIdBedrock_;
     if (platform_ == 1 && mode_ != 0) {
         mode_ = 0;
@@ -530,7 +622,6 @@ void QmlBridge::setMode(int value) {
     value = std::clamp(value, 0, 1);
     if (mode_ == value) return;
     mode_ = value;
-    clearExhaustiveAck();
     resetSession();
     emit modeChanged();
     emit stateChanged();
@@ -540,7 +631,6 @@ void QmlBridge::setCenterX(const QString& value) {
     if (running_ || cancelling_) return;
     if (centerX_ == value) return;
     centerX_ = value;
-    clearExhaustiveAck();
     resetSession();
     persistScope();
     emit rangeChanged();
@@ -551,7 +641,6 @@ void QmlBridge::setCenterZ(const QString& value) {
     if (running_ || cancelling_) return;
     if (centerZ_ == value) return;
     centerZ_ = value;
-    clearExhaustiveAck();
     resetSession();
     persistScope();
     emit rangeChanged();
@@ -562,7 +651,6 @@ void QmlBridge::setRadius(const QString& value) {
     if (running_ || cancelling_) return;
     if (radius_ == value) return;
     radius_ = value;
-    clearExhaustiveAck();
     resetSession();
     persistScope();
     emit rangeChanged();
@@ -573,7 +661,6 @@ void QmlBridge::setLowYMin(const QString& value) {
     if (running_ || cancelling_) return;
     if (lowYMin_ == value) return;
     lowYMin_ = value;
-    clearExhaustiveAck();
     resetSession();
     persistScope();
     emit rangeChanged();
@@ -584,7 +671,6 @@ void QmlBridge::setLowYMax(const QString& value) {
     if (running_ || cancelling_) return;
     if (lowYMax_ == value) return;
     lowYMax_ = value;
-    clearExhaustiveAck();
     resetSession();
     persistScope();
     emit rangeChanged();
@@ -595,7 +681,6 @@ void QmlBridge::setMaxResults(const QString& value) {
     if (running_ || cancelling_) return;
     if (maxResults_ == value) return;
     maxResults_ = value;
-    clearExhaustiveAck();
     resetSession();
     persistScope();
     emit rangeChanged();
@@ -608,7 +693,6 @@ void QmlBridge::setJavaSearchMode(int value) {
     value = std::clamp(value, 0, 1);
     if (javaSearchMode_ == value) return;
     javaSearchMode_ = value;
-    clearExhaustiveAck();
     resetSession();
     persistScope();
     emit javaSearchModeChanged();
@@ -623,25 +707,6 @@ double QmlBridge::exhaustiveEtaSeconds() const {
     // the measured ~3.5x parallel speedup of the native exhaustive path on
     // the default 6C/12T configuration.  This is an estimate for the UI only.
     return static_cast<double>(regionCount()) * 0.0009 / 3.5;
-}
-
-bool QmlBridge::exhaustiveNeedsAck() const {
-    return platform_ == 0 && javaSearchMode_ == 1 && exhaustiveEtaSeconds() > 60.0;
-}
-
-void QmlBridge::clearExhaustiveAck() {
-    if (!exhaustiveAck_) return;
-    exhaustiveAck_ = false;
-    emit exhaustiveAckChanged();
-    emit stateChanged();
-}
-
-void QmlBridge::setExhaustiveAck(bool value) {
-    if (running_ || cancelling_) return;
-    if (exhaustiveAck_ == value) return;
-    exhaustiveAck_ = value;
-    emit exhaustiveAckChanged();
-    emit stateChanged();
 }
 
 void QmlBridge::setBedrockSimDistance(int value) {
@@ -715,7 +780,6 @@ QString QmlBridge::startBlockReason() const {
     c.centerZ = cz;
     c.radius = rad;
     if (!effectiveSearchBounds(c).valid()) return QStringLiteral("emptyScope");
-    if (platform == Platform::Java && mode_ == 1) return QStringLiteral("farmMode");
     if (platform == Platform::Java) {
         qint64 ymin = 0, ymax = 0, maxres = 0;
         if (!parseHumanInt(lowYMin_, ymin) || ymin < -64 || ymin > 320)
@@ -729,15 +793,11 @@ QString QmlBridge::startBlockReason() const {
             return QStringLiteral("invalidSearchMode");
         if (gpuProbing_ && gpuEnabled_) return QStringLiteral("gpuProbing");
         if (gpuEnabled_ && !gpuAvailable_) return QStringLiteral("gpuUnavailable");
-        if (gpuEnabled_ && javaSearchMode_ == 1)
-            return QStringLiteral("gpuUnsupportedMode");
-        if (gpuEnabled_ && ymax > 0 && regionCount() > kGpuGenericMaxRegions)
+        // Only an actually active GPU fast search is restricted by Y>0 range
+        // size.  Complete exhaustive mode is CPU-only and only warns (no
+        // refusal, no ack gate); GPU is simply kept out of that run.
+        if (gpuActive() && ymax > 0 && regionCount() > kGpuGenericMaxRegions)
             return QStringLiteral("gpuUnsupportedY");
-        if (javaSearchMode_ == 1) {
-            if (regionCount() > 6000000LL) return QStringLiteral("exhaustiveTooLarge");
-            if (exhaustiveNeedsAck() && !exhaustiveAck_)
-                return QStringLiteral("exhaustiveAckRequired");
-        }
     }
     return QString();
 }
@@ -760,15 +820,16 @@ SearchConfig QmlBridge::buildConfig(bool* ok) const {
     c.centerZ = cz;
     c.radius = rad;
     c.bedrockSimDistance = bedrockSimDistance_;
+    c.threads = threadCount();
     if (c.platform == Platform::Java) {
         qint64 ymin = 0, ymax = 0, maxres = 0;
         if (parseHumanInt(lowYMin_, ymin)) c.lowYMin = static_cast<int>(ymin);
         if (parseHumanInt(lowYMax_, ymax)) c.lowYThreshold = static_cast<int>(ymax);
         if (parseHumanInt(maxResults_, maxres)) c.maxResults = static_cast<int>(maxres);
         c.javaSearchMode = javaSearchMode_;
-        // Do not silently clear a GPU request for exhaustive mode: start() is
-        // blocked up-front (gpuUnsupportedMode) and the core validator rejects
-        // gpuAccel + exhaustive as InvalidConfiguration.
+        // Exhaustive mode is CPU-only and only warns; keep the GPU preference
+        // in config (the core routes exhaustive to CPU regardless), while
+        // searchUsesGpu_ below records that this particular run is CPU.
         c.gpuAccel = gpuEnabled_;
     }
     std::string reason;
@@ -848,9 +909,10 @@ void QmlBridge::start() {
     liveHits_ = 0;
     total_ = countRegions(effectiveSearchBounds(config));
     hits_.clear();
-    // The job is already gated: if config.gpuAccel is true this run is a GPU
-    // run.  Never downgrade this flag from a fallback path.
-    searchUsesGpu_ = config.gpuAccel;
+    // Exhaustive mode is CPU-only.  A retained GPU preference is NOT a GPU
+    // run for this session (and must not look like a GPU->CPU fallback).
+    const bool exhaustiveRun = config.platform == Platform::Java && config.javaSearchMode == 1;
+    searchUsesGpu_ = config.gpuAccel && !exhaustiveRun;
     emit gpuChanged();
 
     const VersionInfo* info = findVersion(config.versionId);
@@ -897,6 +959,10 @@ void QmlBridge::start() {
                     .arg(formatCount(config.radius))
                     .arg(config.lowYThreshold));
         }
+    }
+
+    if (exhaustiveRun && config.gpuAccel) {
+        appendProgressLog(I18n::t("提示：完全穷举档仅使用 CPU；已开启的 GPU 不参与本次搜索（只提醒，不阻止开始）。"));
     }
 
     if (!job_.start(config)) {
@@ -1025,7 +1091,7 @@ void QmlBridge::pollJob() {
     // Hard GPU contract: searchUsesGpu_ is the mode selected before start and
     // is never flipped to CPU during/after the run.  A mismatch between the
     // requested mode and outcome.usedGpu is a failed GPU run, not a fallback.
-    const bool gpuRun = outcome.config.gpuAccel;
+    const bool gpuRun = outcome.config.gpuAccel && outcome.config.javaSearchMode == 0;
     const bool gpuContractBroken = gpuRun && outcome.error == SearchError::None &&
                                    !outcome.cancelled && !outcome.usedGpu;
 
@@ -1036,6 +1102,8 @@ void QmlBridge::pollJob() {
     if (!bedrock && outcome.error == SearchError::None) {
         if (outcome.usedGpu) {
             appendProgressLog(I18n::t("加速后端：OpenCL GPU 全程搜索（预筛 + 收尾）"));
+        } else if (outcome.config.javaSearchMode == 1) {
+            appendProgressLog(I18n::t("加速后端：CPU 多线程（完全穷举档；GPU 不参与）"));
         }
     }
     if (bedrock) {
@@ -1208,6 +1276,12 @@ void QmlBridge::resetPreferences() {
     versionId_ = versionIdJava_;
     mode_ = 0;
     javaSearchMode_ = 0;
+    if (threadSetting_ != 0) {
+        threadSetting_ = 0;
+        QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
+        settings.setValue(QStringLiteral("search/threadSetting"), 0);
+        emit threadSettingChanged();
+    }
     // Restore the preferred GPU choice only when the full preflight succeeded
     // and the reset mode/platform supports GPU; never enable it otherwise.
     if (gpuAvailable_) setGpuEnabled(true);
@@ -1339,43 +1413,114 @@ QVariantMap QmlBridge::biomeGrid(int x0, int z0, int x1, int z1, int cols, int r
 bool QmlBridge::gpuSelectable() const {
     if (gpuProbing_ || !gpuAvailable_) return false;
     if (platform_ != 0 || mode_ != 0) return false;
-    // GPU is a Java native-fast-mode backend only.  Exhaustive mode keeps the
-    // request visible and blocks start instead of silently clearing it.
+    // GPU fast acceleration applies only to the Java native fast tier.
     return javaSearchMode_ == 0;
 }
 
 bool QmlBridge::gpuActive() const {
-    return gpuEnabled_ && gpuSelectable();
+    return gpuEnabled_ && gpuAvailable_ && !gpuProbing_ && platform_ == 0 &&
+           mode_ == 0 && javaSearchMode_ == 0;
 }
 
-void QmlBridge::finishGpuProbe(bool available, const QString& name, const QString& error) {
+bool QmlBridge::gpuToggleEnabled() const {
+    // The switch attempts detection on enable; it must stay clickable after a
+    // failed preflight so the user can retry.  It is also usable in exhaustive
+    // mode (only a warning; GPU is retained for the next fast search).
+    return !running_ && !cancelling_ && !gpuProbing_ && platform_ == 0;
+}
+
+void QmlBridge::startGpuDetection() {
+    if (gpuProbing_ || running_ || cancelling_) return;
+    if (gpuProbeThread_.joinable()) gpuProbeThread_.join();
+    gpuProbing_ = true;
+    gpuChecked_ = false;
+    gpuProbeError_.clear();
+    emit gpuChanged();
+    emit stateChanged();
+    gpuProbeThread_ = std::thread([this]() {
+        const java263::gpu::DeviceInfo info = java263::gpu::probe();
+        const bool available = info.available;
+        const QString raw = available ? QString::fromStdString(info.name) : QString();
+        const QString display =
+            available ? friendlyGpuName(raw, QString::fromStdString(info.vendor)) : QString();
+        const QString arch = available ? gpuArchitectureLabel(raw) : QString();
+        QString error = available ? QString() : QString::fromStdString(info.error).trimmed();
+        if (!available && error.isEmpty()) error = QStringLiteral("OpenCL preflight failed");
+        QMetaObject::invokeMethod(
+            this, [this, available, display, arch, error]() {
+                finishGpuProbe(available, display, arch, error);
+            },
+            Qt::QueuedConnection);
+    });
+}
+
+void QmlBridge::finishGpuProbe(bool available, const QString& name, const QString& architecture,
+                               const QString& error) {
     if (!gpuProbing_) return;
     gpuProbing_ = false;
+    gpuChecked_ = true;
     gpuAvailable_ = available;
     gpuDeviceName_ = available ? name : QString();
+    gpuArchitecture_ = available ? architecture : QString();
     gpuProbeError_ = available ? QString() : error;
     if (!available) gpuEnabled_ = false;
+    {
+        QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
+        settings.setValue(QStringLiteral("search/gpuEnabled"), gpuEnabled_);
+    }
+    if (available) {
+        if (gpuEnabled_)
+            appendProgressLog(I18n::t("GPU 检测通过：%1；已切换到 GPU 模式。").arg(name));
+        else
+            appendProgressLog(I18n::t("GPU 检测通过：%1。").arg(name));
+    } else {
+        QString shortErr = error.simplified();
+        if (shortErr.size() > 180) shortErr = shortErr.left(177) + QStringLiteral("…");
+        appendProgressLog(I18n::t("GPU 检测未通过：%1；已保持 CPU 模式。").arg(shortErr));
+    }
     emit gpuChanged();
     emit stateChanged();
 }
 
 void QmlBridge::setGpuEnabled(bool value) {
     if (running_ || cancelling_ || gpuProbing_) return;
-    if (value && !gpuSelectable()) return;
-    if (gpuEnabled_ == value) return;
-    gpuEnabled_ = value;
-    QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
-    settings.setValue(QStringLiteral("search/gpuEnabled"), gpuEnabled_);
-    emit gpuChanged();
-    emit stateChanged();
+    if (platform_ != 0) return;
+    if (!value) {
+        if (!gpuEnabled_) return;
+        gpuEnabled_ = false;
+        QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
+        settings.setValue(QStringLiteral("search/gpuEnabled"), false);
+        emit gpuChanged();
+        emit stateChanged();
+        return;
+    }
+    // Already fully on: nothing to do.  Otherwise every attempt to switch GPU
+    // on runs detection; the optimistic on-state reverts if it fails.
+    if (gpuEnabled_ && gpuAvailable_) return;
+    gpuEnabled_ = true;
+    startGpuDetection();
 }
 
 void QmlBridge::updateResourceUsage() {
     if (!monitor_) return;
-    const ResourceUsage u = monitor_->sample();
-    const int cpu = u.cpuPercent >= 0.0 ? static_cast<int>(std::lround(u.cpuPercent)) : -1;
-    const int gpu = u.gpuPercent >= 0.0 ? static_cast<int>(std::lround(u.gpuPercent)) : -1;
-    const int ram = u.ramPercent >= 0.0 ? static_cast<int>(std::lround(u.ramPercent)) : -1;
+    // PDH GPU-engine queries can take tens of milliseconds on some systems.
+    // Sample on a worker thread so the 1 s resource tick never hitches the UI
+    // (especially while animations/search progress are active).
+    if (resourceBusy_.exchange(true)) return;
+    if (resourceThread_.joinable()) resourceThread_.join();
+    resourceThread_ = std::thread([this]() {
+        const ResourceUsage u = monitor_->sample();
+        QMetaObject::invokeMethod(
+            this, [this, u]() { applyResourceUsage(u.cpuPercent, u.gpuPercent, u.ramPercent); },
+            Qt::QueuedConnection);
+        resourceBusy_.store(false);
+    });
+}
+
+void QmlBridge::applyResourceUsage(double cpuValue, double gpuValue, double ramValue) {
+    const int cpu = cpuValue >= 0.0 ? static_cast<int>(std::lround(cpuValue)) : -1;
+    const int gpu = gpuValue >= 0.0 ? static_cast<int>(std::lround(gpuValue)) : -1;
+    const int ram = ramValue >= 0.0 ? static_cast<int>(std::lround(ramValue)) : -1;
     const QString dash = QStringLiteral("—");
     const QString text = QStringLiteral("CPU %1 · GPU %2 · RAM %3")
                              .arg(cpu >= 0 ? QString::number(cpu) + QLatin1Char('%') : dash)
@@ -1565,7 +1710,6 @@ QString QmlBridge::runCommand(const QString& rawLine) {
         if (running_) return I18n::t("正在搜索中，请稍候。");
         const QString block = startBlockReason();
         if (!block.isEmpty()) {
-            if (block == QStringLiteral("farmMode")) return I18n::t("无法开始：农场规划尚未接入。");
             if (block == QStringLiteral("emptySeed") || block == QStringLiteral("invalidSeed")) {
                 return I18n::t("无法开始：请先填写有效的世界种子。");
             }
@@ -1576,7 +1720,6 @@ QString QmlBridge::runCommand(const QString& rawLine) {
             if (block == QStringLiteral("invalidVersion")) return I18n::t("无法开始：当前版本无效。");
             if (block == QStringLiteral("gpuProbing")) return I18n::t("无法开始：正在检测 GPU，请稍候。");
             if (block == QStringLiteral("gpuUnavailable")) return I18n::t("无法开始：GPU 不可用，请关闭 GPU 加速或修复 OpenCL 环境。");
-            if (block == QStringLiteral("gpuUnsupportedMode")) return I18n::t("无法开始：GPU 搜索不支持完全穷举档，请切回原生精准档或关闭 GPU。");
             if (block == QStringLiteral("gpuUnsupportedY")) return I18n::t("无法开始：GPU 在 Y 上限 > 0 时仅支持小范围；请缩小范围、调整 Y 上限或关闭 GPU。");
             return I18n::t("无法开始：当前搜索范围无效。");
         }
