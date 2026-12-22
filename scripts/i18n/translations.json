@@ -123,9 +123,9 @@
     "en": "Low-Y Witch Hut Finder",
     "zh_TW": "低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder"
   },
-  "面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.8 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。": {
-    "en": "Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.8 preview: exact results, estimated Y and coverage are not official in-game measurements.",
-    "zh_TW": "面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.8 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。"
+  "面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.9 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。": {
+    "en": "Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.9 preview: exact results, estimated Y and coverage are not official in-game measurements.",
+    "zh_TW": "面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.9 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。"
   },
   "版本": {
     "en": "Version",
@@ -511,9 +511,9 @@
     "en": "④ Clicking any result selects it and jumps the map to it (Java focuses the hit; Bedrock focuses the covered hut). The Copy / tp chip also selects and copies /tp (Bedrock uses ~ for Y). You can also open Validate candidate for the verification entry (planned).",
     "zh_TW": "④ 點擊任意一筆結果會自動選取並讓地圖跳轉到該結果（Java 聚焦命中點、Bedrock 聚焦覆蓋小屋）；列尾「複製 / tp」會同時選取並複製 /tp（Bedrock 的 Y 使用 ~）。也可用「驗證候選」查看驗證入口（規劃中）。"
   },
-  "当前版本（v0.5.8）提供什么": {
-    "en": "What the current version (v0.5.8) offers",
-    "zh_TW": "當前版本（v0.5.8）提供什麼"
+  "当前版本（v0.5.9）提供什么": {
+    "en": "What the current version (v0.5.9) offers",
+    "zh_TW": "當前版本（v0.5.9）提供什麼"
   },
   "Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。": {
     "en": "Java: formal version groups by biome-algorithm change (full list and current selection in the Search settings dropdown, newest→oldest, default newest 26.4); all 7 groups (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4) use the native exact tier. Only candidates with Y ≤ −40 are kept, ordered Y asc → X asc → Z asc.",
@@ -535,9 +535,9 @@
     "en": "Seed-list batch filtering, real-generation verification and range presets are still preview/planned and produce no results. OpenCL full GPU search is for the Java native fast tier only; exhaustive only warns and uses CPU only (an enabled GPU does not participate); Bedrock is CPU only. Turning GPU on runs a full check; on failure the switch reverts and stays on CPU, and you can retry via the switch or Check again.",
     "zh_TW": "種子清單（批次篩選）、真實生成驗證與範圍預設檔位目前仍是預覽 / 規劃中，不會產生結果。OpenCL GPU 全程搜尋僅用於 Java 原生精準檔；完全窮舉檔只提醒、僅使用 CPU（已開啟的 GPU 不參與）；Bedrock 僅 CPU。開啟 GPU 時會先做完整偵測，失敗則開關回復並保持 CPU，可再次點擊開關或「重新偵測」重試。"
   },
-  "Java 精度档（v0.5.8）": {
-    "en": "Java accuracy tiers (v0.5.8)",
-    "zh_TW": "Java 精度檔（v0.5.8）"
+  "Java 精度档（v0.5.9）": {
+    "en": "Java accuracy tiers (v0.5.9)",
+    "zh_TW": "Java 精度檔（v0.5.9）"
   },
   "精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。": {
     "en": "Exact tier: WitchFinder native exact engine (version-specific real RTree / biome gate + exact footprint terrain heights + early-structure risk flags). Takes and averages surface heights over the actual 7×9 / 9×7 footprint; both 26.2 and 26.4 match the 11 public reference points at trueY 11/11.",
@@ -2015,29 +2015,121 @@
     "en": "General",
     "zh_TW": "通用"
   },
-  "后端与 GPU": {
-    "en": "Backend and GPU",
-    "zh_TW": "後端與 GPU"
+  "搜索与 GPU": {
+    "en": "Search & GPU",
+    "zh_TW": "搜尋與 GPU"
   },
   "高级": {
     "en": "Advanced",
     "zh_TW": "高階"
   },
+  "GPU 检测进行中，暂时不能恢复默认设置。": {
+    "en": "GPU detection is running; default settings cannot be restored right now.",
+    "zh_TW": "GPU 偵測進行中，暫時不能恢復預設設定。"
+  },
+  "搜索进行中，暂时不能恢复默认设置。": {
+    "en": "A search is running; default settings cannot be restored right now.",
+    "zh_TW": "搜尋進行中，暫時不能恢復預設設定。"
+  },
+  "Bedrock 仅 CPU": {
+    "en": "Bedrock CPU only",
+    "zh_TW": "Bedrock 僅 CPU"
+  },
+  "检测中…": {
+    "en": "Detecting…",
+    "zh_TW": "檢測中…"
+  },
+  "已开启": {
+    "en": "On",
+    "zh_TW": "已開啟"
+  },
+  "已关闭": {
+    "en": "Off",
+    "zh_TW": "已關閉"
+  },
+  "尚未检测": {
+    "en": "Not checked",
+    "zh_TW": "尚未偵測"
+  },
+  "Bedrock 覆盖搜索仅使用 CPU；切回 Java 工作台后可开启 GPU。": {
+    "en": "Bedrock CPU only; switch to the Java workbench to enable GPU.",
+    "zh_TW": "Bedrock 覆蓋搜尋僅使用 CPU；切回 Java 工作台後可開啟 GPU。"
+  },
+  "搜索进行中，结束后可修改 GPU 设置。": {
+    "en": "Search running; GPU settings can be changed after it ends.",
+    "zh_TW": "搜尋進行中，結束後可修改 GPU 設定。"
+  },
+  "正在执行完整检测（设备 + OpenCL 内核），请稍候。": {
+    "en": "Running the full check (device + OpenCL kernels), please wait.",
+    "zh_TW": "正在執行完整偵測（裝置 + OpenCL 核心），請稍候。"
+  },
+  "完全穷举档只使用 CPU；GPU 偏好保留，不会因此报错或阻止开始。": {
+    "en": "Exhaustive uses CPU only; the GPU preference is kept, with no error and no Start block.",
+    "zh_TW": "完全窮舉檔只使用 CPU；GPU 偏好保留，不會因此報錯或阻止開始。"
+  },
+  "已开启；仅 Java 原生精准档使用 GPU，实际是否使用由搜索条件决定。": {
+    "en": "On; Java native fast tier only; actual use depends on search settings.",
+    "zh_TW": "已開啟；僅 Java 原生精準檔使用 GPU，實際是否使用由搜尋條件決定。"
+  },
+  "OpenCL GPU 可用 · 当前使用 CPU。": {
+    "en": "OpenCL GPU available · currently using CPU.",
+    "zh_TW": "OpenCL GPU 可用 · 目前使用 CPU。"
+  },
+  "GPU 检测未通过，已回退为 CPU；可重试。": {
+    "en": "GPU check failed; reverted to CPU. You can retry.",
+    "zh_TW": "GPU 偵測未通過，已回復為 CPU；可重試。"
+  },
+  "尚未检测；开启时会先做完整检测，当前使用 CPU。": {
+    "en": "Not checked; enabling runs a full check. Currently using CPU.",
+    "zh_TW": "尚未偵測；開啟時會先做完整偵測，目前使用 CPU。"
+  },
+  "Bedrock 仅使用 CPU；切回 Java 工作台后再设置 GPU。": {
+    "en": "Bedrock is CPU only; switch to the Java workbench to set up GPU.",
+    "zh_TW": "Bedrock 僅使用 CPU；切回 Java 工作台後再設定 GPU。"
+  },
+  "搜索进行中，结束后可修改 GPU 加速。": {
+    "en": "Search running; GPU acceleration can be changed after it ends.",
+    "zh_TW": "搜尋進行中，結束後可修改 GPU 加速。"
+  },
+  "正在检测 GPU，请稍候…": {
+    "en": "Detecting GPU, please wait…",
+    "zh_TW": "正在偵測 GPU，請稍候…"
+  },
+  "仅 Java 原生精准档使用；开启时先做完整检测，未通过则回退并保持 CPU。": {
+    "en": "Java native fast tier only. Enabling runs a full check; failure reverts to CPU.",
+    "zh_TW": "僅 Java 原生精準檔使用；開啟時先做完整偵測，未通過則回復並保持 CPU。"
+  },
+  "搜索进行中，结束后可调整线程设置。": {
+    "en": "Search running; thread settings can be changed after it ends.",
+    "zh_TW": "搜尋進行中，結束後可調整執行緒設定。"
+  },
+  "自动 · %1 / %2 线程；为界面保留 2 个逻辑核心。": {
+    "en": "Auto · %1 / %2 threads; keeps 2 logical cores for the UI.",
+    "zh_TW": "自動 · %1 / %2 執行緒；為介面保留 2 個邏輯核心。"
+  },
+  "手动 · %1 / %2 线程；只影响 CPU 搜索。": {
+    "en": "Manual · %1 / %2 threads; affects CPU searches only.",
+    "zh_TW": "手動 · %1 / %2 執行緒；僅影響 CPU 搜尋。"
+  },
   "已恢复默认设置": {
     "en": "Default settings restored",
     "zh_TW": "已恢復預設設定"
   },
-  "浅色主题 · GPU 默认设置 · 系统语言": {
-    "en": "Light theme · default GPU setting · system language",
-    "zh_TW": "淺色主題 · GPU 預設設定 · 系統語言"
+  "浅色主题、系统语言与自动搜索线程已恢复；当前搜索参数与结果保持不变。": {
+    "en": "Light theme, system language and automatic search threads restored; current search parameters and results are unchanged.",
+    "zh_TW": "淺色主題、系統語言與自動搜尋執行緒已恢復；目前搜尋參數與結果保持不變。"
   },
-  "主题、语言与实验性功能；部分设置将在后续版本开放。": {
-    "en": "Theme, language, and experimental features; some settings will be available in later versions.",
-    "zh_TW": "主題、語言與實驗性功能；部分設定將在後續版本開放。"
+  "部分设置未恢复": {
+    "en": "Some settings were not restored",
+    "zh_TW": "部分設定未恢復"
   },
-  "本地保存": {
-    "en": "Stored locally",
-    "zh_TW": "本機儲存"
+  "界面语言加载失败，已保留当前语言；其他默认项已恢复。": {
+    "en": "The UI language could not be loaded; the current language was kept and other defaults were restored.",
+    "zh_TW": "介面語言載入失敗，已保留目前語言；其他預設項已恢復。"
+  },
+  "调整外观、语言、GPU 与搜索性能；更改即时保存并生效。": {
+    "en": "Adjust appearance, language, GPU and search performance. Changes save and apply immediately.",
+    "zh_TW": "調整外觀、語言、GPU 與搜尋效能；變更即時儲存並生效。"
   },
   "设置分类": {
     "en": "Settings categories",
@@ -2051,16 +2143,12 @@
     "en": "Appearance and language",
     "zh_TW": "外觀與語言"
   },
-  "即时生效": {
-    "en": "Applies immediately",
-    "zh_TW": "即時生效"
-  },
   "界面主题": {
     "en": "Interface theme",
     "zh_TW": "介面主題"
   },
   "浅色为默认；深色保留同一套紫色强调色与深紫侧栏": {
-    "en": "Light is the default; dark keeps the same purple accent color and deep-purple sidebar",
+    "en": "Light default; dark keeps the purple accent and deep sidebar.",
     "zh_TW": "淺色為預設；深色保留同一套紫色強調色與深紫側欄"
   },
   "浅色": {
@@ -2076,324 +2164,84 @@
     "zh_TW": "介面語言"
   },
   "切换后立即应用；翻译文件由外部 .qm 提供": {
-    "en": "Applies immediately after switching; translation files are provided by external .qm files",
+    "en": "Applies immediately; external .qm files.",
     "zh_TW": "切換後立即套用；翻譯檔案由外部 .qm 提供"
   },
-  "结果说明": {
-    "en": "Result notes",
-    "zh_TW": "結果說明"
-  },
-  "刷怪球壳覆盖为几何模型；旧组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模；真实生成验证规划中": {
-    "en": "Spawn-shell coverage is a geometric model; the 96-block limit for old groups at D≥6 is modelled, the 1.20–1.20.41 subset is not; real-generation verification is planned",
-    "zh_TW": "刷怪球殼覆蓋為幾何模型；舊組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模；真實生成驗證規劃中"
-  },
-  "原生精确档结果；仍非官方游戏内实测，真实生成验证规划中": {
-    "en": "Native fast-tier result; still not an official in-game test; real-generation verification is planned",
-    "zh_TW": "原生精準檔結果；仍非官方遊戲內實測，真實生成驗證規劃中"
-  },
-  "估算 Y 为近似值；真实生成验证规划中": {
-    "en": "Estimated Y is approximate; real-generation verification is planned",
-    "zh_TW": "估算 Y 為近似值；真實生成驗證規劃中"
-  },
-  "几何模型": {
-    "en": "Geometric model",
-    "zh_TW": "幾何模型"
-  },
-  "精确模式": {
-    "en": "Exact mode",
-    "zh_TW": "精確模式"
-  },
-  "估算模式": {
-    "en": "Estimate mode",
-    "zh_TW": "估算模式"
-  },
-  "更新通道": {
-    "en": "Update channel",
-    "zh_TW": "更新通道"
-  },
-  "只访问 GitHub Releases，不使用其他更新源": {
-    "en": "Only accesses GitHub Releases; no other update sources are used",
-    "zh_TW": "僅存取 GitHub Releases，不使用其他更新來源"
-  },
-  "主题与语言会立即生效并保存在本机；不会上传任何数据。": {
-    "en": "Theme and language apply immediately and are saved locally; no data is uploaded.",
-    "zh_TW": "主題與語言會立即生效並儲存在本機；不會上傳任何資料。"
-  },
-  "关于本版本": {
-    "en": "About this version",
-    "zh_TW": "關於本版本"
-  },
-  "预览版": {
-    "en": "Preview",
-    "zh_TW": "預覽版"
-  },
-  "WitchFinder v0.5.8 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 全程搜索）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：": {
-    "en": "WitchFinder v0.5.8 supports multi-version Java low-Y screening (all 7 version groups use the native precise tier, with OpenCL GPU full search), Bedrock spawn-shell coverage, adjustable centre/radius and a real biome-coloured map. Here is each module's current status:",
-    "zh_TW": "WitchFinder v0.5.8 支援 Java 多版本低 Y 篩選（7 個版本組均為原生精準檔，支援 OpenCL GPU 全程搜尋）、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是目前各模組的開放狀態："
-  },
-  "单种子搜索 · 可用": {
-    "en": "Single-seed search · Available",
-    "zh_TW": "單種子搜尋 · 可用"
-  },
-  "多版本与范围 · 可用": {
-    "en": "Multi-version & range · Available",
-    "zh_TW": "多版本與範圍 · 可用"
-  },
-  "Java 精确档（部分版本） · 可用": {
-    "en": "Java exact tier (some versions) · Available",
-    "zh_TW": "Java 精確檔（部分版本） · 可用"
-  },
-  "群系上色地图 · 可用": {
-    "en": "Biome map · Available",
-    "zh_TW": "群系上色地圖 · 可用"
-  },
-  "Bedrock 覆盖 · 可用": {
-    "en": "Bedrock coverage · Available",
-    "zh_TW": "Bedrock 覆蓋 · 可用"
-  },
-  "种子列表 · 预览": {
-    "en": "Seed list · Preview",
-    "zh_TW": "種子清單 · 預覽"
-  },
-  "真实生成验证 · 规划中": {
-    "en": "Real generation verification · Planned",
-    "zh_TW": "真實生成驗證 · 規劃中"
-  },
-  "GPU / OpenCL · 已接入": {
-    "en": "GPU / OpenCL · Integrated",
-    "zh_TW": "GPU / OpenCL · 已接入"
-  },
-  "Java 的 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档：逐版本 RTree / 群系门 + 精确地形高度 + early-structure risk flags（26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 1 列残余，见研究文档）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。": {
-    "en": "All 7 Java groups (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4) use the native exact tier: versioned RTree / biome gate + exact terrain heights + early-structure risk flags (26.4 is 288,000/288,000 Oracle-exact; only the old era retains 1 residual column; see research). Bedrock coverage uses the spawn-sphere geometry; 96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6, 1.20–1.20.41 subset unmodelled. None are official in-game measurements.",
-    "zh_TW": "Java 的 7 個版本組（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精確檔：逐版本 RTree / 群系門 + 精確地形高度 + early-structure risk flags（26.4 高度已與 Oracle 288,000/288,000 一致；僅舊 era 1 列殘餘，見研究文件）。Bedrock 的覆蓋按刷怪球殼幾何模型估算；1.16–1.17.41/1.18/1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都並非官方遊戲內實測結果，僅供篩選參考。"
-  },
-  "当前搜索设置": {
-    "en": "Current search settings",
-    "zh_TW": "當前搜尋設定"
-  },
-  "可编辑项在搜索工作台": {
-    "en": "Editable items are in Search workbench",
-    "zh_TW": "可編輯項目在搜尋工作臺"
-  },
-  "默认线程数": {
-    "en": "Default threads",
-    "zh_TW": "預設執行緒數"
-  },
-  "自动使用全部逻辑核心；自定义线程数规划中": {
-    "en": "Automatically uses all logical cores; custom thread counts are planned",
-    "zh_TW": "自動使用全部邏輯核心；自訂執行緒數規劃中"
-  },
-  "自动": {
-    "en": "Auto",
-    "zh_TW": "自動"
-  },
-  "中心 X/Z 与半径 R 可在「搜索范围」中自定义；超出世界边界自动裁剪，预设档位规划中": {
-    "en": "Center X/Z and radius R can be customized in “Search range”; values beyond the world border are clipped automatically; range presets are planned",
-    "zh_TW": "中心 X/Z 與半徑 R 可在「搜尋範圍」中自訂；超出世界邊界會自動裁切，預設檔位規劃中"
-  },
-  "平台与版本": {
-    "en": "Platform and version",
-    "zh_TW": "平臺與版本"
-  },
-  "按群系算法变化分组；切换平台后版本列表与默认版本自动切换": {
-    "en": "Grouped by biome algorithm changes; switching platforms automatically switches the version list and default version",
-    "zh_TW": "按群系演算法變化分組；切換平臺後版本清單與預設版本會自動切換"
-  },
-  "可选": {
-    "en": "Selectable",
-    "zh_TW": "可選"
-  },
-  "普通世界；其他世界类型规划中": {
-    "en": "Normal world; other world types are planned",
-    "zh_TW": "普通世界；其他世界類型規劃中"
-  },
-  "固定": {
-    "en": "Fixed",
-    "zh_TW": "固定"
-  },
-  "精度模式": {
-    "en": "Precision mode",
-    "zh_TW": "精度模式"
-  },
-  "刷怪球壳几何模型；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；不估算 Y": {
-    "en": "Spawn shell geometric model; 1.16–1.17.41/1.18/1.19 groups D≥6 96-block limit modelled; 1.20–1.20.41 subset not modelled; no Y estimate",
-    "zh_TW": "刷怪球殼幾何模型；1.16–1.17.41/1.18/1.19 群組 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；不估算 Y"
-  },
-  "原生精确档：26.3/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3/26.4": {
-    "en": "Native exact tier: 26.3/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3/26.4",
-    "zh_TW": "原生精確檔：26.3/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3/26.4"
-  },
-  "当前版本暂无原生精确引擎；近似回退口径（未来版本预留）": {
-    "en": "No native exact engine for this version; approximate fallback (reserved for future versions)",
-    "zh_TW": "目前版本尚無原生精確引擎；近似回退口徑（未來版本預留）"
-  },
-  "模型": {
-    "en": "Model",
-    "zh_TW": "模型"
-  },
-  "只输出覆盖数量最多的一个 AFK 中心方案": {
-    "en": "Only outputs the single AFK center plan covering the most huts",
-    "zh_TW": "僅輸出覆蓋數量最多的一個 AFK 中心方案"
-  },
-  "返回全部精确 Y ≤ −40 的候选": {
-    "en": "Returns all candidates with exact Y ≤ −40",
-    "zh_TW": "返回全部精確 Y ≤ −40 的候選"
-  },
-  "返回全部估算 Y ≤ −40 的候选": {
-    "en": "Returns all candidates with estimated Y ≤ −40",
-    "zh_TW": "返回全部估算 Y ≤ −40 的候選"
-  },
-  "最佳单方案": {
-    "en": "Best single plan",
-    "zh_TW": "最佳單方案"
-  },
-  "全部": {
-    "en": "All",
-    "zh_TW": "全部"
-  },
-  "搜索参数在「搜索工作台」中按当前平台 / 版本 / 范围实时设置；此页展示当前值与固定约定，更多编辑能力（范围预设、线程数等）规划中。": {
-    "en": "Search parameters are set live in “Search workbench” for the current platform / version / range; this page shows current values and fixed conventions. More editing options (range presets, thread count, etc.) are planned.",
-    "zh_TW": "搜尋參數在「搜尋工作臺」中按當前平臺 / 版本 / 範圍即時設定；此頁展示當前值與固定約定，更多編輯能力（範圍預設、執行緒數等）規劃中。"
-  },
-  "已接入": {
-    "en": "Integrated",
-    "zh_TW": "已接入"
-  },
-  "OpenCL GPU 全程搜索（预筛 + 收尾）": {
-    "en": "OpenCL GPU full search (prefilter + finalize)",
-    "zh_TW": "OpenCL GPU 全程搜尋（預篩 + 收尾）"
-  },
-  "开启时先做完整检测，未通过则开关回退并保持 CPU；完全穷举档只提醒、仅 CPU；Bedrock 仅 CPU": {
-    "en": "Runs a full check first; failure reverts the switch and keeps CPU. Exhaustive warns and uses CPU only; Bedrock is CPU only.",
-    "zh_TW": "開啟時先做完整偵測，未通過則開關回復並保持 CPU；完全窮舉檔只提醒、僅 CPU；Bedrock 僅 CPU"
-  },
-  "搜索运行时显示实际后端；空闲时显示下次搜索将使用的后端": {
-    "en": "Shows the actual backend while running; when idle, the backend the next search will use",
-    "zh_TW": "搜尋執行時顯示實際後端；閒置時顯示下次搜尋將使用的後端"
-  },
-  "GPU 全程搜索": {
-    "en": "GPU full search",
-    "zh_TW": "GPU 全程搜尋"
-  },
-  "GPU 待命": {
-    "en": "GPU ready",
-    "zh_TW": "GPU 待命"
-  },
-  "OpenCL GPU 可用": {
-    "en": "OpenCL GPU available",
-    "zh_TW": "OpenCL GPU 可用"
-  },
-  "逻辑核心 / 搜索线程": {
-    "en": "Logical cores / search threads",
-    "zh_TW": "邏輯核心 / 搜尋執行緒"
-  },
-  "自动为界面保留 2 个逻辑核心；可在「更多选项」调整": {
-    "en": "Auto keeps 2 logical cores for the UI; adjust in More options",
-    "zh_TW": "自動為介面保留 2 個邏輯核心；可在「更多選項」調整"
-  },
-  "实时资源：": {
-    "en": "Live resources: ",
-    "zh_TW": "即時資源："
-  },
-  "日志与反馈": {
-    "en": "Logs and feedback",
-    "zh_TW": "日誌與反饋"
-  },
-  "当前不写入文件": {
-    "en": "Not currently written to files",
-    "zh_TW": "當前不寫入檔案"
-  },
-  "启用日志": {
-    "en": "Enable logging",
-    "zh_TW": "啟用日誌"
-  },
-  "把搜索诊断写入本地日志文件（规划中）": {
-    "en": "Write search diagnostics to a local log file (planned)",
-    "zh_TW": "將搜尋診斷寫入本機日誌檔案（規劃中）"
-  },
-  "日志目录": {
-    "en": "Log directory",
-    "zh_TW": "日誌目錄"
-  },
-  "未启用日志；自定义目录规划中": {
-    "en": "Logging is off; custom directories are planned",
-    "zh_TW": "未啟用日誌；自訂目錄規劃中"
-  },
-  "反馈面板": {
-    "en": "Feedback panel",
-    "zh_TW": "反饋面板"
-  },
-  "活动栏 → 反馈（规划中）": {
-    "en": "Activity dock → Feedback (planned)",
-    "zh_TW": "活動欄 → 反饋（規劃中）"
-  },
-  "活动栏 → 命令终端（help / status / version / seed / start / cancel / clear / theme / language）": {
-    "en": "Activity dock → Command terminal (help / status / version / seed / start / cancel / clear / theme / language)",
-    "zh_TW": "活動欄 → 命令終端（help / status / version / seed / start / cancel / clear / theme / language）"
-  },
-  "当前版本不写入日志文件，也不收集遥测。搜索过程可在活动栏 → 进度 / 命令终端查看。": {
-    "en": "This version does not write log files or collect telemetry. Follow the search in Activity dock → Progress / Command terminal.",
-    "zh_TW": "當前版本不寫入日誌檔案，也不收集遙測。搜尋過程可在活動欄 → 進度 / 命令終端查看。"
-  },
-  "更新与版本": {
-    "en": "Updates and version",
-    "zh_TW": "更新與版本"
-  },
-  "部分可用": {
-    "en": "Partially available",
-    "zh_TW": "部分可用"
-  },
-  "GitHub-only": {
-    "en": "GitHub-only",
-    "zh_TW": "僅限 GitHub"
-  },
-  "检查更新源": {
-    "en": "Update source",
-    "zh_TW": "檢查更新來源"
-  },
-  "仅 GitHub Releases；不使用其他更新源": {
-    "en": "GitHub Releases only; no other update sources are used",
-    "zh_TW": "僅 GitHub Releases；不使用其他更新來源"
-  },
-  "WitchFinder v": {
-    "en": "WitchFinder v",
-    "zh_TW": "WitchFinder v"
-  },
-  " 预览版": {
-    "en": " preview",
-    "zh_TW": " 預覽版"
-  },
-  "配置存储": {
-    "en": "Configuration storage",
-    "zh_TW": "設定儲存"
-  },
-  "仅用本机 QSettings 保存主题、语言、平台、版本、搜索范围与 GPU 加速开关": {
-    "en": "Only local QSettings; stores theme, language, platform, version, search range and the GPU acceleration switch",
-    "zh_TW": "僅用本機 QSettings 儲存主題、語言、平台、版本、搜尋範圍與 GPU 加速開關"
-  },
-  "本地": {
-    "en": "Local",
-    "zh_TW": "本機"
-  },
-  "检查更新可前往侧栏「检查更新」；更新只访问 GitHub Releases。": {
-    "en": "For updates, use “Check for updates” in the sidebar; updates only access GitHub Releases.",
-    "zh_TW": "檢查更新可前往側欄「檢查更新」；更新僅存取 GitHub Releases。"
+  "界面语言加载失败": {
+    "en": "Could not load the UI language",
+    "zh_TW": "介面語言載入失敗"
+  },
+  "已保留当前语言，请检查 i18n 文件。": {
+    "en": "The current language was kept; check the i18n files.",
+    "zh_TW": "已保留目前語言，請檢查 i18n 檔案。"
+  },
+  "主题与语言立即生效并保存在本机，不会影响当前搜索或结果。": {
+    "en": "Theme and language apply immediately and are saved locally; they do not affect the current search or results.",
+    "zh_TW": "主題與語言立即生效並儲存在本機，不會影響目前搜尋或結果。"
+  },
+  "GPU 加速": {
+    "en": "GPU acceleration",
+    "zh_TW": "GPU 加速"
+  },
+  "GPU 检测未通过，已回退为 CPU。": {
+    "en": "GPU check failed; reverted to CPU.",
+    "zh_TW": "GPU 偵測未通過，已回復為 CPU。"
+  },
+  "重试 GPU 检测": {
+    "en": "Retry GPU check",
+    "zh_TW": "重試 GPU 偵測"
+  },
+  "查看 GPU 详情": {
+    "en": "View GPU details",
+    "zh_TW": "檢視 GPU 詳細資料"
+  },
+  "仅 Java 原生精准档使用 GPU 全程搜索；完全穷举档只提醒、仅 CPU；Bedrock 仅 CPU。设备、架构、资源与完整错误见 GPU 详情。": {
+    "en": "Only the Java native fast tier uses full GPU search; exhaustive warns and uses CPU only; Bedrock is CPU only. Device, architecture, resources and full errors are in GPU details.",
+    "zh_TW": "僅 Java 原生精準檔使用 GPU 全程搜尋；完全窮舉檔只提醒、僅 CPU；Bedrock 僅 CPU。裝置、架構、資源與完整錯誤見 GPU 詳細資料。"
+  },
+  "搜索线程与工作台": {
+    "en": "Search threads & workbench",
+    "zh_TW": "搜尋執行緒與工作台"
+  },
+  "在更多选项中调整…": {
+    "en": "Adjust in More options…",
+    "zh_TW": "在更多選項中調整…"
+  },
+  "搜索参数": {
+    "en": "Search parameters",
+    "zh_TW": "搜尋參數"
+  },
+  "平台、版本、种子、范围、Y 区间、结果上限与搜索档只在搜索工作台修改。": {
+    "en": "Workbench only: platform, version, range, Y bounds, max results, tier.",
+    "zh_TW": "平台、版本、種子、範圍、Y 區間、結果上限與搜尋檔只在搜尋工作台修改。"
+  },
+  "打开搜索工作台": {
+    "en": "Open workbench",
+    "zh_TW": "開啟搜尋工作台"
+  },
+  "搜索参数只在搜索工作台修改；修改会按原有规则清空旧结果并重置阶段。": {
+    "en": "Search parameters are edited only on the workbench; edits clear old results and reset the phase as before.",
+    "zh_TW": "搜尋參數只在搜尋工作台修改；修改會按原有規則清空舊結果並重設階段。"
+  },
+  "自动模式为界面保留 2 个逻辑核心；线程控件只在「更多选项」，下一次 CPU 搜索生效，运行中不可改。设置页只显示摘要。": {
+    "en": "Auto keeps 2 logical cores for the UI. The thread control lives only in More options; it applies to the next CPU search and is locked while running. This page only shows a summary.",
+    "zh_TW": "自動模式為介面保留 2 個邏輯核心；執行緒控制項只在「更多選項」，下一次 CPU 搜尋生效，執行中不可改。設定頁只顯示摘要。"
   },
   "恢复默认设置": {
     "en": "Restore default settings",
     "zh_TW": "恢復預設設定"
   },
-  "不影响当前搜索结果": {
-    "en": "Does not affect current search results",
-    "zh_TW": "不影響當前搜尋結果"
+  "恢复浅色主题、系统语言与自动搜索线程；在 Java 工作台会重新检测 GPU 并在可用时开启。不会修改当前搜索参数，也不会清空当前结果。": {
+    "en": "Restores the light theme, system language and automatic search threads. On the Java workbench it runs a fresh GPU detection and enables GPU when available. It does not change current search parameters or clear current results.",
+    "zh_TW": "恢復淺色主題、系統語言與自動搜尋執行緒；在 Java 工作台會重新偵測 GPU 並在可用時開啟。不會修改目前搜尋參數，也不會清空目前結果。"
   },
-  "恢复浅色主题、默认 GPU 设置（有可用 GPU 时开启）并恢复系统语言；不会清空当前搜索结果或中断正在进行的搜索。": {
-    "en": "Restore light theme, the default GPU setting (on when a usable GPU exists) and the system language; current results and a running search are not cleared or interrupted.",
-    "zh_TW": "恢復淺色主題、預設 GPU 設定（有可用 GPU 時開啟）並恢復系統語言；不會清空目前搜尋結果或中斷正在進行的搜尋。"
+  "主题 · 语言 · 搜索线程 · GPU 偏好": {
+    "en": "Theme · language · search threads · GPU preference",
+    "zh_TW": "主題 · 語言 · 搜尋執行緒 · GPU 偏好"
   },
-  "主题 · GPU 加速 · 界面语言": {
-    "en": "Theme · GPU acceleration · UI language",
-    "zh_TW": "主題 · GPU 加速 · 介面語言"
+  "恢复默认只影响应用级偏好：主题、语言、搜索线程与 GPU 偏好。工作台参数、当前结果、活动日志与终端保持不变；搜索或 GPU 检测进行中不可用。": {
+    "en": "Restore defaults only affects app-level preferences: theme, language, search threads and GPU preference. Workbench parameters, current results, activity log and terminal stay unchanged. Unavailable while a search or GPU detection is running.",
+    "zh_TW": "恢復預設只影響應用層級偏好：主題、語言、搜尋執行緒與 GPU 偏好。工作台參數、目前結果、活動日誌與終端保持不變；搜尋或 GPU 偵測進行中不可用。"
   },
   "WitchFinder 命令终端（预览）\n输入 help 查看命令；↑↓ 历史，Tab 补全。\n": {
     "en": "WitchFinder command terminal (preview)\nType help to see commands; ↑↓ history, Tab completion.\n",

@@ -1,5 +1,20 @@
 # 架构与目录约定（WitchFinder v0.3.2）
 
+> **现行补充（v0.5.9 设置页重做，优先于下文旧描述）**：设置页为 3 类 4 卡——通用（主题、语言）、
+> 搜索与 GPU（GPU 开关/状态/失败重试/详情导航；线程摘要 + MoreOptions/工作台导航）、高级
+> （恢复默认设置）。旧「关于本版本 / 当前搜索设置 / 日志与反馈 / 更新与版本」与规划占位/假开关已删除。
+>
+> **QSettings 归属（v0.5.9）**：设置页只写 `ui/theme`、`ui/language`、`search/threadSetting`
+> （以及 Java 重置时后端写 `search/gpuEnabled`）。工作台 key（`search/platform`、`centerX/Z`、
+> `radiusJava/Bedrock`、`bedrockSimDistance`、`lowYMin/Max`、`maxResults`、`javaSearchMode`、
+> `ui/versionJava/Bedrock`）只由工作台写入，设置页与 `resetPreferences()` 不写、不清。
+> `resetPreferences()` 为 `Q_INVOKABLE bool`：仅重置浅色主题、系统语言、自动线程；Java 发起一次
+> 完整 GPU 检测（失败回退），Bedrock 保留 GPU 偏好；不调用 `resetSession()`/`persistScope()`，
+> 不改变当前结果/阶段/日志/终端；运行/取消/GPU 检测中返回 false。导航用
+> `Window.window.openOverlay("gpu"|"more")` 与 `Window.window.switchPage(0)` 复用 Main 的既有入口。
+> 实现与测试见 `docs/release-notes-v0.5.9.md`；下文 v0.3.2 描述中与设置页/占位功能相关的旧信息
+> 仅作历史参考。
+
 > 适用版本：**WitchFinder v0.3.2 预览版**（`main`，2026-12-20；仅地图交互 / 采样缓存修复）。本文件描述当前实际实现，与
 > [requirements.md](requirements.md)、[verification.md](verification.md) 配套；设计决策见 [docs/adr/](adr/)，版本 / 几何依据见
 > [v0.3 研究](research/v0.3-versions-and-bedrock-mechanics.md)、[v0.3.1 研究](research/v0.3.1-precision-and-map-fixes.md) 与

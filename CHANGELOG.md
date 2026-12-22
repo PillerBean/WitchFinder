@@ -3,6 +3,50 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.9] - 2026-12-22
+
+### Changed — settings-page redesign (3 categories / 4 real cards) and app-level reset
+
+- **Settings page rebuilt** per the approved plan: categories are now 通用 / 搜索与 GPU / 高级;
+  four cards: 外观与语言 (theme + language, with a load-failure toast keeping the old locale),
+  GPU 加速 (switch + status + native error summary + 重试 GPU 检测 + 查看 GPU 详情), 搜索线程与工作台
+  (thread summary + 在更多选项中调整… + 打开搜索工作台; thread control still only in MoreOptions),
+  恢复默认设置.
+- **Removed old status/placeholder UI**: 关于本版本, 当前搜索设置, 日志与反馈, 更新与版本 cards;
+  启用日志 disabled switch, 日志目录 「—」, 反馈面板, 世界类型, 精度模式 (future fallback),
+  范围预设, 默认线程数/最大结果数 stale read-only rows, 更新通道 GitHub-only pill, header
+  save pill/version and the 日志 category. About/update remain in the sidebar; activity log
+  and terminal remain in ActivityDock; GPU details remain in GpuOverlay. No fake controls or
+  「规划中」 entries remain in settings.
+- **GPU card**: switch is gated by `gpuToggleEnabled`; enables through the real
+  `backend.gpuEnabled=true` detection path; failure reverts to off/CPU and shows a danger block
+  with error summary + retry + details. Status covers probing/on/off/not-checked/failed/
+  exhaustive CPU-only/Bedrock CPU-only. Device, architecture, resources and full errors are
+  only in GpuOverlay (settings links via `Window.window.openOverlay("gpu")`).
+- **Thread/workbench card**: read-only summary + `openOverlay("more")` (opens workbench and
+  MoreOptions; disabled while running/cancelling); workbench button uses `switchPage(0)`;
+  settings never writes platform/version/seed/centre/radius/Y/maxResults/tier/D/threadSetting.
+- **`resetPreferences()` is now `Q_INVOKABLE bool` and app-level only**: light theme, system
+  language, automatic threads (`search/threadSetting=0`), and on Java a fresh full GPU
+  detection (pass → enabled, fail → off + error); Bedrock leaves the GPU preference untouched.
+  It no longer calls `resetSession()`/`persistScope()` or changes platform/version/seed/centre/
+  radius/Y/maxResults/tier/D; current results, logs and terminal stay. Guarded on running/
+  cancelling/gpuProbing (false + disabled button with visible reason). Language load failure
+  keeps the old locale, applies the other defaults and returns false (partial-restore toast);
+  success toast only claims theme/language/threads, never that GPU turned on.
+- **Navigation + QA**: `WITCHFINDER_SETTINGS_CATEGORY=0/1/2` (context `initialSettingsCategory`)
+  added for screenshots; static & smoke hook lists updated. Version strings in current-version
+  QML updated to v0.5.9; no algorithm/result/GPU-contract changes (v0.5.8 numbers stand).
+- **Tests**: core **2589** (unchanged), UI static **134** (old planned-settings assertion
+  replaced by 11 settings/reset assertions: 3 categories/4 cards, no old cards/fake switch,
+  no workbench writes, reset guard/body semantics, navigation, hook), i18n **25 (626 messages;
+  42 new settings strings, old placeholders pruned)**, final-dist UI smoke **501 checks /
+  71 scenarios** (8 new settings screenshots incl. failure, exhaustive, Bedrock, running locks,
+  English 1000×650), probe PASS. Manual click/QSettings checks: Java reset (dark/en/thread=8/
+  GPU off → light/system/auto/GPU re-detected on; centre 15008/-2784, radius 30000, lowYMax -40,
+  seed and 1 result preserved), Bedrock reset (GPU false + platform 1 preserved; theme/language/
+  thread reset), GPU/more/workbench navigation, running disabled reasons.
+
 ## [0.5.8] - 2026-12-22
 
 ### Changed — CPU/GPU fast-path algorithm speedups (results unchanged)

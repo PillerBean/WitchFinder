@@ -1,5 +1,14 @@
 # 验证记录（WitchFinder v0.3.2）
 
+> **v0.5.9 设置页重做（2026-12-22）**：core **2589 PASS**、Java probe PASS、UI static **134 PASS**
+> （新增 3 类 4 卡、旧状态卡/假开关/占位清理、设置页不写工作台属性、reset 仅应用级语义、导航、
+> 分类 hook 等断言）、i18n **25 PASS（626 条）**、最终 dist smoke **501 checks / 71 scenarios PASS**
+> （新增 8 个设置页场景：正常 Search & GPU、GPU 失败/重试、高级、英文 1000×650、运行中禁用、
+> 完全穷举仅 CPU、Bedrock 仅 CPU）。点击/QSettings 实测：Java 重置后 theme=light、language=zh_CN、
+> threadSetting=0、gpuEnabled=true，seed/center/radius/lowYMax/结果保持；Bedrock 重置保留
+> platform=1 与 gpuEnabled=false，仅重置主题/语言/线程。详情见 [release-notes-v0.5.9.md](release-notes-v0.5.9.md)。
+> 下文全部为 v0.3.x 历史记录，其中设置页/占位功能/恢复默认的旧描述已由 v0.5.9 取代。
+
 > 适用版本：**WitchFinder v0.3.2 预览版**（仅地图交互 / 采样缓存修复；2026-12-20）。**v0.3.2 做静态 / 定向地图 env 预检 / i18n / zip 复核**
 > （`docs/qa-report.md` **§54**）；**core 2479 PASS 由 Lead 在 0.3.2 上复跑一次（4.2 s）**；**未重跑** probe / benchmark / 全量 52 场景。
 > **§1–§11 的 2026-12-17 数字是 v0.3.1 基线 / 历史**，不是 v0.3.2 重测结果；

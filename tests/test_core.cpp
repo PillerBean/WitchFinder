@@ -512,7 +512,7 @@ void testSeedParsingAndConfig() {
     EXPECT(tpCommand(hit) == "/tp 15008 -55 -2784");
     SearchHit neg{-5, -12, 34};
     EXPECT(tpCommand(neg) == "/tp -12 -5 34");
-    EXPECT(std::string(kAppVersion) == "0.5.8");
+    EXPECT(std::string(kAppVersion) == "0.5.9");
 }
 
 // ---------------------------------------------------------------------------
@@ -1199,7 +1199,7 @@ void testJavaRangeModesAndLimits() {
 // Fast (lossy native discovery) vs full exhaustive (lossless precheck) oracle
 // on feasible ranges: exhaustive must not miss anything; on these ranges fast
 // currently finds exactly the same sets.
-// v0.5.8 CPU fast gate: the staged climate accessors (one offset evaluation,
+// v0.5.9 CPU fast gate: the staged climate accessors (one offset evaluation,
 // lazy fields, y=0/z=0 Perlin specialisations and resolved noise handles) must
 // return bit-identical float values to the original full-formula path.
 void testFastClimateStagedEquivalence() {

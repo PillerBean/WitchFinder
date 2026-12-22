@@ -128,8 +128,8 @@
       <translation>Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.8 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.8 preview: exact results, estimated Y and coverage are not official in-game measurements.</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.9 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.9 preview: exact results, estimated Y and coverage are not official in-game measurements.</translation>
     </message>
     <message>
       <source>版本</source>
@@ -520,8 +520,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>④ Clicking any result selects it and jumps the map to it (Java focuses the hit; Bedrock focuses the covered hut). The Copy / tp chip also selects and copies /tp (Bedrock uses ~ for Y). You can also open Validate candidate for the verification entry (planned).</translation>
     </message>
     <message>
-      <source>当前版本（v0.5.8）提供什么</source>
-      <translation>What the current version (v0.5.8) offers</translation>
+      <source>当前版本（v0.5.9）提供什么</source>
+      <translation>What the current version (v0.5.9) offers</translation>
     </message>
     <message>
       <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
@@ -544,8 +544,8 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Seed-list batch filtering, real-generation verification and range presets are still preview/planned and produce no results. OpenCL full GPU search is for the Java native fast tier only; exhaustive only warns and uses CPU only (an enabled GPU does not participate); Bedrock is CPU only. Turning GPU on runs a full check; on failure the switch reverts and stays on CPU, and you can retry via the switch or Check again.</translation>
     </message>
     <message>
-      <source>Java 精度档（v0.5.8）</source>
-      <translation>Java accuracy tiers (v0.5.8)</translation>
+      <source>Java 精度档（v0.5.9）</source>
+      <translation>Java accuracy tiers (v0.5.9)</translation>
     </message>
     <message>
       <source>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。</source>
@@ -2030,28 +2030,120 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>General</translation>
     </message>
     <message>
-      <source>后端与 GPU</source>
-      <translation>Backend and GPU</translation>
+      <source>搜索与 GPU</source>
+      <translation>Search &amp; GPU</translation>
     </message>
     <message>
       <source>高级</source>
       <translation>Advanced</translation>
     </message>
     <message>
+      <source>GPU 检测进行中，暂时不能恢复默认设置。</source>
+      <translation>GPU detection is running; default settings cannot be restored right now.</translation>
+    </message>
+    <message>
+      <source>搜索进行中，暂时不能恢复默认设置。</source>
+      <translation>A search is running; default settings cannot be restored right now.</translation>
+    </message>
+    <message>
+      <source>Bedrock 仅 CPU</source>
+      <translation>Bedrock CPU only</translation>
+    </message>
+    <message>
+      <source>检测中…</source>
+      <translation>Detecting…</translation>
+    </message>
+    <message>
+      <source>已开启</source>
+      <translation>On</translation>
+    </message>
+    <message>
+      <source>已关闭</source>
+      <translation>Off</translation>
+    </message>
+    <message>
+      <source>尚未检测</source>
+      <translation>Not checked</translation>
+    </message>
+    <message>
+      <source>Bedrock 覆盖搜索仅使用 CPU；切回 Java 工作台后可开启 GPU。</source>
+      <translation>Bedrock CPU only; switch to the Java workbench to enable GPU.</translation>
+    </message>
+    <message>
+      <source>搜索进行中，结束后可修改 GPU 设置。</source>
+      <translation>Search running; GPU settings can be changed after it ends.</translation>
+    </message>
+    <message>
+      <source>正在执行完整检测（设备 + OpenCL 内核），请稍候。</source>
+      <translation>Running the full check (device + OpenCL kernels), please wait.</translation>
+    </message>
+    <message>
+      <source>完全穷举档只使用 CPU；GPU 偏好保留，不会因此报错或阻止开始。</source>
+      <translation>Exhaustive uses CPU only; the GPU preference is kept, with no error and no Start block.</translation>
+    </message>
+    <message>
+      <source>已开启；仅 Java 原生精准档使用 GPU，实际是否使用由搜索条件决定。</source>
+      <translation>On; Java native fast tier only; actual use depends on search settings.</translation>
+    </message>
+    <message>
+      <source>OpenCL GPU 可用 · 当前使用 CPU。</source>
+      <translation>OpenCL GPU available · currently using CPU.</translation>
+    </message>
+    <message>
+      <source>GPU 检测未通过，已回退为 CPU；可重试。</source>
+      <translation>GPU check failed; reverted to CPU. You can retry.</translation>
+    </message>
+    <message>
+      <source>尚未检测；开启时会先做完整检测，当前使用 CPU。</source>
+      <translation>Not checked; enabling runs a full check. Currently using CPU.</translation>
+    </message>
+    <message>
+      <source>Bedrock 仅使用 CPU；切回 Java 工作台后再设置 GPU。</source>
+      <translation>Bedrock is CPU only; switch to the Java workbench to set up GPU.</translation>
+    </message>
+    <message>
+      <source>搜索进行中，结束后可修改 GPU 加速。</source>
+      <translation>Search running; GPU acceleration can be changed after it ends.</translation>
+    </message>
+    <message>
+      <source>正在检测 GPU，请稍候…</source>
+      <translation>Detecting GPU, please wait…</translation>
+    </message>
+    <message>
+      <source>仅 Java 原生精准档使用；开启时先做完整检测，未通过则回退并保持 CPU。</source>
+      <translation>Java native fast tier only. Enabling runs a full check; failure reverts to CPU.</translation>
+    </message>
+    <message>
+      <source>搜索进行中，结束后可调整线程设置。</source>
+      <translation>Search running; thread settings can be changed after it ends.</translation>
+    </message>
+    <message>
+      <source>自动 · %1 / %2 线程；为界面保留 2 个逻辑核心。</source>
+      <translation>Auto · %1 / %2 threads; keeps 2 logical cores for the UI.</translation>
+    </message>
+    <message>
+      <source>手动 · %1 / %2 线程；只影响 CPU 搜索。</source>
+      <translation>Manual · %1 / %2 threads; affects CPU searches only.</translation>
+    </message>
+    <message>
       <source>已恢复默认设置</source>
       <translation>Default settings restored</translation>
     </message>
     <message>
-      <source>浅色主题 · GPU 默认设置 · 系统语言</source>
-      <translation>Light theme · default GPU setting · system language</translation>
+      <source>浅色主题、系统语言与自动搜索线程已恢复；当前搜索参数与结果保持不变。</source>
+      <translation>Light theme, system language and automatic search threads restored; current search parameters and results are unchanged.</translation>
     </message>
     <message>
-      <source>主题、语言与实验性功能；部分设置将在后续版本开放。</source>
-      <translation>Theme, language, and experimental features; some settings will be available in later versions.</translation>
+      <source>部分设置未恢复</source>
+      <translation>Some settings were not restored</translation>
     </message>
     <message>
-      <source>本地保存</source>
-      <translation>Stored locally</translation>
+      <source>界面语言加载失败，已保留当前语言；其他默认项已恢复。</source>
+      <translation>The UI language could not be loaded; the current language was kept and other defaults were restored.</translation>
+    </message>
+    <message>
+      <source>调整外观、语言、GPU 与搜索性能；更改即时保存并生效。</source>
+      <translation>Adjust appearance, language, GPU and search performance. Changes save and apply immediately.</translation>
     </message>
     <message>
       <source>设置分类</source>
@@ -2066,16 +2158,12 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
       <translation>Appearance and language</translation>
     </message>
     <message>
-      <source>即时生效</source>
-      <translation>Applies immediately</translation>
-    </message>
-    <message>
       <source>界面主题</source>
       <translation>Interface theme</translation>
     </message>
     <message>
       <source>浅色为默认；深色保留同一套紫色强调色与深紫侧栏</source>
-      <translation>Light is the default; dark keeps the same purple accent color and deep-purple sidebar</translation>
+      <translation>Light default; dark keeps the purple accent and deep sidebar.</translation>
     </message>
     <message>
       <source>浅色</source>
@@ -2091,323 +2179,83 @@ The feedback panel is planned: failure reasons, retry suggestions, and readable 
     </message>
     <message>
       <source>切换后立即应用；翻译文件由外部 .qm 提供</source>
-      <translation>Applies immediately after switching; translation files are provided by external .qm files</translation>
+      <translation>Applies immediately; external .qm files.</translation>
     </message>
     <message>
-      <source>结果说明</source>
-      <translation>Result notes</translation>
+      <source>界面语言加载失败</source>
+      <translation>Could not load the UI language</translation>
     </message>
     <message>
-      <source>刷怪球壳覆盖为几何模型；旧组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模；真实生成验证规划中</source>
-      <translation>Spawn-shell coverage is a geometric model; the 96-block limit for old groups at D≥6 is modelled, the 1.20–1.20.41 subset is not; real-generation verification is planned</translation>
+      <source>已保留当前语言，请检查 i18n 文件。</source>
+      <translation>The current language was kept; check the i18n files.</translation>
     </message>
     <message>
-      <source>原生精确档结果；仍非官方游戏内实测，真实生成验证规划中</source>
-      <translation>Native fast-tier result; still not an official in-game test; real-generation verification is planned</translation>
+      <source>主题与语言立即生效并保存在本机，不会影响当前搜索或结果。</source>
+      <translation>Theme and language apply immediately and are saved locally; they do not affect the current search or results.</translation>
     </message>
     <message>
-      <source>估算 Y 为近似值；真实生成验证规划中</source>
-      <translation>Estimated Y is approximate; real-generation verification is planned</translation>
+      <source>GPU 加速</source>
+      <translation>GPU acceleration</translation>
     </message>
     <message>
-      <source>几何模型</source>
-      <translation>Geometric model</translation>
+      <source>GPU 检测未通过，已回退为 CPU。</source>
+      <translation>GPU check failed; reverted to CPU.</translation>
     </message>
     <message>
-      <source>精确模式</source>
-      <translation>Exact mode</translation>
+      <source>重试 GPU 检测</source>
+      <translation>Retry GPU check</translation>
     </message>
     <message>
-      <source>估算模式</source>
-      <translation>Estimate mode</translation>
+      <source>查看 GPU 详情</source>
+      <translation>View GPU details</translation>
     </message>
     <message>
-      <source>更新通道</source>
-      <translation>Update channel</translation>
+      <source>仅 Java 原生精准档使用 GPU 全程搜索；完全穷举档只提醒、仅 CPU；Bedrock 仅 CPU。设备、架构、资源与完整错误见 GPU 详情。</source>
+      <translation>Only the Java native fast tier uses full GPU search; exhaustive warns and uses CPU only; Bedrock is CPU only. Device, architecture, resources and full errors are in GPU details.</translation>
     </message>
     <message>
-      <source>只访问 GitHub Releases，不使用其他更新源</source>
-      <translation>Only accesses GitHub Releases; no other update sources are used</translation>
+      <source>搜索线程与工作台</source>
+      <translation>Search threads &amp; workbench</translation>
     </message>
     <message>
-      <source>主题与语言会立即生效并保存在本机；不会上传任何数据。</source>
-      <translation>Theme and language apply immediately and are saved locally; no data is uploaded.</translation>
+      <source>在更多选项中调整…</source>
+      <translation>Adjust in More options…</translation>
     </message>
     <message>
-      <source>关于本版本</source>
-      <translation>About this version</translation>
+      <source>搜索参数</source>
+      <translation>Search parameters</translation>
     </message>
     <message>
-      <source>预览版</source>
-      <translation>Preview</translation>
+      <source>平台、版本、种子、范围、Y 区间、结果上限与搜索档只在搜索工作台修改。</source>
+      <translation>Workbench only: platform, version, range, Y bounds, max results, tier.</translation>
     </message>
     <message>
-      <source>WitchFinder v0.5.8 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 全程搜索）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
-      <translation>WitchFinder v0.5.8 supports multi-version Java low-Y screening (all 7 version groups use the native precise tier, with OpenCL GPU full search), Bedrock spawn-shell coverage, adjustable centre/radius and a real biome-coloured map. Here is each module's current status:</translation>
+      <source>打开搜索工作台</source>
+      <translation>Open workbench</translation>
     </message>
     <message>
-      <source>单种子搜索 · 可用</source>
-      <translation>Single-seed search · Available</translation>
+      <source>搜索参数只在搜索工作台修改；修改会按原有规则清空旧结果并重置阶段。</source>
+      <translation>Search parameters are edited only on the workbench; edits clear old results and reset the phase as before.</translation>
     </message>
     <message>
-      <source>多版本与范围 · 可用</source>
-      <translation>Multi-version &amp; range · Available</translation>
-    </message>
-    <message>
-      <source>Java 精确档（部分版本） · 可用</source>
-      <translation>Java exact tier (some versions) · Available</translation>
-    </message>
-    <message>
-      <source>群系上色地图 · 可用</source>
-      <translation>Biome map · Available</translation>
-    </message>
-    <message>
-      <source>Bedrock 覆盖 · 可用</source>
-      <translation>Bedrock coverage · Available</translation>
-    </message>
-    <message>
-      <source>种子列表 · 预览</source>
-      <translation>Seed list · Preview</translation>
-    </message>
-    <message>
-      <source>真实生成验证 · 规划中</source>
-      <translation>Real generation verification · Planned</translation>
-    </message>
-    <message>
-      <source>GPU / OpenCL · 已接入</source>
-      <translation>GPU / OpenCL · Integrated</translation>
-    </message>
-    <message>
-      <source>Java 的 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档：逐版本 RTree / 群系门 + 精确地形高度 + early-structure risk flags（26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 1 列残余，见研究文档）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>All 7 Java groups (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4) use the native exact tier: versioned RTree / biome gate + exact terrain heights + early-structure risk flags (26.4 is 288,000/288,000 Oracle-exact; only the old era retains 1 residual column; see research). Bedrock coverage uses the spawn-sphere geometry; 96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6, 1.20–1.20.41 subset unmodelled. None are official in-game measurements.</translation>
-    </message>
-    <message>
-      <source>当前搜索设置</source>
-      <translation>Current search settings</translation>
-    </message>
-    <message>
-      <source>可编辑项在搜索工作台</source>
-      <translation>Editable items are in Search workbench</translation>
-    </message>
-    <message>
-      <source>默认线程数</source>
-      <translation>Default threads</translation>
-    </message>
-    <message>
-      <source>自动使用全部逻辑核心；自定义线程数规划中</source>
-      <translation>Automatically uses all logical cores; custom thread counts are planned</translation>
-    </message>
-    <message>
-      <source>自动</source>
-      <translation>Auto</translation>
-    </message>
-    <message>
-      <source>中心 X/Z 与半径 R 可在「搜索范围」中自定义；超出世界边界自动裁剪，预设档位规划中</source>
-      <translation>Center X/Z and radius R can be customized in “Search range”; values beyond the world border are clipped automatically; range presets are planned</translation>
-    </message>
-    <message>
-      <source>平台与版本</source>
-      <translation>Platform and version</translation>
-    </message>
-    <message>
-      <source>按群系算法变化分组；切换平台后版本列表与默认版本自动切换</source>
-      <translation>Grouped by biome algorithm changes; switching platforms automatically switches the version list and default version</translation>
-    </message>
-    <message>
-      <source>可选</source>
-      <translation>Selectable</translation>
-    </message>
-    <message>
-      <source>普通世界；其他世界类型规划中</source>
-      <translation>Normal world; other world types are planned</translation>
-    </message>
-    <message>
-      <source>固定</source>
-      <translation>Fixed</translation>
-    </message>
-    <message>
-      <source>精度模式</source>
-      <translation>Precision mode</translation>
-    </message>
-    <message>
-      <source>刷怪球壳几何模型；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；不估算 Y</source>
-      <translation>Spawn shell geometric model; 1.16–1.17.41/1.18/1.19 groups D≥6 96-block limit modelled; 1.20–1.20.41 subset not modelled; no Y estimate</translation>
-    </message>
-    <message>
-      <source>原生精确档：26.3/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3/26.4</source>
-      <translation>Native exact tier: 26.3/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3/26.4</translation>
-    </message>
-    <message>
-      <source>当前版本暂无原生精确引擎；近似回退口径（未来版本预留）</source>
-      <translation>No native exact engine for this version; approximate fallback (reserved for future versions)</translation>
-    </message>
-    <message>
-      <source>模型</source>
-      <translation>Model</translation>
-    </message>
-    <message>
-      <source>只输出覆盖数量最多的一个 AFK 中心方案</source>
-      <translation>Only outputs the single AFK center plan covering the most huts</translation>
-    </message>
-    <message>
-      <source>返回全部精确 Y ≤ −40 的候选</source>
-      <translation>Returns all candidates with exact Y ≤ −40</translation>
-    </message>
-    <message>
-      <source>返回全部估算 Y ≤ −40 的候选</source>
-      <translation>Returns all candidates with estimated Y ≤ −40</translation>
-    </message>
-    <message>
-      <source>最佳单方案</source>
-      <translation>Best single plan</translation>
-    </message>
-    <message>
-      <source>全部</source>
-      <translation>All</translation>
-    </message>
-    <message>
-      <source>搜索参数在「搜索工作台」中按当前平台 / 版本 / 范围实时设置；此页展示当前值与固定约定，更多编辑能力（范围预设、线程数等）规划中。</source>
-      <translation>Search parameters are set live in “Search workbench” for the current platform / version / range; this page shows current values and fixed conventions. More editing options (range presets, thread count, etc.) are planned.</translation>
-    </message>
-    <message>
-      <source>已接入</source>
-      <translation>Integrated</translation>
-    </message>
-    <message>
-      <source>OpenCL GPU 全程搜索（预筛 + 收尾）</source>
-      <translation>OpenCL GPU full search (prefilter + finalize)</translation>
-    </message>
-    <message>
-      <source>开启时先做完整检测，未通过则开关回退并保持 CPU；完全穷举档只提醒、仅 CPU；Bedrock 仅 CPU</source>
-      <translation>Runs a full check first; failure reverts the switch and keeps CPU. Exhaustive warns and uses CPU only; Bedrock is CPU only.</translation>
-    </message>
-    <message>
-      <source>搜索运行时显示实际后端；空闲时显示下次搜索将使用的后端</source>
-      <translation>Shows the actual backend while running; when idle, the backend the next search will use</translation>
-    </message>
-    <message>
-      <source>GPU 全程搜索</source>
-      <translation>GPU full search</translation>
-    </message>
-    <message>
-      <source>GPU 待命</source>
-      <translation>GPU ready</translation>
-    </message>
-    <message>
-      <source>OpenCL GPU 可用</source>
-      <translation>OpenCL GPU available</translation>
-    </message>
-    <message>
-      <source>逻辑核心 / 搜索线程</source>
-      <translation>Logical cores / search threads</translation>
-    </message>
-    <message>
-      <source>自动为界面保留 2 个逻辑核心；可在「更多选项」调整</source>
-      <translation>Auto keeps 2 logical cores for the UI; adjust in More options</translation>
-    </message>
-    <message>
-      <source>实时资源：</source>
-      <translation>Live resources: </translation>
-    </message>
-    <message>
-      <source>日志与反馈</source>
-      <translation>Logs and feedback</translation>
-    </message>
-    <message>
-      <source>当前不写入文件</source>
-      <translation>Not currently written to files</translation>
-    </message>
-    <message>
-      <source>启用日志</source>
-      <translation>Enable logging</translation>
-    </message>
-    <message>
-      <source>把搜索诊断写入本地日志文件（规划中）</source>
-      <translation>Write search diagnostics to a local log file (planned)</translation>
-    </message>
-    <message>
-      <source>日志目录</source>
-      <translation>Log directory</translation>
-    </message>
-    <message>
-      <source>未启用日志；自定义目录规划中</source>
-      <translation>Logging is off; custom directories are planned</translation>
-    </message>
-    <message>
-      <source>反馈面板</source>
-      <translation>Feedback panel</translation>
-    </message>
-    <message>
-      <source>活动栏 → 反馈（规划中）</source>
-      <translation>Activity dock → Feedback (planned)</translation>
-    </message>
-    <message>
-      <source>活动栏 → 命令终端（help / status / version / seed / start / cancel / clear / theme / language）</source>
-      <translation>Activity dock → Command terminal (help / status / version / seed / start / cancel / clear / theme / language)</translation>
-    </message>
-    <message>
-      <source>当前版本不写入日志文件，也不收集遥测。搜索过程可在活动栏 → 进度 / 命令终端查看。</source>
-      <translation>This version does not write log files or collect telemetry. Follow the search in Activity dock → Progress / Command terminal.</translation>
-    </message>
-    <message>
-      <source>更新与版本</source>
-      <translation>Updates and version</translation>
-    </message>
-    <message>
-      <source>部分可用</source>
-      <translation>Partially available</translation>
-    </message>
-    <message>
-      <source>GitHub-only</source>
-      <translation>GitHub-only</translation>
-    </message>
-    <message>
-      <source>检查更新源</source>
-      <translation>Update source</translation>
-    </message>
-    <message>
-      <source>仅 GitHub Releases；不使用其他更新源</source>
-      <translation>GitHub Releases only; no other update sources are used</translation>
-    </message>
-    <message>
-      <source>WitchFinder v</source>
-      <translation>WitchFinder v</translation>
-    </message>
-    <message>
-      <source> 预览版</source>
-      <translation> preview</translation>
-    </message>
-    <message>
-      <source>配置存储</source>
-      <translation>Configuration storage</translation>
-    </message>
-    <message>
-      <source>仅用本机 QSettings 保存主题、语言、平台、版本、搜索范围与 GPU 加速开关</source>
-      <translation>Only local QSettings; stores theme, language, platform, version, search range and the GPU acceleration switch</translation>
-    </message>
-    <message>
-      <source>本地</source>
-      <translation>Local</translation>
-    </message>
-    <message>
-      <source>检查更新可前往侧栏「检查更新」；更新只访问 GitHub Releases。</source>
-      <translation>For updates, use “Check for updates” in the sidebar; updates only access GitHub Releases.</translation>
+      <source>自动模式为界面保留 2 个逻辑核心；线程控件只在「更多选项」，下一次 CPU 搜索生效，运行中不可改。设置页只显示摘要。</source>
+      <translation>Auto keeps 2 logical cores for the UI. The thread control lives only in More options; it applies to the next CPU search and is locked while running. This page only shows a summary.</translation>
     </message>
     <message>
       <source>恢复默认设置</source>
       <translation>Restore default settings</translation>
     </message>
     <message>
-      <source>不影响当前搜索结果</source>
-      <translation>Does not affect current search results</translation>
+      <source>恢复浅色主题、系统语言与自动搜索线程；在 Java 工作台会重新检测 GPU 并在可用时开启。不会修改当前搜索参数，也不会清空当前结果。</source>
+      <translation>Restores the light theme, system language and automatic search threads. On the Java workbench it runs a fresh GPU detection and enables GPU when available. It does not change current search parameters or clear current results.</translation>
     </message>
     <message>
-      <source>恢复浅色主题、默认 GPU 设置（有可用 GPU 时开启）并恢复系统语言；不会清空当前搜索结果或中断正在进行的搜索。</source>
-      <translation>Restore light theme, the default GPU setting (on when a usable GPU exists) and the system language; current results and a running search are not cleared or interrupted.</translation>
+      <source>主题 · 语言 · 搜索线程 · GPU 偏好</source>
+      <translation>Theme · language · search threads · GPU preference</translation>
     </message>
     <message>
-      <source>主题 · GPU 加速 · 界面语言</source>
-      <translation>Theme · GPU acceleration · UI language</translation>
+      <source>恢复默认只影响应用级偏好：主题、语言、搜索线程与 GPU 偏好。工作台参数、当前结果、活动日志与终端保持不变；搜索或 GPU 检测进行中不可用。</source>
+      <translation>Restore defaults only affects app-level preferences: theme, language, search threads and GPU preference. Workbench parameters, current results, activity log and terminal stay unchanged. Unavailable while a search or GPU detection is running.</translation>
     </message>
     <message>
       <source>WitchFinder 命令终端（预览）

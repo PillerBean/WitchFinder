@@ -122,7 +122,7 @@ if (Test-Path (Join-Path $root "docs\USAGE.md")) {
     New-Item -ItemType Directory -Force -Path (Join-Path $appDir "docs") | Out-Null
     Copy-Item -LiteralPath (Join-Path $root "docs\USAGE.md") -Destination (Join-Path $appDir "docs") -Force
 }
-foreach ($doc in @("docs\release-notes-v0.5.8.md", "docs\research\README.md", "docs\research\opencl-gpu-feasibility.md", "docs\research\cpu-full-map-limit.md", "docs\research\v0.3.3-java-26.3-reverse-engineering.md")) {
+foreach ($doc in @("docs\release-notes-v0.5.9.md", "docs\research\README.md", "docs\research\opencl-gpu-feasibility.md", "docs\research\cpu-full-map-limit.md", "docs\research\v0.3.3-java-26.3-reverse-engineering.md")) {
     $srcDoc = Join-Path $root $doc
     if (Test-Path -LiteralPath $srcDoc) {
         $dstDoc = Join-Path $appDir $doc

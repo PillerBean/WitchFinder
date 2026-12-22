@@ -122,6 +122,8 @@ int main(int argc, char** argv) {
     engine.rootContext()->setContextProperty(QStringLiteral("backend"), &bridge);
     engine.rootContext()->setContextProperty(QStringLiteral("initialPage"),
                                              qEnvironmentVariableIntValue("WITCHFINDER_PAGE"));
+    engine.rootContext()->setContextProperty(QStringLiteral("initialSettingsCategory"),
+                                             qEnvironmentVariableIntValue("WITCHFINDER_SETTINGS_CATEGORY"));
     engine.rootContext()->setContextProperty(QStringLiteral("initialActivity"),
                                              qEnvironmentVariableIntValue("WITCHFINDER_ACTIVITY"));
     engine.rootContext()->setContextProperty(QStringLiteral("initialActivityTab"),

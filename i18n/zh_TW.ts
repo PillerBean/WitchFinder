@@ -128,8 +128,8 @@
       <translation>低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.8 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.8 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.9 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.9 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。</translation>
     </message>
     <message>
       <source>版本</source>
@@ -520,8 +520,8 @@
       <translation>④ 點擊任意一筆結果會自動選取並讓地圖跳轉到該結果（Java 聚焦命中點、Bedrock 聚焦覆蓋小屋）；列尾「複製 / tp」會同時選取並複製 /tp（Bedrock 的 Y 使用 ~）。也可用「驗證候選」查看驗證入口（規劃中）。</translation>
     </message>
     <message>
-      <source>当前版本（v0.5.8）提供什么</source>
-      <translation>當前版本（v0.5.8）提供什麼</translation>
+      <source>当前版本（v0.5.9）提供什么</source>
+      <translation>當前版本（v0.5.9）提供什麼</translation>
     </message>
     <message>
       <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
@@ -544,8 +544,8 @@
       <translation>種子清單（批次篩選）、真實生成驗證與範圍預設檔位目前仍是預覽 / 規劃中，不會產生結果。OpenCL GPU 全程搜尋僅用於 Java 原生精準檔；完全窮舉檔只提醒、僅使用 CPU（已開啟的 GPU 不參與）；Bedrock 僅 CPU。開啟 GPU 時會先做完整偵測，失敗則開關回復並保持 CPU，可再次點擊開關或「重新偵測」重試。</translation>
     </message>
     <message>
-      <source>Java 精度档（v0.5.8）</source>
-      <translation>Java 精度檔（v0.5.8）</translation>
+      <source>Java 精度档（v0.5.9）</source>
+      <translation>Java 精度檔（v0.5.9）</translation>
     </message>
     <message>
       <source>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。</source>
@@ -2030,28 +2030,120 @@
       <translation>通用</translation>
     </message>
     <message>
-      <source>后端与 GPU</source>
-      <translation>後端與 GPU</translation>
+      <source>搜索与 GPU</source>
+      <translation>搜尋與 GPU</translation>
     </message>
     <message>
       <source>高级</source>
       <translation>高階</translation>
     </message>
     <message>
+      <source>GPU 检测进行中，暂时不能恢复默认设置。</source>
+      <translation>GPU 偵測進行中，暫時不能恢復預設設定。</translation>
+    </message>
+    <message>
+      <source>搜索进行中，暂时不能恢复默认设置。</source>
+      <translation>搜尋進行中，暫時不能恢復預設設定。</translation>
+    </message>
+    <message>
+      <source>Bedrock 仅 CPU</source>
+      <translation>Bedrock 僅 CPU</translation>
+    </message>
+    <message>
+      <source>检测中…</source>
+      <translation>檢測中…</translation>
+    </message>
+    <message>
+      <source>已开启</source>
+      <translation>已開啟</translation>
+    </message>
+    <message>
+      <source>已关闭</source>
+      <translation>已關閉</translation>
+    </message>
+    <message>
+      <source>尚未检测</source>
+      <translation>尚未偵測</translation>
+    </message>
+    <message>
+      <source>Bedrock 覆盖搜索仅使用 CPU；切回 Java 工作台后可开启 GPU。</source>
+      <translation>Bedrock 覆蓋搜尋僅使用 CPU；切回 Java 工作台後可開啟 GPU。</translation>
+    </message>
+    <message>
+      <source>搜索进行中，结束后可修改 GPU 设置。</source>
+      <translation>搜尋進行中，結束後可修改 GPU 設定。</translation>
+    </message>
+    <message>
+      <source>正在执行完整检测（设备 + OpenCL 内核），请稍候。</source>
+      <translation>正在執行完整偵測（裝置 + OpenCL 核心），請稍候。</translation>
+    </message>
+    <message>
+      <source>完全穷举档只使用 CPU；GPU 偏好保留，不会因此报错或阻止开始。</source>
+      <translation>完全窮舉檔只使用 CPU；GPU 偏好保留，不會因此報錯或阻止開始。</translation>
+    </message>
+    <message>
+      <source>已开启；仅 Java 原生精准档使用 GPU，实际是否使用由搜索条件决定。</source>
+      <translation>已開啟；僅 Java 原生精準檔使用 GPU，實際是否使用由搜尋條件決定。</translation>
+    </message>
+    <message>
+      <source>OpenCL GPU 可用 · 当前使用 CPU。</source>
+      <translation>OpenCL GPU 可用 · 目前使用 CPU。</translation>
+    </message>
+    <message>
+      <source>GPU 检测未通过，已回退为 CPU；可重试。</source>
+      <translation>GPU 偵測未通過，已回復為 CPU；可重試。</translation>
+    </message>
+    <message>
+      <source>尚未检测；开启时会先做完整检测，当前使用 CPU。</source>
+      <translation>尚未偵測；開啟時會先做完整偵測，目前使用 CPU。</translation>
+    </message>
+    <message>
+      <source>Bedrock 仅使用 CPU；切回 Java 工作台后再设置 GPU。</source>
+      <translation>Bedrock 僅使用 CPU；切回 Java 工作台後再設定 GPU。</translation>
+    </message>
+    <message>
+      <source>搜索进行中，结束后可修改 GPU 加速。</source>
+      <translation>搜尋進行中，結束後可修改 GPU 加速。</translation>
+    </message>
+    <message>
+      <source>正在检测 GPU，请稍候…</source>
+      <translation>正在偵測 GPU，請稍候…</translation>
+    </message>
+    <message>
+      <source>仅 Java 原生精准档使用；开启时先做完整检测，未通过则回退并保持 CPU。</source>
+      <translation>僅 Java 原生精準檔使用；開啟時先做完整偵測，未通過則回復並保持 CPU。</translation>
+    </message>
+    <message>
+      <source>搜索进行中，结束后可调整线程设置。</source>
+      <translation>搜尋進行中，結束後可調整執行緒設定。</translation>
+    </message>
+    <message>
+      <source>自动 · %1 / %2 线程；为界面保留 2 个逻辑核心。</source>
+      <translation>自動 · %1 / %2 執行緒；為介面保留 2 個邏輯核心。</translation>
+    </message>
+    <message>
+      <source>手动 · %1 / %2 线程；只影响 CPU 搜索。</source>
+      <translation>手動 · %1 / %2 執行緒；僅影響 CPU 搜尋。</translation>
+    </message>
+    <message>
       <source>已恢复默认设置</source>
       <translation>已恢復預設設定</translation>
     </message>
     <message>
-      <source>浅色主题 · GPU 默认设置 · 系统语言</source>
-      <translation>淺色主題 · GPU 預設設定 · 系統語言</translation>
+      <source>浅色主题、系统语言与自动搜索线程已恢复；当前搜索参数与结果保持不变。</source>
+      <translation>淺色主題、系統語言與自動搜尋執行緒已恢復；目前搜尋參數與結果保持不變。</translation>
     </message>
     <message>
-      <source>主题、语言与实验性功能；部分设置将在后续版本开放。</source>
-      <translation>主題、語言與實驗性功能；部分設定將在後續版本開放。</translation>
+      <source>部分设置未恢复</source>
+      <translation>部分設定未恢復</translation>
     </message>
     <message>
-      <source>本地保存</source>
-      <translation>本機儲存</translation>
+      <source>界面语言加载失败，已保留当前语言；其他默认项已恢复。</source>
+      <translation>介面語言載入失敗，已保留目前語言；其他預設項已恢復。</translation>
+    </message>
+    <message>
+      <source>调整外观、语言、GPU 与搜索性能；更改即时保存并生效。</source>
+      <translation>調整外觀、語言、GPU 與搜尋效能；變更即時儲存並生效。</translation>
     </message>
     <message>
       <source>设置分类</source>
@@ -2064,10 +2156,6 @@
     <message>
       <source>外观与语言</source>
       <translation>外觀與語言</translation>
-    </message>
-    <message>
-      <source>即时生效</source>
-      <translation>即時生效</translation>
     </message>
     <message>
       <source>界面主题</source>
@@ -2094,320 +2182,80 @@
       <translation>切換後立即套用；翻譯檔案由外部 .qm 提供</translation>
     </message>
     <message>
-      <source>结果说明</source>
-      <translation>結果說明</translation>
+      <source>界面语言加载失败</source>
+      <translation>介面語言載入失敗</translation>
     </message>
     <message>
-      <source>刷怪球壳覆盖为几何模型；旧组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模；真实生成验证规划中</source>
-      <translation>刷怪球殼覆蓋為幾何模型；舊組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模；真實生成驗證規劃中</translation>
+      <source>已保留当前语言，请检查 i18n 文件。</source>
+      <translation>已保留目前語言，請檢查 i18n 檔案。</translation>
     </message>
     <message>
-      <source>原生精确档结果；仍非官方游戏内实测，真实生成验证规划中</source>
-      <translation>原生精準檔結果；仍非官方遊戲內實測，真實生成驗證規劃中</translation>
+      <source>主题与语言立即生效并保存在本机，不会影响当前搜索或结果。</source>
+      <translation>主題與語言立即生效並儲存在本機，不會影響目前搜尋或結果。</translation>
     </message>
     <message>
-      <source>估算 Y 为近似值；真实生成验证规划中</source>
-      <translation>估算 Y 為近似值；真實生成驗證規劃中</translation>
+      <source>GPU 加速</source>
+      <translation>GPU 加速</translation>
     </message>
     <message>
-      <source>几何模型</source>
-      <translation>幾何模型</translation>
+      <source>GPU 检测未通过，已回退为 CPU。</source>
+      <translation>GPU 偵測未通過，已回復為 CPU。</translation>
     </message>
     <message>
-      <source>精确模式</source>
-      <translation>精確模式</translation>
+      <source>重试 GPU 检测</source>
+      <translation>重試 GPU 偵測</translation>
     </message>
     <message>
-      <source>估算模式</source>
-      <translation>估算模式</translation>
+      <source>查看 GPU 详情</source>
+      <translation>檢視 GPU 詳細資料</translation>
     </message>
     <message>
-      <source>更新通道</source>
-      <translation>更新通道</translation>
+      <source>仅 Java 原生精准档使用 GPU 全程搜索；完全穷举档只提醒、仅 CPU；Bedrock 仅 CPU。设备、架构、资源与完整错误见 GPU 详情。</source>
+      <translation>僅 Java 原生精準檔使用 GPU 全程搜尋；完全窮舉檔只提醒、僅 CPU；Bedrock 僅 CPU。裝置、架構、資源與完整錯誤見 GPU 詳細資料。</translation>
     </message>
     <message>
-      <source>只访问 GitHub Releases，不使用其他更新源</source>
-      <translation>僅存取 GitHub Releases，不使用其他更新來源</translation>
+      <source>搜索线程与工作台</source>
+      <translation>搜尋執行緒與工作台</translation>
     </message>
     <message>
-      <source>主题与语言会立即生效并保存在本机；不会上传任何数据。</source>
-      <translation>主題與語言會立即生效並儲存在本機；不會上傳任何資料。</translation>
+      <source>在更多选项中调整…</source>
+      <translation>在更多選項中調整…</translation>
     </message>
     <message>
-      <source>关于本版本</source>
-      <translation>關於本版本</translation>
+      <source>搜索参数</source>
+      <translation>搜尋參數</translation>
     </message>
     <message>
-      <source>预览版</source>
-      <translation>預覽版</translation>
+      <source>平台、版本、种子、范围、Y 区间、结果上限与搜索档只在搜索工作台修改。</source>
+      <translation>平台、版本、種子、範圍、Y 區間、結果上限與搜尋檔只在搜尋工作台修改。</translation>
     </message>
     <message>
-      <source>WitchFinder v0.5.8 支持 Java 多版本低 Y 筛选（7 个版本组均为原生精确档，支持 OpenCL GPU 全程搜索）、Bedrock 刷怪球壳覆盖、可调中心 / 半径与真实群系上色地图。以下是当前各模块的开放状态：</source>
-      <translation>WitchFinder v0.5.8 支援 Java 多版本低 Y 篩選（7 個版本組均為原生精準檔，支援 OpenCL GPU 全程搜尋）、Bedrock 刷怪球殼覆蓋、可調中心 / 半徑與真實群系上色地圖。以下是目前各模組的開放狀態：</translation>
+      <source>打开搜索工作台</source>
+      <translation>開啟搜尋工作台</translation>
     </message>
     <message>
-      <source>单种子搜索 · 可用</source>
-      <translation>單種子搜尋 · 可用</translation>
+      <source>搜索参数只在搜索工作台修改；修改会按原有规则清空旧结果并重置阶段。</source>
+      <translation>搜尋參數只在搜尋工作台修改；修改會按原有規則清空舊結果並重設階段。</translation>
     </message>
     <message>
-      <source>多版本与范围 · 可用</source>
-      <translation>多版本與範圍 · 可用</translation>
-    </message>
-    <message>
-      <source>Java 精确档（部分版本） · 可用</source>
-      <translation>Java 精確檔（部分版本） · 可用</translation>
-    </message>
-    <message>
-      <source>群系上色地图 · 可用</source>
-      <translation>群系上色地圖 · 可用</translation>
-    </message>
-    <message>
-      <source>Bedrock 覆盖 · 可用</source>
-      <translation>Bedrock 覆蓋 · 可用</translation>
-    </message>
-    <message>
-      <source>种子列表 · 预览</source>
-      <translation>種子清單 · 預覽</translation>
-    </message>
-    <message>
-      <source>真实生成验证 · 规划中</source>
-      <translation>真實生成驗證 · 規劃中</translation>
-    </message>
-    <message>
-      <source>GPU / OpenCL · 已接入</source>
-      <translation>GPU / OpenCL · 已接入</translation>
-    </message>
-    <message>
-      <source>Java 的 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档：逐版本 RTree / 群系门 + 精确地形高度 + early-structure risk flags（26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 1 列残余，见研究文档）。Bedrock 的覆盖按刷怪球壳几何模型估算；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都并非官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>Java 的 7 個版本組（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精確檔：逐版本 RTree / 群系門 + 精確地形高度 + early-structure risk flags（26.4 高度已與 Oracle 288,000/288,000 一致；僅舊 era 1 列殘餘，見研究文件）。Bedrock 的覆蓋按刷怪球殼幾何模型估算；1.16–1.17.41/1.18/1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集未建模。三者都並非官方遊戲內實測結果，僅供篩選參考。</translation>
-    </message>
-    <message>
-      <source>当前搜索设置</source>
-      <translation>當前搜尋設定</translation>
-    </message>
-    <message>
-      <source>可编辑项在搜索工作台</source>
-      <translation>可編輯項目在搜尋工作臺</translation>
-    </message>
-    <message>
-      <source>默认线程数</source>
-      <translation>預設執行緒數</translation>
-    </message>
-    <message>
-      <source>自动使用全部逻辑核心；自定义线程数规划中</source>
-      <translation>自動使用全部邏輯核心；自訂執行緒數規劃中</translation>
-    </message>
-    <message>
-      <source>自动</source>
-      <translation>自動</translation>
-    </message>
-    <message>
-      <source>中心 X/Z 与半径 R 可在「搜索范围」中自定义；超出世界边界自动裁剪，预设档位规划中</source>
-      <translation>中心 X/Z 與半徑 R 可在「搜尋範圍」中自訂；超出世界邊界會自動裁切，預設檔位規劃中</translation>
-    </message>
-    <message>
-      <source>平台与版本</source>
-      <translation>平臺與版本</translation>
-    </message>
-    <message>
-      <source>按群系算法变化分组；切换平台后版本列表与默认版本自动切换</source>
-      <translation>按群系演算法變化分組；切換平臺後版本清單與預設版本會自動切換</translation>
-    </message>
-    <message>
-      <source>可选</source>
-      <translation>可選</translation>
-    </message>
-    <message>
-      <source>普通世界；其他世界类型规划中</source>
-      <translation>普通世界；其他世界類型規劃中</translation>
-    </message>
-    <message>
-      <source>固定</source>
-      <translation>固定</translation>
-    </message>
-    <message>
-      <source>精度模式</source>
-      <translation>精度模式</translation>
-    </message>
-    <message>
-      <source>刷怪球壳几何模型；1.16–1.17.41/1.18/1.19 组 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；不估算 Y</source>
-      <translation>刷怪球殼幾何模型；1.16–1.17.41/1.18/1.19 群組 D≥6 的 96 格限制已建模；1.20–1.20.41 子集未建模；不估算 Y</translation>
-    </message>
-    <message>
-      <source>原生精确档：26.3/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3/26.4</source>
-      <translation>原生精確檔：26.3/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3/26.4</translation>
-    </message>
-    <message>
-      <source>当前版本暂无原生精确引擎；近似回退口径（未来版本预留）</source>
-      <translation>目前版本尚無原生精確引擎；近似回退口徑（未來版本預留）</translation>
-    </message>
-    <message>
-      <source>模型</source>
-      <translation>模型</translation>
-    </message>
-    <message>
-      <source>只输出覆盖数量最多的一个 AFK 中心方案</source>
-      <translation>僅輸出覆蓋數量最多的一個 AFK 中心方案</translation>
-    </message>
-    <message>
-      <source>返回全部精确 Y ≤ −40 的候选</source>
-      <translation>返回全部精確 Y ≤ −40 的候選</translation>
-    </message>
-    <message>
-      <source>返回全部估算 Y ≤ −40 的候选</source>
-      <translation>返回全部估算 Y ≤ −40 的候選</translation>
-    </message>
-    <message>
-      <source>最佳单方案</source>
-      <translation>最佳單方案</translation>
-    </message>
-    <message>
-      <source>全部</source>
-      <translation>全部</translation>
-    </message>
-    <message>
-      <source>搜索参数在「搜索工作台」中按当前平台 / 版本 / 范围实时设置；此页展示当前值与固定约定，更多编辑能力（范围预设、线程数等）规划中。</source>
-      <translation>搜尋參數在「搜尋工作臺」中按當前平臺 / 版本 / 範圍即時設定；此頁展示當前值與固定約定，更多編輯能力（範圍預設、執行緒數等）規劃中。</translation>
-    </message>
-    <message>
-      <source>已接入</source>
-      <translation>已接入</translation>
-    </message>
-    <message>
-      <source>OpenCL GPU 全程搜索（预筛 + 收尾）</source>
-      <translation>OpenCL GPU 全程搜尋（預篩 + 收尾）</translation>
-    </message>
-    <message>
-      <source>开启时先做完整检测，未通过则开关回退并保持 CPU；完全穷举档只提醒、仅 CPU；Bedrock 仅 CPU</source>
-      <translation>開啟時先做完整偵測，未通過則開關回復並保持 CPU；完全窮舉檔只提醒、僅 CPU；Bedrock 僅 CPU</translation>
-    </message>
-    <message>
-      <source>搜索运行时显示实际后端；空闲时显示下次搜索将使用的后端</source>
-      <translation>搜尋執行時顯示實際後端；閒置時顯示下次搜尋將使用的後端</translation>
-    </message>
-    <message>
-      <source>GPU 全程搜索</source>
-      <translation>GPU 全程搜尋</translation>
-    </message>
-    <message>
-      <source>GPU 待命</source>
-      <translation>GPU 待命</translation>
-    </message>
-    <message>
-      <source>OpenCL GPU 可用</source>
-      <translation>OpenCL GPU 可用</translation>
-    </message>
-    <message>
-      <source>逻辑核心 / 搜索线程</source>
-      <translation>邏輯核心 / 搜尋執行緒</translation>
-    </message>
-    <message>
-      <source>自动为界面保留 2 个逻辑核心；可在「更多选项」调整</source>
-      <translation>自動為介面保留 2 個邏輯核心；可在「更多選項」調整</translation>
-    </message>
-    <message>
-      <source>实时资源：</source>
-      <translation>即時資源：</translation>
-    </message>
-    <message>
-      <source>日志与反馈</source>
-      <translation>日誌與反饋</translation>
-    </message>
-    <message>
-      <source>当前不写入文件</source>
-      <translation>當前不寫入檔案</translation>
-    </message>
-    <message>
-      <source>启用日志</source>
-      <translation>啟用日誌</translation>
-    </message>
-    <message>
-      <source>把搜索诊断写入本地日志文件（规划中）</source>
-      <translation>將搜尋診斷寫入本機日誌檔案（規劃中）</translation>
-    </message>
-    <message>
-      <source>日志目录</source>
-      <translation>日誌目錄</translation>
-    </message>
-    <message>
-      <source>未启用日志；自定义目录规划中</source>
-      <translation>未啟用日誌；自訂目錄規劃中</translation>
-    </message>
-    <message>
-      <source>反馈面板</source>
-      <translation>反饋面板</translation>
-    </message>
-    <message>
-      <source>活动栏 → 反馈（规划中）</source>
-      <translation>活動欄 → 反饋（規劃中）</translation>
-    </message>
-    <message>
-      <source>活动栏 → 命令终端（help / status / version / seed / start / cancel / clear / theme / language）</source>
-      <translation>活動欄 → 命令終端（help / status / version / seed / start / cancel / clear / theme / language）</translation>
-    </message>
-    <message>
-      <source>当前版本不写入日志文件，也不收集遥测。搜索过程可在活动栏 → 进度 / 命令终端查看。</source>
-      <translation>當前版本不寫入日誌檔案，也不收集遙測。搜尋過程可在活動欄 → 進度 / 命令終端查看。</translation>
-    </message>
-    <message>
-      <source>更新与版本</source>
-      <translation>更新與版本</translation>
-    </message>
-    <message>
-      <source>部分可用</source>
-      <translation>部分可用</translation>
-    </message>
-    <message>
-      <source>GitHub-only</source>
-      <translation>僅限 GitHub</translation>
-    </message>
-    <message>
-      <source>检查更新源</source>
-      <translation>檢查更新來源</translation>
-    </message>
-    <message>
-      <source>仅 GitHub Releases；不使用其他更新源</source>
-      <translation>僅 GitHub Releases；不使用其他更新來源</translation>
-    </message>
-    <message>
-      <source>WitchFinder v</source>
-      <translation>WitchFinder v</translation>
-    </message>
-    <message>
-      <source> 预览版</source>
-      <translation> 預覽版</translation>
-    </message>
-    <message>
-      <source>配置存储</source>
-      <translation>設定儲存</translation>
-    </message>
-    <message>
-      <source>仅用本机 QSettings 保存主题、语言、平台、版本、搜索范围与 GPU 加速开关</source>
-      <translation>僅用本機 QSettings 儲存主題、語言、平台、版本、搜尋範圍與 GPU 加速開關</translation>
-    </message>
-    <message>
-      <source>本地</source>
-      <translation>本機</translation>
-    </message>
-    <message>
-      <source>检查更新可前往侧栏「检查更新」；更新只访问 GitHub Releases。</source>
-      <translation>檢查更新可前往側欄「檢查更新」；更新僅存取 GitHub Releases。</translation>
+      <source>自动模式为界面保留 2 个逻辑核心；线程控件只在「更多选项」，下一次 CPU 搜索生效，运行中不可改。设置页只显示摘要。</source>
+      <translation>自動模式為介面保留 2 個邏輯核心；執行緒控制項只在「更多選項」，下一次 CPU 搜尋生效，執行中不可改。設定頁只顯示摘要。</translation>
     </message>
     <message>
       <source>恢复默认设置</source>
       <translation>恢復預設設定</translation>
     </message>
     <message>
-      <source>不影响当前搜索结果</source>
-      <translation>不影響當前搜尋結果</translation>
+      <source>恢复浅色主题、系统语言与自动搜索线程；在 Java 工作台会重新检测 GPU 并在可用时开启。不会修改当前搜索参数，也不会清空当前结果。</source>
+      <translation>恢復淺色主題、系統語言與自動搜尋執行緒；在 Java 工作台會重新偵測 GPU 並在可用時開啟。不會修改目前搜尋參數，也不會清空目前結果。</translation>
     </message>
     <message>
-      <source>恢复浅色主题、默认 GPU 设置（有可用 GPU 时开启）并恢复系统语言；不会清空当前搜索结果或中断正在进行的搜索。</source>
-      <translation>恢復淺色主題、預設 GPU 設定（有可用 GPU 時開啟）並恢復系統語言；不會清空目前搜尋結果或中斷正在進行的搜尋。</translation>
+      <source>主题 · 语言 · 搜索线程 · GPU 偏好</source>
+      <translation>主題 · 語言 · 搜尋執行緒 · GPU 偏好</translation>
     </message>
     <message>
-      <source>主题 · GPU 加速 · 界面语言</source>
-      <translation>主題 · GPU 加速 · 介面語言</translation>
+      <source>恢复默认只影响应用级偏好：主题、语言、搜索线程与 GPU 偏好。工作台参数、当前结果、活动日志与终端保持不变；搜索或 GPU 检测进行中不可用。</source>
+      <translation>恢復預設只影響應用層級偏好：主題、語言、搜尋執行緒與 GPU 偏好。工作台參數、目前結果、活動日誌與終端保持不變；搜尋或 GPU 偵測進行中不可用。</translation>
     </message>
     <message>
       <source>WitchFinder 命令终端（预览）

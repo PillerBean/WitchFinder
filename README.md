@@ -7,10 +7,34 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 ## 下载
 
-- **[WitchFinder v0.5.8](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.8)** — `WitchFinder-v0.5.8-win64.zip`
-  - SHA-256 见同目录 `WitchFinder-v0.5.8-win64.zip.sha256`
+- **[WitchFinder v0.5.9](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.9)** — `WitchFinder-v0.5.9-win64.zip`
+  - SHA-256 见同目录 `WitchFinder-v0.5.9-win64.zip.sha256`
 - 解压**整个目录**后双击 `WitchFinder.exe`；无需 JDK / Python / 安装器。
   请保留 Qt DLL、`WitchFinder\`（QML 元数据）、`i18n\` 与 `WitchFinderBedrock.dll`。
+
+## v0.5.9 亮点 — 设置页重做：3 类 4 卡，只留真实可写项；恢复默认只重置应用级设置
+
+> 按已批准方案实施**设置页重做**。搜索算法、结果定义与 v0.5.8 的性能数字不变；新增 `WITCHFINDER_SETTINGS_CATEGORY` 截图钩子。
+
+- **3 个分类、4 张卡**：通用（外观与语言）；搜索与 GPU（GPU 加速、搜索线程与工作台）；高级（恢复默认设置）。
+  删除「关于本版本」「当前搜索设置」「日志与反馈」「更新与版本」旧状态卡与「启用日志」禁用假开关、
+  日志目录/反馈面板/世界类型/范围预设/默认线程数/精度模式/最大结果数/更新通道等规划/只读占位。
+- **搜索与 GPU**：GPU 开关（开启即真实检测；失败回退并保持 CPU；运行/检测中/非 Java 禁用并说明原因）、
+  GPU 状态摘要（检测中/已开启/已关闭/尚未检测/检测未通过/完全穷举档·仅 CPU/Bedrock 仅 CPU）、
+  失败区（错误摘要 +「重试 GPU 检测」+「查看 GPU 详情」）；设备/架构/资源/完整错误仍只在 GpuOverlay。
+  搜索线程只显示摘要 +「在更多选项中调整…」入口（运行中禁用，控件仍只在 MoreOptions）；
+  工作台只给「打开搜索工作台」入口与规则说明，不复制平台/版本/范围/Y/结果数/档位。
+- **高级 · 恢复默认**：**只重置应用级偏好**——浅色主题、系统语言、自动搜索线程；Java 下重新检测 GPU
+  （通过则开启，失败回退关闭并显示错误）；Bedrock 跳过、GPU 偏好不变。**不动工作台参数、当前结果、
+  活动日志与终端**；运行中/取消中/GPU 检测中禁用并显示原因；`resetPreferences()` 改为返回 bool，
+  语言加载失败时保留原语言并提示「部分设置未恢复」，不再假成功。
+- 导航：设置页「查看 GPU 详情」→ GpuOverlay；「在更多选项中调整…」→ 工作台 + MoreOptions；
+  「打开搜索工作台」→ 搜索工作台。关于/更新检查、活动日志/终端仍从侧栏/活动栏进入；未实现的
+  减少动画、日志落盘、范围预设、世界类型、更新通道等不再在设置页显示占位入口。
+- 验证：core **2589**、UI static **134**（+10 设置页/重置语义断言）、i18n **25（626 条）**、
+  最终 dist smoke **501 checks / 71 scenarios**（新增 8 个设置场景）、probe PASS；另用点击实测
+  Java/Bedrock 重置、导航、运行中禁用、GPU 失败/穷举与 1000×650 英文。详见
+  [release-notes-v0.5.9.md](docs/release-notes-v0.5.9.md)。
 
 ## v0.5.8 亮点 — CPU fast 最高约 9×、GPU 全图 11.1–11.5 s
 
@@ -85,12 +109,12 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
   CPU 半径 8M 自动 10 线程 **956 帧 / 平均 8.33 ms / p95 24 ms / 最大 26 ms / >33 ms 0 次**；
   手动 12 线程也平滑（平均 8.35 ms / p95 25 ms / 最大 31 ms / >33 ms 0 次）。
 
-### 设置页（待批准，不实施）
+### 设置页（v0.5.7 当时待批准；已在 v0.5.9 实施）
 
 - 方案文档：[docs/plans/settings-page-redesign-v0.5.7.md](docs/plans/settings-page-redesign-v0.5.7.md)。
   建议缩为「通用 / 搜索与 GPU / 高级」3 类，只留真实可写项（主题、语言、GPU 开关/错误重试、
   线程入口、恢复默认），删除只读状态/假开关；工作台只管本次搜索，设置页只放应用级偏好；
-  「恢复默认」改为不动当前工作台与结果（运行/探测中禁用）。**经你批准后才实施。**
+  「恢复默认」改为不动当前工作台与结果（运行/探测中禁用）。该方案已在 v0.5.9 实施。
 
 ## v0.5.6 亮点 — 运行中进度条圆角修复
 
@@ -230,7 +254,7 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 1. 解压 `WitchFinder-v0.5.8-win64.zip`，双击 `WitchFinder.exe`。
 2. 默认 Java 26.4、种子 `-143551518615525778`、中心 0/0、半径 262144 → 命中 `(15008, −54, −2784)`，
    复制 `/tp 15008 -54 -2784`。
-3. 在「设置 → 后端与 GPU」或侧栏确认 GPU 状态；全图搜索可将半径设为 `30000000`。
+3. 在「设置 → 搜索与 GPU」或侧栏确认 GPU 状态；全图搜索可将半径设为 `30000000`。
    开启 GPU 时才检测：通过则开启，失败则开关回退并保持 CPU（可点开关或「重新检测」重试）；
    搜索中 GPU 失败会报错且不会自动改用 CPU（可主动关 GPU 后用 CPU 重搜）。完全穷举档只提醒、
    仅使用 CPU（已开启的 GPU 不参与），不会阻止开始。
@@ -262,7 +286,7 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 - 占位功能（种子列表批量筛选、真实生成验证、范围预设档等）仍为预览 / 规划中；Java 已不显示
   农场规划（Bedrock 的刷怪球壳覆盖即其覆盖/农场规划）。
 
-## 验证摘要（v0.5.8）
+## 验证摘要（v0.5.9）
 
 | 检查 | 结果 |
 |---|---|
@@ -277,7 +301,8 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 | v0.5.8 加速 | **GPU full −10 16.213→11.466 s（−29.3%）；−40 16.19→11.083 s（−31.5%）**；CPU default −10 0.569→0.126 s（4.5×）、−40 0.296→0.125 s（2.4×）、r1M −10 7.59→0.878 s（8.6×）；全图 counts/68 hits/11 hits 与基线 diff 为空 |
 | CPU 全图（v0.5.8） | r30M −10 t12 **801.98 s（13 min 22 s）**；68 hits 与 GPU 68 坐标集合 0 缺失/0 多余；5 个既有 GPU 均值 Y 差（CPU exact） |
 | GPU 收尾细分（v0.5.8） | `screenSwamp` 12.11→9.68 s、`screenEntrance` 1.13→0.88 s、`footBH` 1.32→0.20 s、probe 0.018 s；`finalBH` 0.64 s；sound probe 使 106,324→14,123（−10）/10,339（−40） |
-| UI / i18n | UI static **124 PASS**；i18n **25 PASS**（664 条）；最终 dist smoke **445 checks / 63 scenarios PASS**（截图两两不同、stderr 全空） |
+| 设置页重做（v0.5.9） | 3 类 4 卡；旧 4 张状态卡/假开关/规划占位删除；reset 只重建主题/语言/线程（Java 重检 GPU；Bedrock 保留 GPU 偏好），工作台/结果/日志/终端不动；点击实测 Java 与 Bedrock 重置、导航、运行中禁用、失败重试、1000×650 英文 |
+| UI / i18n | UI static **134 PASS**；i18n **25 PASS**（626 条）；最终 dist smoke **501 checks / 71 scenarios PASS**（71 张截图两两不同、stderr 全空） |
 | 帧探针（v0.5.7） | GPU 全图 841 帧 / avg 14.23 ms / p95 33 / max 42 ms / >50 ms 0；CPU r=8M auto 10T 956 帧 / avg 8.33 / p95 24 / max 26 ms / >33 ms 0；手动 12T avg 8.35 / max 31 ms |
 
 研究文档：[opencl-gpu-feasibility.md](docs/research/opencl-gpu-feasibility.md)、
@@ -299,8 +324,8 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 
 ## 文档
 
-- [docs/release-notes-v0.5.8.md](docs/release-notes-v0.5.8.md) — 本版发布说明（历史版本见 `docs/release-notes-v*.md`）
-- [docs/plans/settings-page-redesign-v0.5.7.md](docs/plans/settings-page-redesign-v0.5.7.md) — 设置页重做方案（待批准，尚未实施）
+- [docs/release-notes-v0.5.9.md](docs/release-notes-v0.5.9.md) — 本版发布说明（历史版本见 `docs/release-notes-v*.md`）
+- [docs/plans/settings-page-redesign-v0.5.7.md](docs/plans/settings-page-redesign-v0.5.7.md) — 设置页重做方案（v0.5.9 已实施）
 - [CHANGELOG.md](CHANGELOG.md) — 完整变更历史
 - [docs/USAGE.md](docs/USAGE.md) — 使用教程
 - [docs/research/README.md](docs/research/README.md) — 研究 / 验证索引

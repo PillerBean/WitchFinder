@@ -112,6 +112,7 @@ if ($hadReg) {
 $hookNames = @(
     "WITCHFINDER_SEED", "WITCHFINDER_AUTOSTART", "WITCHFINDER_SHOT", "WITCHFINDER_SHOT_DELAY",
     "WITCHFINDER_PAGE", "WITCHFINDER_OVERLAY", "WITCHFINDER_DARK", "WITCHFINDER_LOCALE",
+    "WITCHFINDER_SETTINGS_CATEGORY",
     "WITCHFINDER_PLATFORM", "WITCHFINDER_ACTIVITY", "WITCHFINDER_ACTIVITY_TAB",
     "WITCHFINDER_CHECK_UPDATES", "WITCHFINDER_WIDTH", "WITCHFINDER_HEIGHT",
     "WITCHFINDER_LOCALE_AFTER", "WITCHFINDER_LOCALE_AFTER_MS",
@@ -222,7 +223,18 @@ $scenarios = @(
     # Exhaustive tier selected with GPU enabled: warning + CPU-only only; no ack/refusal.
     @{ Name = "smoke-61-exhaustive-warn"; Delay = 1800; Env = @{ WITCHFINDER_JAVA_MODE = "1" } },
     # Exhaustive small range (30k) with GPU enabled still runs and completes on CPU (target hit).
-    @{ Name = "smoke-62-exhaustive-complete"; Delay = 5000; Timeout = 35000; Slow = $true; Env = @{ WITCHFINDER_JAVA_MODE = "1"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_LOWY_MAX = "-40"; WITCHFINDER_AUTOSTART = "1" } }
+    @{ Name = "smoke-62-exhaustive-complete"; Delay = 5000; Timeout = 35000; Slow = $true; Env = @{ WITCHFINDER_JAVA_MODE = "1"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_LOWY_MAX = "-40"; WITCHFINDER_AUTOSTART = "1" } },
+    # ---- v0.5.9 settings-page redesign scenarios ---------------------------
+    # 3 categories / 4 cards: Search & GPU (available), GPU failure + retry,
+    # Advanced, English 1000x650, running locks, exhaustive CPU-only, Bedrock.
+    @{ Name = "smoke-63-settings-search-gpu"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "1" } },
+    @{ Name = "smoke-64-settings-gpu-failed"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "1"; WF_GPU_DISABLE = "1" } },
+    @{ Name = "smoke-65-settings-advanced"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "2" } },
+    @{ Name = "smoke-66-settings-advanced-en-min"; Delay = 1800; Width = 1000; Height = 650; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "2"; WITCHFINDER_LOCALE = "en"; WITCHFINDER_WIDTH = "1000"; WITCHFINDER_HEIGHT = "650" } },
+    @{ Name = "smoke-67-settings-search-gpu-running"; Delay = 3300; Timeout = 35000; Slow = $true; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "1"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1"; WITCHFINDER_RADIUS = "30000000" } },
+    @{ Name = "smoke-68-settings-advanced-running"; Delay = 3300; Timeout = 35000; Slow = $true; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "2"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1"; WITCHFINDER_RADIUS = "30000000" } },
+    @{ Name = "smoke-69-settings-search-gpu-exhaustive"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "1"; WITCHFINDER_JAVA_MODE = "1" } },
+    @{ Name = "smoke-70-settings-search-gpu-bedrock"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "1"; WITCHFINDER_PLATFORM = "1" } }
 )
 foreach ($s in $scenarios) {
     if (-not $s.ContainsKey("Env")) { $s["Env"] = @{} }

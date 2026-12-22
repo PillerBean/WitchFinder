@@ -1267,44 +1267,44 @@ bool QmlBridge::setLocale(const QString& locale) {
     return true;
 }
 
-void QmlBridge::resetPreferences() {
-    if (running_ || cancelling_) return;
+// v0.5.9 approved "restore defaults" semantics: application-level preferences
+// only (theme, system language, automatic CPU threads, and — on the Java
+// workbench — a fresh GPU detection).  The workbench parameters, current
+// results, logs and terminal are deliberately left untouched.  Returns false
+// only when the caller must not reset (search running / GPU detection) or the
+// system language could not be loaded (other defaults are still applied).
+bool QmlBridge::resetPreferences() {
+    if (running_ || cancelling_ || gpuProbing_) return false;
     setDark(false);
-    platform_ = 0;
-    versionIdJava_ = defaultVersionId(Platform::Java);
-    versionIdBedrock_ = defaultVersionId(Platform::Bedrock);
-    versionId_ = versionIdJava_;
-    mode_ = 0;
-    javaSearchMode_ = 0;
     if (threadSetting_ != 0) {
         threadSetting_ = 0;
         QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
         settings.setValue(QStringLiteral("search/threadSetting"), 0);
         emit threadSettingChanged();
     }
-    // Restore the preferred GPU choice only when the full preflight succeeded
-    // and the reset mode/platform supports GPU; never enable it otherwise.
-    if (gpuAvailable_) setGpuEnabled(true);
-    centerX_ = QStringLiteral("0");
-    centerZ_ = QStringLiteral("0");
-    radius_ = QString::number(kDefaultRadius);
-    bedrockSimDistance_ = kDefaultBedrockSimDistance;
-    resetSession();
-    persistScope();
-    emit platformChanged();
-    emit versionChanged();
-    emit rangeChanged();
-    emit bedrockSimDistanceChanged();
-    emit modeChanged();
+    bool languageOk = true;
     const QString sys = systemLocaleCode();
     if (I18n::instance().load(sys)) {
         QSettings settings(QStringLiteral("PillerBean"), QStringLiteral("WitchFinder"));
         settings.setValue(QStringLiteral("ui/language"), sys);
+        if (errorKind_ == QStringLiteral("translation")) errorKind_.clear();
         emit localeChanged();
         emit rangeChanged();
         emit bedrockSimDistanceChanged();
+    } else {
+        languageOk = false;
+        setErrorKind(QStringLiteral("translation"));
+        emit localeChanged();
+    }
+    // On the Java workbench the default GPU preference is "enabled", which now
+    // means a real on-demand detection; failure reverts to off and surfaces the
+    // error.  On Bedrock the saved GPU preference is left untouched.
+    if (platform_ == 0) {
+        gpuEnabled_ = true;
+        startGpuDetection();
     }
     emit stateChanged();
+    return languageOk;
 }
 
 // ---------------------------------------------------------------------------

@@ -250,7 +250,7 @@ public:
     Q_INVOKABLE void clearError();
     Q_INVOKABLE bool setLocale(const QString& locale);
     Q_INVOKABLE void toggleTheme();
-    Q_INVOKABLE void resetPreferences();
+    Q_INVOKABLE bool resetPreferences();
     Q_INVOKABLE void copyText(const QString& text);
     Q_INVOKABLE void openUrl(const QString& url);
     Q_INVOKABLE void checkForUpdates();

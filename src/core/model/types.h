@@ -6,7 +6,7 @@
 
 namespace witchfinder {
 
-constexpr const char* kAppVersion = "0.5.8";
+constexpr const char* kAppVersion = "0.5.9";
 
 /// Java-sized border used for both editions: Java's actual world border is at
 /// +/-30,000,000 (user-facing range input limit). Bedrock searches are

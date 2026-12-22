@@ -174,7 +174,23 @@ Check (([regex]::IsMatch($seedsText, $kwPreview)) -and ([regex]::IsMatch($seedsT
 Check (([regex]::IsMatch($searchText, $kwPlanned)) -and ($searchText -notmatch '农场规划|农场评分|低 Y 查找|gpuUnsupportedMode|exhaustiveAck|exhaustiveTooLarge')) "SearchPage keeps only real 'planning' notes (validation); Java farm planning/mode and refusal gates are gone"
 Check ($moreText -match 'backend\.threadSetting' -and $moreText -match 'backend\.autoThreadCount' -and $moreText -match 'AppComboBox' -and $moreText -match '\u641c\u7d22\u7ebf\u7a0b' -and $moreText -match '\u53ef\u8c03' -and $moreText -notmatch 'Repeater|backend\.versionLabel|backend\.isBedrock|backend\.javaExact|backend\.threadCount \+' -and $moreText -notmatch '\u6e38\u620f\u7248\u672c|\u4e16\u754c\u7c7b\u578b|\u7cbe\u5ea6\u6a21\u5f0f') "MoreOptionsOverlay is a real hidden-parameter editor: only search threads; no read-only duplicate rows"
 Check (([regex]::IsMatch($validateText, $kwPlanned)) -or ([regex]::IsMatch($validateText, $kwNotWired))) "ValidateCandidateOverlay marks verification as planned/not wired"
-Check (([regex]::IsMatch($settingsText, $kwPlanned)) -or ([regex]::IsMatch($settingsText, $kwPreview))) "SettingsPage marks planned settings"
+# v0.5.9 settings redesign: 3 categories / 4 real cards; no status lists,
+# placeholders, fake switches or workbench writes.  Reset = app-level only.
+Check (($settingsText -match 'readonly property var categoryDefs') -and ($settingsText -match '"通用"') -and ($settingsText -match '"搜索与 GPU"') -and ($settingsText -match '"高级"') -and ($settingsText -notmatch '设置分类[\s\S]{0,600}"日志"')) "SettingsPage has exactly the 3-category rail (通用 / 搜索与 GPU / 高级), no 日志 category"
+Check (([regex]::Matches($settingsText, 'AppCard\s*\{')).Count -eq 4 -and ($settingsText -match 'title: qsTranslate\("WitchFinder", "外观与语言"\)') -and ($settingsText -match 'title: qsTranslate\("WitchFinder", "GPU 加速"\)') -and ($settingsText -match 'title: qsTranslate\("WitchFinder", "搜索线程与工作台"\)') -and ($settingsText -match 'title: qsTranslate\("WitchFinder", "恢复默认设置"\)')) "SettingsPage has exactly 4 real cards (appearance & language, GPU, search threads/workbench, restore defaults)"
+Check ($settingsText -notmatch '当前搜索设置|关于本版本|日志与反馈|启用日志|日志目录|反馈面板|更新与版本|更新通道|GitHub-only|结果说明|默认线程数|世界类型|精度模式|最大结果数|规划中|尚未开放|预览|AppSwitch\s*\{\s*checked:\s*false\s*;\s*enabled:\s*false') "SettingsPage no longer renders the old status cards, planned placeholders, capability pills or fake disabled switch"
+$settingsWrites = @("platform", "versionId", "seed", "centerX", "centerZ", "radius", "lowYMin", "lowYMax", "maxResults", "javaSearchMode", "bedrockSimDistance", "mode", "threadSetting")
+$badSettingsWrites = @($settingsWrites | Where-Object { $settingsText -match ('backend\.' + $_ + '\s*=(?!=)') })
+Check ($badSettingsWrites.Count -eq 0) ("SettingsPage never writes workbench parameters or threadSetting (" + ($badSettingsWrites -join ", ") + ")")
+Check ($settingsText -match 'backend\.dark' -and $settingsText -match 'backend\.setLocale\(' -and $settingsText -match 'backend\.gpuEnabled' -and $settingsText -match 'backend\.gpuToggleEnabled' -and $settingsText -match 'backend\.gpuProbeError' -and $settingsText -match 'backend\.gpuChecked' -and $settingsText -match 'backend\.gpuProbing' -and $settingsText -match 'backend\.threadCount' -and $settingsText -match 'backend\.hardwareThreads' -and $settingsText -match 'backend\.threadSetting') "SettingsPage binds only real state: theme, locale, GPU detection state, thread summary"
+Check ($settingsText -match 'resetBlocked:\s*backend\.running \|\| backend\.cancelling \|\| backend\.gpuProbing' -and $settingsText -match 'enabled:\s*!page\.resetBlocked' -and $settingsText -match 'backend\.resetPreferences\(\)' -and $settingsText -match 'if \(page\.resetBlocked\) return') "restore-defaults button is disabled for running/cancelling/GPU probing, guards the call and uses backend.resetPreferences()"
+Check ($settingsText -match 'openOverlay\("gpu"\)' -and $settingsText -match 'openOverlay\("more"\)' -and $settingsText -match 'switchPage\(0\)' -and $qmlText -match 'name === "gpu"[\s\S]{0,300}name === "more"' -and $settingsText -notmatch 'gpuDeviceName|gpuArchitecture|resourceText') "settings navigation opens GpuOverlay and MoreOptions/workbench without copying GPU device/resource lists"
+Check ($settingsText -match 'initialSettingsCategory' -and $mainText -match 'initialSettingsCategory' -and $mainText -match 'WITCHFINDER_SETTINGS_CATEGORY') "settings category snapshot hook (WITCHFINDER_SETTINGS_CATEGORY) is wired through main.cpp and SettingsPage"
+$resetMatch = [regex]::Match($bridgeText, 'bool QmlBridge::resetPreferences\(\) \{[\s\S]*?\n\}')
+$resetBody = $resetMatch.Value
+Check ($headerText -match 'Q_INVOKABLE bool resetPreferences\(\);' -and $resetBody.Length -gt 100) "QmlBridge::resetPreferences is Q_INVOKABLE and returns bool"
+Check ($resetBody -match 'if \(running_ \|\| cancelling_ \|\| gpuProbing_\) return false;' -and $resetBody -match 'setDark\(false\)' -and $resetBody -match 'I18n::instance\(\)\.load\(sys\)' -and $resetBody -match 'ui/language' -and $resetBody -match 'threadSetting_ = 0' -and $resetBody -match 'search/threadSetting' -and $resetBody -match 'if \(platform_ == 0\)' -and $resetBody -match 'gpuEnabled_ = true;' -and $resetBody -match 'startGpuDetection\(\)' -and $resetBody -match 'return languageOk;') "resetPreferences applies only theme/language/threads (+ Java GPU re-detect) and returns language success"
+Check ($resetBody -notmatch 'resetSession|persistScope|setGpuEnabled|setLocale\(' -and $resetBody -notmatch 'platform_\s*=(?!=)|versionId_|centerX_|centerZ_|radius_|lowYMin_|lowYMax_|maxResults_|javaSearchMode_|bedrockSimDistance_|mode_\s*=' -and $resetBody -match 'if \(platform_ == 0\)') "resetPreferences does not reset workbench/result state and skips the GPU preference on Bedrock"
 Check ([regex]::IsMatch($aboutText, $kwPreview)) "AboutOverlay states v0.2 is a preview"
 Check ($seedsText -notmatch 'backend\.hits') "SeedsPage does not read backend.hits (no fake batch results)"
 Check ($seedsText -notmatch 'backend\.start\s*\(') "SeedsPage does not call backend.start() (batch search is preview only)"
@@ -219,6 +235,7 @@ Check ($bridgeText -match 'QStringLiteral\("__CLEAR__"\)' -and $bridgeText -matc
 $hooks = @("WITCHFINDER_SEED", "WITCHFINDER_AUTOSTART", "WITCHFINDER_SHOT", "WITCHFINDER_SHOT_DELAY",
     "WITCHFINDER_PAGE", "WITCHFINDER_OVERLAY", "WITCHFINDER_DARK", "WITCHFINDER_LOCALE",
     "WITCHFINDER_JAVA_MODE", "WITCHFINDER_PLATFORM", "WITCHFINDER_ACTIVITY", "WITCHFINDER_ACTIVITY_TAB",
+    "WITCHFINDER_SETTINGS_CATEGORY",
     "WITCHFINDER_CHECK_UPDATES", "WITCHFINDER_WIDTH", "WITCHFINDER_HEIGHT",
     "WITCHFINDER_LOCALE_AFTER", "WITCHFINDER_LOCALE_AFTER_MS",
     "WITCHFINDER_VERSION", "WITCHFINDER_CENTER_X", "WITCHFINDER_CENTER_Z",
@@ -233,8 +250,8 @@ Check ($mainText -match 'engine\.loadFromModule\(QStringLiteral\("WitchFinder"\)
 # 9. Version / branding ------------------------------------------------------
 $typesText = Read-Text (Join-Path $RepoRoot "src\core\model\types.h")
 $cmakeText = Read-Text (Join-Path $RepoRoot "CMakeLists.txt")
-Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.8"') "kAppVersion is 0.5.8"
-Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.8') "CMake project is WitchFinder 0.5.8"
+Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.9"') "kAppVersion is 0.5.9"
+Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.9') "CMake project is WitchFinder 0.5.9"
 Check ($cmakeText -match 'WITCHFINDER_BUILD_GUI' -and $cmakeText -match 'WITCHFINDER_BUILD_TESTS') "CMake uses WITCHFINDER_BUILD_GUI / WITCHFINDER_BUILD_TESTS options"
 
 
