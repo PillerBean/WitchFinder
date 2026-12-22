@@ -74,6 +74,57 @@ static inline float nz_get(__global const uchar *perm, __global const double *of
     return value;
 }
 
+// Float32 fast-prefilter path (v0.5.4).  The fast tier is lossy by design;
+// using float coordinates/perlin for the swamp screen roughly doubles GPU
+// throughput.  Strict stages (PSL/RTree/density) keep their exact double/
+// bitwise implementations and are not affected.  Note szf's offset noise is
+// a 3-D call with y = bx * 0.25 (not zero) -- preserving that was essential
+// to keep the known target/refs.
+static inline float perlin3_get(__global const uchar *perm, __global const float *off,
+                                int base, float _x, float _y, float _z) {
+    float x = _x + off[base * 3 + 0];
+    float y = _y + off[base * 3 + 1];
+    float z = _z + off[base * 3 + 2];
+    int fx = (int)floor(x), fy = (int)floor(y), fz = (int)floor(z);
+    float rx = x - (float)fx;
+    float ry = y - (float)fy;
+    float rz = z - (float)fz;
+    __global const uchar *p = perm + base * 256;
+    int x0 = p[fx & 255], x1 = p[(fx + 1) & 255];
+    int xy00 = p[(x0 + fy) & 255], xy01 = p[(x0 + fy + 1) & 255];
+    int xy10 = p[(x1 + fy) & 255], xy11 = p[(x1 + fy + 1) & 255];
+    float d000 = grad_dot(p[(xy00 + fz) & 255], rx, ry, rz);
+    float d100 = grad_dot(p[(xy10 + fz) & 255], rx - 1.0f, ry, rz);
+    float d010 = grad_dot(p[(xy01 + fz) & 255], rx, ry - 1.0f, rz);
+    float d110 = grad_dot(p[(xy11 + fz) & 255], rx - 1.0f, ry - 1.0f, rz);
+    float d001 = grad_dot(p[(xy00 + fz + 1) & 255], rx, ry, rz - 1.0f);
+    float d101 = grad_dot(p[(xy10 + fz + 1) & 255], rx - 1.0f, ry, rz - 1.0f);
+    float d011 = grad_dot(p[(xy01 + fz + 1) & 255], rx, ry - 1.0f, rz - 1.0f);
+    float d111 = grad_dot(p[(xy11 + fz + 1) & 255], rx - 1.0f, ry - 1.0f, rz - 1.0f);
+    float ax = fsmoothstep(rx), ay = fsmoothstep(ry), az = fsmoothstep(rz);
+    return flerp3(ax, ay, az, d000, d100, d010, d110, d001, d101, d011, d111);
+}
+
+static inline float nz3_get(__global const uchar *perm, __global const float *off,
+                    __global const float *freq2, __global const float *vf,
+                    __global const int *counts, int ni,
+                    float x, float y, float z) {
+    float value = 0.0f;
+    int n = counts[ni];
+    for (int k = 0; k < n; k++) {
+        const int fi = ni * MAXL + k;
+        int base = fi * 2;
+        // freq2 holds (f, f2) float pairs precomputed on the host; f2 is
+        // exactly f * (float)NZ_INPUT_FACTOR, so the f32 result is identical.
+        float f = freq2[fi * 2 + 0];
+        float f2 = freq2[fi * 2 + 1];
+        float v = vf[fi];
+        value += v * perlin3_get(perm, off, base, x * f, y * f, z * f);
+        value += v * perlin3_get(perm, off, base + 1, x * f2, y * f2, z * f2);
+    }
+    return value;
+}
+
 static inline float erosion_at(__global const uchar *perm, __global const double *off,
                         __global const double *freq, __global const float *vf,
                         __global const int *counts, int cx, int cz) {
@@ -99,18 +150,18 @@ static inline float erosion_at(__global const uchar *perm, __global const double
  * Returns 1 when the candidate may pass (full value stored in *ero); the
  * caller still applies the exact tree root and other climate conditions. */
 static inline int erosion_gate_lazy(__global const uchar *perm,
-                                    __global const double *off,
-                                    __global const double *freq,
+                                    __global const float *off,
+                                    __global const float *freq2,
                                     __global const float *vf,
                                     __global const int *counts,
-                                    int bx, int bz, double *xOut, double *zOut,
+                                    int bx, int bz, float *xOut, float *zOut,
                                     float *eroOut) {
-    const double bxD = (double)bx;
-    const double bzD = (double)bz;
-    float sxf = 4.0f * nz_get(perm, off, freq, vf, counts, 0, bxD * 0.25, 0.0, bzD * 0.25);
-    float szf = 4.0f * nz_get(perm, off, freq, vf, counts, 0, bzD * 0.25, bxD * 0.25, 0.0);
-    double x = bxD * 0.25 + (double)sxf;
-    double z = bzD * 0.25 + (double)szf;
+    const float bxF = (float)((double)bx * 0.25);
+    const float bzF = (float)((double)bz * 0.25);
+    float sxf = 4.0f * nz3_get(perm, off, freq2, vf, counts, 0, bxF, 0.0f, bzF);
+    float szf = 4.0f * nz3_get(perm, off, freq2, vf, counts, 0, bzF, bxF, 0.0f);
+    float x = bxF + sxf;
+    float z = bzF + szf;
     const int ni = 4;
     const int n = counts[ni];
     const float B = 0.95f;
@@ -118,12 +169,13 @@ static inline int erosion_gate_lazy(__global const uchar *perm,
     for (int k = 0; k < n; k++) rem += 2.0f * fabs(vf[ni * MAXL + k]) * B;
     float s = 0.0f;
     for (int k = 0; k < n; k++) {
-        int base = (ni * MAXL + k) * 2;
-        double f = freq[ni * MAXL + k];
-        float v = vf[ni * MAXL + k];
-        s += v * perlin_get(perm, off, base, x * f, 0.0, z * f);
-        double f2 = f * NZ_INPUT_FACTOR;
-        s += v * perlin_get(perm, off, base + 1, x * f2, 0.0, z * f2);
+        const int fi = ni * MAXL + k;
+        int base = fi * 2;
+        float f = freq2[fi * 2 + 0];
+        float f2 = freq2[fi * 2 + 1];
+        float v = vf[fi];
+        s += v * perlin3_get(perm, off, base, x * f, 0.0f, z * f);
+        s += v * perlin3_get(perm, off, base + 1, x * f2, 0.0f, z * f2);
         rem -= 2.0f * fabs(v) * B;
         if (s + rem < 0.54995f || s - rem > 1.30f) return 0;
         if (s - rem >= 0.55f && s + rem <= 1.30f) {
@@ -228,23 +280,30 @@ static int swamp_tree_eval_lazy(__global const uchar *perm,
  * On the default 1M-region sample this order evaluates temperature on all
  * erosion survivors (58.8% pass), ridge on 43.6%, and expensive
  * continentalness (9 NormalNoise layers) only on the 27.0% that can be swamp.
- * This is ~2x fewer Perlin evaluations than the tree's node order, and gives
- * bit-identical classifications (ridge => 13,951 swamp survivors on the sample,
- * exactly matching the tree). */
+ * This is ~2x fewer Perlin evaluations than the tree's node order.  The
+ * v0.5.4 float32 screen (with the small ridge upper slack) is lossy like the
+ * rest of the fast tier: default range 13,976 swamp vs 13,951 double, same
+ * 58 entrance candidates and target; full map 183,945,393 swamp vs
+ * 183,643,907, entrance 658,082 vs 657,173, hits 68/68 and all 11 refs
+ * kept; oracle 320 stays 33/33. */
 static int swamp_conditions_eval(__global const uchar *perm,
-                                 __global const double *off,
-                                 __global const double *freq,
+                                 __global const float *off,
+                                 __global const float *freq2,
                                  __global const float *vf,
                                  __global const int *counts,
-                                 double x, double z, float ero) {
+                                 float x, float z, float ero) {
     const long eroQ = (long)(ero * 10000.0f);
     if (eroQ <= 5499) return 0;
-    const long tempQ = (long)(nz_get(perm, off, freq, vf, counts, 1, x, 0.0, z) * 10000.0f);
+    const long tempQ = (long)(nz3_get(perm, off, freq2, vf, counts, 1, x, 0.0f, z) * 10000.0f);
     if (tempQ < -4499 || tempQ > 2000) return 0;
-    const long ridgeQ = (long)(nz_get(perm, off, freq, vf, counts, 5, x, 0.0, z) * 10000.0f);
-    if (!(ridgeQ <= -9328 || (ridgeQ >= -4000 && ridgeQ <= 4000) || ridgeQ >= 9354))
+    const long ridgeQ = (long)(nz3_get(perm, off, freq2, vf, counts, 5, x, 0.0f, z) * 10000.0f);
+    // Fast float32 screen: a tiny upper slack (+20 on the 10000 scale) keeps
+    // the borderline full-map hit (ridge 3988) and the known target (ridge
+    // -3991) inside the central interval.  Default range entrance set stays
+    // identical to the double screen (58/58) and oracle 320 stays 33/33.
+    if (!(ridgeQ <= -9328 || (ridgeQ >= -4000 && ridgeQ <= 4020) || ridgeQ >= 9354))
         return 0;
-    const long contQ = (long)(nz_get(perm, off, freq, vf, counts, 3, x, 0.0, z) * 10000.0f);
+    const long contQ = (long)(nz3_get(perm, off, freq2, vf, counts, 3, x, 0.0f, z) * 10000.0f);
     if (contQ < -1100) return 0;
     return 1;
 }
@@ -292,8 +351,8 @@ static inline float entrance_at(__global const uchar *cperm, __global const doub
 }
 
 kernel void swamp_indices(ulong seed, int gxMin, int gzMin, uint width, uint height,
-                          __global const uchar *perm, __global const double *off,
-                          __global const double *freq, __global const float *vf,
+                          __global const uchar *perm, __global const float *off,
+                          __global const float *freq2, __global const float *vf,
                           __global const int *counts,
                           __global uint *outIdx, __global uint *outCount) {
     uint ix = get_global_id(0);
@@ -307,11 +366,11 @@ kernel void swamp_indices(ulong seed, int gxMin, int gzMin, uint width, uint hei
     int cx = gx * 32 + next_int(&st, 24);
     int cz = gz * 32 + next_int(&st, 24);
     float ero = 0.0f;
-    double x = 0.0, z = 0.0;
-    if (!erosion_gate_lazy(perm, off, freq, vf, counts, cx * 16 + 8, cz * 16 + 8,
+    float x = 0.0f, z = 0.0f;
+    if (!erosion_gate_lazy(perm, off, freq2, vf, counts, cx * 16 + 8, cz * 16 + 8,
                            &x, &z, &ero))
         return;
-    if (!swamp_conditions_eval(perm, off, freq, vf, counts, x, z, ero)) return;
+    if (!swamp_conditions_eval(perm, off, freq2, vf, counts, x, z, ero)) return;
     uint pos = atomic_inc(outCount);
     outIdx[pos] = iz * width + ix;
 }

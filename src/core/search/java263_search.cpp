@@ -240,7 +240,10 @@ java263::ExactSearchResult searchNativeGpu(
     result.total = totalGrid;
     result.candidates = totalGrid;
 
-    int bands = totalGrid >= 8000000 ? 32 : 1;
+    // The old 32-band split existed to overlap GPU scanning with CPU
+    // post-processing.  v0.5.3+ has no CPU post, and a single GPU pass avoids
+    // repeated per-band setup/sync; WF_GPU_BANDS remains as a tuning override.
+    int bands = 1;
     if (const char* bandEnv = std::getenv("WF_GPU_BANDS")) {
         const int v = std::atoi(bandEnv);
         if (v >= 1 && v <= 64) bands = v;
@@ -254,6 +257,8 @@ java263::ExactSearchResult searchNativeGpu(
     const auto started = Clock::now();
     double rawScreenSeconds = 0.0;
     double pslSeconds = 0.0;
+    double screenSwampSeconds = 0.0;
+    double screenEntranceSeconds = 0.0;
     std::int64_t rawSwamp = 0;
     std::int64_t rawEntrance = 0;
     std::int64_t pslPassTotal = 0;
@@ -286,6 +291,8 @@ java263::ExactSearchResult searchNativeGpu(
             return result;
         }
         rawScreenSeconds += screen.screenSeconds;
+        screenSwampSeconds += screen.swampKernelSeconds;
+        screenEntranceSeconds += screen.entranceKernelSeconds;
         rawSwamp += screen.swampCount;
         rawEntrance += screen.entranceCount;
         scannedBase += screen.scannedGrid;
@@ -388,29 +395,28 @@ java263::ExactSearchResult searchNativeGpu(
     }
     basePassTotal = static_cast<std::int64_t>(survivors.size());
 
-    // ---- 4. Exact GPU baseheight: chunk centre + 63 footprint columns ----
-    // 64 consecutive columns per surviving candidate: [centre, footprint...].
-    std::vector<std::pair<int, int>> finalCols;
-    finalCols.reserve(survivors.size() * 64);
+    // ---- 4. Exact GPU baseheight: chunk-centre only (gate before 63 columns) ----
+    // Gate needs only the chunk-centre start_y.  Computing the 63 footprint
+    // columns only for gate survivors avoids ~half of the final baseheight
+    // work on full-map runs (850 -> 435 gate passers).
+    std::vector<std::pair<int, int>> centerCols;
+    centerCols.reserve(survivors.size());
     for (int si : survivors) {
         const auto& info = infos[static_cast<std::size_t>(si)];
-        finalCols.emplace_back(info.cx * 16 + 8, info.cz * 16 + 8);
-        for (int z = info.fp.z0; z <= info.fp.z1; ++z)
-            for (int x = info.fp.x0; x <= info.fp.x1; ++x)
-                finalCols.emplace_back(x, z);
+        centerCols.emplace_back(info.cx * 16 + 8, info.cz * 16 + 8);
     }
-    auto finalBase = java263::gpu::baseheightColumns(seed, finalCols, cancelRequested);
-    if (finalBase.cancelled) {
+    auto centerBase = java263::gpu::baseheightColumns(seed, centerCols, cancelRequested);
+    if (centerBase.cancelled) {
         result.cancelled = true;
         *gpuOk = true;
         return result;
     }
-    if (!finalBase.ok) {
-        if (gpuError) *gpuError = "GPU baseheight (finalize) failed: " + finalBase.error;
+    if (!centerBase.ok) {
+        if (gpuError) *gpuError = "GPU baseheight (chunk centre) failed: " + centerBase.error;
         return result;
     }
-    if (finalBase.baseheights.size() != finalCols.size()) {
-        if (gpuError) *gpuError = "GPU finalize baseheight result size mismatch";
+    if (centerBase.baseheights.size() != centerCols.size()) {
+        if (gpuError) *gpuError = "GPU chunk-centre baseheight result size mismatch";
         return result;
     }
 
@@ -419,11 +425,10 @@ java263::ExactSearchResult searchNativeGpu(
     gatePts.reserve(survivors.size());
     for (std::size_t j = 0; j < survivors.size(); ++j) {
         const auto& info = infos[static_cast<std::size_t>(survivors[j])];
-        const int centerBase = finalBase.baseheights[j * 64];
         java263::gpu::GatePoint gp;
         gp.cx = info.cx;
         gp.cz = info.cz;
-        gp.startY = centerBase - 1;
+        gp.startY = centerBase.baseheights[j] - 1;
         gatePts.push_back(gp);
     }
     auto gate = java263::gpu::gateCandidates(seed, versionId, gatePts, cancelRequested);
@@ -440,15 +445,43 @@ java263::ExactSearchResult searchNativeGpu(
         if (gpuError) *gpuError = "GPU gate result size mismatch";
         return result;
     }
-
-    // ---- 6. Host orchestration: mean of 63 baseheight columns (~HPos) ----
+    std::vector<int> gatePassers;
+    gatePassers.reserve(survivors.size());
     for (std::size_t j = 0; j < survivors.size(); ++j) {
-        if (gate.gate[j] == 0) continue;
-        gatePassTotal++;
-        const auto& info = infos[static_cast<std::size_t>(survivors[j])];
-        const int centerBase = finalBase.baseheights[j * 64];
+        if (gate.gate[j] != 0) gatePassers.push_back(static_cast<int>(j));
+    }
+    gatePassTotal = static_cast<std::int64_t>(gatePassers.size());
+
+    // ---- 6. Exact GPU baseheight: 63 footprint columns for gate passers ----
+    std::vector<std::pair<int, int>> footCols63;
+    footCols63.reserve(gatePassers.size() * 63);
+    for (int j : gatePassers) {
+        const auto& info = infos[static_cast<std::size_t>(survivors[static_cast<std::size_t>(j)])];
+        for (int z = info.fp.z0; z <= info.fp.z1; ++z)
+            for (int x = info.fp.x0; x <= info.fp.x1; ++x)
+                footCols63.emplace_back(x, z);
+    }
+    auto foot63Base = java263::gpu::baseheightColumns(seed, footCols63, cancelRequested);
+    if (foot63Base.cancelled) {
+        result.cancelled = true;
+        *gpuOk = true;
+        return result;
+    }
+    if (!foot63Base.ok) {
+        if (gpuError) *gpuError = "GPU baseheight (63 footprint columns) failed: " + foot63Base.error;
+        return result;
+    }
+    if (foot63Base.baseheights.size() != footCols63.size()) {
+        if (gpuError) *gpuError = "GPU footprint baseheight result size mismatch";
+        return result;
+    }
+
+    // ---- 7. Host orchestration: mean of 63 baseheight columns (~HPos) ----
+    for (std::size_t g = 0; g < gatePassers.size(); ++g) {
+        const int j = gatePassers[g];
+        const auto& info = infos[static_cast<std::size_t>(survivors[static_cast<std::size_t>(j)])];
         int sum = 0;
-        for (int k = 0; k < 63; ++k) sum += finalBase.baseheights[j * 64 + 1 + k];
+        for (int k = 0; k < 63; ++k) sum += foot63Base.baseheights[g * 63 + k];
         const int mean = sum / 63; // C++ truncates toward zero like java263_mean_height
         if (mean < minY || mean > maxY) continue;
         java263::HutPrediction p;
@@ -456,7 +489,7 @@ java263::ExactSearchResult searchNativeGpu(
         p.chunk_z = info.cz;
         p.placement_candidate = true;
         p.gate_ok = true;
-        p.start_y = centerBase - 1;
+        p.start_y = centerBase.baseheights[j] - 1;
         p.orientation_index = info.fp.ori;
         p.wide_x = (info.fp.x1 - info.fp.x0) == 8;
         p.x0 = info.fp.x0;
@@ -485,13 +518,14 @@ java263::ExactSearchResult searchNativeGpu(
         std::fprintf(stderr,
                      "gpu-pipeline: total=%.2fs rawScreen=%.2fs scanned=%lld swamp=%lld "
                      "entrance=%lld psl=%lld base=%lld gate=%lld hits=%zu "
-                     "pslSec=%.3f footBH=%.3f finalBH=%.3f gateSec=%.3f cancelled=0\n",
+                     "pslSec=%.3f footBH=%.3f finalBH=%.3f gateSec=%.3f "
+                     "screenSwamp=%.2fs screenEntrance=%.2fs cancelled=0\n",
                      totalSec, rawScreenSeconds, static_cast<long long>(scannedBase),
                      static_cast<long long>(rawSwamp), static_cast<long long>(rawEntrance),
                      static_cast<long long>(pslPassTotal), static_cast<long long>(basePassTotal),
                      static_cast<long long>(gatePassTotal), result.hits.size(),
-                     pslSeconds, footBase.seconds, finalBase.seconds,
-                     gate.seconds);
+                     pslSeconds, footBase.seconds, centerBase.seconds + foot63Base.seconds,
+                     gate.seconds, screenSwampSeconds, screenEntranceSeconds);
     }
     *gpuOk = true;
     return result;

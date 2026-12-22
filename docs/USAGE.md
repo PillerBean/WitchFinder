@@ -1,6 +1,6 @@
-# 使用教程 · WitchFinder v0.5.3
+# 使用教程 · WitchFinder v0.5.4
 
-适用版本：**WitchFinder v0.5.3（预览版，Windows 10/11 x64）**。
+适用版本：**WitchFinder v0.5.4（预览版，Windows 10/11 x64）**。
 当前能力：Java 1.21–26.4（7 个版本组）原生精确筛选、Bedrock 0.14.0–26.71（17 组）刷怪球壳覆盖、
 真实群系上色地图、OpenCL GPU 预筛（Java 原生精准档）。
 
@@ -45,16 +45,23 @@
   **精确 PSL ≥ 56** → **精确 baseheight**（density final_col + aquifer）→
   **精确 RTree start gate** → **63 列 footprint baseheight 均值（≈HPos）** → hits。
   CPU 只做主机编排（列坐标/排序/过滤/显示），不做逐候选 PSL/baseheight/gate/HPos/final_get。
+- **v0.5.4 快筛优化**：swamp 预筛（候选生成/erosion/climate/决策树）使用 **float32** 坐标与 Perlin，
+  并把 climate 的 `off`、`(f, f2)` 频率表在主机端预转 float32；strict PSL/RTree/density 收尾仍逐位
+  精确，不受影响。float32 是 lossy fast 档的一部分：默认范围 58 个 entrance 候选与 double 版完全
+  一致；全图 entrance 657,173 → 658,082（约 +0.14%），对 ridge 中段上界加 +20 小裕量后，68 hits 的
+  坐标与 Y 与 v0.5.3 完全相同、11/11 refs 保留、oracle 320 仍 33/33。
 - **覆盖**：Java 原生精准档 fast 且 Y 上限 ≤ 0 支持任意范围；Y 上限 > 0 仅支持小范围
   （区域数 ≤ 20,000，如 320-oracle 的 1,600 区域），大范围会在开始前被阻止并提示。
   完全穷举档与 GPU 互斥（开始前阻止；不会悄悄清掉 GPU 请求）；Bedrock 目前 CPU-only，不使用 GPU。
 - **精度边界**：GPU 的 63 列 baseheight 均值近似 exact HPos（全图 68 命中中 63 个 Y 精确、5 个差
-  1–3；命中坐标集合 68/68 一致、0 误报；11 refs + target 的 Y 一致）。GPU fast 档不计算
+  1–3；命中坐标集合与 v0.5.3 完全相同、0 误报；11 refs + target 的 Y 一致）。GPU fast 档不计算
   CPU-only early-risk flags。需要逐列 exact HPos / 风险标记时，关闭 GPU 用 CPU 原生精准档。
+  v0.5.4 的 float32 swamp 快筛在全图边缘有极少数临界集合差异（见上）；默认范围与 11 refs / 68 hits
+  完全保留。其他 seed 的 fast 档本来就 lossy，不能保证与 double fast / 穷举档逐候选一致。
 - OpenCL 编译结果缓存到 `%LOCALAPPDATA%\PillerBean\WitchFinder\opencl-cache\`；首次完整预检需
-  编译 strict/density 程序（约 20 秒量级），之后加载缓存；预检在后台进行，不冻结窗口。
-- 目标机（RX 6750 GRE 10GB / Ryzen 5 5600）实测（干净环境、缓存后）：默认范围 GPU 全程 **0.16 s**；
-  全图 Y≤−40 **36.5 s**（hits 11）；全图 Y≤−10 **35.5 s**（hits 68）；oracle 320 小范围 **0.09 s**
+  编译 fast/strict/density 程序（首次数秒至十余秒），之后加载缓存；预检在后台进行，不冻结窗口。
+- 目标机（RX 6750 GRE 10GB / Ryzen 5 5600）实测（干净环境、缓存后）：默认范围 GPU 全程 **0.18 s**；
+  全图 Y≤−40 **16.2 s**（hits 11）；全图 Y≤−10 **16.2 s**（hits 68）；oracle 320 小范围 **0.11 s**
   （33/33）。默认范围 CPU 仍为 0.314 s。其他硬件/首次冷启动会更慢。
 
 ## 3. 结果、地图与 `/tp`
@@ -103,8 +110,8 @@
 - **Bedrock 搜索失败 / 群系地图紫色**：缺少 `WitchFinderBedrock.dll`。
 - **GPU 不可用 / GPU 搜索失败**：显卡驱动未提供 OpenCL 时 GPU 开关禁用（可查看 GPU 状态弹层原因）；
   搜索中 GPU 失败会报错且**不会回退 CPU**，请重试或主动关闭 GPU 后用 CPU 搜索。
-- **首次 GPU 启动较慢**：完整预检会编译 strict/density OpenCL 程序（约 20 秒量级）；之后使用磁盘缓存。
+- **首次 GPU 启动较慢**：完整预检会编译 fast/strict/density OpenCL 程序（首次数秒至十余秒）；之后使用磁盘缓存。
 - **结果与参考不同**：确认版本组、种子、中心/半径、Y 上限与搜索档；fast 档为 lossy。
 
-更多细节见 [README](../README.md)、[release-notes-v0.5.3.md](release-notes-v0.5.3.md)、
+更多细节见 [README](../README.md)、[release-notes-v0.5.4.md](release-notes-v0.5.4.md)、
 [research/opencl-gpu-feasibility.md](research/opencl-gpu-feasibility.md) 与 [CHANGELOG.md](../CHANGELOG.md)。

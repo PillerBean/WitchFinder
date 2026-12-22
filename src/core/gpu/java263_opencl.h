@@ -50,6 +50,8 @@ struct ScreenResult {
     std::int64_t swampCount = 0;
     std::int64_t entranceCount = 0;
     double screenSeconds = 0.0;
+    double swampKernelSeconds = 0.0;   ///< debug timing: swamp_indices + count readback
+    double entranceKernelSeconds = 0.0; ///< debug timing: entrance_dense_collect + count readback
 };
 
 using ProgressFn = std::function<void(std::int64_t done, std::int64_t total)>;

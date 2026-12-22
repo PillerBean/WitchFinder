@@ -326,3 +326,42 @@ gatePasses 81 → hits 11（显示 10）。全图 rawScreen 33.36s + CPU 尾部 
   两套 strict 程序（fast-math 不能用于 PSL/density/gate）。
 - CPU 只做主机编排（footprint RNG/列坐标、整型均值/过滤、排序、显示）；
   GPU fast 档不计算 CPU-only early-risk flags，exact HPos/flags 用 GPU off 的 CPU 精准档。
+
+## 13. v0.5.4：GPU 快筛 16.2 s（float32 + 预转换表 + 收尾重排）
+
+### 13.1 瓶颈与实验结论
+
+全图 v0.5.3：`screenSwamp=31.51 s`（87%）主导，`screenEntrance=1.09 s`，收尾约 2.4 s。
+在 `_scratch/gpu_f32` / `_scratch/gpu_micro` 做独立 harness 实验：
+
+| 方案 | r3M swamp | 结论 |
+|---|---:|---|
+| 原 double 快筛 | 0.31 s | 基线 |
+| P2D（y=0 2D 特化）/ no-wrap+floor | 0.29–0.33 s | 无实质提速；no-wrap 可证不触发但仅 −7% |
+| r_split（double 降模 + split float 相位） | 0.266 s | 1.17×；entrance 集精确但收益小 |
+| a_f32（float32 坐标/Perlin，保留 3D offset） | 0.155 s | **2.0×**；默认 entrance 58/58 相同；全图 19.0 s wall |
+| a_f32 + 主机 float 表 `(f,f2)` | **0.121 s** | 再 −23%；逐位等价于 float 表前 |
+| chunk 8192/16384 | 0.354/0.457 s | 更慢；4096 最优 |
+| erosion 早退/更紧 B | — | 每线程平均 2.14 层，但 warp 级 ~3.8–4.0 层；no_early 只慢 3.5%；B=0.90 不安全 |
+| entrance 重排 / ce 早退 | — | y40 占 90.6% probe；安全早退仅覆盖 2.97% → ≤0.02 s，放弃 |
+
+### 13.2 float32 关键点
+
+- **3D offset 语义**：`szf = 4*nz(offset, bz*0.25, bx*0.25, 0)` 的 y 不是 0；第一版 2D 化后
+  target 与 5.3% 候选改变。保留 3D 后默认范围 entrance 与 double 版 58/58 完全一致。
+- float32 使全图边缘极少数临界候选翻转：对照 v0.5.3 的 68 hits，唯一丢失的是
+  `(-17653456, -21, 29836368)`（ridge=3988，距中段上界 4000 仅 12/10000）；对 ridge 中段上界
+  加 +20 后恢复。最终全图 68 hits 的坐标/Y 与 v0.5.3 **0 diff**；11/11 refs 保留；oracle 320 仍 33/33。
+- 计数：默认 13,976 swamp / 58 entrance；r3M 1,839,263 / 6,431；全图 183,945,393 / 658,082；
+  PSL 106,324 → base 859 → gate 430 → hits 68（Y≤−40：base 129 → gate 81 → hits 11）。
+- strict 阶段（PSL/RTree/density）完全未动，仍为逐位精确内核。
+
+### 13.3 收尾/主机侧
+
+- 去掉 32-band 分段（原用于 CPU 后处理重叠）；默认单次 GPU 扫描。
+- gate 先于 63 列：先 chunk-centre baseheight → gate → 只对 gate 通过者算 63 列 footprint baseheight。
+- 计数零写非阻塞；`WF_GPU_DEBUG` 新增 `screenSwamp` / `screenEntrance` 分段耗时。
+- 最终（RX 6750 GRE / Ryzen 5 5600，缓存后）：全图 Y≤−10 `total=16.21 s`，`rawScreen=14.20 s`
+  （`screenSwamp=12.18 s`、`screenEntrance=1.15 s`），PSL 0.015、footBH 1.374、finalBH 0.615、
+  gate 0.003；benchmark 16.90 s（v0.5.3 35.45/36.05 → **2.1×**）。Y≤−40：16.19 s（benchmark 16.92 s）。
+  默认 0.18 s；oracle 320 0.11 s（33/33）。首次预检需编译 fast/strict/density，之后走缓存。

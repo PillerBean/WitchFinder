@@ -3,6 +3,36 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.4] - 2026-12-22
+
+### Changed — GPU fast prefilter about 2.1× faster (same hit set)
+
+- **Float32 fast prefilter** for `erosion → temperature → ridge → continentalness → swamp`:
+  new `perlin3_get`/`nz3_get`/float `erosion_gate_lazy`/`swamp_conditions_eval` in the fast kernel.
+  The 3-D offset call for `szf` (`y = bx*0.25`) is preserved; getting that wrong changed 5.3% of
+  candidates and lost the known target. strict PSL/RTree/density finalizers remain bit-exact
+  double/strict programs and were not touched.
+- **Host-preconverted float32 climate tables**: climate `off` is uploaded as float32 and `freq`
+  is packed as `(f, f2)` float pairs (`f2 = f * (float)NZ_INPUT_FACTOR`). This removes per-Perlin
+  double loads/conversions and per-layer f2 math; r3M swamp 0.158 → 0.121 s (−23.4%), bit-identical
+  to the double-table f32 screen (same counts/hashes).
+- **Removed the obsolete 32-band split**: it existed only to overlap GPU scanning with CPU
+  post-processing; pure-GPU runs now use one screen call by default (`WF_GPU_BANDS` remains).
+- **Gate before the 63 footprint columns**: compute chunk-centre baseheight → RTree gate → only for
+  gate passers compute the 63 footprint baseheight columns (final baseheight 0.966 → 0.615 s on
+  the full map). Counter zero-writes are non-blocking; debug timing now reports `screenSwamp` /
+  `screenEntrance`.
+- **Tiny ridge upper slack (+20, i.e. 4000→4020)** compensates float32 phase flips at the boundary:
+  the only full-map hit lost by the f32 screen (`(-17653456,-21,29836368)`, ridge 3988) is restored.
+  Default range keeps the exact 58 entrance candidates of the double screen; 11/11 refs kept;
+  oracle 320 still 33/33.
+- Full-map Y≤−10: 35.45 s → **16.21 s** pipeline (benchmark 36.05 → 16.90 s), hits **68** with the
+  exact same coordinates/Y as v0.5.3; screenSwamp 31.51 → 12.18 s. Y≤−40: 36.49 → **16.19 s**, hits 11.
+  Counts: swamp 183,945,393 → entrance 658,082 → PSL 106,324 → base 859 → gate 430 → hits 68
+  (Y≤−40: base 129 → gate 81 → hits 11). Default range 0.18 s, oracle 0.11 s.
+- Tests: core **2533 checks PASS**, UI static **112**, i18n **25**, smoke **32 checks / 4 scenarios**,
+  probe selftest PASS; full-map 68-hit dump vs v0.5.3 = 0 diff; all 11 refs and target retained.
+
 ## [0.5.3] - 2026-12-22
 
 ### Changed — hard GPU contract + pure-GPU finishing

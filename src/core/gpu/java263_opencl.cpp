@@ -596,11 +596,27 @@ bool buildNoiseBuffers(const OclApi& api, cl_context ctx, Buffers& b, std::uint6
     b.climatePerm = makeBuffer(api, ctx, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR, climate.perm.size(),
                                climate.perm.data(), &e);
     WF_CLCHK(e);
+    // v0.5.4 float32 fast screen: pre-convert the climate offset/frequency
+    // tables on the host and pack (f, f2) float pairs, where
+    // f2 = f * (float)NZ_INPUT_FACTOR (the same expression the kernel used
+    // for the f32 path).  This removes per-perlin double loads/conversions
+    // and the per-layer f2 multiply; classifications are identical to the
+    // double-table float32 screen.
+    std::vector<float> climateOff32(climate.off.size());
+    for (std::size_t i = 0; i < climate.off.size(); ++i)
+        climateOff32[i] = static_cast<float>(climate.off[i]);
+    std::vector<float> climateFreq2(climate.freq.size() * 2);
+    const float freqFactor = static_cast<float>(1.0181268882175227);
+    for (std::size_t i = 0; i < climate.freq.size(); ++i) {
+        const float f = static_cast<float>(climate.freq[i]);
+        climateFreq2[i * 2 + 0] = f;
+        climateFreq2[i * 2 + 1] = f * freqFactor;
+    }
     b.climateOff = makeBuffer(api, ctx, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR,
-                              climate.off.size() * sizeof(double), climate.off.data(), &e);
+                              climateOff32.size() * sizeof(float), climateOff32.data(), &e);
     WF_CLCHK(e);
     b.climateFreq = makeBuffer(api, ctx, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR,
-                               climate.freq.size() * sizeof(double), climate.freq.data(), &e);
+                               climateFreq2.size() * sizeof(float), climateFreq2.data(), &e);
     WF_CLCHK(e);
     b.climateVf = makeBuffer(api, ctx, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR,
                              climate.vf.size() * sizeof(float), climate.vf.data(), &e);
@@ -945,6 +961,9 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
     }
         std::uint64_t swampTotal = 0;
         std::uint64_t entranceTotal = 0;
+        double swampKernelSec = 0.0;
+        double entranceKernelSec = 0.0;
+        const cl_uint zero = 0;
         bool cancelled = false;
         for (std::int64_t gz0 = minGz; gz0 <= maxGz && !cancelled; gz0 += kChunk) {
             const std::int64_t h = std::min<std::int64_t>(kChunk, maxGz - gz0 + 1);
@@ -958,10 +977,12 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
             const cl_uint chh = static_cast<cl_uint>(h);
             const cl_int gxi = static_cast<cl_int>(gx0);
             const cl_int gzi = static_cast<cl_int>(gz0);
-            const cl_uint zero = 0;
-            WF_CLCHK(api.EnqueueWriteBuffer(rt.queue, bufs.swampCount, CL_TRUE, 0, sizeof(cl_uint),
+            // In-order queue: non-blocking zero writes are guaranteed to
+            // complete before the following kernels read/atomic-inc the
+            // counters.  This removes two host round-trips per chunk.
+            WF_CLCHK(api.EnqueueWriteBuffer(rt.queue, bufs.swampCount, CL_FALSE, 0, sizeof(cl_uint),
                                             &zero, 0, nullptr, nullptr));
-            WF_CLCHK(api.EnqueueWriteBuffer(rt.queue, bufs.pairCount, CL_TRUE, 0, sizeof(cl_uint),
+            WF_CLCHK(api.EnqueueWriteBuffer(rt.queue, bufs.pairCount, CL_FALSE, 0, sizeof(cl_uint),
                                             &zero, 0, nullptr, nullptr));
             WF_CLCHK(api.SetKernelArg(rt.kSwampIndices, 0, sizeof(seedArg), &seedArg));
             WF_CLCHK(api.SetKernelArg(rt.kSwampIndices, 1, sizeof(gxi), &gxi));
@@ -978,14 +999,18 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
             size_t gsw[2] = {static_cast<size_t>((w + localX - 1) / localX * localX),
                              static_cast<size_t>((h + localY - 1) / localY * localY)};
             size_t lsw[2] = {static_cast<size_t>(localX), static_cast<size_t>(localY)};
+            const auto tSwamp0 = std::chrono::steady_clock::now();
             WF_CLCHK(api.EnqueueNDRangeKernel(rt.queue, rt.kSwampIndices, 2, nullptr, gsw, lsw, 0,
                                               nullptr, nullptr));
             cl_uint nSwamp = 0;
             WF_CLCHK(api.EnqueueReadBuffer(rt.queue, bufs.swampCount, CL_TRUE, 0, sizeof(cl_uint),
                                            &nSwamp, 0, nullptr, nullptr));
+            swampKernelSec += std::chrono::duration<double>(
+                std::chrono::steady_clock::now() - tSwamp0).count();
             swampTotal += nSwamp;
             cl_uint nEnt = 0;
             if (nSwamp > 0) {
+                const auto tEnt0 = std::chrono::steady_clock::now();
                 WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 0, sizeof(seedArg), &seedArg));
                 WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 1, sizeof(gxi), &gxi));
                 WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 2, sizeof(gzi), &gzi));
@@ -1008,6 +1033,8 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
                                                   0, nullptr, nullptr));
                 WF_CLCHK(api.EnqueueReadBuffer(rt.queue, bufs.pairCount, CL_TRUE, 0, sizeof(cl_uint),
                                                &nEnt, 0, nullptr, nullptr));
+                entranceKernelSec += std::chrono::duration<double>(
+                    std::chrono::steady_clock::now() - tEnt0).count();
             }
             entranceTotal += nEnt;
             if (nEnt > 0) {
@@ -1028,6 +1055,8 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
         }
         out.swampCount = static_cast<std::int64_t>(swampTotal);
         out.entranceCount = static_cast<std::int64_t>(entranceTotal);
+        out.swampKernelSeconds = swampKernelSec;
+        out.entranceKernelSeconds = entranceKernelSec;
         out.cancelled = cancelled;
         return true;
     };
