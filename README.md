@@ -7,10 +7,17 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 ## 下载
 
-- **[WitchFinder v0.5.5](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.5)** — `WitchFinder-v0.5.5-win64.zip`
-  - SHA-256 见同目录 `WitchFinder-v0.5.5-win64.zip.sha256`
+- **[WitchFinder v0.5.6](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.6)** — `WitchFinder-v0.5.6-win64.zip`
+  - SHA-256 见同目录 `WitchFinder-v0.5.6-win64.zip.sha256`
 - 解压**整个目录**后双击 `WitchFinder.exe`；无需 JDK / Python / 安装器。
   请保留 Qt DLL、`WitchFinder\`（QML 元数据）、`i18n\` 与 `WitchFinderBedrock.dll`。
+
+## v0.5.6 亮点 — 运行中进度条圆角修复
+
+> 修复 v0.5.5 运行中进度填充盖住按钮**左侧圆角**的问题：QML 的 `clip: true` 只按矩形裁剪，之前填充/高光
+> 会把左侧圆角切成直角。现在改用 **Canvas 圆角裁剪路径** 绘制进度填充与 sheen：左端按 `actionBar.radius`
+> 圆角，右端在真实进度处平切；填充少于 2r 时画成小胶囊，达到 100% 时四角都按按钮圆角收圆。空闲/悬停取消/
+> 取消中/空结果继续使用圆角 Rectangle 层，不受影响。静态断言 +1 → `UI static 119 PASS`。
 
 ## v0.5.5 亮点 — 硬件面板与搜索按钮动画（参考 SlimeFinder 提案，保留真实进度）
 
@@ -45,7 +52,7 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 ### 验证（v0.5.5）
 
-- `UI static` **118 PASS**（新增 6 条动画/数据语义断言：真实百分比、sheen 裁剪、取消/取消中扫光、
+- `UI static` **119 PASS**（新增 7 条动画/数据语义断言：真实百分比、sheen 裁剪、取消/取消中扫光、
   空结果状态机与过渡、GPU 自检/风扇、CPU 升温/热浪）。
 - `smoke` 重点场景 **53 checks / 7 scenarios PASS**：新增 `smoke-02-running`（全图 3.5 s 运行中）
   与 `smoke-02b-cpu-running`（CPU 1M 半径 3.2 s 运行中，热浪/金色）；另含初始、完成、无结果、GPU overlay、
@@ -140,7 +147,7 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 ## 快速开始
 
-1. 解压 `WitchFinder-v0.5.5-win64.zip`，双击 `WitchFinder.exe`。
+1. 解压 `WitchFinder-v0.5.6-win64.zip`，双击 `WitchFinder.exe`。
 2. 默认 Java 26.4、种子 `-143551518615525778`、中心 0/0、半径 262144 → 命中 `(15008, −54, −2784)`，
    复制 `/tp 15008 -54 -2784`。
 3. 在「设置 → 后端与 GPU」或侧栏确认 GPU 状态；全图搜索可将半径设为 `30000000`。
@@ -152,7 +159,7 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 - **fast 档 lossy**：GPU / CPU 快速预筛不保证穷尽；已知公开参考点 / Oracle 范围已对拍，
   任意未知 seed 不能保证与穷举档完全一致。
-- **GPU fast 预筛**：v0.5.5 的 float32 swamp 预筛是 lossy fast 档的一部分；默认范围 entrance 集与
+- **GPU fast 预筛**：v0.5.4 的 float32 swamp 预筛是 lossy fast 档的一部分；默认范围 entrance 集与
   double 版一致，全图 counts 有约 0.16% 的临界差异，但 68 hits 坐标/Y 与 v0.5.3 完全相同、11/11 refs 保留。
 - **GPU fast 收尾**：Y 使用 63 列 `gate263_baseheight` 均值近似 exact HPos（全图 68 命中中
   63 个 Y 完全相等、另 5 个差 1–3；命中坐标集合与 CPU exact 收尾 68/68 一致、0 误报）；
@@ -165,7 +172,7 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 - **Bedrock 覆盖**为球壳几何模型，不是 BDS oracle；1.20–1.20.41 子集 96 格限制未建模。
 - 占位功能（种子列表批量筛选、农场规划、真实生成验证、范围预设档等）仍为预览 / 规划中。
 
-## 验证摘要（v0.5.5）
+## 验证摘要（v0.5.6）
 
 | 检查 | 结果 |
 |---|---|
@@ -176,8 +183,8 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 | GPU 收尾对拍 | PSL 657,169/657,169 bitwise；final_col 1,744 列、baseheight 1,744 列、RTree 850→435 全 0 mismatch |
 | float32 快筛 | 默认 13,976 swamp / 58 entrance（与 double 版 58/58 相同）；r3M 1,839,263 / 6,431；全图 183,945,393 / 658,082；oracle 33 |
 | 全图计数 | Y≤−40：entrance 658,082 → PSL 106,324 → base 129 → gate 81 → hits 11；Y≤−10：→ base 859 → gate 430 → hits 68 |
-| 全图结果集 | v0.5.5 与 v0.5.3 的 68 hits 坐标/Y **完全一致**（含 11/11 refs；v0.5.3 计数 183,643,907→657,173→105,552→850→435→68） |
-| UI / i18n | UI static **118 PASS**；i18n 25 PASS（683 条）；动画 smoke **53 checks / 7 scenarios** PASS（初始、GPU/CPU 运行中、完成、无结果、GPU overlay、GPU 不可用） |
+| 全图结果集 | v0.5.4 与 v0.5.3 的 68 hits 坐标/Y **完全一致**（含 11/11 refs；v0.5.3 计数 183,643,907→657,173→105,552→850→435→68） |
+| UI / i18n | UI static **119 PASS**；i18n 25 PASS（683 条）；动画 smoke **53 checks / 7 scenarios** PASS（初始、GPU/CPU 运行中、完成、无结果、GPU overlay、GPU 不可用） |
 
 研究文档：[opencl-gpu-feasibility.md](docs/research/opencl-gpu-feasibility.md)、
 [cpu-full-map-limit.md](docs/research/cpu-full-map-limit.md)、
@@ -198,7 +205,7 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 
 ## 文档
 
-- [docs/release-notes-v0.5.5.md](docs/release-notes-v0.5.5.md) — 本版发布说明（v0.5.0 说明见 `docs/release-notes-v0.5.0.md`）
+- [docs/release-notes-v0.5.6.md](docs/release-notes-v0.5.6.md) — 本版发布说明（v0.5.0 说明见 `docs/release-notes-v0.5.0.md`）
 - [CHANGELOG.md](CHANGELOG.md) — 完整变更历史
 - [docs/USAGE.md](docs/USAGE.md) — 使用教程
 - [docs/research/README.md](docs/research/README.md) — 研究 / 验证索引

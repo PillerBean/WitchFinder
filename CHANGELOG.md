@@ -3,6 +3,24 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.6] - 2026-12-22
+
+### Fixed — running progress fill covered the button's left rounded corners
+
+- v0.5.5's progress fill + sheen used `clip: true` on a child Item; Qt Quick clips only to the
+  rectangular bounds, not `Rectangle.radius`, so during a search the button's left corners looked
+  square (idle/hover/cancel/empty layers were rounded). Replaced the determinate progress layer
+  with `progressCanvas`: a Canvas rounded clip path that is rounded on the left, flat-cut at the
+  real progress edge, pill-shaped for fills ≤2r and fully rounded at 100%. Fill gradient and the
+  70%-wide 13-stop sheen (1.35 s accelerating loop) share the same rounded clip so the sheen cannot
+  leak out of the left corners.
+- Added one static regression check (UI static **119 PASS**): the Canvas path must contain the
+  rounded-left / pill / 100%-rounded branches and `ctx.clip()`, not a rectangular clip.
+  Pixel checks: at 33.05% the corner outside the radius is page background (was fill before);
+  at 100.00% all four corners are rounded. No QML/Canvas stderr warnings.
+- Tests unchanged otherwise: animation smoke 53 checks / 7 scenarios PASS; i18n 25 PASS (683);
+  core 2533 PASS; probe PASS. No search/algorithms or result changes.
+
 ## [0.5.5] - 2026-12-22
 
 ### Changed — animated hardware panel + search button (real progress retained)

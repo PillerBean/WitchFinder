@@ -388,3 +388,17 @@ gatePasses 81 → hits 11（显示 10）。全图 rawScreen 33.36s + CPU 尾部 
 - 测试：UI static **118 PASS**（+6 动画断言）；动画重点 smoke **53 checks/7 scenarios PASS**
   （`smoke-02-running` 改为全图 30M/3.5 s 运行中；新增 `smoke-02b-cpu-running`，`WF_GPU_DISABLE=1`
   的 r=1M CPU 运行 3.2 s 捕获热浪）；i18n25 PASS（683 条）；core2533 PASS。
+
+## 15. v0.5.6：运行中进度条左侧圆角修复（Canvas 圆角 clip）
+
+- 问题：v0.5.5 的进度层用 `Item { clip: true }` 包住整宽水平渐变 + sheen；Qt Quick 的 clip 只按
+  矩形边界裁剪，不遵循 `Rectangle.radius`，所以运行中填充盖住 actionBar 左侧圆角，左侧两角变直角
+  （空闲/悬停取消/取消中/空结果使用圆角 Rectangle，未受影响）。截图采样：圆角外(249,750) 像素在
+  v0.5.5 运行中是填充色；修复后为页面背景。
+- 修复：`progressCanvas` 用 Canvas 2D 路径裁剪：左端 `r=10` 圆角；右端在 `w=progress*width` 平切；
+  `w<=2r` 画胶囊；`frac>=0.9995` 画四角圆角；填充 (brand700→brand500) 与 13 段 sheen
+  （`createLinearGradient(sheenX,0,sheenX+0.7*width,0)`，1.35 s `Easing.InQuad` 循环）共用同一
+  `ctx.clip()`。每帧重绘只在运行/进度变化时发生（`onPaint` 源 367×50）；`darkMode` 变化也重绘。
+- 复核：33.05% 时左圆角可见、sheen 在进度边界内硬切、右侧平切；100.00% 四角圆角与按钮一致；
+  stderr 无 QML/Canvas 警告。新增静态断言（UI static119=118+1）；smoke53/7、i18n25/683、core2533
+  均保持通过。版本 v0.5.6。

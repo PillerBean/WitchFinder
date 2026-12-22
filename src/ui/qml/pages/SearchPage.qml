@@ -1593,62 +1593,108 @@ Item {
                         }
 
                         // ---- determinate fill: gradient + sheen span the whole button
-                        //      width and are clipped to the real progress edge. ----
-                        Item {
-                            id: progressClip
+                        //      width and are clipped to a rounded-left progress shape.
+                        //      QML clip:true is only rectangular, so a plain child made
+                        //      the left corners square; drawing through a rounded Canvas
+                        //      clip keeps the button's rounded corners while still
+                        //      cutting the fill hard at the real progress boundary. ----
+                        Canvas {
+                            id: progressCanvas
+                            anchors.fill: parent
                             visible: backend.running
-                            x: 0
-                            y: 0
-                            height: parent.height
-                            width: parent.width * actionBar.progressFrac
-                            clip: true
-                            Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                            z: 1
+                            property real progressFrac: actionBar.progressFrac
+                            property real sheenX: -width * 0.77
+                            property bool darkMode: Theme.dark
+                            onProgressFracChanged: requestPaint()
+                            onSheenXChanged: if (visible) requestPaint()
+                            onDarkModeChanged: requestPaint()
+                            onWidthChanged: requestPaint()
+                            onHeightChanged: requestPaint()
+                            onVisibleChanged: if (visible) requestPaint()
 
-                            Rectangle {
-                                width: actionBar.width
-                                height: parent.height
-                                gradient: Gradient {
-                                    orientation: Gradient.Horizontal
-                                    GradientStop { position: 0.0; color: Theme.brand700 }
-                                    GradientStop { position: 1.0; color: Theme.brand500 }
-                                }
+                            // 70%-wide sheen with a hard bright leading edge, moving
+                            // at full-button scale (speed does not shrink with progress).
+                            NumberAnimation on sheenX {
+                                from: -progressCanvas.width * 0.77
+                                to: progressCanvas.width * 1.75
+                                duration: 1350
+                                loops: Animation.Infinite
+                                easing.type: Easing.InQuad
+                                running: backend.running && !backend.cancelling
                             }
 
-                            // Long trailing sheen with a hard bright leading edge.
-                            // 70% of the button width, so its speed does not shrink
-                            // with progress; the clip above cuts it at the fill edge.
-                            Rectangle {
-                                id: progressSheen
-                                y: 0
-                                width: actionBar.width * 0.70
-                                height: parent.height
-                                gradient: Gradient {
-                                    orientation: Gradient.Horizontal
-                                    GradientStop { position: 0.000; color: "#00FFFFFF" }
-                                    GradientStop { position: 0.070; color: "#02FFFFFF" }
-                                    GradientStop { position: 0.200; color: "#05FFFFFF" }
-                                    GradientStop { position: 0.330; color: "#0BFFFFFF" }
-                                    GradientStop { position: 0.470; color: "#17FFFFFF" }
-                                    GradientStop { position: 0.580; color: "#2BFFFFFF" }
-                                    GradientStop { position: 0.670; color: "#4DFFFFFF" }
-                                    GradientStop { position: 0.740; color: "#85FFFFFF" }
-                                    GradientStop { position: 0.800; color: "#D6FFFFFF" }
-                                    GradientStop { position: 0.835; color: "#FFFFFFFF" }
-                                    GradientStop { position: 0.843; color: "#FFFFFFFF" }
-                                    GradientStop { position: 0.845; color: "#00FFFFFF" }
-                                    GradientStop { position: 1.000; color: "#00FFFFFF" }
+                            onPaint: {
+                                const ctx = getContext("2d")
+                                ctx.clearRect(0, 0, width, height)
+                                const frac = Math.max(0, Math.min(1, progressFrac))
+                                const w = frac * width
+                                if (w <= 0.01) return
+                                const r = Math.min(actionBar.radius, height / 2)
+
+                                // Rounded-left clip; tiny fills become a pill and a
+                                // complete fill rounds all four corners like actionBar.
+                                // The in-between shape keeps a flat cut at progress x.
+                                ctx.save()
+                                ctx.beginPath()
+                                if (w <= 2 * r) {
+                                    const rr = w / 2
+                                    ctx.moveTo(rr, 0); ctx.lineTo(w - rr, 0)
+                                    ctx.quadraticCurveTo(w, 0, w, rr)
+                                    ctx.lineTo(w, height - rr)
+                                    ctx.quadraticCurveTo(w, height, w - rr, height)
+                                    ctx.lineTo(rr, height)
+                                    ctx.quadraticCurveTo(0, height, 0, height - rr)
+                                    ctx.lineTo(0, rr)
+                                    ctx.quadraticCurveTo(0, 0, rr, 0)
+                                } else if (frac >= 0.9995) {
+                                    ctx.moveTo(r, 0); ctx.lineTo(width - r, 0)
+                                    ctx.quadraticCurveTo(width, 0, width, r)
+                                    ctx.lineTo(width, height - r)
+                                    ctx.quadraticCurveTo(width, height, width - r, height)
+                                    ctx.lineTo(r, height)
+                                    ctx.quadraticCurveTo(0, height, 0, height - r)
+                                    ctx.lineTo(0, r)
+                                    ctx.quadraticCurveTo(0, 0, r, 0)
+                                } else {
+                                    ctx.moveTo(r, 0); ctx.lineTo(w, 0)
+                                    ctx.lineTo(w, height); ctx.lineTo(r, height)
+                                    ctx.quadraticCurveTo(0, height, 0, height - r)
+                                    ctx.lineTo(0, r)
+                                    ctx.quadraticCurveTo(0, 0, r, 0)
                                 }
-                                NumberAnimation on x {
-                                    from: -progressSheen.width * 1.1
-                                    to: progressSheen.width * 3.5
-                                    duration: 1350
-                                    loops: Animation.Infinite
-                                    easing.type: Easing.InQuad
-                                    running: backend.running && !backend.cancelling
-                                }
+                                ctx.closePath()
+                                ctx.clip()
+
+                                const fill = ctx.createLinearGradient(0, 0, width, 0)
+                                fill.addColorStop(0.0, Theme.brand700)
+                                fill.addColorStop(1.0, Theme.brand500)
+                                ctx.fillStyle = fill
+                                ctx.fillRect(0, 0, width, height)
+
+                                // Sheen: 70% of button width; 13-stop trail ending in
+                                // a hard bright edge.  x is in button pixels, so the
+                                // speed is independent of the filled width.
+                                const sw = width * 0.70
+                                const sg = ctx.createLinearGradient(sheenX, 0, sheenX + sw, 0)
+                                sg.addColorStop(0.000, "rgba(255,255,255,0)")
+                                sg.addColorStop(0.070, "rgba(255,255,255,0.008)")
+                                sg.addColorStop(0.200, "rgba(255,255,255,0.02)")
+                                sg.addColorStop(0.330, "rgba(255,255,255,0.043)")
+                                sg.addColorStop(0.470, "rgba(255,255,255,0.09)")
+                                sg.addColorStop(0.580, "rgba(255,255,255,0.17)")
+                                sg.addColorStop(0.670, "rgba(255,255,255,0.30)")
+                                sg.addColorStop(0.740, "rgba(255,255,255,0.52)")
+                                sg.addColorStop(0.800, "rgba(255,255,255,0.84)")
+                                sg.addColorStop(0.835, "rgba(255,255,255,1)")
+                                sg.addColorStop(0.843, "rgba(255,255,255,1)")
+                                sg.addColorStop(0.845, "rgba(255,255,255,0)")
+                                sg.addColorStop(1.000, "rgba(255,255,255,0)")
+                                ctx.fillStyle = sg
+                                ctx.fillRect(0, 0, width, height)
+                                ctx.restore()
                             }
                         }
-
                         // Real percentage from processed/total (thin, no outline).
                         Text {
                             visible: backend.running && !backend.cancelling
