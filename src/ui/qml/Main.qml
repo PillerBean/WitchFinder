@@ -30,7 +30,9 @@ Window {
 
     onClosing: function(close) {
         // Closing the window cancels and joins any in-flight search so no
-        // background worker can outlive the UI.
+        // background search worker outlives the UI. An in-flight GPU probe is
+        // abandoned instead (APP-16): its result is dropped and the worker
+        // detached, so a cold OpenCL kernel compile cannot delay the close.
         backend.shutdown()
     }
 

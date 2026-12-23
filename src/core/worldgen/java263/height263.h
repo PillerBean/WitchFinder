@@ -19,8 +19,10 @@
  * features, structures/Beardifier or later fluid ticks.  A caller evaluating
  * a single chunk pays for the 3x3 region because cross-chunk spread needs the
  * neighbours (the center result is exact; results for neighbours are not
- * retained).  All C port modules use file-scope state, so calls must be
- * serialized (one context at a time).
+ * retained).  Mutable C-port state is thread-local (wf_tls.h), so independent
+ * contexts may be evaluated concurrently on different threads; a single
+ * context / thread must use one seed at a time (do not interleave contexts of
+ * different seeds on the same thread).
  */
 
 typedef struct java263_ctx java263_ctx;

@@ -13,6 +13,7 @@ Rectangle {
     property int tab: 0
     property string progressDisplayText: ""
     property string transcript: ""
+    property string welcomeText: ""
     property var history: []
     property int historyIndex: 0
     property bool progressFollow: true
@@ -60,9 +61,39 @@ Rectangle {
     function refreshProgress() {
         const lines = backend.progressLog.split("\n")
         root.progressDisplayText = lines.reverse().join("\n")
-        if (root.progressFollow) Qt.callLater(function() {
+        if (root.progressFollow) root.scrollProgressToLatest()
+    }
+
+    // APP-10: follow the live edge only while the user is actually there.
+    // The progress stream is newest-first (top is the live edge); the log is
+    // chronological (atYEnd is the live edge). Reading history must not be
+    // yanked back by the 500 ms log refresh / progress updates; scrolling back
+    // to the live edge resumes following.
+    function syncProgressFollow() {
+        const ci = progressScroll.contentItem
+        if (ci) root.progressFollow = ci.contentY <= 1
+    }
+
+    function syncLogFollow() {
+        const ci = logScroll.contentItem
+        if (ci) root.logFollow = ci.atYEnd || (ci.contentY + ci.height >= ci.contentHeight - 1)
+    }
+
+    function scrollProgressToLatest() {
+        if (!root.progressFollow) return
+        Qt.callLater(function() {
+            if (!root.progressFollow) return
             const ci = progressScroll.contentItem
             if (ci) ci.contentY = 0
+        })
+    }
+
+    function scrollLogToEnd() {
+        if (!root.logFollow) return
+        Qt.callLater(function() {
+            if (!root.logFollow) return
+            const ci = logScroll.contentItem
+            if (ci) ci.contentY = Math.max(0, ci.contentHeight - ci.height)
         })
     }
 
@@ -91,18 +122,37 @@ Rectangle {
     }
 
     Component.onCompleted: {
+        root.welcomeText = backend.terminalBuffer
         root.transcript = backend.terminalBuffer
         root.refreshProgress()
+        if (root.tab === 2) root.scrollLogToEnd()
+        else if (root.tab === 0) root.scrollProgressToLatest()
+    }
+
+    onTabChanged: {
+        if (root.tab === 2) root.scrollLogToEnd()
+        else if (root.tab === 0) root.scrollProgressToLatest()
+    }
+
+    onExpandedChanged: {
+        if (!root.expanded) return
+        if (root.tab === 2) root.scrollLogToEnd()
+        else if (root.tab === 0) root.scrollProgressToLatest()
     }
 
     Connections {
         target: backend
         function onProgressLogChanged() { root.refreshProgress() }
         function onTerminalBufferChanged() {
+            // APP-11: the bridge only rebuilds the welcome while the terminal
+            // has no user input; swap it in place only when the transcript is
+            // still exactly the previous welcome (or empty). Clear stays clear.
             if (backend.terminalBuffer.length === 0) {
                 root.transcript = ""
-            } else if (root.transcript.length === 0) {
+                root.welcomeText = ""
+            } else if (root.transcript.length === 0 || root.transcript === root.welcomeText) {
                 root.transcript = backend.terminalBuffer
+                root.welcomeText = backend.terminalBuffer
             }
         }
         function onFeedbackLogChanged() {
@@ -110,11 +160,7 @@ Rectangle {
                 Qt.callLater(function() { if (feedbackList.count > 0) feedbackList.positionViewAtEnd() })
         }
         function onLogTextChanged() {
-            if (root.tab === 2 && root.logFollow)
-                Qt.callLater(function() {
-                    const ci = logScroll.contentItem
-                    if (ci) ci.contentY = Math.max(0, ci.contentHeight - ci.height)
-                })
+            if (root.tab === 2 && root.logFollow) root.scrollLogToEnd()
         }
     }
 
@@ -676,6 +722,19 @@ Rectangle {
                 }
             }
         }
+    }
+
+    // Track user scrolling on the underlying flickables. contentY (not
+    // contentHeight) is the signal used: appended text must not flip follow
+    // off before the auto-scroll to the new end runs. Declared after the
+    // ScrollViews so the ids are guaranteed to exist when the binding evaluates.
+    Connections {
+        target: progressScroll.contentItem
+        function onContentYChanged() { root.syncProgressFollow() }
+    }
+    Connections {
+        target: logScroll.contentItem
+        function onContentYChanged() { root.syncLogFollow() }
     }
 
     function fmtInt(v) {

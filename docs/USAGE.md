@@ -1,11 +1,17 @@
-# 使用教程 · WitchFinder v0.5.13
+# 使用教程 · WitchFinder v0.5.14
 
-适用版本：**WitchFinder v0.5.13（预览版，Windows 10/11 x64）**。
+适用版本：**WitchFinder v0.5.14（预览版，Windows 10/11 x64）**。
 当前能力：Java 1.21–26.4（7 个版本组）原生精确筛选、Bedrock 0.14.0–26.71（17 组）刷怪球壳覆盖、
 真实群系上色地图、OpenCL GPU 预筛（Java 原生精准档）。
 
 > 更早的 v0.3.x / v0.4.0 界面截图与历史 QA 记录保留在 `docs/images`、`docs/qa-report.md` 与
 > `docs/research`；当前版本行为以本页、`README.md`、`CHANGELOG.md` 与程序界面为准。
+
+> **v0.5.14**：修复 v0.5.13 审计全部 25 项 + W-01（[修复状态](bug-audit-v0.5.14-fixes.md)）。用户可见变化：GPU 检测失败后
+> 「重试」真正重试；搜索进行中命中数实时更新；切换平台/搜索档后 GPU 状态 UI 立即正确；日志「详细」有真实 DEBUG
+> 事件、英文界面日志不再中英混排；Help/LowY 性能数字/Y 范围/快捷半径说明更新；群系图例本地化；日志/进度上滚不再
+> 被拉回；终端欢迎语随语言切换；关闭窗口不再等待 GPU 预检（有界等待+后台 detach）；打包/benchmark 严格化。
+> 详见 [release-notes-v0.5.14.md](release-notes-v0.5.14.md)。
 
 > **v0.5.13**：种子列表（多种子批量筛选）页已永久移除，不再开发；工作区只有 **搜索工作台** 与 **设置** 两页。
 > 单种子搜索仍是唯一搜索入口（`种子` 输入框在搜索工作台）；旧的 `WITCHFINDER_PAGE=2` QA 钩子仍兼容落到设置页，
@@ -236,5 +242,5 @@
 - **首次 GPU 启动较慢**：完整预检会编译 fast/strict/density OpenCL 程序（首次数秒至十余秒）；之后使用磁盘缓存。
 - **结果与参考不同**：确认版本组、种子、中心/半径、Y 上限与搜索档；fast 档为 lossy。
 
-更多细节见 [README](../README.md)、[release-notes-v0.5.13.md](release-notes-v0.5.13.md)、
+更多细节见 [README](../README.md)、[release-notes-v0.5.14.md](release-notes-v0.5.14.md)、
 [research/opencl-gpu-feasibility.md](research/opencl-gpu-feasibility.md) 与 [CHANGELOG.md](../CHANGELOG.md)。

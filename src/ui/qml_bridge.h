@@ -22,6 +22,7 @@ class QTimer;
 namespace witchfinder {
 
 class ResourceMonitor;
+struct GpuProbeGate;
 
 /// Qt/QML presentation adapter for WitchFinder v0.3.
 ///
@@ -139,6 +140,11 @@ class QmlBridge : public QObject {
     Q_PROPERTY(QString releaseUrl READ releaseUrl NOTIFY updateStateChanged)
 
 public:
+    /// Hard cap for the feedback ring. The oldest entries and their formatted
+    /// log lines are dropped together, so feedbackLog / "copy all" always
+    /// describe exactly the entries still listed in feedbackEntries.
+    static constexpr int kFeedbackMaxEntries = 2000;
+
     explicit QmlBridge(QObject* parent = nullptr);
     ~QmlBridge() override;
 
@@ -252,7 +258,7 @@ public:
     bool gpuToggleEnabled() const;
     QString gpuProbeError() const { return gpuProbeError_; }
     void finishGpuProbe(bool available, const QString& name, const QString& architecture,
-                        const QString& error);
+                        const QString& error, qint64 elapsedMs = -1);
     bool searchUsesGpu() const { return searchUsesGpu_; }
     QString gpuDeviceName() const { return gpuDeviceName_; }
     QString gpuArchitecture() const { return gpuArchitecture_; }
@@ -316,6 +322,10 @@ private:
     void resetSession();
     void appendProgressLog(const QString& line);
     void addFeedback(int level, const QString& message);
+    void refreshGpuChanged();
+    QString gpuNotifyKey() const;
+    void refreshTerminalWelcome();
+    void abandonGpuProbe();
     QString startBlockMessage(const QString& block) const;
     void initLogging();
     bool applyLogMode();
@@ -375,13 +385,25 @@ private:
     QString gpuDeviceName_;
     QString gpuArchitecture_;
     QString gpuProbeError_;
+    // Snapshot of every property notified by gpuChanged. Centralising the
+    // comparison here means platform / search-tier / mode changes and probe
+    // lifecycle transitions can never leave the GPU state UI stale (APP-01).
+    QString lastGpuNotifyKey_;
+    bool lastGpuActive_ = false;
+    bool lastGpuSelectable_ = false;
     std::thread gpuProbeThread_;
     std::thread resourceThread_;
+    std::shared_ptr<GpuProbeGate> gpuProbeGate_;
+    std::uint64_t gpuProbeGeneration_ = 0;
 
     QString progressLog_;
     QString feedbackLog_;
+    QStringList feedbackLogLines_;
     QString logText_;
     QString terminalBuffer_;
+    // True until the first terminal command (or "clear"): only then may a
+    // language switch rebuild the initial welcome text in place (APP-11).
+    bool terminalWelcomeActive_ = true;
     QVariantList feedbackEntries_;
     int feedbackWarningCount_ = 0;
     int feedbackErrorCount_ = 0;

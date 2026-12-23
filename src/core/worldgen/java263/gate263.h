@@ -34,8 +34,9 @@ extern "C" {
 /* Exact RTree used by gate/precheck/biome lookups.  The 26.3 climate sampler
  * plus a version's own real RTree is byte-exact for the tested 26.2/1.21.5
  * points (0/1125 mismatches vs NBT biomes); see docs/research/
- * java-versions-oracle-reuse.md.  Selection is process-global (the C port is
- * single-threaded by design); default is 26.3.  gate263_init keeps it. */
+ * java-versions-oracle-reuse.md.  Selection is thread-local (wf_tls.h), like
+ * the rest of the mutable C-port state; default is 26.3.  gate263_init keeps
+ * it.  Each worker thread in the parallel search selects its own tree. */
 #define GATE263_TREE_263 0
 #define GATE263_TREE_262 1
 #define GATE263_TREE_264 2

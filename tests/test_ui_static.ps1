@@ -34,6 +34,12 @@
         (plotX/Y/W/H, worldToX/Y) with Slimefinder-style absolute zoom limits
         0.5..8.0 px/block (fit-aware, minus disabled at minimum), D slider
         4..12 with explicit tick alignment, and pre-1.20.50 96-block hints.
+      * v0.5.14 additions (section 13): 37 sentinels for the APP-01..19 audit
+        fixes (central gpuChanged, real DEBUG events, early locale/log hooks,
+        no bare-Chinese LogBus, Help/LowY copy, update/biome/follow/welcome,
+        radius validation, feedback cap, seed-while-running, GPU probe gate /
+        detach, package strict checks), W-01 benchmark expectations, the
+        selfcheck bridge-probe stage and the CORE-01..06 regressions.
 #>
 [CmdletBinding()]
 param([string]$RepoRoot = "")
@@ -273,8 +279,8 @@ Check ($mainText -match 'engine\.loadFromModule\(QStringLiteral\("WitchFinder"\)
 # 9. Version / branding ------------------------------------------------------
 $typesText = Read-Text (Join-Path $RepoRoot "src\core\model\types.h")
 $cmakeText = Read-Text (Join-Path $RepoRoot "CMakeLists.txt")
-Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.13"') "kAppVersion is 0.5.13"
-Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.13') "CMake project is WitchFinder 0.5.13"
+Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.14"') "kAppVersion is 0.5.14"
+Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.14') "CMake project is WitchFinder 0.5.14"
 Check ($cmakeText -match 'WITCHFINDER_BUILD_GUI' -and $cmakeText -match 'WITCHFINDER_BUILD_TESTS') "CMake uses WITCHFINDER_BUILD_GUI / WITCHFINDER_BUILD_TESTS options"
 
 
@@ -359,6 +365,147 @@ Check ($qmlText -match 'backend\.gpuProbing' -and $qmlText -match 'backend\.gpuC
 Check ($bridgeText -match 'QString windowsAdapterNameFor' -and $bridgeText -match 'QString friendlyGpuName' -and $bridgeText -match 'QString gpuArchitectureLabel' -and $bridgeText -match '4d36e968-e325-11ce-bfc1-08002be10318' -and $bridgeText -match 'gfx1031[\s\S]{0,200}RX 6700/6750' -and $bridgeText -match 'gpuDeviceName_ = available \? name : QString\(\);[\s\S]{0,120}gpuArchitecture_ = available \? architecture : QString\(\);') "GPU friendly name: Windows display-adapter marketing name (registry) → gfx family fallback; architecture code kept as secondary"
 Check ($headerText -match 'Q_PROPERTY\(int threadCount READ threadCount NOTIFY threadSettingChanged\)' -and $bridgeText -match 'int QmlBridge::autoThreadCount\(\) const' -and $bridgeText -match 'return std::max\(1, hw - std::min\(2, hw - 1\)\);' -and $bridgeText -match 'c\.threads = threadCount\(\);' -and $bridgeText -match 'search/threadSetting' -and $moreText -match 'backend\.threadSetting = root\.threadModel\[index\]\.value') "thread setting: auto leaves 2 logical cores for the UI; adjustable/persisted threadSetting wired into SearchConfig.threads; MoreOptions drives it"
 Check ($bridgeText -match 'resourceThread_ = std::thread\(\[this\]\(\) \{[\s\S]{0,500}monitor_->sample\(\)' -and $bridgeText -match 'resourceBusy_\.exchange\(true\)' -and $bridgeText -match 'applyResourceUsage\(u\.cpuPercent, u\.gpuPercent, u\.ramPercent\)' -and $hardwareText -match 'RotationAnimator \{[\s\S]{0,320}target: fanCanvas' -and $hardwareText -match 'interval: 33' -and $searchText -match 'id: sheenTimer[\s\S]{0,100}interval: 33' -and $hardwareText -match 'panel\.fanSpin \? 1\.0 : 0\.32') "UI smoothness: resource sampling off the UI thread; fan uses GPU RotationAnimator; Canvas sheen/heat throttle to 30 fps; auto CPU threads reserve UI headroom"
+
+# ===========================================================================
+# 13. v0.5.14 regression sentinels (APP-01..19, CORE-01..06, W-01, selfcheck)
+#     Sources: docs/bug-audit-v0.5.13*.md and _scratch/fix-v0514/{app,core,pack}.md
+# ===========================================================================
+function Get-CodeBody([string]$text, [string]$pattern) {
+    $blocks = @(Get-BalancedBlocks -Text $text -Pattern $pattern)
+    if ($blocks.Count -gt 0) { return $blocks[0] }
+    return ""
+}
+$gpuOverlayText = Read-Text (Join-Path $qmlDir "components\GpuOverlay.qml")
+$biomePaletteText = Read-Text (Join-Path $RepoRoot "src\core\worldgen\biome_palette.cpp")
+$predictorText = Read-Text (Join-Path $RepoRoot "src\core\worldgen\java263\java263_predictor.cpp")
+$predictorHeaderText = Read-Text (Join-Path $RepoRoot "src\core\worldgen\java263\java263_predictor.h")
+$zoomText = Read-Text (Join-Path $RepoRoot "src\core\worldgen\java263\java263_zoom.c")
+$rngText = Read-Text (Join-Path $RepoRoot "src\core\worldgen\java263\rng.c")
+$heightHeaderText = Read-Text (Join-Path $RepoRoot "src\core\worldgen\java263\height263.h")
+$gateHeaderText = Read-Text (Join-Path $RepoRoot "src\core\worldgen\java263\gate263.h")
+$testCoreText = Read-Text (Join-Path $RepoRoot "tests\test_core.cpp")
+$javaProbeText = Read-Text (Join-Path $RepoRoot "tests\java263_probe.cpp")
+$benchmarkText = Read-Text (Join-Path $RepoRoot "benchmarks\benchmark.ps1")
+$packageText = Read-Text (Join-Path $RepoRoot "scripts\package.ps1")
+$selfcheckText = Read-Text (Join-Path $RepoRoot "scripts\selfcheck.ps1")
+$smokeText = Read-Text (Join-Path $RepoRoot "tests\test_ui_smoke.ps1")
+
+$setPlatformBody = Get-CodeBody $bridgeText 'void QmlBridge::setPlatform\(int value\)'
+$setJavaModeBody = Get-CodeBody $bridgeText 'void QmlBridge::setJavaSearchMode\(int value\)'
+$setModeBody = Get-CodeBody $bridgeText 'void QmlBridge::setMode\(int value\)'
+$resetSessionBody = Get-CodeBody $bridgeText 'void QmlBridge::resetSession\(\)'
+$initLoggingBody = Get-CodeBody $bridgeText 'void QmlBridge::initLogging\(\)'
+$setLocaleBody = Get-CodeBody $bridgeText 'bool QmlBridge::setLocale\(const QString& locale\)'
+$validRadiusBody = Get-CodeBody $bridgeText 'bool validRadiusForPlatform\(const QString& text'
+$clearFeedbackBody = Get-CodeBody $bridgeText 'void QmlBridge::clearFeedback\(\)'
+$shutdownBody = Get-CodeBody $bridgeText 'bool QmlBridge::shutdown\(\)'
+$dtorBody = Get-CodeBody $bridgeText 'QmlBridge::~QmlBridge\(\)'
+$rangeIssueBody = Get-CodeBody $searchText 'function rangeIssueText\(\)'
+$ensureDeviceBody = Get-CodeBody $openclText 'bool ensureDevice\(std::string\* err\)'
+$ensureRuntimeBody = Get-CodeBody $openclText 'bool ensureRuntime\(std::string\* err\)'
+$releaseRuntimeBody = Get-CodeBody $openclText 'void releaseRuntimeObjects\(Runtime& rt\)\s*\{'
+
+# --- APP-01: gpuChanged is a central snapshot comparison -------------------
+$gpuKeyBody = [regex]::Match($bridgeText, 'QString QmlBridge::gpuNotifyKey\(\) const \{[\s\S]*?\n\}').Value
+$emitGpu = @([regex]::Matches($bridgeText, 'emit gpuChanged\(\)'))
+Check (($gpuKeyBody.Length -gt 100) -and ($gpuKeyBody -match 'gpuEnabled_') -and ($gpuKeyBody -match 'gpuProbing_') -and ($gpuKeyBody -match 'gpuChecked_') -and ($gpuKeyBody -match 'gpuAvailable_') -and ($gpuKeyBody -match 'gpuSelectable\(\)') -and ($gpuKeyBody -match 'gpuActive\(\)') -and ($gpuKeyBody -match 'searchUsesGpu_') -and ($gpuKeyBody -match 'gpuProbeError_') -and ($gpuKeyBody -match 'gpuDeviceName_') -and ($gpuKeyBody -match 'gpuArchitecture_')) "APP-01: gpuNotifyKey() covers every gpuChanged property (enabled/probing/checked/available/selectable/active/searchUsesGpu/error/device/architecture)"
+Check (($emitGpu.Count -eq 2) -and ($bridgeText -match 'void QmlBridge::refreshGpuChanged\(\)[\s\S]{0,1200}if \(key == lastGpuNotifyKey_\) return;[\s\S]{0,700}emit gpuChanged\(\);')) "APP-01: gpuChanged emits only from refreshGpuChanged() (key-compare early return) plus shutdown's direct emit (count=$($emitGpu.Count))"
+Check (($setPlatformBody -match 'refreshGpuChanged\(\);') -and ($setJavaModeBody -match 'refreshGpuChanged\(\);') -and ($setModeBody -match 'refreshGpuChanged\(\);') -and ($resetSessionBody -match 'refreshGpuChanged\(\);')) "APP-01: setPlatform / setJavaSearchMode / setMode / resetSession all refresh gpuChanged through the central helper"
+Check (($gpuOverlayText -match 'property bool gpuNext: backend\.gpuActive && backend\.platform === 0 &&\s*backend\.javaSearchMode === 0') -and ($hardwareText -match 'property bool previewGpu: backend\.gpuActive && backend\.platform === 0 &&\s*backend\.javaSearchMode === 0')) "APP-01: GpuOverlay.gpuNext and HardwareActivityPanel.previewGpu also depend on backend.platform / javaSearchMode (no stale GPU text before the signal arrives)"
+
+# --- APP-02: real DEBUG events through guarded helpers ----------------------
+Check (($bridgeText -match 'void debugLog\(F&& buildMessage\) \{\s*if \(LogBus::mode\(\) != LogMode::Detailed\) return;') -and ($bridgeText -match 'void logSettingChange\(const char\* name[\s\S]{0,240}if \(LogBus::mode\(\) != LogMode::Detailed\) return;')) "APP-02: debugLog()/logSettingChange() early-return before composing anything unless LogMode::Detailed"
+$debugSites = @([regex]::Matches($bridgeText, 'debugLog\(\[')).Count
+$settingSites = @([regex]::Matches($bridgeText, 'logSettingChange\("')).Count
+$directDebugCalls = @([regex]::Matches($bridgeText, 'LogBus::debug\(')).Count
+Check (($debugSites -ge 12) -and ($settingSites -ge 8) -and ($directDebugCalls -eq 2)) "APP-02: real DEBUG events are wired through the helpers (debugLog sites=$debugSites, logSettingChange sites=$settingSites, direct LogBus::debug calls=$directDebugCalls inside the helpers only)"
+Check (($bridgeText -match 'GPU 检测：后台预检已提交') -and ($bridgeText -match 'GPU 状态更新：gpuActive') -and ($bridgeText -match '群系瓦片：请求') -and ($bridgeText -match '搜索调度：worker 线程') -and ($bridgeText -match '进度里程碑：') -and ($bridgeText -match '设置变更：%1 · %2 → %3') -and ($bridgeText -match '检查更新：请求 GitHub Releases 最新版')) "APP-02: real GPU / scheduling / milestone / setting-change / biome-tile / update-check DEBUG events exist"
+
+# --- APP-03 / APP-19: locale + log hooks take effect before the startup log --
+$envLocaleIdx = $bridgeText.IndexOf('const QString envLocale = qEnvironmentVariable("WITCHFINDER_LOCALE")')
+$savedLocaleIdx = $bridgeText.IndexOf('const QString savedLocale = settings.value(QStringLiteral("ui/language")).toString()')
+$initLogIdx = $bridgeText.IndexOf('initLogging();')
+$startupLogIdx = $bridgeText.IndexOf('WitchFinder v%1 启动')
+$firstProbeIdx = $bridgeText.IndexOf('if (gpuPreferred) startGpuDetection();')
+$logModeIdx = $initLoggingBody.IndexOf('qEnvironmentVariableIsSet("WITCHFINDER_LOG_MODE")')
+$logEnabledIdx = $initLoggingBody.IndexOf('qEnvironmentVariableIsSet("WITCHFINDER_LOG")')
+$busInitIdx = $initLoggingBody.IndexOf('LogBus::init(')
+Check (($envLocaleIdx -ge 0) -and ($savedLocaleIdx -ge 0) -and ($initLogIdx -gt $envLocaleIdx) -and ($initLogIdx -gt $savedLocaleIdx) -and ($startupLogIdx -gt $initLogIdx) -and ($firstProbeIdx -gt $initLogIdx) -and ($logModeIdx -ge 0) -and ($logEnabledIdx -ge 0) -and ($busInitIdx -gt $logModeIdx) -and ($busInitIdx -gt $logEnabledIdx)) "APP-03/19: env+saved locale resolve before initLogging(); initLogging() applies WITCHFINDER_LOG/_MODE before LogBus::init(); startup log + initial GPU probe come after (first lines are captured and localised)"
+Check (($mainText -match 'if \(bridge\.locale\(\) != envLocale\) bridge\.setLocale\(envLocale\);') -and ($mainText -match 'if \(bridge\.logMode\(\) != want\) bridge\.setLogMode\(want\);') -and ($mainText -match 'if \(bridge\.logEnabled\(\) != want\) bridge\.setLogEnabled\(want\);') -and ($bridgeText -match 'settings\.setValue\(QStringLiteral\("ui/language"\), envLocale\);')) "APP-19: main.cpp only re-applies WITCHFINDER_LOCALE / LOG / LOG_MODE when the bridge did not adopt them (no duplicate log lines); the env locale is still persisted"
+
+# --- APP-04: no bare Chinese LogBus string literals --------------------------
+$rawLogBusCjk = @([regex]::Matches($bridgeText, 'LogBus::(?:info|warning|error|debug)\(\s*"([^"]*)"') | Where-Object { $_.Groups[1].Value -match '[\u4e00-\u9fff]' })
+Check (($rawLogBusCjk.Count -eq 0) -and ($bridgeText -match 'I18n::t\("GPU 检测开始"\)') -and ($bridgeText -match 'I18n::t\("GPU 加速已关闭"\)') -and ($bridgeText -match 'I18n::t\("收到取消请求"\)') -and ($bridgeText -match 'I18n::t\("已恢复默认设置（主题/语言/搜索线程）"\)') -and ($bridgeText -match 'I18n::t\("恢复默认设置时界面语言加载失败，已保留当前语言"\)') -and ($bridgeText -match 'I18n::t\("GPU 已开启但完全穷举档仅使用 CPU"\)')) "APP-04: no LogBus::(info|warning|error|debug) call takes a bare Chinese string literal (found $($rawLogBusCjk.Count)); previously bare events are wrapped in I18n::t"
+
+# --- APP-05 / APP-06 / APP-07: Help + LowY copy ---------------------------------
+Check (($helpText -notmatch '0\.65 s|3\.4 s|0\.65 秒|3\.4 秒|final_get') -and ($lowYText -notmatch '0\.65 s|3\.4 s|final_get') -and ($qmlText -notmatch 'final_get|约 0\.65 s|3\.4 s 单线程') -and ($helpText -match '0\.08–0\.11 s') -and ($helpText -match '0\.336–0\.358 s') -and ($helpText -match 'erosion 部分和早退 gate') -and ($helpText -match 'release-notes-v0\.5\.12') -and ($lowYText -match '0\.08–0\.11 s') -and ($lowYText -match '0\.336–0\.358 s') -and ($lowYText -match 'erosion 部分和早退 gate')) "APP-05: stale 0.65 s / 3.4 s / final_get copy is gone from Help, LowY and all QML; both cite the v0.5.12 measurements (0.08–0.11 s / 0.336–0.358 s) and the erosion-gate mechanism"
+Check (($helpText -match 'Java 快捷半径（局部 / 附近 / 较大 / 全图）已可用') -and ($helpText -match '自定义范围预设档位未实装') -and ($helpText -notmatch '范围预设档位目前仍是预览|不会产生结果')) "APP-06: Help says the Java quick radii are available and custom range presets are not implemented (old preview/planned copy gone)"
+Check (($helpText -match '只保留精确 Y 落在 \[Y下限, Y上限\] 内的候选') -and ($helpText -match '默认 \[−64, −40\]') -and ($helpText -match '两栏均可修改') -and ($helpText -match '允许 −64\.\.320') -and ($helpText -notmatch '仅保留 Y ≤ −40') -and ($lowYText -match '只保留估算 Y 落入 \[Y下限, Y上限\] 的候选') -and ($lowYText -match '两栏均可修改')) "APP-07: Help/LowY describe the editable Y range [Y下限, Y上限] (default [−64, −40], −64..320); the old '仅保留 Y ≤ −40' claim is gone"
+Check (($helpText -notmatch 'v0\.5\.13') -and ($lowYText -notmatch 'v0\.5\.13') -and ($aboutText -notmatch 'v0\.5\.13') -and ($helpText -match 'Qt\.application\.version') -and ($lowYText -match 'Qt\.application\.version') -and ($aboutText -match 'Qt\.application\.version')) "APP-05: Help/LowY/About version labels are dynamic via Qt.application.version (no stale v0.5.13 literal)"
+
+# --- APP-08: update-check error messages are localised --------------------------
+Check (($bridgeText -match 'I18n::t\("GitHub API 返回的 Release 信息缺少 tag_name。"\)') -and ($bridgeText -match 'I18n::t\("GitHub API 请求失败（HTTP %1）。"\)') -and ($bridgeText -match 'I18n::t\("GitHub API 请求失败（HTTP %1）：%2"\)') -and ($bridgeText -match 'I18n::t\("无法连接 GitHub，请检查网络或代理后重试。"\)') -and ($bridgeText -match 'I18n::t\("无法连接 GitHub，请检查网络或代理后重试。（%1）"\)')) "APP-08: update-check failures (missing tag_name / HTTP status / network) are localised through I18n::t and keep the raw errorString only as detail"
+
+# --- APP-09: biome legend labels localised, canonical ids preserved -----------
+$canonBiomes = @([regex]::Matches($biomePaletteText, '\{\d+,\s*"([a-z_]+)"') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+$missingBiomeCases = @($canonBiomes | Where-Object { $searchText -notmatch ('case "' + [regex]::Escape($_) + '":') })
+Check (($searchText -match 'function biomeLabel\(name\)[\s\S]{0,400}backend\.locale') -and ($searchText -match 'text: page\.biomeLabel\(modelData\.name\)') -and ($searchText -match 'case "unknown":') -and ($searchText -match 'default: return String\(name \|\| ""\)') -and ($canonBiomes.Count -eq 102) -and ($missingBiomeCases.Count -eq 0)) "APP-09: biome legend uses locale-dependent biomeLabel(modelData.name) with unknown/default fallbacks; all $($canonBiomes.Count) canonical biome names from biome_palette.cpp have a localised case (missing: $($missingBiomeCases -join ', '))"
+
+# --- APP-10: auto-follow is driven by contentY / atYEnd -------------------------
+Check (($activityText -match 'function syncProgressFollow\(\)[\s\S]{0,200}ci\.contentY <= 1') -and ($activityText -match 'function syncLogFollow\(\)[\s\S]{0,220}ci\.atYEnd \|\| \(ci\.contentY \+ ci\.height >= ci\.contentHeight - 1\)') -and ($activityText -match 'target: progressScroll\.contentItem[\s\S]{0,140}onContentYChanged\(\) \{ root\.syncProgressFollow\(\) \}') -and ($activityText -match 'target: logScroll\.contentItem[\s\S]{0,140}onContentYChanged\(\) \{ root\.syncLogFollow\(\) \}') -and ($activityText -match 'function scrollLogToEnd\(\)[\s\S]{0,160}if \(!root\.logFollow\) return') -and ($activityText -match 'function scrollProgressToLatest\(\)[\s\S]{0,160}if \(!root\.progressFollow\) return') -and ($activityText -match 'onTabChanged:[\s\S]{0,180}scrollLogToEnd\(\)') -and ($activityText -match 'onExpandedChanged:[\s\S]{0,180}scrollLogToEnd\(\)') -and ($activityText -match 'function onLogTextChanged\(\) \{\s*if \(root\.tab === 2 && root\.logFollow\) root\.scrollLogToEnd\(\)')) "APP-10: log/progress follow derives from contentY / atYEnd (onContentYChanged); guarded auto-scroll and tab/expanded re-entry respect the follow state"
+
+# --- APP-11: terminal welcome re-translates only while pristine ----------------
+Check (($headerText -match 'bool terminalWelcomeActive_ = true;') -and ($bridgeText -match 'void QmlBridge::refreshTerminalWelcome\(\)[\s\S]{0,200}if \(!terminalWelcomeActive_\) return;') -and ($bridgeText -match 'terminalWelcomeActive_ = false;') -and ($setLocaleBody -match 'refreshTerminalWelcome\(\);') -and ($activityText -match 'property string welcomeText') -and ($activityText -match 'root\.transcript\.length === 0 \|\| root\.transcript === root\.welcomeText') -and ($activityText -match 'root\.welcomeText = backend\.terminalBuffer') -and ($activityText -match 'if \(backend\.terminalBuffer\.length === 0\) \{[\s\S]{0,180}root\.transcript = ""')) "APP-11: the C++ welcome is re-rendered on locale change only while pristine; ActivityDock swaps only the still-initial welcome and leaves user transcripts/clear untouched"
+
+# --- APP-12: radius validation on platform switch -------------------------------
+Check (($validRadiusBody.Length -gt 80) -and ($validRadiusBody -match 'parseHumanInt') -and ($validRadiusBody -match 'rad < 0') -and ($validRadiusBody -match 'radiusMaxForPlatform') -and ($setPlatformBody -match 'validRadiusForPlatform\(incomingRadius, value\)') -and ($setPlatformBody -match '切换平台：已保存的半径 %1 对目标平台无效，已回退默认 %2 格') -and ($setPlatformBody -match 'radius_ = QString::number\(kDefaultRadius\)') -and ($setPlatformBody -match 'persistScope\(\);')) "APP-12: validRadiusForPlatform() checks non-negative integer + platform cap; setPlatform() validates the incoming radius, repairs it to kDefaultRadius, logs the DEBUG repair and persists the repaired scope"
+
+# --- APP-13: GPU probing is a wait state, not a red error -----------------------
+Check (($searchText -match 'function startButtonText\(\)[\s\S]{0,360}backend\.startBlockReason === "gpuProbing"[\s\S]{0,120}正在检测 GPU，请稍候。') -and ($searchText -match 'text: page\.startButtonText\(\)') -and ($rangeIssueBody.Length -gt 200) -and ($rangeIssueBody -notmatch 'gpuProbing') -and ($rangeIssueBody -match 'gpuUnavailable') -and ($rangeIssueBody -match 'gpuUnsupportedY')) "APP-13: the start button shows the probing wait text via startButtonText(); rangeIssueText() excludes gpuProbing (no red range error while detecting) while keeping gpuUnavailable / gpuUnsupportedY"
+
+# --- APP-14: feedback entries and copy-all text share one cap -------------------
+Check (($headerText -match 'static constexpr int kFeedbackMaxEntries = 2000;') -and ($bridgeText -match 'while \(feedbackEntries_\.size\(\) > kFeedbackMaxEntries\)') -and ($bridgeText -match 'feedbackEntries_\.takeAt\(0\)') -and ($bridgeText -match 'feedbackLogLines_\.takeFirst\(\)') -and ($bridgeText -match 'if \(feedbackLog_\.startsWith\(dropped\)\)') -and $bridgeText.Contains('feedbackLog_ = feedbackLogLines_.join(QLatin1Char(''\n''))')) "APP-14: feedback entries + the copy-all line buffer share the 2000 cap and trim the oldest entry/line in lockstep (prefix removal + rebuild fallback)"
+Check (($clearFeedbackBody -match 'feedbackEntries_\.clear\(\)') -and ($clearFeedbackBody -match 'feedbackLog_\.clear\(\)') -and ($clearFeedbackBody -match 'feedbackLogLines_\.clear\(\)') -and ($clearFeedbackBody -match 'feedbackWarningCount_ = 0') -and ($clearFeedbackBody -match 'feedbackErrorCount_ = 0')) "APP-14: clearFeedback() clears entries, the copied log text, the parallel line buffer and both counters"
+
+# --- APP-15: terminal seed while running + blocked start errorKind --------------
+Check (($bridgeText -match 'if \(cmd == QStringLiteral\("seed"\)\) \{\s*if \(running_ \|\| cancelling_\) return I18n::t\("搜索进行中，暂时不能修改种子。"\);') -and ($bridgeText -match 'if \(block == QStringLiteral\("emptySeed"\) \|\| block == QStringLiteral\("invalidSeed"\)\)\s*setErrorKind\(QStringLiteral\("invalidSeed"\)\);')) "APP-15: terminal 'seed' refuses while running with an explicit message (no fake success); blocked terminal 'start' sets errorKind=invalidSeed like start()"
+
+# --- APP-16: GPU probe hand-off gate + bounded shutdown -------------------------
+Check (($bridgeText -match 'struct GpuProbeGate \{\s*std::mutex mu;[\s\S]{0,120}QmlBridge\* bridge = nullptr;[\s\S]{0,80}bool abandoned = false;[\s\S]{0,80}std::atomic<bool> running') -and ($bridgeText -match 'std::lock_guard<std::mutex> lock\(gate->mu\)') -and ($bridgeText -match 'if \(!gate->abandoned && gate->bridge != nullptr\)') -and ($bridgeText -match 'gpuProbeThread_ = std::thread\(\[gate, generation\]\(\)') -and ($bridgeText -notmatch 'gpuProbeThread_ = std::thread\(\[this') -and ($bridgeText -match 'if \(bridge->gpuProbeGeneration_ != generation\) return;')) "APP-16: GpuProbeGate is a mutex-guarded shared hand-off (bridge + abandoned + running); the probe thread captures only gate+generation (no 'this') and a stale queued result is dropped by generation"
+Check (($shutdownBody -match 'abandonGpuProbe\(\);') -and ($shutdownBody -match 'grace\.elapsed\(\) < 120') -and ($shutdownBody -match 'gpuProbeThread_\.detach\(\);') -and ($shutdownBody -match 'gpuProbeThread_\.join\(\);') -and ($shutdownBody -match 'GPU 检测：窗口关闭，放弃等待并分离后台预检线程') -and ($dtorBody -match 'grace\.elapsed\(\) < 60') -and ($dtorBody -match 'abandonGpuProbe\(\);')) "APP-16: shutdown()/destructor abandon the probe, wait a bounded grace (120 ms / 60 ms) and detach a still-running worker (completed probes still join); shutdown logs the abandon/detach DEBUG event"
+
+# --- APP-17: package strict gates ------------------------------------------------
+Check (($packageText -match 'release-notes-v\$version\.md') -and ($packageText -match 'Missing required release notes for v\$\{version\}') -and ($packageText -match 'if \(-not \(Test-Path -LiteralPath \$releaseNotesPath -PathType Leaf\)\)') -and ($packageText -match 'function Assert-ExeVersion') -and ($packageText -match 'Assert-ExeVersion -Path \$exe -ExpectedVersion \$version') -and ($packageText -match 'Assert-ExeVersion -Path \$stagedExe -ExpectedVersion \$version') -and ($packageText -match 'version mismatch: executable embeds kAppVersion') -and ($packageText -match 'Stale build output:') -and ($packageText -match 'With -SkipBuild this would package a stale artifact') -and ($packageText -match 'Assert-OutputFresh -OutputPath \$exe')) "APP-17: current-version release notes (dynamic release-notes-v<version>.md) are a hard packaging requirement; exe version is verified on build + staged copies and stale build outputs fail even with -SkipBuild"
+Check (($packageText -match 'Removed Seeds page artifact\(s\) found under docs\\images') -and ($packageText -match 'Stale removed Seeds page file\(s\) in build\\WitchFinder') -and ($packageText -match 'Stale removed Seeds page reference in') -and ($packageText -match 'the removed screenshot') -and ($packageText -match 'Archive contains removed Seeds page artifact') -and ($packageText -match 'screenshot-seeds\|seedspage')) "APP-17: Seeds-page defense covers docs images, stale build QML metadata, README/USAGE embeds and archive entries"
+
+# --- W-01: benchmark expectations for the native-exact tier ---------------------
+Check (($benchmarkText -match 'default: hit is Y=-54 x=15008 z=-2784') -and ($benchmarkText -match 'same hit \(15008, -54, -2784\)') -and ($benchmarkText -match 'tiny: still finds the hit \(15008, -54, -2784\)') -and ($benchmarkText -notmatch 'approxY=-55|15008, -55|\(15008, -55, -2784\)') -and ($benchmarkText -match '"--max-results", "0", "--dump"') -and ($benchmarkText -match 'consistency threads=\$\{t\}: 33 hits')) "W-01: benchmark expectations match the native-exact hit (Y=-54) and consistency runs uncapped (--max-results 0, 33 hits); no stale -55 hit expectation remains"
+
+# --- selfcheck: dynamic release-notes advisory + headless bridge stage ----------
+Check (($selfcheckText -notmatch 'release-notes-v0\.5\.\d+\.md') -and $selfcheckText.Contains('release-notes-v\$[A-Za-z_][A-Za-z0-9_]*\.md') -and ($selfcheckText -match 'dynamicNotes')) "SELFCHECK: the release-notes advisory accepts package.ps1's dynamic release-notes-v<version>.md path (no hard-coded current-version literal and no always-on warning)"
+Check ((Test-Path (Join-Path $RepoRoot "tests\bridge_probe\main.cpp")) -and (Test-Path (Join-Path $RepoRoot "tests\bridge_probe\CMakeLists.txt")) -and (Test-Path (Join-Path $RepoRoot "tests\test_bridge_probe.ps1")) -and ($selfcheckText -match 'function Invoke-BridgeProbeStage') -and ($selfcheckText -match 'tests\\test_bridge_probe\.ps1') -and ($selfcheckText -match 'SkipBridgeProbe')) "SELFCHECK: the headless QmlBridge probe (tests\bridge_probe + tests\test_bridge_probe.ps1) is wired as a standard/release stage with -SkipBridgeProbe / -SkipProbe opt-out"
+Check (($smokeText -match 'smoke-73-settings-legacy-page2') -and ($smokeText -match 'WITCHFINDER_PAGE = "2"') -and ($smokeText -match 'WITCHFINDER_SETTINGS_CATEGORY = "1"') -and ($smokeText -match 'smoke-74-activity-log-detailed') -and ($smokeText -match 'WITCHFINDER_LOG_MODE = "detailed"')) "SMOKE: v0.5.14 scenarios cover the legacy PAGE=2 settings hook and the detailed-log autostart run (smoke-73 / smoke-74)"
+
+# --- CORE-01: 6x6 zoom corner table + height regressions -------------------------
+Check (($zoomText -match 'int qb\[6\]\[6\]\[2\];') -and ($zoomText -match 'for \(iz = 0; iz < 6; iz\+\+\)') -and ($zoomText -match 'for \(ix = 0; ix < 6; ix\+\+\)') -and ($zoomText -notmatch 'qb\[5\]\[5\]\[2\]|iz < 5|ix < 5') -and ($testCoreText -match 'void testCore01Zoom6x6\(\)') -and ($testCoreText -match 'void testCore01HeightRegression\(\)') -and ($testCoreText -match 'EXPECT_EQ\(sixthCells, 32175\)') -and ($testCoreText -match '0xbca49f70b85c4815ULL') -and ($javaProbeText -match 'zoom 6x6: chunk 908,-214 mask is 256/256 swamp')) "CORE-01: zoom corner table is 6x6 with <6 loops (old 5x5 gone); 81x81 mask / 4-chunk height regression + probe anchors are pinned"
+
+# --- CORE-02: outpost frequency receives block coordinates ----------------------
+Check (($predictorText -match 'pillagerOutpostFrequency\(seed, cx \* 16, cz \* 16\)') -and ($predictorText -notmatch 'pillagerOutpostFrequency\(seed, cx, cz\)') -and ($testCoreText -match 'void testCore02OutpostRisk\(\)') -and ($testCoreText -match 'EXPECT_EQ\(flagged, 5\)') -and ($testCoreText -match 'kRiskOtherBeardCoarse, 0x40u') -and ($javaProbeText -match 'outpost anchor candidate carries 0x40 coarse other-beard risk')) "CORE-02: the outpost frequency call passes block coords (cx*16, cz*16); 5/5 outpost-near candidates flagged 0x40/hposRisk=1 + clean-target oracle and probe anchor exist"
+
+# --- CORE-03: failed GPU preflights are not cached ------------------------------
+Check (($ensureDeviceBody -match 'auto fail = \[&\]\(std::string message\) \{[\s\S]{0,280}rt\.deviceTried = false;') -and ($ensureDeviceBody -match 'rt\.deviceTried = true;\s*rt\.deviceReady = true;\s*return true;') -and ($ensureRuntimeBody -match 'releaseRuntimeObjects\(rt\); // also clears tried/ready') -and ($ensureRuntimeBody -match 'if \(!ensureDevice\(&rt\.error\)\) \{\s*\*err = rt\.error;\s*releaseRuntimeObjects\(rt\);') -and ($releaseRuntimeBody -match 'rt\.deviceReady = false;\s*rt\.deviceTried = false;') -and ($testCoreText -match 'void testCore03GpuRetry\(\)') -and ($testCoreText -match 'WF_GPU_FAIL_RUNTIME_ONCE') -and ($openclText -match 'WF_GPU_FAIL_RUNTIME_ONCE') -and ($testCoreText.IndexOf('testCore03GpuRetry();') -ge 0) -and ($testCoreText.IndexOf('testCore03GpuRetry();') -lt $testCoreText.IndexOf('testGpuFastPath();'))) "CORE-03: GPU preflight failures no longer cache deviceTried/ready (fail paths clear it; runtime failures release all objects); success stays cached; testCore03GpuRetry runs before the first successful GPU test and uses the one-shot WF_GPU_FAIL_RUNTIME_ONCE injection"
+
+# --- CORE-04: live hits flow into SearchProgress.hits ---------------------------
+Check (($predictorHeaderText -match 'searchSwampHutExactVersion\([\s\S]{0,700}std::atomic<int>\* liveHits = nullptr') -and ($predictorText -match 'if \(liveHits\) liveHits->fetch_add\(1, std::memory_order_relaxed\);') -and ($java263SearchText -match 'std::atomic<int> liveHits\{0\};') -and ($java263SearchText -match 'const int live = liveHits\.load\(std::memory_order_relaxed\);') -and ($java263SearchText -match '&liveHits') -and ($testCoreText -match 'void testCore04LiveHits\(\)')) "CORE-04: live hit counting flows through an atomic shared by every Java path into SearchProgress.hits (optional liveHits out-param), so in-flight callbacks no longer read 0; testCore04LiveHits exists"
+
+# --- CORE-05: stale comments corrected ------------------------------------------
+Check (($predictorHeaderText -notmatch 'Not thread-safe with itself') -and ($predictorHeaderText -match 'thread-local \(wf_tls\.h\)') -and ($openclText -match '32768 columns = 48 MiB') -and ($openclText -notmatch '16384 ?= ?24 ?MiB|7 chunks|24 ?MiB') -and ($heightHeaderText -notmatch 'must be serialized|file-scope state') -and ($gateHeaderText -notmatch 'process-global \(single-threaded by design\)')) "CORE-05: stale thread-safety / baseheight-batch comments are corrected (TLS concurrency; 32768 columns = 48 MiB)"
+
+# --- CORE-06: unsigned Java-wrap-equivalent nextInt rejection -------------------
+# Strip C/C++ block comments first: the fix comments quote the old Java expression.
+$rngCode = $rngText -replace '(?s)/\*.*?\*/', ''
+$kernelCode = $openclKernelText -replace '(?s)/\*.*?\*/', ''
+Check (($rngCode -match '\(uint32_t\)u - \(uint32_t\)v <=\s*UINT32_C\(0x7FFFFFFF\) - \(uint32_t\)\(bound - 1\)') -and ($rngCode -notmatch 'u - v \+ \(bound - 1\) >= 0') -and ($kernelCode -match '\(uint\)u - \(uint\)v <= \(uint\)0x7FFFFFFF - \(uint\)\(bound - 1\)') -and ($kernelCode -notmatch 'if \(u - v \+ \(bound - 1\) >= 0\) break;') -and ($testCoreText -match 'void testCore06NextIntOverflow\(\)') -and ($testCoreText -match 'lcgStateForNext31') -and ($javaProbeText -match 'nextInt\(24\) high-u')) "CORE-06: CPU rng.c + GPU next_int use the unsigned Java-wrap-equivalent rejection test; the signed-overflow expression is gone; high-u overflow + state-redraw regression and probe anchor exist"
 
 if ($script:failures -eq 0) {
     Write-Host "`nUI STATIC CHECKS PASSED ($($script:checks) checks)" -ForegroundColor Green

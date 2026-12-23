@@ -122,15 +122,18 @@ static double zoom_fiddled_distance(uint64_t zoom_seed, int cx, int cy, int cz,
 void java263_zoom_swamp_mask(int chunk_x, int chunk_z, uint8_t out256[256])
 {
     /* For block y=62: ay=60 -> parent quart y=15; corners use qy 15 and 16.
-     * Block x in [16cx,16cx+15] -> parent quart x in [4cx-1, 4cx+3]. */
+     * Block x in [16cx,16cx+15] -> ax=x-2 in [16cx-2,16cx+13] -> parent
+     * quart px in [4cx-1, 4cx+3]; the fuzzy-zoom corners are px and px+1, so
+     * the quart corner table spans [4cx-1, 4cx+4] -- SIX columns/rows, not 5.
+     * Same for z. */
     const int qx0 = 4 * chunk_x - 1;
     const int qz0 = 4 * chunk_z - 1;
-    int qb[5][5][2];
+    int qb[6][6][2];
     uint64_t zoom_seed;
     int ix, iz, qy, lx, lz, i;
 
-    for (iz = 0; iz < 5; iz++)
-        for (ix = 0; ix < 5; ix++)
+    for (iz = 0; iz < 6; iz++)
+        for (ix = 0; ix < 6; ix++)
             for (qy = 0; qy < 2; qy++)
                 qb[ix][iz][qy] = gate263_biome_at(qx0 + ix, 15 + qy, qz0 + iz);
 

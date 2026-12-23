@@ -18,7 +18,11 @@ Rectangle {
 
     readonly property bool running: backend.searchRunning
     readonly property bool selectedGpu: backend.gpuEnabled && backend.platform === 0
-    readonly property bool previewGpu: backend.gpuActive
+    // gpuActive already encodes platform / search-tier / probing; also depend
+    // on platform + tier so a platform or tier switch always re-evaluates the
+    // sidebar even if a signal were ever missed (APP-01 defence in depth).
+    readonly property bool previewGpu: backend.gpuActive && backend.platform === 0 &&
+                                       backend.javaSearchMode === 0
     readonly property bool gpuDetecting: backend.gpuProbing && backend.gpuEnabled
     readonly property bool gpuView: previewGpu || gpuDetecting
     readonly property bool gpuFailed: backend.gpuChecked && !backend.gpuAvailable && !backend.gpuProbing

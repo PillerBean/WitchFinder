@@ -1,5 +1,15 @@
 # 验证记录（WitchFinder v0.3.2）
 
+> **v0.5.14 修复全部已知 bug（2026-12-23，全部无窗口验证）**：CORE-01~06 + APP-01~19 + W-01 全部修复；
+> core **2797 PASS**（+180，ctest 3/3）、Java probe PASS、coverage 134 PASS、benchmark `-Quick` **60/60**
+> （FullScaling 63/63）、i18n **25/726**、UI static **181 PASS**（+37）、headless bridge **11 场景/125 checks PASS**
+> （QSettings/env/OpenCL cache 逐字节恢复）、offscreen 全量 smoke **72 场景/508 checks PASS**（无弹窗；
+> `smoke-73` legacy PAGE2、`smoke-74` detailed DEBUG）、selfcheck quick **210** / standard **3267** / bridge 段 125、
+> package fixture **27/27**、zip/SHA/文档/解压校验 **38 checks PASS**。
+> 结果：CPU hits default/r1M/r10M 1/1/12、GPU default/r10M/full 1/12/68/11 逐行一致；GPU full raw swamp
+> 183,945,393→**183,945,392**（CORE-06 正确性修复，下游不变）；CORE-01 修正 4 chunks/5 列高度（target oracle 不变）。
+> 详见 [release-notes-v0.5.14.md](release-notes-v0.5.14.md) / [bug-audit-v0.5.14-fixes.md](bug-audit-v0.5.14-fixes.md)。
+>
 > **v0.5.13 种子列表页移除 + Bug 只读审计 + 自检打包流程（2026-12-23）**：
 > - **种子列表永久移除**：`SeedsPage.qml` 删除、pages 仅 Search/Settings、侧栏 2 项、Help「已移除，不再开发」；
 >   `WITCHFINDER_PAGE=1`→设置、旧 `=2` 实测 clamp→设置；QML 无 Seeds/种子列表/批量筛选 UI 引用；

@@ -220,7 +220,16 @@ int lysh_lcg_next_int_bound(lysh_lcg *r, int bound) {
     int v;
     for (;;) {
         v = u % bound;
-        if (u - v + (bound - 1) >= 0) break;
+        /* Java: `if (u - v + (bound - 1) >= 0) break;` in 32-bit signed int
+         * arithmetic.  For u near INT_MAX the sum overflows and wraps
+         * negative (reject + redraw); the old C expression relied on that
+         * signed-overflow UB.  Here u >= v >= 0, so compare against the
+         * largest value that does not overflow instead: accept iff
+         *     u - v <= INT_MAX - (bound - 1),
+         * which is exactly the Java wrap-around outcome for every u. */
+        if ((uint32_t)u - (uint32_t)v <=
+            UINT32_C(0x7FFFFFFF) - (uint32_t)(bound - 1))
+            break;
         u = lysh_lcg_next_bits(r, 31);
     }
     return v;

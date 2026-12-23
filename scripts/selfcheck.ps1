@@ -8,7 +8,8 @@
 
       quick     version + worktree + UI static + i18n (no build, no GUI, no smoke)       ~5-20 s
       standard  quick's static part -> build -> i18n -> core -> coverage/java probes
-                -> targeted smoke (default: -SkipSlow subset; or -Filter <regex>)        ~3-5 min
+                -> headless bridge probe -> targeted smoke
+                (default: -SkipSlow subset; or -Filter <regex>)                          ~3-5 min
       release   standard layers + FULL smoke -> optional frame probe / benchmark
                 -> package.ps1 -> zip/SHA/doc verification -> i18n re-check on the
                 extracted package -> zip-extracted smoke subset                          ~10-15 min
@@ -24,6 +25,16 @@
     selfcheck runs from overlapping.  Frame probe backs up and restores the whole
     HKCU\Software\PillerBean\WitchFinder QSettings tree (the smoke script does the
     same for its own run).
+
+    The headless bridge probe (standard/release) is the only new v0.5.14 layer:
+    tests\test_bridge_probe.ps1 builds tests\bridge_probe (an independent CMake
+    project in build-bridge, never the product build) and runs 11 QmlBridge
+    scenarios in offscreen QGuiApplication processes -- no window, no QML, no
+    input.  It backs up/restores QSettings, env, the OpenCL cache and the
+    test-mode log tree itself.  -SkipProbe skips it together with the console
+    probes; -SkipBridgeProbe skips only this stage.  It needs a working GUI
+    build (static libs) and a working OpenCL GPU probe (the gpu-signals scenario
+    exercises the real GPU preflight).
 
     -Level release calls scripts\package.ps1 with -SkipBuild -SkipTests (never
     -SkipBuild-less / -SkipTests-less duplicates: the build and core tests already
@@ -84,7 +95,13 @@
     Skip build\bin\Release\witchfinder_tests.exe.
 
 .PARAMETER SkipProbe
-    Skip both console probes (Java 26.3 selftest + Bedrock coverage probe).
+    Skip all probes: Java 26.3 selftest, Bedrock coverage probe and the headless
+    QmlBridge bridge probe (standard/release).
+
+.PARAMETER SkipBridgeProbe
+    Skip only the headless QmlBridge bridge probe (standard/release).  It runs
+    offscreen (no window) and builds tests\bridge_probe into build-bridge; use
+    -SkipProbe to skip it together with the other probes.
 
 .PARAMETER SkipCoverageProbe
     Skip only the Bedrock coverage probe (Java probe still runs).
@@ -131,6 +148,10 @@
     Standard/release only.  Run benchmarks\benchmark.ps1 against
     build\bin\Release\witchfinder_tests.exe.  Default uses -Quick (one repetition
     for repeat scenarios); -FullBenchmark runs the full repeat set.
+    W-01 was fixed in v0.5.14: the expectations now match the native-exact tier
+    (hit Y=-54; the consistency scenario passes --max-results 0 and expects the
+    full 33-hit set), so -WithBenchmark is usable again (60 checks, ~6 s for the
+    full run on the reference machine).
 
 .PARAMETER FullBenchmark
     Implies -WithBenchmark; do not pass -Quick to benchmark.ps1.
@@ -190,6 +211,7 @@ param(
     [switch]$SkipI18n,
     [switch]$SkipCore,
     [switch]$SkipProbe,
+    [switch]$SkipBridgeProbe,
     [switch]$SkipCoverageProbe,
     [switch]$SkipPackage,
     [switch]$SkipDistSmoke,
@@ -727,12 +749,17 @@ function Invoke-VersionStage {
             if ($rd -match ("v" + [regex]::Escape($cmakeVer))) { $readmeOk = $true }
         }
         Add-Check $ctx $readmeOk ("README.md mentions v{0}" -f $cmakeVer)
-        # Advisory checks: the zip verification below is authoritative.
+        # Advisory checks: the zip verification below is authoritative.  The
+        # release-notes path is derived from the parsed version in package.ps1
+        # ("docs\release-notes-v$version.md"), so accept either that dynamic
+        # pattern or a literal current-version path -- never a hard-coded version.
         $pkgPath = Join-Path $script:Root "scripts\package.ps1"
         if (Test-Path -LiteralPath $pkgPath) {
             $pkg = [System.IO.File]::ReadAllText($pkgPath, [System.Text.Encoding]::UTF8)
-            if ($pkg -notmatch [regex]::Escape("release-notes-v$cmakeVer.md")) {
-                Add-Warning $ctx ("scripts\package.ps1 does not reference release-notes-v{0}.md directly; the zip verification will fail if the release notes are not packaged." -f $cmakeVer)
+            $dynamicNotes = ($pkg -match 'release-notes-v\$[A-Za-z_][A-Za-z0-9_]*\.md')
+            $literalNotes = ($pkg -match [regex]::Escape("release-notes-v$cmakeVer.md"))
+            if (-not ($dynamicNotes -or $literalNotes)) {
+                Add-Warning $ctx ("scripts\package.ps1 neither derives release-notes-v<version>.md from the parsed version nor references v{0}; the zip verification will fail if the release notes are not packaged." -f $cmakeVer)
             }
         }
         $verPath = Join-Path $script:Root "docs\verification.md"
@@ -759,6 +786,7 @@ function Invoke-WorktreeStage {
     $required = @(
         "CMakeLists.txt", "src\core\model\types.h", "scripts\build.ps1", "scripts\package.ps1",
         "tests\test_ui_static.ps1", "tests\test_i18n.ps1", "tests\test_ui_smoke.ps1",
+        "tests\bridge_probe", "tests\test_bridge_probe.ps1",
         "tests\test_core.cpp", "tests\java263_probe.cpp", "benchmarks\benchmark.ps1",
         "i18n", "docs", "resources"
     )
@@ -1045,6 +1073,33 @@ function Invoke-JavaProbeStage {
     $why = "java263 probe selftest failed (exit code {0})" -f $r.ExitCode
     if ($r.TimedOut) { $why = "java263 probe selftest timed out after 600s" }
     Complete-Stage $ctx $false $why ("Run '{0} --selftest' directly and inspect the FAIL lines / tests\java263_probe.cpp." -f $exe)
+}
+
+# ---------------------------------------------------------------------------
+# Stage: headless QmlBridge probe (v0.5.14 APP-18; tests\test_bridge_probe.ps1)
+# ---------------------------------------------------------------------------
+function Invoke-BridgeProbeStage {
+    $ctx = Begin-Stage "bridge-probe"
+    $scriptPath = Join-Path $script:Root "tests\test_bridge_probe.ps1"
+    if (-not (Test-Path -LiteralPath $scriptPath)) {
+        Complete-Stage $ctx $false "tests\test_bridge_probe.ps1 not found" "Restore the headless bridge probe (tests\bridge_probe + tests\test_bridge_probe.ps1)."
+    }
+    $bpOut = Join-Path $OutDir "bridge-probe"
+    $bpBuild = Join-Path $script:Root "build-bridge"
+    $args = @("-RepoRoot", $script:Root, "-AppBuildDir", $script:BuildDir, "-BuildDir", $bpBuild, "-OutDir", $bpOut)
+    if ($QtPrefix) { $args += @("-QtPrefix", $QtPrefix) }
+    $r = Invoke-ChildScript -Ctx $ctx -FilePath $scriptPath -Arguments $args -ShowPattern "^\[INFO\]|^\[FAIL\]|^gpu-|^env-|^saved-|^welcome|^radius-|^feedback-|^seed-|^probe-|BRIDGE PROBE|^bridge probe:"
+    $text = ($ctx.Lines -join "`n")
+    $ok = ($r.ExitCode -eq 0) -and ($text -match "BRIDGE PROBE PASSED \((?<scenarios>\d+) scenarios, (?<checks>\d+) checks\)")
+    if ($ok) {
+        $scenarios = [int]$Matches["scenarios"]
+        $checks = [int]$Matches["checks"]
+        $ctx.Checks = $checks
+        Complete-Stage $ctx $true ("headless QmlBridge probe: {0} scenarios / {1} checks passed (offscreen, no window)" -f $scenarios, $checks)
+        return
+    }
+    $why = "headless bridge probe failed (exit code {0})" -f $r.ExitCode
+    Complete-Stage $ctx $false $why ("Read {0}\bridge-probe\_summary.txt and <scenario>.txt. Direct: powershell -NoProfile -ExecutionPolicy Bypass -File tests\test_bridge_probe.ps1 -AppBuildDir '{1}' -BuildDir '{2}' -OutDir '{3}'. If the GUI build is missing/stale, rerun -Level standard without -SkipBuild. GPU-dependent scenarios need a working OpenCL GPU probe on the reference machine; -SkipBridgeProbe skips only this stage." -f $OutDir, $script:BuildDir, $bpBuild, $bpOut)
 }
 
 # ---------------------------------------------------------------------------
@@ -1915,9 +1970,11 @@ try {
         if ($SkipProbe) {
             Add-SkippedStage "coverage-probe" "-SkipProbe"
             Add-SkippedStage "java-probe" "-SkipProbe"
+            Add-SkippedStage "bridge-probe" "-SkipProbe"
         } else {
             if ($SkipCoverageProbe) { Add-SkippedStage "coverage-probe" "-SkipCoverageProbe" } else { Invoke-CoverageProbeStage }
             Invoke-JavaProbeStage
+            if ($SkipBridgeProbe) { Add-SkippedStage "bridge-probe" "-SkipBridgeProbe" } else { Invoke-BridgeProbeStage }
         }
         if ($NoSmoke) { Add-SkippedStage "smoke" "-NoSmoke" } else { Invoke-SmokeStage -Full:($Level -eq "release") }
         if ($WithFrameProbe) { Invoke-FrameProbeStage }

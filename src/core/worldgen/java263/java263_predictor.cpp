@@ -148,7 +148,9 @@ std::uint32_t earlyRiskFlagsFor(std::uint64_t seed, int hcx, int hcz,
         for (int cx = hcx - 6; cx <= hcx + 6 && !other; cx++)
             for (int cz = hcz - 6; cz <= hcz + 6; cz++)
                 if (isRandomSpreadChunk(seed, cx, cz, 32, 8, 165745296) &&
-                    pillagerOutpostFrequency(seed, cx, cz)) { other = true; break; } // outposts
+                    // pillagerOutpostFrequency takes BLOCK coordinates (it
+                    // shifts >>4 itself); cx/cz above are chunk coordinates.
+                    pillagerOutpostFrequency(seed, cx * 16, cz * 16)) { other = true; break; } // outposts
         for (int cx = hcx - 8; cx <= hcx + 8 && !other; cx++)
             for (int cz = hcz - 8; cz <= hcz + 8; cz++)
                 if (isRandomSpreadChunk(seed, cx, cz, 24, 8, 20083232)) { other = true; break; } // ancient_cities
@@ -438,7 +440,8 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                                              bool certifiedOnly, int minY,
                                              int prefilterMode,
                                              const std::atomic<bool>* cancelRequested,
-                                             ExactProgressFn onProgress) {
+                                             ExactProgressFn onProgress,
+                                             std::atomic<int>* liveHits) {
     ExactSearchResult result;
     const int tree = treeForVersionId(versionId);
     if (tree < 0 || minX > maxX || minZ > maxZ) return result;
@@ -522,8 +525,13 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
             HutPrediction p = predictSwampHutTree(seed, cx, cz, versionId, sharedCtx.get(), true);
             if (p.gate_ok) ++result.gatePasses;
             if (p.gate_ok && p.hpos >= minY && p.hpos <= maxY &&
-                (!certifiedOnly || !p.hposRisk()))
+                (!certifiedOnly || !p.hposRisk())) {
                 result.hits.push_back(p);
+                // Live progress: count the hit as soon as it is known.  The
+                // shared atomic lets runJava263ExactSearch report accurate
+                // in-flight hits without reading the not-yet-returned result.
+                if (liveHits) liveHits->fetch_add(1, std::memory_order_relaxed);
+            }
         }
         if (result.cancelled) break;
         if (onProgress && (gzCount > 1024 || gx == maxGx)) onProgress(processedGrid, totalGrid);

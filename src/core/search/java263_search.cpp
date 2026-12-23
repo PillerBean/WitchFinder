@@ -64,7 +64,8 @@ java263::ExactSearchResult searchNativeParallel(
     std::int64_t minZ, std::int64_t maxZ, int maxY, int versionId,
     bool certifiedOnly, int minY, int prefilterMode, int threadCount,
     const std::atomic<bool>* cancelRequested,
-    const std::function<void(std::int64_t, std::int64_t)>& onProgress) {
+    const std::function<void(std::int64_t, std::int64_t)>& onProgress,
+    std::atomic<int>* liveHits) {
     const std::int64_t minCx = javaFloorDiv64(minX, 16);
     const std::int64_t maxCx = javaFloorDiv64(maxX, 16);
     const std::int64_t minCz = javaFloorDiv64(minZ, 16);
@@ -81,7 +82,7 @@ java263::ExactSearchResult searchNativeParallel(
     if (workers <= 1 || totalGrid < 512) {
         return java263::searchSwampHutExactVersion(
             seed, minX, maxX, minZ, maxZ, maxY, versionId, certifiedOnly,
-            minY, prefilterMode, cancelRequested, onProgress);
+            minY, prefilterMode, cancelRequested, onProgress, liveHits);
     }
 
     // Bands per worker.  8 gives good tail granularity on both the default
@@ -129,7 +130,8 @@ java263::ExactSearchResult searchNativeParallel(
                                 versionId, certifiedOnly, minY, prefilterMode, &stop,
                                 [&, w, baseDone](std::int64_t d, std::int64_t) {
                                     done[w].store(baseDone + d, std::memory_order_relaxed);
-                                });
+                                },
+                                liveHits);
                         acc.candidates += part.candidates;
                         acc.gatePasses += part.gatePasses;
                         acc.processed += part.processed;
@@ -157,7 +159,7 @@ java263::ExactSearchResult searchNativeParallel(
     if (threads.empty()) {
         return java263::searchSwampHutExactVersion(
             seed, minX, maxX, minZ, maxZ, maxY, versionId, certifiedOnly,
-            minY, prefilterMode, cancelRequested, onProgress);
+            minY, prefilterMode, cancelRequested, onProgress, liveHits);
     }
 
     std::exception_ptr callbackError;
@@ -244,6 +246,7 @@ java263::ExactSearchResult searchNativeGpu(
     std::int64_t minZ, std::int64_t maxZ, int maxY, int versionId,
     int minY, int threadCount, const std::atomic<bool>* cancelRequested,
     const std::function<void(std::int64_t, std::int64_t)>& onProgress,
+    std::atomic<int>* liveHits,
     bool* gpuOk, std::string* gpuError) {
     (void)threadCount;
     *gpuOk = false;
@@ -587,6 +590,9 @@ java263::ExactSearchResult searchNativeGpu(
         p.spawn_x1 = p.x1; p.spawn_y1 = p.bb_max_y; p.spawn_z1 = p.z1;
         p.earlyRiskFlags = 0; // GPU fast tier does not evaluate CPU-only early-risk structures
         result.hits.push_back(p);
+        // Hits are only known after the exact gate + 63-column HPos finish;
+        // count each one as it is appended so progress reports it immediately.
+        if (liveHits) liveHits->fetch_add(1, std::memory_order_relaxed);
     }
     result.gatePasses = gatePassTotal;
     result.processed = totalGrid;
@@ -691,6 +697,11 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
     }
 
     java263::ExactSearchResult result;
+    // Number of hits discovered so far by the running search (CPU workers and
+    // GPU host finalizer both increment it immediately after appending a hit).
+    // The progress adapter reports this instead of the not-yet-assigned
+    // `result`, so in-flight callbacks see accurate, monotonic hit counts.
+    std::atomic<int> liveHits{0};
     const int threadCount = resolveJavaThreadCount(config.threads, total);
     bool ranGpu = false;
     auto lastReport = Clock::now();
@@ -704,8 +715,10 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
                                std::chrono::duration_cast<std::chrono::milliseconds>(
                                    now - lastReport).count() >= 100)) {
                 lastReport = now;
+                const int live = liveHits.load(std::memory_order_relaxed);
+                outcome.progress.hits = live;
                 SearchProgress p = outcome.progress;
-                p.hits = static_cast<int>(result.hits.size());
+                p.hits = live;
                 onProgress(p);
             }
         };
@@ -734,7 +747,7 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
                 static_cast<std::uint64_t>(config.seed), bounds.minX, bounds.maxX,
                 bounds.minZ, bounds.maxZ, config.lowYThreshold, config.versionId,
                 config.lowYMin, threadCount, cancelRequested, progressAdapter,
-                &gpuOk, &gpuError);
+                &liveHits, &gpuOk, &gpuError);
             if (!gpuOk) {
                 // Hard GPU contract: a selected GPU search never falls back to
                 // the CPU path.  Report failure and leave the job failed.
@@ -757,7 +770,7 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
                 bounds.minZ, bounds.maxZ, config.lowYThreshold, config.versionId,
                 /*certifiedOnly=*/false, config.lowYMin,
                 /*prefilterMode=*/config.javaSearchMode == 1 ? 1 : 2,
-                threadCount, cancelRequested, progressAdapter);
+                threadCount, cancelRequested, progressAdapter, &liveHits);
         }
     } catch (...) {
         outcome.error = gpuEligible ? SearchError::GpuFailure : SearchError::InternalError;

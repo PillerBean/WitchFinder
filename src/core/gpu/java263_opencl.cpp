@@ -66,10 +66,10 @@ constexpr int kDensityMaxNoiseLayers = 16;
 constexpr int kDensityNoiseCount = 31;
 constexpr int kBlendedLayers = 40;
 // Internal batch for exact baseheight: each column's final_col output is
-// 384 floats (1.5 KB), so 16384 columns = 24 MiB of device memory.  Full-map
-// runs have ~105k PSL survivors, batched into 7 chunks.  v0.5.12: 32768
-// (48 MiB) lets the 27,090-column 63-footprint pass run in one launch instead
-// of two; the per-launch tail latency (~0.1 s) is paid once.
+// 384 floats (1.5 KB), so 32768 columns = 48 MiB of device memory.  Full-map
+// runs have ~105k PSL survivors, batched into 4 launches; 32768 also lets the
+// 27,090-column 63-footprint pass run in one launch instead of two (the
+// per-launch tail latency, ~0.1 s, is paid once).
 constexpr std::size_t kBaseheightBatch = 32768;
 
 constexpr const char* kDensityNoiseIds[kDensityNoiseCount] = {
@@ -166,6 +166,15 @@ struct OclApi {
 #endif
         return true;
     }
+
+    /* Release a partially-loaded API (failed load) and reset every pointer.
+     * Only valid before any OpenCL object has been created from it. */
+    void unload() {
+#ifdef _WIN32
+        if (dll) FreeLibrary(static_cast<HMODULE>(dll));
+#endif
+        *this = OclApi{};
+    }
 };
 
 struct TreeBuffers {
@@ -182,6 +191,7 @@ struct TreeBuffers {
 
 struct Runtime {
     std::mutex mutex;
+    bool apiLoaded = false;
     bool deviceTried = false;
     bool deviceReady = false;
     bool tried = false;
@@ -232,12 +242,21 @@ struct Runtime {
 
     // RTree tables (seed-independent, lazily uploaded once per tree id).
     TreeBuffers trees[6];
+
+    // QA-only one-shot failure injection (WF_GPU_FAIL_RUNTIME_ONCE) consumed.
+    bool runtimeFailOnceConsumed = false;
 };
 
 Runtime& runtime() {
     static Runtime rt;
     return rt;
 }
+
+// Defined after the seed-pack / tree-buffer helpers below; forward-declared
+// here because the retry logic in ensureRuntime() releases partial state.
+void releaseSeedPacks(Runtime& rt);
+void releaseTreeBuffers(Runtime& rt, TreeBuffers& tb);
+void releaseRuntimeObjects(Runtime& rt);
 
 std::string deviceString(const OclApi& api, cl_device_id dev, cl_device_info what) {
     size_t n = 0;
@@ -315,28 +334,46 @@ void writeCacheFile(const std::filesystem::path& p, const std::vector<unsigned c
             static_cast<std::streamsize>(data.size()));
 }
 
+// Caller must hold rt.mutex.  A successful enumeration is cached for the
+// process; a FAILURE is never cached: the next call re-reads WF_GPU_DISABLE
+// and re-runs the OpenCL platform/device queries, so "retry GPU detection"
+// can recover once the cause (driver ready, eGPU attached, env cleared, ...)
+// is gone.  On failure the partially-selected platform/device is cleared.
 bool ensureDevice(std::string* err) {
     Runtime& rt = runtime();
     if (rt.deviceTried) {
         if (!rt.deviceReady) *err = rt.error;
         return rt.deviceReady;
     }
-    rt.deviceTried = true;
+    rt.error.clear();
+    auto fail = [&](std::string message) {
+        rt.error = std::move(message);
+        *err = rt.error;
+        rt.deviceReady = false;
+        rt.deviceTried = false;
+        rt.platform = nullptr;
+        rt.device = nullptr;
+        return false;
+    };
     const char* disableEnv = std::getenv("WF_GPU_DISABLE");
     if (disableEnv && disableEnv[0] != '0') {
-        rt.error = "GPU disabled by WF_GPU_DISABLE";
-        return false;
+        return fail("GPU disabled by WF_GPU_DISABLE");
     }
-    if (!rt.api.load(&rt.error)) return false;
+    if (!rt.apiLoaded) {
+        if (!rt.api.load(&rt.error)) {
+            const std::string message = rt.error;
+            rt.api.unload();
+            return fail(message);
+        }
+        rt.apiLoaded = true;
+    }
     cl_uint np = 0;
     if (rt.api.GetPlatformIDs(0, nullptr, &np) != CL_SUCCESS || np == 0) {
-        rt.error = "no OpenCL platform";
-        return false;
+        return fail("no OpenCL platform");
     }
     std::vector<cl_platform_id> platforms(np);
     if (rt.api.GetPlatformIDs(np, platforms.data(), nullptr) != CL_SUCCESS) {
-        rt.error = "clGetPlatformIDs failed";
-        return false;
+        return fail("clGetPlatformIDs failed");
     }
     bool found = false;
     for (cl_platform_id p : platforms) {
@@ -352,9 +389,9 @@ bool ensureDevice(std::string* err) {
         }
     }
     if (!found) {
-        rt.error = "no OpenCL GPU device";
-        return false;
+        return fail("no OpenCL GPU device");
     }
+    rt.deviceTried = true;
     rt.deviceReady = true;
     return true;
 }
@@ -430,6 +467,12 @@ bool buildProgramCached(const OclApi& api, cl_context context, cl_device_id devi
     return true;
 }
 
+// Caller must hold rt.mutex.  A successful build is cached for the process;
+// any failure releases the partially-created OpenCL context/queue/programs/
+// kernels (plus seed/tree buffers, which depend on the context), clears the
+// device selection and tried/ready, so the next probe/runtime call retries
+// from a fully clean state (re-reading WF_GPU_DISABLE, re-enumerating devices
+// and rebuilding the runtime) instead of returning the stale first error.
 bool ensureRuntime(std::string* err) {
     Runtime& rt = runtime();
     if (rt.tried) {
@@ -437,71 +480,78 @@ bool ensureRuntime(std::string* err) {
         return rt.ready;
     }
     rt.tried = true;
+    rt.error.clear();
+    auto fail = [&](std::string message) {
+        if (!message.empty()) rt.error = std::move(message);
+        *err = rt.error;
+        releaseRuntimeObjects(rt); // also clears tried/ready
+        return false;
+    };
     if (!ensureDevice(&rt.error)) {
         *err = rt.error;
+        releaseRuntimeObjects(rt);
         return false;
     }
     cl_int e = 0;
     rt.context = rt.api.CreateContext(nullptr, 1, &rt.device, nullptr, nullptr, &e);
     if (!rt.context) {
-        rt.error = "clCreateContext failed (" + std::to_string(e) + ")";
-        return false;
+        return fail("clCreateContext failed (" + std::to_string(e) + ")");
     }
     rt.queue = rt.api.CreateCommandQueue(rt.context, rt.device, 0, &e);
     if (!rt.queue) {
-        rt.error = "clCreateCommandQueue failed (" + std::to_string(e) + ")";
-        return false;
+        return fail("clCreateCommandQueue failed (" + std::to_string(e) + ")");
     }
     // Compiled-binary cache: warming all three programs (fast + strict + density)
     // avoids the ~25 s cold compile on the target GPU in later processes.
     if (!buildProgramCached(rt.api, rt.context, rt.device, kJava263OpenClKernelSource,
                             kBuildOptions, &rt.program, &rt.error)) {
-        return false;
+        return fail(rt.error);
     }
     rt.kSwampIndices = rt.api.CreateKernel(rt.program, "swamp_indices", &e);
     if (!rt.kSwampIndices) {
-        rt.error = "CreateKernel(swamp_indices) failed";
-        return false;
+        return fail("CreateKernel(swamp_indices) failed");
     }
     rt.kEntranceDense = rt.api.CreateKernel(rt.program, "entrance_dense_collect", &e);
     if (!rt.kEntranceDense) {
-        rt.error = "CreateKernel(entrance_dense_collect) failed";
-        return false;
+        return fail("CreateKernel(entrance_dense_collect) failed");
     }
     if (!buildProgramCached(rt.api, rt.context, rt.device, kJava263StrictOpenClSource,
                             kStrictBuildOptions, &rt.strictProgram, &rt.error)) {
-        rt.error = "strict program: " + rt.error;
-        return false;
+        return fail("strict program: " + rt.error);
     }
     rt.kPslFilter = rt.api.CreateKernel(rt.strictProgram, "psl_filter_pairs", &e);
     if (!rt.kPslFilter) {
-        rt.error = "CreateKernel(psl_filter_pairs) failed";
-        return false;
+        return fail("CreateKernel(psl_filter_pairs) failed");
     }
     rt.kRtreeGate = rt.api.CreateKernel(rt.strictProgram, "rtree_gate_pairs", &e);
     if (!rt.kRtreeGate) {
-        rt.error = "CreateKernel(rtree_gate_pairs) failed";
-        return false;
+        return fail("CreateKernel(rtree_gate_pairs) failed");
     }
     if (!buildProgramCached(rt.api, rt.context, rt.device, kJava263DensityOpenClSource,
                             kStrictBuildOptions, &rt.densityProgram, &rt.error)) {
-        rt.error = "density program: " + rt.error;
-        return false;
+        return fail("density program: " + rt.error);
     }
     rt.kFinalCol = rt.api.CreateKernel(rt.densityProgram, "density_final_col", &e);
     if (!rt.kFinalCol) {
-        rt.error = "CreateKernel(density_final_col) failed";
-        return false;
+        return fail("CreateKernel(density_final_col) failed");
     }
     rt.kFinalBase = rt.api.CreateKernel(rt.densityProgram, "density_baseheight", &e);
     if (!rt.kFinalBase) {
-        rt.error = "CreateKernel(density_baseheight) failed";
-        return false;
+        return fail("CreateKernel(density_baseheight) failed");
     }
     rt.kFinalProbe = rt.api.CreateKernel(rt.densityProgram, "density_final_probe", &e);
     if (!rt.kFinalProbe) {
-        rt.error = "CreateKernel(density_final_probe) failed";
-        return false;
+        return fail("CreateKernel(density_final_probe) failed");
+    }
+    // QA-only one-shot failure injection (WF_GPU_FAIL_RUNTIME_ONCE=1): fail
+    // once after the full runtime is built, so tests can prove the partial
+    // OpenCL state is released and the next probe rebuilds it successfully.
+    if (!rt.runtimeFailOnceConsumed) {
+        const char* once = std::getenv("WF_GPU_FAIL_RUNTIME_ONCE");
+        if (once && once[0] != '\0' && once[0] != '0') {
+            rt.runtimeFailOnceConsumed = true;
+            return fail("injected GPU runtime failure (WF_GPU_FAIL_RUNTIME_ONCE)");
+        }
     }
     rt.ready = true;
     return true;
@@ -850,6 +900,46 @@ void releaseTreeBuffers(Runtime& rt, TreeBuffers& tb) {
     releaseMem(rt.api, &tb.steps);
     tb.loaded = false;
     tb.nodeCount = tb.paramCount = tb.stepCount = tb.order = tb.distancePlus = 0;
+}
+
+// Release every OpenCL object created by ensureRuntime() plus the seed packs
+// and RTree buffers that depend on its context, and clear the device
+// selection.  Called only from the failure path, so the next ensureRuntime()
+// starts from a clean slate (including a fresh platform/device enumeration).
+// rt.error is left intact for the caller; safe to call when nothing was
+// created yet.
+void releaseRuntimeObjects(Runtime& rt) {
+    releaseSeedPacks(rt);
+    for (TreeBuffers& tb : rt.trees) releaseTreeBuffers(rt, tb);
+    const OclApi& api = rt.api;
+    auto releaseKernel = [&api](cl_kernel& k) {
+        if (k && api.ReleaseKernel) api.ReleaseKernel(k);
+        k = nullptr;
+    };
+    auto releaseProgram = [&api](cl_program& p) {
+        if (p && api.ReleaseProgram) api.ReleaseProgram(p);
+        p = nullptr;
+    };
+    releaseKernel(rt.kSwampIndices);
+    releaseKernel(rt.kEntranceDense);
+    releaseKernel(rt.kPslFilter);
+    releaseKernel(rt.kRtreeGate);
+    releaseKernel(rt.kFinalCol);
+    releaseKernel(rt.kFinalBase);
+    releaseKernel(rt.kFinalProbe);
+    releaseProgram(rt.program);
+    releaseProgram(rt.strictProgram);
+    releaseProgram(rt.densityProgram);
+    if (rt.queue && api.ReleaseCommandQueue) api.ReleaseCommandQueue(rt.queue);
+    rt.queue = nullptr;
+    if (rt.context && api.ReleaseContext) api.ReleaseContext(rt.context);
+    rt.context = nullptr;
+    rt.ready = false;
+    rt.tried = false;
+    rt.deviceReady = false;
+    rt.deviceTried = false;
+    rt.platform = nullptr;
+    rt.device = nullptr;
 }
 
 // Upload one version's exact RTree tables (seed-independent, cached by tree id).

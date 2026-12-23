@@ -79,7 +79,12 @@ int main(int argc, char** argv) {
         bridge.setDark(qEnvironmentVariableIntValue("WITCHFINDER_DARK") != 0);
     }
     if (qEnvironmentVariableIsSet("WITCHFINDER_LOCALE")) {
-        bridge.setLocale(qEnvironmentVariable("WITCHFINDER_LOCALE"));
+        // QmlBridge applies WITCHFINDER_LOCALE before the startup log and the
+        // initial GPU probe; only re-apply when it could not be adopted (e.g.
+        // an invalid locale or a missing catalog) so the error feedback still
+        // reaches the UI without logging the switch twice.
+        const QString envLocale = qEnvironmentVariable("WITCHFINDER_LOCALE");
+        if (bridge.locale() != envLocale) bridge.setLocale(envLocale);
     }
     if (qEnvironmentVariableIsSet("WITCHFINDER_PLATFORM")) {
         bridge.setPlatform(qEnvironmentVariableIntValue("WITCHFINDER_PLATFORM"));
@@ -114,11 +119,16 @@ int main(int argc, char** argv) {
     }
     // QA hooks: opt in to the real diagnostic log (default off) and pick its mode
     // so smoke screenshots can capture both the disabled and enabled log tabs.
+    // QmlBridge already applied these before initLogging()/the startup probe;
+    // only retry when the stored state differs (e.g. log init failed).
     if (qEnvironmentVariableIsSet("WITCHFINDER_LOG_MODE")) {
-        bridge.setLogMode(qEnvironmentVariable("WITCHFINDER_LOG_MODE") == QStringLiteral("detailed") ? 1 : 0);
+        const int want =
+            qEnvironmentVariable("WITCHFINDER_LOG_MODE") == QStringLiteral("detailed") ? 1 : 0;
+        if (bridge.logMode() != want) bridge.setLogMode(want);
     }
     if (qEnvironmentVariableIsSet("WITCHFINDER_LOG")) {
-        bridge.setLogEnabled(qEnvironmentVariableIntValue("WITCHFINDER_LOG") != 0);
+        const bool want = qEnvironmentVariableIntValue("WITCHFINDER_LOG") != 0;
+        if (bridge.logEnabled() != want) bridge.setLogEnabled(want);
     }
 
     QQmlApplicationEngine engine;

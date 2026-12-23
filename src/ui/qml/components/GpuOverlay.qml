@@ -11,7 +11,11 @@ AppModal {
         if (s.length > 220) s = s.slice(0, 217) + "…"
         return s
     }
-    readonly property bool gpuNext: backend.gpuActive
+    // gpuActive already encodes platform / search-tier / probing; reading the
+    // platform and tier explicitly too keeps the binding correct even if a
+    // future transition forgets a signal (defence in depth for APP-01).
+    readonly property bool gpuNext: backend.gpuActive && backend.platform === 0 &&
+                                    backend.javaSearchMode === 0
 
     title: qsTranslate("WitchFinder", "GPU 与硬件加速")
     subtitle: backend.isBedrock

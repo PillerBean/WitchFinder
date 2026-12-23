@@ -11,10 +11,13 @@
 
     Scenarios (defaults):
       * Java default config: known seed, version 26.4, centre (0,0), radius
-        262144, threshold -40, 12 threads, 3 runs (expect 1 hit at 15008/-55/-2784).
+        262144, threshold -40, 12 threads, 3 runs (expect 1 hit at 15008/-54/-2784).
       * no-hit seed 123456789, same config, 12 threads, 3 runs (expect 0 hits).
       * thread consistency: known seed, radius 10239 (regions -20..19, 1600),
-        threshold 320, 1/4/12 threads: identical 33-hit set and ordering.
+        threshold 320, 1/4/12 threads, --max-results 0: identical 33-hit set and
+        ordering. The default display cap is 10, so the uncapped flag is needed
+        to keep checking the full 33-hit set (same intent as test_core's
+        testThreadConsistencyAndSorting, which sets maxResults=0).
       * scaling: known seed, radius 102399 (regions -200..199, 160000),
         threshold -40, 1/4/12 threads once.
       * tiny single-region search: known seed, centre (15008,-2784), radius 0,
@@ -200,7 +203,7 @@ if ($null -ne $default) {
     Check ($default.Hits.Count -eq 1) "default: exactly 1 hit"
     if ($default.Hits.Count -eq 1) {
         $h = $default.Hits[0]
-        Check ($h.Y -eq -55 -and $h.X -eq 15008 -and $h.Z -eq -2784) "default: hit is approxY=-55 x=15008 z=-2784"
+        Check ($h.Y -eq -54 -and $h.X -eq 15008 -and $h.Z -eq -2784) "default: hit is Y=-54 x=15008 z=-2784 (26.4 native exact tier)"
     }
     $times = @($default.Runs | ForEach-Object { [double]$_.Elapsed })
     $best = ($times | Measure-Object -Minimum).Minimum
@@ -274,13 +277,13 @@ if (-not $SkipScaling) {
     foreach ($t in @(1, 4, 12)) {
         $run = Invoke-Bench -Label "consistency threads=$t" -BenchArgs @(
             "--seed", $knownSeed, "--version", $javaVersion, "--radius", "10239",
-            "--threads", "$t", "--threshold", "320", "--dump")
+            "--threads", "$t", "--threshold", "320", "--max-results", "0", "--dump")
         if ($null -eq $run) { continue }
         $patchRuns += $run
         $keys = @($run.Hits | ForEach-Object { Hit-Key $_ })
         Write-Host ("  threads={0}: hits={1} elapsed={2} s" -f $t, $run.Hits.Count, (Invariant $run.Runs[0].Elapsed))
         Check ($run.Runs[0].Regions -eq 1600) "consistency threads=${t}: regions=1600"
-        Check ($run.Hits.Count -eq 33) "consistency threads=${t}: 33 hits at threshold 320"
+        Check ($run.Hits.Count -eq 33) "consistency threads=${t}: 33 hits at threshold 320 (uncapped, --max-results 0)"
         Check (Test-HitSort $run.Hits) "consistency threads=${t}: hits sorted by (approxY, x, z)"
         if ($null -eq $patchHits) {
             $patchHits = $keys
@@ -315,7 +318,7 @@ if (-not $SkipScaling) {
         }
         Write-Host ("  threads={0,2}: {1} s  {2} M regions/s  hits={3}" -f $t, (Invariant $r.Elapsed), (Invariant $r.Throughput "0.00"), $run.Hits.Count)
         Check ($r.Regions -eq 160000) "scaling threads=${t}: regions=160000"
-        Check ($run.Hits.Count -eq 1 -and $run.Hits[0].Y -eq -55 -and $run.Hits[0].X -eq 15008 -and $run.Hits[0].Z -eq -2784) "scaling threads=${t}: same hit (15008, -55, -2784)"
+        Check ($run.Hits.Count -eq 1 -and $run.Hits[0].Y -eq -54 -and $run.Hits[0].X -eq 15008 -and $run.Hits[0].Z -eq -2784) "scaling threads=${t}: same hit (15008, -54, -2784)"
     }
     if ($scaleRows.Count -ge 2) {
         $base = $scaleRows[0].seconds
@@ -341,7 +344,7 @@ if (-not $SkipScaling) {
             Write-Host ("  run: {0} s  hits={1}" -f (Invariant $run.Elapsed), $run.Hits)
         }
         Check ($tiny.Runs[0].Regions -eq 1) "tiny: regions=1"
-        Check ($tiny.Hits.Count -eq 1 -and $tiny.Hits[0].Y -eq -55 -and $tiny.Hits[0].X -eq 15008 -and $tiny.Hits[0].Z -eq -2784) "tiny: still finds the hit"
+        Check ($tiny.Hits.Count -eq 1 -and $tiny.Hits[0].Y -eq -54 -and $tiny.Hits[0].X -eq 15008 -and $tiny.Hits[0].Z -eq -2784) "tiny: still finds the hit (15008, -54, -2784)"
         $tinySlow = @($tiny.Runs | Where-Object { $_.Elapsed -ge 0.5 })
         Check ($tinySlow.Count -eq 0) "tiny: every 1-region run completes in < 0.5 s (no fixed 100 ms coordinator-tick floor)"
         $summary.scenarios += [pscustomobject]@{
@@ -472,7 +475,7 @@ if (-not $SkipExact) {
         Check ($exact.Hits.Count -eq 1) "exact: exactly 1 hit"
         if ($exact.Hits.Count -eq 1) {
             $h = $exact.Hits[0]
-            Check ($h.Y -eq -54 -and $h.X -eq 15008 -and $h.Z -eq -2784) "exact: hit is exact Y=-54 x=15008 z=-2784 (not the approx -55)"
+            Check ($h.Y -eq -54 -and $h.X -eq 15008 -and $h.Z -eq -2784) "exact: hit is exact Y=-54 x=15008 z=-2784"
         }
         $times = @($exact.Runs | ForEach-Object { [double]$_.Elapsed })
         $best = ($times | Measure-Object -Minimum).Minimum
@@ -578,7 +581,7 @@ if ($FullScaling) {
             mregionsPerSec = [double]$r.Throughput
         }
         Write-Host ("  threads={0,2}: {1} s  {2} M regions/s  hits={3}" -f $t, (Invariant $r.Elapsed), (Invariant $r.Throughput "0.00"), $run.Hits.Count)
-        Check ($run.Hits.Count -eq 1 -and $run.Hits[0].Y -eq -55 -and $run.Hits[0].X -eq 15008 -and $run.Hits[0].Z -eq -2784) "full scaling threads=${t}: same hit"
+        Check ($run.Hits.Count -eq 1 -and $run.Hits[0].Y -eq -54 -and $run.Hits[0].X -eq 15008 -and $run.Hits[0].Z -eq -2784) "full scaling threads=${t}: same hit (15008, -54, -2784)"
     }
     if ($fullRows.Count -ge 2) {
         $base = $fullRows[0].seconds

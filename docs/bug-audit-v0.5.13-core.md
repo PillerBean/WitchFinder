@@ -1,5 +1,7 @@
 # WitchFinder v0.5.13 — core / 搜索 / GPU 只读审计
 
+> **v0.5.14 更新**：本报告 CORE-01~06 已全部修复；逐项状态/测试见 [bug-audit-v0.5.14-fixes.md](bug-audit-v0.5.14-fixes.md)。以下为 v0.5.13 审计快照（当时未修）。
+
 审计对象：`src/core/**`（Java 搜索、CPU fast/exhaustive、GPU OpenCL、密度/群系/群系地图、Bedrock 覆盖），以及 `src/ui/qml_bridge.cpp` 中与搜索/GPU/取消/反馈/日志总线相关的边界。
 基线：`a139e42`（v0.5.12）；审计时工作树另有 lead 的 v0.5.13 种子列表页清理（未涉及本文列出的 core 文件/行号）。
 约束：**只读审计，未修任何 bug、未改 src/tests/docs/版本号、未做 git 操作**。所有复现物只写在 `_scratch/bug-audit-v0513/`；用于验证的修复版对象/二进制也只是该目录里的 scratch 副本。

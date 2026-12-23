@@ -167,6 +167,121 @@ Item {
         return "#" + ("000000" + n.toString(16)).slice(-6)
     }
 
+    // APP-09: localised biome legend display names.  The canonical
+    // cubiomes-style English name stays the stable id used for tile
+    // aggregation / sorting (modelData.name); only the visible label is
+    // translated. Unknown names fall back to the canonical string, and the
+    // backend.locale read keeps the bindings fresh after retranslate.
+    function biomeLabel(name) {
+        const _localeTag = backend.locale
+        switch (String(name || "")) {
+        case "badlands": return qsTranslate("WitchFinder", "恶地")
+        case "badlands_plateau": return qsTranslate("WitchFinder", "恶地高原")
+        case "bamboo_jungle": return qsTranslate("WitchFinder", "竹林")
+        case "bamboo_jungle_hills": return qsTranslate("WitchFinder", "竹林丘陵")
+        case "basalt_deltas": return qsTranslate("WitchFinder", "玄武岩三角洲")
+        case "beach": return qsTranslate("WitchFinder", "沙滩")
+        case "birch_forest": return qsTranslate("WitchFinder", "桦木森林")
+        case "birch_forest_hills": return qsTranslate("WitchFinder", "桦木森林丘陵")
+        case "cherry_grove": return qsTranslate("WitchFinder", "樱花树林")
+        case "cold_ocean": return qsTranslate("WitchFinder", "冷水海洋")
+        case "crimson_forest": return qsTranslate("WitchFinder", "绯红森林")
+        case "dappled_forest": return qsTranslate("WitchFinder", "斑驳森林")
+        case "dark_forest": return qsTranslate("WitchFinder", "黑森林")
+        case "dark_forest_hills": return qsTranslate("WitchFinder", "黑森林丘陵")
+        case "deep_cold_ocean": return qsTranslate("WitchFinder", "冷水深海")
+        case "deep_dark": return qsTranslate("WitchFinder", "深暗之域")
+        case "deep_frozen_ocean": return qsTranslate("WitchFinder", "封冻深海")
+        case "deep_lukewarm_ocean": return qsTranslate("WitchFinder", "温水深海")
+        case "deep_ocean": return qsTranslate("WitchFinder", "深海")
+        case "deep_warm_ocean": return qsTranslate("WitchFinder", "暖水深海")
+        case "desert": return qsTranslate("WitchFinder", "沙漠")
+        case "desert_hills": return qsTranslate("WitchFinder", "沙漠丘陵")
+        case "desert_lakes": return qsTranslate("WitchFinder", "沙漠湖泊")
+        case "dripstone_caves": return qsTranslate("WitchFinder", "溶洞")
+        case "end_barrens": return qsTranslate("WitchFinder", "末地荒地")
+        case "end_highlands": return qsTranslate("WitchFinder", "末地高地")
+        case "end_midlands": return qsTranslate("WitchFinder", "末地内陆")
+        case "eroded_badlands": return qsTranslate("WitchFinder", "风蚀恶地")
+        case "flower_forest": return qsTranslate("WitchFinder", "繁花森林")
+        case "forest": return qsTranslate("WitchFinder", "森林")
+        case "frozen_ocean": return qsTranslate("WitchFinder", "冻洋")
+        case "frozen_peaks": return qsTranslate("WitchFinder", "冰封山峰")
+        case "frozen_river": return qsTranslate("WitchFinder", "冻河")
+        case "giant_spruce_taiga": return qsTranslate("WitchFinder", "巨型云杉针叶林")
+        case "giant_spruce_taiga_hills": return qsTranslate("WitchFinder", "巨型云杉针叶林丘陵")
+        case "giant_tree_taiga": return qsTranslate("WitchFinder", "巨型针叶林")
+        case "giant_tree_taiga_hills": return qsTranslate("WitchFinder", "巨型针叶林丘陵")
+        case "gravelly_mountains": return qsTranslate("WitchFinder", "沙砾山地")
+        case "grove": return qsTranslate("WitchFinder", "雪林")
+        case "ice_caves": return qsTranslate("WitchFinder", "冰洞")
+        case "ice_spikes": return qsTranslate("WitchFinder", "冰刺之地")
+        case "jagged_peaks": return qsTranslate("WitchFinder", "尖峭山峰")
+        case "jungle": return qsTranslate("WitchFinder", "丛林")
+        case "jungle_edge": return qsTranslate("WitchFinder", "丛林边缘")
+        case "jungle_hills": return qsTranslate("WitchFinder", "丛林丘陵")
+        case "lukewarm_ocean": return qsTranslate("WitchFinder", "温水海洋")
+        case "lush_caves": return qsTranslate("WitchFinder", "繁茂洞穴")
+        case "mangrove_swamp": return qsTranslate("WitchFinder", "红树林沼泽")
+        case "meadow": return qsTranslate("WitchFinder", "草甸")
+        case "modified_badlands_plateau": return qsTranslate("WitchFinder", "恶地高原变种")
+        case "modified_gravelly_mountains": return qsTranslate("WitchFinder", "沙砾山地变种")
+        case "modified_jungle": return qsTranslate("WitchFinder", "丛林变种")
+        case "modified_jungle_edge": return qsTranslate("WitchFinder", "丛林边缘变种")
+        case "modified_wooded_badlands_plateau": return qsTranslate("WitchFinder", "繁茂的恶地高原变种")
+        case "mountain_edge": return qsTranslate("WitchFinder", "山地边缘")
+        case "mountains": return qsTranslate("WitchFinder", "山地")
+        case "mushroom_field_shore": return qsTranslate("WitchFinder", "蘑菇岛岸")
+        case "mushroom_fields": return qsTranslate("WitchFinder", "蘑菇岛")
+        case "nether_wastes": return qsTranslate("WitchFinder", "下界荒地")
+        case "ocean": return qsTranslate("WitchFinder", "海洋")
+        case "old_growth_birch_forest": return qsTranslate("WitchFinder", "原始桦木森林")
+        case "old_growth_spruce_taiga": return qsTranslate("WitchFinder", "原始云杉针叶林")
+        case "pale_garden": return qsTranslate("WitchFinder", "苍白之园")
+        case "plains": return qsTranslate("WitchFinder", "平原")
+        case "rainforest": return qsTranslate("WitchFinder", "雨林")
+        case "river": return qsTranslate("WitchFinder", "河流")
+        case "savanna": return qsTranslate("WitchFinder", "热带草原")
+        case "savanna_plateau": return qsTranslate("WitchFinder", "热带高原")
+        case "seasonal_forest": return qsTranslate("WitchFinder", "季节性森林")
+        case "shattered_savanna": return qsTranslate("WitchFinder", "破碎的热带草原")
+        case "shattered_savanna_plateau": return qsTranslate("WitchFinder", "破碎的热带高原")
+        case "shrubland": return qsTranslate("WitchFinder", "灌木林")
+        case "small_end_islands": return qsTranslate("WitchFinder", "末地小型岛屿")
+        case "snowy_beach": return qsTranslate("WitchFinder", "积雪的沙滩")
+        case "snowy_mountains": return qsTranslate("WitchFinder", "雪山")
+        case "snowy_plains_legacy": return qsTranslate("WitchFinder", "积雪平原（旧版）")
+        case "snowy_slopes": return qsTranslate("WitchFinder", "积雪山坡")
+        case "snowy_taiga": return qsTranslate("WitchFinder", "积雪的针叶林")
+        case "snowy_taiga_hills": return qsTranslate("WitchFinder", "积雪的针叶林丘陵")
+        case "snowy_taiga_mountains": return qsTranslate("WitchFinder", "积雪的针叶林山地")
+        case "snowy_tundra": return qsTranslate("WitchFinder", "雪原")
+        case "soul_sand_valley": return qsTranslate("WitchFinder", "灵魂沙峡谷")
+        case "stone_shore": return qsTranslate("WitchFinder", "石岸")
+        case "stony_peaks": return qsTranslate("WitchFinder", "裸岩山峰")
+        case "sulfur_caves": return qsTranslate("WitchFinder", "硫磺洞穴")
+        case "sunflower_plains": return qsTranslate("WitchFinder", "向日葵平原")
+        case "swamp": return qsTranslate("WitchFinder", "沼泽")
+        case "swamp_hills": return qsTranslate("WitchFinder", "沼泽丘陵")
+        case "taiga": return qsTranslate("WitchFinder", "针叶林")
+        case "taiga_hills": return qsTranslate("WitchFinder", "针叶林丘陵")
+        case "taiga_mountains": return qsTranslate("WitchFinder", "针叶林山地")
+        case "tall_birch_forest": return qsTranslate("WitchFinder", "高大桦木森林")
+        case "tall_birch_hills": return qsTranslate("WitchFinder", "高大桦木丘陵")
+        case "the_end": return qsTranslate("WitchFinder", "末地")
+        case "the_void": return qsTranslate("WitchFinder", "虚空")
+        case "warm_ocean": return qsTranslate("WitchFinder", "暖水海洋")
+        case "warped_forest": return qsTranslate("WitchFinder", "诡异森林")
+        case "windswept_gravelly_hills": return qsTranslate("WitchFinder", "风袭沙砾丘陵")
+        case "windswept_savanna": return qsTranslate("WitchFinder", "风袭热带草原")
+        case "wooded_badlands_plateau": return qsTranslate("WitchFinder", "繁茂的恶地高原")
+        case "wooded_hills": return qsTranslate("WitchFinder", "森林丘陵")
+        case "wooded_mountains": return qsTranslate("WitchFinder", "繁茂的山地")
+        case "unknown": return qsTranslate("WitchFinder", "未知群系")
+        default: return String(name || "")
+        }
+    }
+
     function rowForIndex(index) {
         if (index < 0 || index >= page.rowCount) return null
         return page.isBedrock ? page.covHuts[index] : page.activeHits[index]
@@ -292,10 +407,20 @@ Item {
         if (r === "lowYRange") return qsTranslate("WitchFinder", "Y 下限不能大于 Y 上限。")
         if (r === "invalidMaxResults") return qsTranslate("WitchFinder", "最大结果数无效：请输入 0（不限）到 1,000,000 之间的整数。")
         if (r === "invalidSearchMode") return qsTranslate("WitchFinder", "搜索档位无效，请重新选择。")
-        if (r === "gpuProbing") return qsTranslate("WitchFinder", "正在检测 GPU，请稍候。")
         if (r === "gpuUnavailable") return qsTranslate("WitchFinder", "GPU 检测未通过：请重新开启 GPU 重试检测，或保持关闭 GPU 使用 CPU。")
         if (r === "gpuUnsupportedY") return qsTranslate("WitchFinder", "GPU 搜索在 Y 上限 > 0 时仅支持小范围：请缩小范围、调整 Y 上限，或关闭 GPU 加速。")
         return ""
+    }
+
+    // Normal GPU probing is a wait state, not an error: the range card stays
+    // clean and the start button says what is actually happening instead of
+    // claiming required information is missing (APP-13).
+    function startButtonText() {
+        const _localeTag = backend.locale
+        if (backend.canStart) return qsTranslate("WitchFinder", "开始搜索")
+        if (backend.startBlockReason === "gpuProbing")
+            return qsTranslate("WitchFinder", "正在检测 GPU，请稍候。")
+        return qsTranslate("WitchFinder", "缺少必要信息")
     }
 
     function centerInvalid() {
@@ -1638,8 +1763,7 @@ Item {
                             }
                             Text {
                                 Layout.fillWidth: true
-                                text: backend.canStart ? qsTranslate("WitchFinder", "开始搜索")
-                                                       : qsTranslate("WitchFinder", "缺少必要信息")
+                                text: page.startButtonText()
                                 color: backend.canStart ? "#FFFFFF" : Theme.muted
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 13
@@ -2008,7 +2132,7 @@ Item {
                                         Layout.alignment: Qt.AlignVCenter
                                     }
                                     Text {
-                                        text: modelData.name
+                                        text: page.biomeLabel(modelData.name)
                                         color: Theme.muted
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 9

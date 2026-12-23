@@ -30,6 +30,10 @@ help/about/update/gpu/more/lowY overlays, dark theme, English done,
     v0.3.1 adds Java exact tier (26.2 / 1.21.5 exact Y -54), fallback 1.21.4
     (approx -55), Bedrock 1.18/1.19 D=8 96-block limit, 1.18 D=5 control,
     mixed 1.20 group (hint says 96 not modeled), and a max-range map shot.
+    v0.5.14 adds smoke-73-settings-legacy-page2 (legacy PAGE=2 clamps onto
+    Settings; English + category 1 keeps it pairwise-distinct from smoke-63)
+    and smoke-74-activity-log-detailed (WITCHFINDER_LOG=1 + detailed + the
+    autostart small search must show real DEBUG lines, unlike brief smoke-72).
 
     Every scenario sets WITCHFINDER_RESET_SETTINGS=1 (factory defaults first) so
     older/dirty QSettings keys cannot leak between scenarios. The whole
@@ -237,6 +241,17 @@ $scenarios = @(
     @{ Name = "smoke-71-activity-feedback-gpu-fail"; Delay = 2200; Env = @{ WITCHFINDER_ACTIVITY = "1"; WITCHFINDER_ACTIVITY_TAB = "1"; WF_GPU_DISABLE = "1" } },
     # Log enabled via QA hook: real start/GPU/finish entries from a tiny GPU search.
     @{ Name = "smoke-72-activity-log-enabled"; Delay = 6500; Timeout = 35000; Env = @{ WITCHFINDER_ACTIVITY = "1"; WITCHFINDER_ACTIVITY_TAB = "2"; WITCHFINDER_LOG = "1"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_LOWY_MAX = "-40"; WITCHFINDER_AUTOSTART = "1" } }
+    # ---- v0.5.14 regression scenarios --------------------------------------
+    # Legacy page hook 2 (the removed Seed-list page index) must clamp onto the
+    # remaining Settings page.  Category 1 + English keeps the screenshot
+    # pairwise-distinct from smoke-09 (category 0, zh_CN) and smoke-63 (PAGE=1,
+    # category 1, zh_CN); the clamp itself is also asserted statically.
+    @{ Name = "smoke-73-settings-legacy-page2"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "1"; WITCHFINDER_LOCALE = "en" } },
+    # APP-02/19: real detailed-mode logging (WITCHFINDER_LOG=1 + detailed) with
+    # the same autostart small search as smoke-72.  The log tab must show real
+    # [DEBUG] lines (search scheduling, progress milestones, GPU/biome events),
+    # so its screenshot differs from smoke-72 (brief: INFO only).
+    @{ Name = "smoke-74-activity-log-detailed"; Delay = 6500; Timeout = 35000; Env = @{ WITCHFINDER_ACTIVITY = "1"; WITCHFINDER_ACTIVITY_TAB = "2"; WITCHFINDER_LOG = "1"; WITCHFINDER_LOG_MODE = "detailed"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_LOWY_MAX = "-40"; WITCHFINDER_AUTOSTART = "1" } }
 )
 foreach ($s in $scenarios) {
     if (-not $s.ContainsKey("Env")) { $s["Env"] = @{} }

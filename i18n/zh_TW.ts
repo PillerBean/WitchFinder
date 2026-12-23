@@ -120,8 +120,8 @@
       <translation>低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.13 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.13 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v%1 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v%1 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。</translation>
     </message>
     <message>
       <source>版本</source>
@@ -600,12 +600,12 @@
       <translation>④ 點擊任意一筆結果會自動選取並讓地圖跳轉到該結果（Java 聚焦命中點、Bedrock 聚焦覆蓋小屋）；列尾「複製 / tp」會同時選取並複製 /tp（Bedrock 的 Y 使用 ~）。</translation>
     </message>
     <message>
-      <source>当前版本（v0.5.13）提供什么</source>
-      <translation>當前版本（v0.5.13）提供什麼</translation>
+      <source>当前版本（v%1）提供什么</source>
+      <translation>當前版本（v%1）提供什麼</translation>
     </message>
     <message>
-      <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
-      <translation>Java：按群系演算法變化分組的多個正式版本（完整清單與目前選擇見「搜尋設定」下拉，新→舊，預設取最新組 26.4）；全部 7 個版本組（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精確檔。僅保留 Y ≤ −40 的候選，按「Y 升序 → X 升序 → Z 升序」排列。</translation>
+      <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。只保留精确 Y 落在 [Y下限, Y上限] 内的候选（默认 [−64, −40]，两栏均可修改，允许 −64..320）；按「Y 升序 → X 升序 → Z 升序」排列。</source>
+      <translation>Java：按群系演算法變化分組的多個正式版本（完整清單與目前選擇見「搜尋設定」下拉，新→舊，預設取最新組 26.4）；全部 7 個版本組（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精確檔。只保留精確 Y 落在 [Y下限, Y上限] 內的候選（預設 [−64, −40]，兩欄均可修改，允許 −64..320）；按「Y 升序 → X 升序 → Z 升序」排列。</translation>
     </message>
     <message>
       <source>Bedrock：按群系算法变化分组的多个正式版本（完整列表与当前选择见下拉；0.14–0.16 会标注「近似」）；按 24 格内径的刷怪球壳与模拟距离 D（4–12，默认取游戏默认值 4，可在「Bedrock 覆盖搜索」调整）求解覆盖数量最多的单方案。1.16–1.17.41 / 1.18 / 1.19 组在 D≥6 时已建模 96 格水平限制。</source>
@@ -620,12 +620,12 @@
       <translation>地圖：按當前版本、種子與可視範圍繪製真實群系顏色（y=63 取樣），並顯示有效搜尋框、區域網格、命中點 / 覆蓋球殼、覆蓋小屋與群系圖例；無種子或群系不可用時保留紫色底圖。</translation>
     </message>
     <message>
-      <source>种子列表（批量筛选）已移除，不再开发；范围预设档位目前仍是预览 / 规划中，不会产生结果。本工具是离线筛选辅助，不做真实生成验证（官方 oracle）；结果请进游戏确认。OpenCL GPU 全程搜索仅用于 Java 原生精准档；完全穷举档只提醒、仅使用 CPU（已开启的 GPU 不参与）；Bedrock 仅 CPU。开启 GPU 时会先做完整检测，失败则开关回退并保持 CPU，可再次点击开关或「重新检测」重试。</source>
-      <translation>種子清單（批次篩選）已移除，不再開發；範圍預設檔位目前仍是預覽／規劃中，不會產生結果。本工具是離線篩選輔助，不做真實生成驗證（官方 oracle）；結果請進遊戲確認。OpenCL GPU 全程搜尋僅用於 Java 原生精準檔；完全窮舉檔只提醒、僅使用 CPU（已開啟的 GPU 不參與）；Bedrock 僅 CPU。開啟 GPU 時會先做完整檢測，失敗則開關回退並保持 CPU，可再次點擊開關或「重新檢測」重試。</translation>
+      <source>种子列表（批量筛选）已移除，不再开发；Java 快捷半径（局部 / 附近 / 较大 / 全图）已可用，点击即改半径并参与搜索；自定义范围预设档位未实装。本工具为预览版、离线筛选辅助，不做真实生成验证（官方 oracle）；结果请进游戏确认。OpenCL GPU 全程搜索仅用于 Java 原生精准档；完全穷举档只提醒、仅使用 CPU（已开启的 GPU 不参与）；Bedrock 仅 CPU。开启 GPU 时会先做完整检测，失败则开关回退并保持 CPU，可再次点击开关或「重新检测」重试。</source>
+      <translation>種子清單（批次篩選）已移除，不再開發；Java 快捷半徑（局部／附近／較大／全圖）已可用，點擊即改半徑並參與搜尋；自訂範圍預設檔位尚未實作。本工具為預覽版、離線篩選輔助，不做真實生成驗證（官方 oracle）；結果請進遊戲確認。OpenCL GPU 全程搜尋僅用於 Java 原生精準檔；完全窮舉檔只提醒、僅使用 CPU（已開啟的 GPU 不參與）；Bedrock 僅 CPU。開啟 GPU 時會先做完整檢測，失敗則開關回退並保持 CPU，可再次點擊開關或「重新檢測」重試。</translation>
     </message>
     <message>
-      <source>Java 精度档（v0.5.13）</source>
-      <translation>Java 精度檔（v0.5.13）</translation>
+      <source>Java 精度档（v%1）</source>
+      <translation>Java 精度檔（v%1）</translation>
     </message>
     <message>
       <source>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。</source>
@@ -640,8 +640,8 @@
       <translation>兩檔（僅 Java）：原生精準檔（預設）用 native qy14 climate 嗅探 + 實際 footprint 中心 baseheight 預篩，再精確重算；速度快但候選發現不保證窮盡。完全窮舉檔逐個 placement candidate、僅用無損 precheck，不漏候選但慢：預設範圍約 4–5 分鐘（自動 10 執行緒 / 12 執行緒；單執行緒約 15 分鐘）。只提醒、不阻止開始：顯示預計耗時，並說明僅使用 CPU，已開啟的 GPU 不參與。</translation>
     </message>
     <message>
-      <source>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，原生精准档为 Y −54，约 0.65 s（12 线程）/3.4 s 单线程（erosion 早退 + final_get 低 Y 代理 + TLS 并行）；进度与提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 仅保留群系地图与 RTree 数据表用途。</source>
-      <translation>預設範圍（種子 -143551518615525778、中心 0,0、半徑 262,144）下，原生精準檔為 Y −54，約 0.65 秒（12 執行緒）／3.4 秒單執行緒（erosion 早退 + final_get 低 Y 代理 + TLS 並行）；進度與提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 僅保留群系地圖與 RTree 資料表用途。</translation>
+      <source>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，原生精准档为 Y −54：v0.5.12 实测约 0.08–0.11 s（12 线程，best 0.082 / median 0.107 s）/ 0.336–0.358 s（单线程），机器相关（Ryzen 5 5600，详见 docs/release-notes-v0.5.12.md）；当前实现采用 erosion 部分和早退 gate、角点高度缓存、动态 band 调度与 TLS 并行；进度与提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 仅保留群系地图与 RTree 数据表用途。</source>
+      <translation>預設範圍（種子 -143551518615525778、中心 0,0、半徑 262,144）下，原生精準檔為 Y −54：v0.5.12 實測約 0.08–0.11 秒（12 執行緒，best 0.082／median 0.107 秒）／0.336–0.358 秒（單執行緒），視機器而定（Ryzen 5 5600，詳見 docs/release-notes-v0.5.12.md）；目前實作採用 erosion 部分和早退 gate、角點高度快取、動態 band 排程與 TLS 並行；進度與提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 僅保留群系地圖與 RTree 資料表用途。</translation>
     </message>
     <message>
       <source>原生精确档由本地引擎离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。</source>
@@ -804,8 +804,8 @@
       <translation>對 footprint 的 63 欄取所選版本 cubiomes 等效地形雜訊的地表高度，求和後整數除以 63（向零取整），得到「估算 Y」。</translation>
     </message>
     <message>
-      <source>只保留估算 Y ≤ −40 的候选，并按估算 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。</source>
-      <translation>僅保留估算 Y ≤ −40 的候選，並按估算 Y 升序、再按 X 與 Z 升序輸出；「距中心」為小屋到搜尋中心 (中心X, 中心Z) 的水平距離。</translation>
+      <source>只保留估算 Y 落入 [Y下限, Y上限] 的候选（默认 [−64, −40]，两栏均可修改），并按估算 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。</source>
+      <translation>僅保留估算 Y 落入 [Y下限, Y上限] 的候選（預設 [−64, −40]，兩欄均可修改），並按估算 Y 升序、再按 X 與 Z 升序輸出；「距中心」為小屋到搜尋中心 (中心X, 中心Z) 的水平距離。</translation>
     </message>
     <message>
       <source>不包含什么（近似档）</source>
@@ -1052,6 +1052,418 @@
       <translation>全圖</translation>
     </message>
     <message>
+      <source>恶地</source>
+      <translation>惡地</translation>
+    </message>
+    <message>
+      <source>恶地高原</source>
+      <translation>惡地高原</translation>
+    </message>
+    <message>
+      <source>竹林</source>
+      <translation>竹林</translation>
+    </message>
+    <message>
+      <source>竹林丘陵</source>
+      <translation>竹林丘陵</translation>
+    </message>
+    <message>
+      <source>玄武岩三角洲</source>
+      <translation>玄武岩三角洲</translation>
+    </message>
+    <message>
+      <source>沙滩</source>
+      <translation>沙灘</translation>
+    </message>
+    <message>
+      <source>桦木森林</source>
+      <translation>樺木森林</translation>
+    </message>
+    <message>
+      <source>桦木森林丘陵</source>
+      <translation>樺木森林丘陵</translation>
+    </message>
+    <message>
+      <source>樱花树林</source>
+      <translation>櫻花樹林</translation>
+    </message>
+    <message>
+      <source>冷水海洋</source>
+      <translation>冷水海洋</translation>
+    </message>
+    <message>
+      <source>绯红森林</source>
+      <translation>緋紅森林</translation>
+    </message>
+    <message>
+      <source>斑驳森林</source>
+      <translation>斑駁森林</translation>
+    </message>
+    <message>
+      <source>黑森林</source>
+      <translation>黑森林</translation>
+    </message>
+    <message>
+      <source>黑森林丘陵</source>
+      <translation>黑森林丘陵</translation>
+    </message>
+    <message>
+      <source>冷水深海</source>
+      <translation>冷水深海</translation>
+    </message>
+    <message>
+      <source>深暗之域</source>
+      <translation>深暗之域</translation>
+    </message>
+    <message>
+      <source>封冻深海</source>
+      <translation>封凍深海</translation>
+    </message>
+    <message>
+      <source>温水深海</source>
+      <translation>溫水深海</translation>
+    </message>
+    <message>
+      <source>深海</source>
+      <translation>深海</translation>
+    </message>
+    <message>
+      <source>暖水深海</source>
+      <translation>暖水深海</translation>
+    </message>
+    <message>
+      <source>沙漠</source>
+      <translation>沙漠</translation>
+    </message>
+    <message>
+      <source>沙漠丘陵</source>
+      <translation>沙漠丘陵</translation>
+    </message>
+    <message>
+      <source>沙漠湖泊</source>
+      <translation>沙漠湖泊</translation>
+    </message>
+    <message>
+      <source>溶洞</source>
+      <translation>鐘乳石洞穴</translation>
+    </message>
+    <message>
+      <source>末地荒地</source>
+      <translation>終界荒地</translation>
+    </message>
+    <message>
+      <source>末地高地</source>
+      <translation>終界高地</translation>
+    </message>
+    <message>
+      <source>末地内陆</source>
+      <translation>終界內陸</translation>
+    </message>
+    <message>
+      <source>风蚀恶地</source>
+      <translation>風蝕惡地</translation>
+    </message>
+    <message>
+      <source>繁花森林</source>
+      <translation>繁花森林</translation>
+    </message>
+    <message>
+      <source>森林</source>
+      <translation>森林</translation>
+    </message>
+    <message>
+      <source>冻洋</source>
+      <translation>凍洋</translation>
+    </message>
+    <message>
+      <source>冰封山峰</source>
+      <translation>冰封山峰</translation>
+    </message>
+    <message>
+      <source>冻河</source>
+      <translation>凍河</translation>
+    </message>
+    <message>
+      <source>巨型云杉针叶林</source>
+      <translation>巨型雲杉針葉林</translation>
+    </message>
+    <message>
+      <source>巨型云杉针叶林丘陵</source>
+      <translation>巨型雲杉針葉林丘陵</translation>
+    </message>
+    <message>
+      <source>巨型针叶林</source>
+      <translation>巨型針葉林</translation>
+    </message>
+    <message>
+      <source>巨型针叶林丘陵</source>
+      <translation>巨型針葉林丘陵</translation>
+    </message>
+    <message>
+      <source>沙砾山地</source>
+      <translation>礫石山地</translation>
+    </message>
+    <message>
+      <source>雪林</source>
+      <translation>雪林</translation>
+    </message>
+    <message>
+      <source>冰洞</source>
+      <translation>冰洞</translation>
+    </message>
+    <message>
+      <source>冰刺之地</source>
+      <translation>冰刺之地</translation>
+    </message>
+    <message>
+      <source>尖峭山峰</source>
+      <translation>尖峭山峰</translation>
+    </message>
+    <message>
+      <source>丛林</source>
+      <translation>叢林</translation>
+    </message>
+    <message>
+      <source>丛林边缘</source>
+      <translation>叢林邊緣</translation>
+    </message>
+    <message>
+      <source>丛林丘陵</source>
+      <translation>叢林丘陵</translation>
+    </message>
+    <message>
+      <source>温水海洋</source>
+      <translation>溫水海洋</translation>
+    </message>
+    <message>
+      <source>繁茂洞穴</source>
+      <translation>繁茂洞穴</translation>
+    </message>
+    <message>
+      <source>红树林沼泽</source>
+      <translation>紅樹林沼澤</translation>
+    </message>
+    <message>
+      <source>草甸</source>
+      <translation>草甸</translation>
+    </message>
+    <message>
+      <source>恶地高原变种</source>
+      <translation>惡地高原變種</translation>
+    </message>
+    <message>
+      <source>沙砾山地变种</source>
+      <translation>礫石山地變種</translation>
+    </message>
+    <message>
+      <source>丛林变种</source>
+      <translation>叢林變種</translation>
+    </message>
+    <message>
+      <source>丛林边缘变种</source>
+      <translation>叢林邊緣變種</translation>
+    </message>
+    <message>
+      <source>繁茂的恶地高原变种</source>
+      <translation>繁茂的惡地高原變種</translation>
+    </message>
+    <message>
+      <source>山地边缘</source>
+      <translation>山地邊緣</translation>
+    </message>
+    <message>
+      <source>山地</source>
+      <translation>山地</translation>
+    </message>
+    <message>
+      <source>蘑菇岛岸</source>
+      <translation>蘑菇島岸</translation>
+    </message>
+    <message>
+      <source>蘑菇岛</source>
+      <translation>蘑菇島</translation>
+    </message>
+    <message>
+      <source>下界荒地</source>
+      <translation>地獄荒地</translation>
+    </message>
+    <message>
+      <source>海洋</source>
+      <translation>海洋</translation>
+    </message>
+    <message>
+      <source>原始桦木森林</source>
+      <translation>原始樺木森林</translation>
+    </message>
+    <message>
+      <source>原始云杉针叶林</source>
+      <translation>原始雲杉針葉林</translation>
+    </message>
+    <message>
+      <source>苍白之园</source>
+      <translation>蒼白之園</translation>
+    </message>
+    <message>
+      <source>平原</source>
+      <translation>平原</translation>
+    </message>
+    <message>
+      <source>雨林</source>
+      <translation>雨林</translation>
+    </message>
+    <message>
+      <source>河流</source>
+      <translation>河流</translation>
+    </message>
+    <message>
+      <source>热带草原</source>
+      <translation>熱帶草原</translation>
+    </message>
+    <message>
+      <source>热带高原</source>
+      <translation>熱帶高原</translation>
+    </message>
+    <message>
+      <source>季节性森林</source>
+      <translation>季節性森林</translation>
+    </message>
+    <message>
+      <source>破碎的热带草原</source>
+      <translation>破碎的熱帶草原</translation>
+    </message>
+    <message>
+      <source>破碎的热带高原</source>
+      <translation>破碎的熱帶高原</translation>
+    </message>
+    <message>
+      <source>灌木林</source>
+      <translation>灌木林</translation>
+    </message>
+    <message>
+      <source>末地小型岛屿</source>
+      <translation>終界小型島嶼</translation>
+    </message>
+    <message>
+      <source>积雪的沙滩</source>
+      <translation>積雪的沙灘</translation>
+    </message>
+    <message>
+      <source>雪山</source>
+      <translation>雪山</translation>
+    </message>
+    <message>
+      <source>积雪平原（旧版）</source>
+      <translation>積雪平原（舊版）</translation>
+    </message>
+    <message>
+      <source>积雪山坡</source>
+      <translation>積雪山坡</translation>
+    </message>
+    <message>
+      <source>积雪的针叶林</source>
+      <translation>積雪的針葉林</translation>
+    </message>
+    <message>
+      <source>积雪的针叶林丘陵</source>
+      <translation>積雪的針葉林丘陵</translation>
+    </message>
+    <message>
+      <source>积雪的针叶林山地</source>
+      <translation>積雪的針葉林山地</translation>
+    </message>
+    <message>
+      <source>雪原</source>
+      <translation>雪原</translation>
+    </message>
+    <message>
+      <source>灵魂沙峡谷</source>
+      <translation>靈魂沙峽谷</translation>
+    </message>
+    <message>
+      <source>石岸</source>
+      <translation>石岸</translation>
+    </message>
+    <message>
+      <source>裸岩山峰</source>
+      <translation>裸岩山峰</translation>
+    </message>
+    <message>
+      <source>硫磺洞穴</source>
+      <translation>硫磺洞穴</translation>
+    </message>
+    <message>
+      <source>向日葵平原</source>
+      <translation>向日葵平原</translation>
+    </message>
+    <message>
+      <source>沼泽</source>
+      <translation>沼澤</translation>
+    </message>
+    <message>
+      <source>沼泽丘陵</source>
+      <translation>沼澤丘陵</translation>
+    </message>
+    <message>
+      <source>针叶林</source>
+      <translation>針葉林</translation>
+    </message>
+    <message>
+      <source>针叶林丘陵</source>
+      <translation>針葉林丘陵</translation>
+    </message>
+    <message>
+      <source>针叶林山地</source>
+      <translation>針葉林山地</translation>
+    </message>
+    <message>
+      <source>高大桦木森林</source>
+      <translation>高大樺木森林</translation>
+    </message>
+    <message>
+      <source>高大桦木丘陵</source>
+      <translation>高大樺木丘陵</translation>
+    </message>
+    <message>
+      <source>末地</source>
+      <translation>終界</translation>
+    </message>
+    <message>
+      <source>虚空</source>
+      <translation>虛空</translation>
+    </message>
+    <message>
+      <source>暖水海洋</source>
+      <translation>暖水海洋</translation>
+    </message>
+    <message>
+      <source>诡异森林</source>
+      <translation>詭異森林</translation>
+    </message>
+    <message>
+      <source>风袭沙砾丘陵</source>
+      <translation>風襲礫石丘陵</translation>
+    </message>
+    <message>
+      <source>风袭热带草原</source>
+      <translation>風襲熱帶草原</translation>
+    </message>
+    <message>
+      <source>繁茂的恶地高原</source>
+      <translation>繁茂的惡地高原</translation>
+    </message>
+    <message>
+      <source>森林丘陵</source>
+      <translation>森林丘陵</translation>
+    </message>
+    <message>
+      <source>繁茂的山地</source>
+      <translation>繁茂的山地</translation>
+    </message>
+    <message>
+      <source>未知群系</source>
+      <translation>未知群系</translation>
+    </message>
+    <message>
       <source>已复制 /tp</source>
       <translation>已複製 /tp</translation>
     </message>
@@ -1104,16 +1516,24 @@
       <translation>搜尋檔位無效，請重新選擇。</translation>
     </message>
     <message>
-      <source>正在检测 GPU，请稍候。</source>
-      <translation>正在偵測 GPU，請稍候。</translation>
-    </message>
-    <message>
       <source>GPU 检测未通过：请重新开启 GPU 重试检测，或保持关闭 GPU 使用 CPU。</source>
       <translation>GPU 偵測未通過：請重新開啟 GPU 重試偵測，或保持關閉 GPU 使用 CPU。</translation>
     </message>
     <message>
       <source>GPU 搜索在 Y 上限 &gt; 0 时仅支持小范围：请缩小范围、调整 Y 上限，或关闭 GPU 加速。</source>
       <translation>GPU 搜尋在 Y 上限 &gt; 0 時僅支援小範圍：請縮小範圍、調整 Y 上限，或關閉 GPU 加速。</translation>
+    </message>
+    <message>
+      <source>开始搜索</source>
+      <translation>開始搜尋</translation>
+    </message>
+    <message>
+      <source>正在检测 GPU，请稍候。</source>
+      <translation>正在偵測 GPU，請稍候。</translation>
+    </message>
+    <message>
+      <source>缺少必要信息</source>
+      <translation>缺少必要資訊</translation>
     </message>
     <message>
       <source>种子无效：请输入 −2^63 到 2^63−1 之间的整数。</source>
@@ -1708,14 +2128,6 @@
       <translation>關閉錯誤提示</translation>
     </message>
     <message>
-      <source>开始搜索</source>
-      <translation>開始搜尋</translation>
-    </message>
-    <message>
-      <source>缺少必要信息</source>
-      <translation>缺少必要資訊</translation>
-    </message>
-    <message>
       <source>没有找到结果</source>
       <translation>沒有找到結果</translation>
     </message>
@@ -2056,16 +2468,16 @@
       <translation>恢復預設只影響應用層級偏好：主題、語言、搜尋執行緒與 GPU 偏好。工作台參數、目前結果、活動日誌與終端保持不變；搜尋或 GPU 偵測進行中不可用。</translation>
     </message>
     <message>
+      <source>设置变更：%1 · %2 → %3</source>
+      <translation>設定變更：%1 · %2 → %3</translation>
+    </message>
+    <message>
       <source>WitchFinder v%1 启动 · 界面语言 %2 · 逻辑核心 %3 · GPU 偏好 %4</source>
       <translation>WitchFinder v%1 啟動 · 介面語言 %2 · 邏輯核心 %3 · GPU 偏好 %4</translation>
     </message>
     <message>
-      <source>WitchFinder 命令终端
-输入 help 查看命令；↑↓ 历史，Tab 补全。
-</source>
-      <translation>WitchFinder 命令終端
-輸入 help 查看命令；↑↓ 歷史，Tab 補全。
-</translation>
+      <source>界面语言解析：环境变量=%1 · 已保存=%2 · 生效=%3</source>
+      <translation>介面語言解析：環境變數=%1 · 已儲存=%2 · 生效=%3</translation>
     </message>
     <message>
       <source>精确档：WitchFinder 原生精确引擎（支持 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）</source>
@@ -2086,6 +2498,10 @@
     <message>
       <source>中心 (%1, %2) · 半径 %3 格 · %4 个区域</source>
       <translation>中心 (%1, %2) · 半徑 %3 格 · %4 個區域</translation>
+    </message>
+    <message>
+      <source>切换平台：已保存的半径 %1 对目标平台无效，已回退默认 %2 格</source>
+      <translation>切換平台：已儲存半徑 %1 對目標平台無效，已回退預設 %2 格</translation>
     </message>
     <message>
       <source>旧版近似：24–54 格球壳（忽略模拟距离；历史半径证据有限）</source>
@@ -2172,12 +2588,20 @@
       <translation>搜尋失敗：內部錯誤。</translation>
     </message>
     <message>
+      <source>搜索启动失败：内部错误。</source>
+      <translation>搜尋啟動失敗：內部錯誤。</translation>
+    </message>
+    <message>
       <source>开始搜索 · %1 · 半径 %2 格 · %3</source>
       <translation>開始搜尋 · %1 · 半徑 %2 格 · %3</translation>
     </message>
     <message>
       <source>搜索参数：种子 %1 · 平台 %2 · 版本 %3 · 中心 (%4, %5) · 半径 %6 格 · 模式 %7 · 线程 %8</source>
       <translation>搜尋參數：種子 %1 · 平台 %2 · 版本 %3 · 中心 (%4, %5) · 半徑 %6 格 · 模式 %7 · 執行緒 %8</translation>
+    </message>
+    <message>
+      <source>搜索调度：worker 线程 %1（硬件 %2 · 线程设置 %3） · 区域 %4 · 半径 %5 格 · 平台 %6 · 穷举=%7</source>
+      <translation>搜尋排程：worker 執行緒 %1（硬體 %2 · 執行緒設定 %3） · 區域 %4 · 半徑 %5 格 · 平台 %6 · 窮舉=%7</translation>
     </message>
     <message>
       <source>开始搜索：种子 %1 · Minecraft Bedrock %2 · 中心 (%3, %4) · 半径 %5 格 · 球壳 %6–%7 格 · 模拟距离 %8</source>
@@ -2208,12 +2632,16 @@
       <translation>提示：完全窮舉檔僅使用 CPU；已開啟的 GPU 不參與本次搜尋（只提醒，不阻止開始）。</translation>
     </message>
     <message>
-      <source>搜索启动失败：内部错误。</source>
-      <translation>搜尋啟動失敗：內部錯誤。</translation>
+      <source>GPU 已开启但完全穷举档仅使用 CPU</source>
+      <translation>GPU 已開啟但完全窮舉檔僅使用 CPU</translation>
     </message>
     <message>
       <source>正在停止搜索…</source>
       <translation>正在停止搜尋…</translation>
+    </message>
+    <message>
+      <source>收到取消请求</source>
+      <translation>收到取消請求</translation>
     </message>
     <message>
       <source>区域扫描完成：找到 %1 座沼泽小屋 · 正在计算覆盖最多的小屋组合…</source>
@@ -2226,6 +2654,10 @@
     <message>
       <source>进度 %1% · 已扫描 %2 / %3 个区域 · 命中 %4</source>
       <translation>進度 %1% · 已掃描 %2 / %3 個區域 · 命中 %4</translation>
+    </message>
+    <message>
+      <source>进度里程碑：%1% · 已扫描 %2 / %3 个区域 · 命中 %4 · 用时 %5 s</source>
+      <translation>進度里程碑：%1% · 已掃描 %2 / %3 個區域 · 命中 %4 · 用時 %5 秒</translation>
     </message>
     <message>
       <source>加速后端：OpenCL GPU 全程搜索（预筛 + 收尾）</source>
@@ -2276,6 +2708,18 @@
       <translation>搜尋完成 · 無覆蓋方案 · 用時 %1 s</translation>
     </message>
     <message>
+      <source>搜索收尾：用时 %1 s · 覆盖 %2 座 / 小屋 %3 座 · 已扫描 %4 / %5 区域 · 模式 %6</source>
+      <translation>搜尋收尾：用時 %1 秒 · 覆蓋 %2 座／小屋 %3 座 · 已掃描 %4 / %5 區域 · 模式 %6</translation>
+    </message>
+    <message>
+      <source>搜索收尾：用时 %1 s · 命中 %2 条 · 已扫描 %3 / %4 区域 · 模式 %5</source>
+      <translation>搜尋收尾：用時 %1 秒 · 命中 %2 條 · 已掃描 %3 / %4 區域 · 模式 %5</translation>
+    </message>
+    <message>
+      <source>GPU 检测：窗口关闭，放弃等待并分离后台预检线程</source>
+      <translation>GPU 檢測：視窗關閉，放棄等待並分離背景預檢執行緒</translation>
+    </message>
+    <message>
       <source>界面语言加载失败：%1</source>
       <translation>介面語言載入失敗：%1</translation>
     </message>
@@ -2288,8 +2732,56 @@
       <translation>已恢復預設設定（主題、語言、搜尋執行緒；Java 會重新偵測 GPU）</translation>
     </message>
     <message>
+      <source>已恢复默认设置（主题/语言/搜索线程）</source>
+      <translation>已恢復預設設定（主題／語言／搜尋執行緒）</translation>
+    </message>
+    <message>
       <source>部分默认设置已恢复：界面语言保持当前</source>
       <translation>部分預設設定已恢復：介面語言保持目前。</translation>
+    </message>
+    <message>
+      <source>恢复默认设置时界面语言加载失败，已保留当前语言</source>
+      <translation>恢復預設設定時介面語言載入失敗，已保留目前語言</translation>
+    </message>
+    <message>
+      <source>群系瓦片：请求 (%1, %2)–(%3, %4) · %5×%6 · 平台 %7 · 版本 %8</source>
+      <translation>群系瓦片：請求 (%1, %2)–(%3, %4) · %5×%6 · 平台 %7 · 版本 %8</translation>
+    </message>
+    <message>
+      <source>群系瓦片：完成 %1×%2 · 颜色 %3 · 群系 %4</source>
+      <translation>群系瓦片：完成 %1×%2 · 顏色 %3 · 群系 %4</translation>
+    </message>
+    <message>
+      <source>群系瓦片：采样失败 · %1</source>
+      <translation>群系瓦片：取樣失敗 · %1</translation>
+    </message>
+    <message>
+      <source>GPU 状态更新：gpuActive %1 → %2 · gpuSelectable %3 → %4 · gpuProbing=%5 · gpuAvailable=%6 · platform=%7 · javaSearchMode=%8</source>
+      <translation>GPU 狀態更新：gpuActive %1 → %2 · gpuSelectable %3 → %4 · gpuProbing=%5 · gpuAvailable=%6 · platform=%7 · javaSearchMode=%8</translation>
+    </message>
+    <message>
+      <source>WitchFinder 命令终端
+输入 help 查看命令；↑↓ 历史，Tab 补全。
+</source>
+      <translation>WitchFinder 命令終端
+輸入 help 查看命令；↑↓ 歷史，Tab 補全。
+</translation>
+    </message>
+    <message>
+      <source>GPU 检测开始</source>
+      <translation>GPU 檢測開始</translation>
+    </message>
+    <message>
+      <source>GPU 检测：后台预检已提交（设备 + 上下文 + 全部内核）</source>
+      <translation>GPU 檢測：背景預檢已提交（裝置 + 上下文 + 全部核心）</translation>
+    </message>
+    <message>
+      <source>GPU 检测完成：可用 · 设备 %1 · 架构 %2 · 用时 %3 ms</source>
+      <translation>GPU 檢測完成：可用 · 裝置 %1 · 架構 %2 · 用時 %3 ms</translation>
+    </message>
+    <message>
+      <source>GPU 检测完成：不可用 · 用时 %1 ms</source>
+      <translation>GPU 檢測完成：不可用 · 用時 %1 ms</translation>
     </message>
     <message>
       <source>GPU 检测通过：%1；已切换到 GPU 模式。</source>
@@ -2306,6 +2798,38 @@
     <message>
       <source>GPU 加速已关闭，后续使用 CPU。</source>
       <translation>GPU 加速已關閉，後續使用 CPU。</translation>
+    </message>
+    <message>
+      <source>GPU 加速已关闭</source>
+      <translation>GPU 加速已關閉</translation>
+    </message>
+    <message>
+      <source>检查更新：请求 GitHub Releases 最新版</source>
+      <translation>檢查更新：請求 GitHub Releases 最新版</translation>
+    </message>
+    <message>
+      <source>GitHub API 返回的 Release 信息缺少 tag_name。</source>
+      <translation>GitHub API 回傳的 Release 資訊缺少 tag_name。</translation>
+    </message>
+    <message>
+      <source>GitHub API 请求失败（HTTP %1）。</source>
+      <translation>GitHub API 請求失敗（HTTP %1）。</translation>
+    </message>
+    <message>
+      <source>GitHub API 请求失败（HTTP %1）：%2</source>
+      <translation>GitHub API 請求失敗（HTTP %1）：%2</translation>
+    </message>
+    <message>
+      <source>无法连接 GitHub，请检查网络或代理后重试。</source>
+      <translation>無法連線 GitHub，請檢查網路或代理後重試。</translation>
+    </message>
+    <message>
+      <source>无法连接 GitHub，请检查网络或代理后重试。（%1）</source>
+      <translation>無法連線 GitHub，請檢查網路或代理後重試。（%1）</translation>
+    </message>
+    <message>
+      <source>检查更新：HTTP %1 · 状态 %2 · 最新版本 %3</source>
+      <translation>檢查更新：HTTP %1 · 狀態 %2 · 最新版本 %3</translation>
     </message>
     <message>
       <source>可用命令：help · status · version · seed &lt;值&gt; · start · cancel · clear · theme &lt;light|dark&gt; · language &lt;zh_CN|zh_TW|en&gt;
@@ -2332,6 +2856,10 @@
     <message>
       <source>阶段：%1 · 平台 Java %2 · 结果 %3 条 · 用时 %4 s</source>
       <translation>階段：%1 · 平臺 Java %2 · 結果 %3 條 · 用時 %4 s</translation>
+    </message>
+    <message>
+      <source>搜索进行中，暂时不能修改种子。</source>
+      <translation>搜尋進行中，暫時不能修改種子。</translation>
     </message>
     <message>
       <source>用法：seed &lt;世界种子&gt;</source>

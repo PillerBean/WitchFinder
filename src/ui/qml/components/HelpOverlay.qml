@@ -23,23 +23,23 @@ AppModal {
     }
 
     InfoSection {
-        heading: qsTranslate("WitchFinder", "当前版本（v0.5.13）提供什么")
+        heading: qsTranslate("WitchFinder", "当前版本（v%1）提供什么").arg(Qt.application.version)
         lines: [
-            qsTranslate("WitchFinder", "Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。"),
+            qsTranslate("WitchFinder", "Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。只保留精确 Y 落在 [Y下限, Y上限] 内的候选（默认 [−64, −40]，两栏均可修改，允许 −64..320）；按「Y 升序 → X 升序 → Z 升序」排列。"),
             qsTranslate("WitchFinder", "Bedrock：按群系算法变化分组的多个正式版本（完整列表与当前选择见下拉；0.14–0.16 会标注「近似」）；按 24 格内径的刷怪球壳与模拟距离 D（4–12，默认取游戏默认值 4，可在「Bedrock 覆盖搜索」调整）求解覆盖数量最多的单方案。1.16–1.17.41 / 1.18 / 1.19 组在 D≥6 时已建模 96 格水平限制。"),
             qsTranslate("WitchFinder", "搜索范围：中心 X / Z 可调，半径为正方形半边长；Java 上限 30,000,000 格，Bedrock 上限 2,097,152 格，并按世界边界裁剪。有效范围、区域数与区域边界会实时显示。"),
             qsTranslate("WitchFinder", "地图：按当前版本、种子与可视范围绘制真实群系颜色（y=63 采样），并显示有效搜索框、区域网格、命中点 / 覆盖球壳、覆盖小屋与群系图例；无种子或群系不可用时保留紫色底图。"),
-            qsTranslate("WitchFinder", "种子列表（批量筛选）已移除，不再开发；范围预设档位目前仍是预览 / 规划中，不会产生结果。本工具是离线筛选辅助，不做真实生成验证（官方 oracle）；结果请进游戏确认。OpenCL GPU 全程搜索仅用于 Java 原生精准档；完全穷举档只提醒、仅使用 CPU（已开启的 GPU 不参与）；Bedrock 仅 CPU。开启 GPU 时会先做完整检测，失败则开关回退并保持 CPU，可再次点击开关或「重新检测」重试。")
+            qsTranslate("WitchFinder", "种子列表（批量筛选）已移除，不再开发；Java 快捷半径（局部 / 附近 / 较大 / 全图）已可用，点击即改半径并参与搜索；自定义范围预设档位未实装。本工具为预览版、离线筛选辅助，不做真实生成验证（官方 oracle）；结果请进游戏确认。OpenCL GPU 全程搜索仅用于 Java 原生精准档；完全穷举档只提醒、仅使用 CPU（已开启的 GPU 不参与）；Bedrock 仅 CPU。开启 GPU 时会先做完整检测，失败则开关回退并保持 CPU，可再次点击开关或「重新检测」重试。")
         ]
     }
 
     InfoSection {
-        heading: qsTranslate("WitchFinder", "Java 精度档（v0.5.13）")
+        heading: qsTranslate("WitchFinder", "Java 精度档（v%1）").arg(Qt.application.version)
         lines: [
             qsTranslate("WitchFinder", "精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。"),
             qsTranslate("WitchFinder", "支持全部 7 个 Java 组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 仍有 1 列残余（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。"),
             qsTranslate("WitchFinder", "两档（仅 Java）：原生精准档（默认）用 native qy14 climate 嗅探 + 实际 footprint 中心 baseheight 预筛，再精确重算；速度快但候选发现不保证穷尽。完全穷举档逐个 placement candidate、仅用无损 precheck，不漏候选但慢：默认范围约 4–5 分钟（自动 10 线程 / 12 线程；单线程约 15 分钟）。只提醒、不阻止开始：显示预计耗时，并说明仅使用 CPU，已开启的 GPU 不参与。"),
-            qsTranslate("WitchFinder", "默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，原生精准档为 Y −54，约 0.65 s（12 线程）/3.4 s 单线程（erosion 早退 + final_get 低 Y 代理 + TLS 并行）；进度与提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 仅保留群系地图与 RTree 数据表用途。"),
+            qsTranslate("WitchFinder", "默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，原生精准档为 Y −54：v0.5.12 实测约 0.08–0.11 s（12 线程，best 0.082 / median 0.107 s）/ 0.336–0.358 s（单线程），机器相关（Ryzen 5 5600，详见 docs/release-notes-v0.5.12.md）；当前实现采用 erosion 部分和早退 gate、角点高度缓存、动态 band 调度与 TLS 并行；进度与提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 仅保留群系地图与 RTree 数据表用途。"),
             qsTranslate("WitchFinder", "原生精确档由本地引擎离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。")
         ]
     }

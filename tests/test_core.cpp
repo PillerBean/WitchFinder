@@ -36,8 +36,13 @@
 #include "core/worldgen/cubiomes_adapter.h"
 extern "C" {
 #include "core/worldgen/java263/density263.h"
+#include "core/worldgen/java263/gate263.h"
+#include "core/worldgen/java263/height263.h"
+#include "core/worldgen/java263/java263_zoom.h"
 #include "core/worldgen/java263/noise263.h"
+#include "core/worldgen/java263/rng.h"
 }
+#include "core/worldgen/java263/java263_predictor.h"
 #include "core/worldgen/version_registry.h"
 #include "core/worldgen/world_gen_adapter.h"
 #include "cubiomes_port/biomes.h"
@@ -515,7 +520,7 @@ void testSeedParsingAndConfig() {
     EXPECT(tpCommand(hit) == "/tp 15008 -55 -2784");
     SearchHit neg{-5, -12, 34};
     EXPECT(tpCommand(neg) == "/tp -12 -5 34");
-    EXPECT(std::string(kAppVersion) == "0.5.13");
+    EXPECT(std::string(kAppVersion) == "0.5.14");
 }
 
 // ---------------------------------------------------------------------------
@@ -3028,6 +3033,626 @@ void testLogBus() {
     fs::remove_all(dir, ec);
 }
 
+// ---------------------------------------------------------------------------
+// v0.5.14 CORE regressions (docs/bug-audit-v0.5.13-core.md, CORE-01..06)
+// ---------------------------------------------------------------------------
+
+std::uint64_t fnvHeights256(const int h[256]) {
+    std::uint64_t x = 1469598103934665603ULL;
+    for (int i = 0; i < 256; i++) {
+        x ^= static_cast<std::uint32_t>(h[i]);
+        x *= 1099511628211ULL;
+    }
+    return x;
+}
+
+// Independent 6x6 BiomeManager fuzzy-zoom reference (the corrected model from
+// the audit): block x in [16cx,16cx+15] -> ax=x-2 -> quart px in
+// [4cx-1,4cx+3] -> corner quart in [4cx-1,4cx+4], i.e. SIX columns/rows.
+struct ZoomRefStats {
+    int cells = 0;
+    int sixthColumnOrRowCells = 0;
+    int maxIx = 0;
+    int maxIz = 0;
+    int swampCells = 0;
+};
+
+std::uint64_t zoomRefLcg(std::uint64_t seed, std::uint64_t value) {
+    return seed * (seed * 6364136223846793005ULL + 1442695040888963407ULL) + value;
+}
+
+double zoomRefFiddle(std::uint64_t rval) {
+    const double u = static_cast<double>((rval >> 24) & 1023ULL) / 1024.0;
+    return (u - 0.5) * 0.9;
+}
+
+int zoomRefFloorDiv4(int v) { return v >= 0 ? v / 4 : -(((-v) + 3) / 4); }
+
+double zoomRefDistance(std::uint64_t zoomSeed, int cx, int cy, int cz,
+                       double dx, double dy, double dz) {
+    std::uint64_t r = zoomRefLcg(
+        zoomSeed, static_cast<std::uint64_t>(static_cast<std::int64_t>(cx)));
+    r = zoomRefLcg(r, static_cast<std::uint64_t>(static_cast<std::int64_t>(cy)));
+    r = zoomRefLcg(r, static_cast<std::uint64_t>(static_cast<std::int64_t>(cz)));
+    r = zoomRefLcg(r, static_cast<std::uint64_t>(static_cast<std::int64_t>(cx)));
+    r = zoomRefLcg(r, static_cast<std::uint64_t>(static_cast<std::int64_t>(cy)));
+    r = zoomRefLcg(r, static_cast<std::uint64_t>(static_cast<std::int64_t>(cz)));
+    const double fx = zoomRefFiddle(r);
+    r = zoomRefLcg(r, zoomSeed);
+    const double fy = zoomRefFiddle(r);
+    r = zoomRefLcg(r, zoomSeed);
+    const double fz = zoomRefFiddle(r);
+    const double ax = dx + fx, ay = dy + fy, az = dz + fz;
+    return az * az + ay * ay + ax * ax;
+}
+
+void zoomRefMask(int chunkX, int chunkZ, std::uint8_t out[256], ZoomRefStats& stats) {
+    const int qx0 = 4 * chunkX - 1;
+    const int qz0 = 4 * chunkZ - 1;
+    int qb[6][6][2];
+    for (int iz = 0; iz < 6; ++iz)
+        for (int ix = 0; ix < 6; ++ix)
+            for (int qy = 0; qy < 2; ++qy)
+                qb[ix][iz][qy] = gate263_biome_at(qx0 + ix, 15 + qy, qz0 + iz);
+    const std::uint64_t zoomSeed = java263_obfuscate_seed(gate263_world_seed());
+    for (int lz = 0; lz < 16; ++lz) {
+        for (int lx = 0; lx < 16; ++lx) {
+            const int ax = chunkX * 16 + lx - 2;
+            const int az = chunkZ * 16 + lz - 2;
+            const int px = zoomRefFloorDiv4(ax);
+            const int pz = zoomRefFloorDiv4(az);
+            const double fx = static_cast<double>(ax - px * 4) / 4.0;
+            const double fz = static_cast<double>(az - pz * 4) / 4.0;
+            double best = 1e300;
+            int bi = 0;
+            for (int i = 0; i < 8; ++i) {
+                const int xEven = (i & 4) == 0;
+                const int yEven = (i & 2) == 0;
+                const int zEven = (i & 1) == 0;
+                const double d = zoomRefDistance(
+                    zoomSeed, px + (xEven ? 0 : 1), 15 + (yEven ? 0 : 1),
+                    pz + (zEven ? 0 : 1), xEven ? fx : fx - 1.0,
+                    yEven ? 0.0 : -1.0, zEven ? fz : fz - 1.0);
+                if (d < best) { best = d; bi = i; }
+            }
+            const int ix = px + ((bi & 4) ? 1 : 0) - qx0;
+            const int iz = pz + ((bi & 1) ? 1 : 0) - qz0;
+            const int qy = (bi & 2) ? 1 : 0;
+            if (ix < 0 || ix > 5 || iz < 0 || iz > 5) {
+                out[lx + lz * 16] = 2;  // sentinel: reference table too small
+                continue;
+            }
+            ++stats.cells;
+            if (ix == 5 || iz == 5) ++stats.sixthColumnOrRowCells;
+            if (ix > stats.maxIx) stats.maxIx = ix;
+            if (iz > stats.maxIz) stats.maxIz = iz;
+            const std::uint8_t swamp = qb[ix][iz][qy] == 6 ? 1 : 0;
+            stats.swampCells += swamp;
+            out[lx + lz * 16] = swamp;
+        }
+    }
+}
+
+// CORE-01: the 5x5 corner table read past its end and mis-computed y=62 swamp
+// masks.  Compare the production mask against an independent 6x6 reference
+// over the audit's 81x81 chunk window and pin the aggregate oracle values.
+void testCore01Zoom6x6() {
+    const int previousTree = gate263_tree_version();
+    gate263_set_tree_version(GATE263_TREE_263);
+    gate263_init(static_cast<std::uint64_t>(kKnownSeed));
+
+    const int side = 81;
+    std::uint64_t maskedCells = 0;
+    std::uint64_t diffCells = 0;
+    int refCells = 0;
+    int sixthCells = 0;
+    int maxIx = 0, maxIz = 0;
+    long long totalSwamp = 0;
+    int chunksWithSwamp = 0;
+    for (int dz = -40; dz <= 40; ++dz) {
+        for (int dx = -40; dx <= 40; ++dx) {
+            const int cx = 938 + dx, cz = -174 + dz;
+            std::uint8_t got[256];
+            std::uint8_t want[256];
+            java263_zoom_swamp_mask(cx, cz, got);
+            ZoomRefStats stats;
+            zoomRefMask(cx, cz, want, stats);
+            refCells += stats.cells;
+            sixthCells += stats.sixthColumnOrRowCells;
+            maxIx = std::max(maxIx, stats.maxIx);
+            maxIz = std::max(maxIz, stats.maxIz);
+            int chunkSwamp = 0;
+            for (int i = 0; i < 256; ++i) {
+                ++maskedCells;
+                if (got[i] != want[i]) ++diffCells;
+                chunkSwamp += got[i];
+            }
+            totalSwamp += chunkSwamp;
+            if (chunkSwamp > 0) ++chunksWithSwamp;
+        }
+    }
+    EXPECT_EQ(refCells, side * side * 256);
+    EXPECT_EQ(maskedCells, static_cast<std::uint64_t>(side * side * 256));
+    EXPECT_EQ(diffCells, 0u);
+    EXPECT_EQ(maxIx, 5);
+    EXPECT_EQ(maxIz, 5);
+    EXPECT_EQ(sixthCells, 32175);       // cells selecting corner index 4cx+4 / 4cz+4
+    EXPECT_EQ(totalSwamp, 1026962LL);   // 6x6 reference swamp cells in the window
+    EXPECT_EQ(chunksWithSwamp, 4311);
+
+    // Anchor: this chunk was 249/256 swamp under the 5x5 table and is 256/256
+    // (all swamp) under the correct 6x6 table.
+    std::uint8_t m[256];
+    java263_zoom_swamp_mask(908, -214, m);
+    int swamp = 0;
+    for (int i = 0; i < 256; ++i) swamp += m[i];
+    EXPECT_EQ(swamp, 256);
+
+    gate263_set_tree_version(previousTree);
+    gate263_init(static_cast<std::uint64_t>(kKnownSeed));
+    std::printf("CORE-01 zoom 81x81: chunks=%d cells=%llu diff=0 maxIdx=(%d,%d) "
+                "sixthIndexCells=%d swampCells=%lld chunksWithSwamp=%d chunk908,-214=%d\n",
+                side * side, static_cast<unsigned long long>(maskedCells), maxIx, maxIz,
+                sixthCells, totalSwamp, chunksWithSwamp, swamp);
+}
+
+// CORE-01 height regression: the 6x6 mask changes 4 of the 81x81 chunk
+// heightmaps (the target oracle chunk is unchanged).  Hash all five chunks and
+// pin the affected columns; old->new column deltas are in the comments.
+void testCore01HeightRegression() {
+    const int previousTree = gate263_tree_version();
+    gate263_set_tree_version(GATE263_TREE_263);
+    gate263_init(static_cast<std::uint64_t>(kKnownSeed));
+    java263_ctx* ctx = java263_ctx_create(static_cast<std::uint64_t>(kKnownSeed));
+    EXPECT(ctx != nullptr);
+    if (!ctx) {
+        gate263_set_tree_version(previousTree);
+        return;
+    }
+    int h[256];
+
+    // Target oracle chunk: 256-height FNV stays bca49f70b85c4815 (probe
+    // selftest / tick-frozen oracle); its mask has no index-5 selections.
+    java263_eval_chunk(ctx, 938, -174, 1, h);
+    EXPECT_EQ(fnvHeights256(h), 0xbca49f70b85c4815ULL);
+    EXPECT_EQ(h[0], -54);
+    EXPECT_EQ(h[240], 63);
+
+    // 903,-163: (15,5) 62 -> 63
+    java263_eval_chunk(ctx, 903, -163, 1, h);
+    EXPECT_EQ(fnvHeights256(h), 0xd01cec60ccbd933dULL);
+    EXPECT_EQ(h[15 + 5 * 16], 63);
+    // 941,-152: (0,3) 62 -> 63
+    java263_eval_chunk(ctx, 941, -152, 1, h);
+    EXPECT_EQ(fnvHeights256(h), 0x66e2ae37d704d6c3ULL);
+    EXPECT_EQ(h[0 + 3 * 16], 63);
+    // 961,-194: (14,7) and (14,8) 62 -> 63
+    java263_eval_chunk(ctx, 961, -194, 1, h);
+    EXPECT_EQ(fnvHeights256(h), 0xddecf3a010b8a360ULL);
+    EXPECT_EQ(h[14 + 7 * 16], 63);
+    EXPECT_EQ(h[14 + 8 * 16], 63);
+    // 961,-201: (7,0) 63 -> 62 (neighbour-boundary fluid-flow effect)
+    java263_eval_chunk(ctx, 961, -201, 1, h);
+    EXPECT_EQ(fnvHeights256(h), 0xdf7c6f76ca034314ULL);
+    EXPECT_EQ(h[7 + 0 * 16], 62);
+
+    java263_ctx_destroy(ctx);
+    gate263_set_tree_version(previousTree);
+    gate263_init(static_cast<std::uint64_t>(kKnownSeed));
+    std::printf("CORE-01 heights: target fnv=bca49f70b85c4815; 4 fixed chunk hashes "
+                "d01cec60ccbd933d/66e2ae37d704d6c3/ddecf3a010b8a360/df7c6f76ca034314; "
+                "columns (15,5)=63 (0,3)=63 (14,7)=63 (14,8)=63 (7,0)=62\n");
+}
+
+// CORE-02: pillagerOutpostFrequency() takes block coordinates; the call site
+// passed chunk coordinates (double shift), dropping conservative outpost risk.
+void testCore02OutpostRisk() {
+    struct Case { int cx, cz, hpos; };
+    const Case cases[] = {
+        {4931, -3291, 63}, {-1151, -1326, 63}, {2822, -312, 63},
+        {-1041, -27, 63}, {2422, 398, 65},
+    };
+    int flagged = 0;
+    for (const Case& c : cases) {
+        const java263::HutPrediction p = java263::predictSwampHutVersion(
+            static_cast<std::uint64_t>(kKnownSeed), c.cx, c.cz, 0);
+        EXPECT(p.placement_candidate);
+        EXPECT(p.gate_ok);
+        EXPECT_EQ(p.hpos, c.hpos);
+        EXPECT((p.earlyRiskFlags & java263::kRiskOtherBeardCoarse) != 0);
+        EXPECT(p.hposRisk());
+        if ((p.earlyRiskFlags & java263::kRiskOtherBeardCoarse) != 0 && p.hposRisk()) ++flagged;
+        const std::uint32_t flags = java263::evaluateEarlyRiskVersion(
+            static_cast<std::uint64_t>(kKnownSeed), c.cx, c.cz, p.hpos, p.gate_ok, 0);
+        EXPECT((flags & java263::kRiskOtherBeardCoarse) != 0);
+    }
+    EXPECT_EQ(flagged, 5);
+
+    // The real outpost is a placement candidate at chunk (4931,-3293), within
+    // the +/-6 chunk coarse radius of candidate (4931,-3291); its legacy_type_1
+    // frequency passes for block origin (4931*16,-3293*16).  The fix makes the
+    // candidate carry kRiskOtherBeardCoarse (0x40) and hposRisk=true.
+    const java263::HutPrediction anchor = java263::predictSwampHutVersion(
+        static_cast<std::uint64_t>(kKnownSeed), 4931, -3291, 0);
+    EXPECT_EQ(anchor.earlyRiskFlags & java263::kRiskOtherBeardCoarse, 0x40u);
+    EXPECT(anchor.hposRisk());
+
+    // Unaffected clean oracle candidate: no outpost/village/trail nearby.
+    const java263::HutPrediction target = java263::predictSwampHutVersion(
+        static_cast<std::uint64_t>(kKnownSeed), 938, -174, 0);
+    EXPECT(target.placement_candidate && target.gate_ok);
+    EXPECT_EQ(target.earlyRiskFlags, 0u);
+    EXPECT(!target.hposRisk());
+    std::printf("CORE-02 outpost risk: 4931,-3291 gate=%d hpos=%d flags=0x%x hposRisk=%d; "
+                "5/5 outpost-near candidates flagged 0x40/hposRisk=1; target 938,-174 flags=0\n",
+                anchor.gate_ok ? 1 : 0, anchor.hpos, anchor.earlyRiskFlags,
+                anchor.hposRisk() ? 1 : 0);
+}
+
+// CORE-03: GPU preflight failures must not be cached for the whole process.
+// Runs BEFORE testGpuFastPath() so the process-global runtime is still fresh.
+// WF_GPU_DISABLE injects a device-stage failure; WF_GPU_FAIL_RUNTIME_ONCE
+// (QA-only, one-shot) injects a failure after the full runtime is built so the
+// partial context/queue/program/kernel cleanup and rebuild path is exercised.
+void testCore03GpuRetry() {
+    namespace gpu = witchfinder::java263::gpu;
+    _putenv_s("WF_GPU_FAIL_RUNTIME_ONCE", "");
+    _putenv_s("WF_GPU_DISABLE", "1");
+
+    // Lightweight device probe must not cache the env failure either.
+    const gpu::DeviceInfo devDisabled = gpu::probeDevice();
+    EXPECT(!devDisabled.available);
+    EXPECT(devDisabled.error.find("WF_GPU_DISABLE") != std::string::npos);
+
+    // Full preflight: first probe fails at ensureDevice and is not cached.
+    const gpu::DeviceInfo first = gpu::probe();
+    EXPECT(!first.available);
+    EXPECT(first.error.find("WF_GPU_DISABLE") != std::string::npos);
+
+    // Clear the env fault and inject a one-shot runtime-build failure.  The
+    // probe must re-attempt (not return the old WF_GPU_DISABLE error).
+    _putenv_s("WF_GPU_DISABLE", "0");
+    _putenv_s("WF_GPU_FAIL_RUNTIME_ONCE", "1");
+    const gpu::DeviceInfo second = gpu::probe();
+    const bool injected =
+        second.error.find("WF_GPU_FAIL_RUNTIME_ONCE") != std::string::npos;
+    if (injected) {
+        EXPECT(!second.available);
+        _putenv_s("WF_GPU_FAIL_RUNTIME_ONCE", "");
+        // Partial context/queue/programs/kernels were released; rebuild.
+        const gpu::DeviceInfo third = gpu::probe();
+        EXPECT(third.available);
+        EXPECT(third.error.empty());
+        // Success is cached: repeated probes stay available without rebuilding.
+        const gpu::DeviceInfo fourth = gpu::probe();
+        EXPECT(fourth.available);
+
+        // A real GPU search must work immediately after the retry.
+        SearchConfig cfg = defaultSearchConfig();
+        cfg.seed = kKnownSeed;
+        cfg.centerX = 15008;
+        cfg.centerZ = -2784;
+        cfg.radius = 1024;
+        cfg.lowYThreshold = -40;
+        cfg.maxResults = 10;
+        cfg.threads = 4;
+        cfg.gpuAccel = true;
+        const SearchOutcome out = runSearch(cfg);
+        EXPECT(out.usedGpu);
+        EXPECT(out.error == SearchError::None && out.progress.completed);
+        EXPECT_EQ(out.hits.size(), 1u);
+        std::printf("CORE-03 GPU retry: disable->fail; clear->retried and injected runtime "
+                    "failure; retry->available=1; cached probe available=1; GPU search usedGpu=1 "
+                    "hits=%zu\n", out.hits.size());
+    } else {
+        // No usable OpenCL GPU on this machine: the second probe must still
+        // have re-attempted (its error is a real OpenCL/build error, not the
+        // stale env-disable failure).
+        EXPECT(second.error.find("WF_GPU_DISABLE") == std::string::npos);
+        EXPECT(!second.available);
+        _putenv_s("WF_GPU_FAIL_RUNTIME_ONCE", "");
+        const gpu::DeviceInfo third = gpu::probe();
+        EXPECT(third.error.find("WF_GPU_DISABLE") == std::string::npos);
+        std::printf("CORE-03 GPU retry (no usable GPU): disable->fail; clear->re-attempted "
+                    "error='%s'\n", third.error.c_str());
+    }
+    _putenv_s("WF_GPU_DISABLE", "");
+    _putenv_s("WF_GPU_FAIL_RUNTIME_ONCE", "");
+}
+
+struct LiveHitsSummary {
+    int events = 0;
+    int midEvents = 0;
+    int midWithHits = 0;
+    int maxMidHits = 0;
+    int lastMidHits = 0;
+    bool monotonic = true;
+    bool lastCompleted = false;
+    int lastCompletedHits = 0;
+};
+
+LiveHitsSummary summarizeLiveHits(const std::vector<SearchProgress>& events, int maxHits) {
+    LiveHitsSummary s;
+    int prev = 0;
+    for (const SearchProgress& p : events) {
+        ++s.events;
+        if (p.hits < prev || p.hits > maxHits) s.monotonic = false;
+        prev = p.hits;
+        if (!p.completed) {
+            ++s.midEvents;
+            if (p.hits > 0) ++s.midWithHits;
+            if (p.hits > s.maxMidHits) s.maxMidHits = p.hits;
+            s.lastMidHits = p.hits;
+        } else {
+            s.lastCompleted = true;
+            s.lastCompletedHits = p.hits;
+        }
+    }
+    return s;
+}
+
+// CORE-04: Java SearchProgress.hits must reflect hits as soon as they are
+// known (not stay 0 until the completed callback).
+void testCore04LiveHits() {
+    // A. r=1024 default 26.4 fast search: single-thread path (25 regions), 1 hit.
+    {
+        SearchConfig cfg = defaultSearchConfig();
+        cfg.seed = kKnownSeed;
+        cfg.platform = Platform::Java;
+        cfg.versionId = 6;
+        cfg.centerX = 15008;
+        cfg.centerZ = -2784;
+        cfg.radius = 1024;
+        cfg.lowYThreshold = -40;
+        cfg.lowYMin = -64;
+        cfg.javaSearchMode = 0;
+        cfg.threads = 4;
+        cfg.gpuAccel = false;
+        cfg.maxResults = 10;
+        ProgressLog log;
+        const SearchOutcome o = runSearch(cfg, nullptr,
+                                          [&](const SearchProgress& p) { log.add(p); });
+        const auto ev = log.snapshot();
+        EXPECT(o.error == SearchError::None && o.progress.completed);
+        EXPECT_EQ(o.hits.size(), 1u);
+        EXPECT_EQ(o.progress.hits, 1);
+        EXPECT(!log.overlapped.load());
+        const LiveHitsSummary s = summarizeLiveHits(ev, 1);
+        EXPECT(s.monotonic);
+        EXPECT(s.midEvents >= 1);
+        EXPECT(s.midWithHits >= 1);
+        EXPECT_EQ(s.maxMidHits, 1);
+        EXPECT(s.lastCompleted);
+        EXPECT_EQ(s.lastCompletedHits, 1);
+        EXPECT_EQ(ev.back().hits, 1);
+        std::printf("CORE-04 live hits A (r=1024 cpu fast threads=4): events=%d midEvents=%d "
+                    "midWithHits=%d maxMidHits=%d lastMidHits=%d completedHits=%d outcomeHits=%zu\n",
+                    s.events, s.midEvents, s.midWithHits, s.maxMidHits, s.lastMidHits,
+                    s.lastCompletedHits, o.hits.size());
+    }
+
+    // B. Low-level API with the optional liveHits out-parameter.
+    {
+        std::atomic<int> live{0};
+        int finalRowHits = -1;
+        const auto r = java263::searchSwampHutExactVersion(
+            static_cast<std::uint64_t>(kKnownSeed),
+            15008 - 1024, 15008 + 1024, -2784 - 1024, -2784 + 1024,
+            -40, 6, false, -64, 0, nullptr,
+            [&](std::int64_t done, std::int64_t total) {
+                if (done == total) finalRowHits = live.load(std::memory_order_relaxed);
+            },
+            &live);
+        EXPECT_EQ(r.hits.size(), 1u);
+        EXPECT_EQ(live.load(), 1);
+        EXPECT_EQ(finalRowHits, 1);
+        std::printf("CORE-04 live hits B (searchSwampHutExactVersion liveHits): "
+                    "finalRowHits=%d live=%d hits=%zu\n",
+                    finalRowHits, live.load(), r.hits.size());
+    }
+
+    // C. Parallel CPU path + maxResults truncation: 33 total hits, 10 returned.
+    //    progress.hits stays the pre-truncation total (33) throughout.
+    {
+        SearchConfig cfg = defaultSearchConfig();
+        cfg.seed = kKnownSeed;
+        cfg.versionId = 6;
+        cfg.centerX = 0;
+        cfg.centerZ = 0;
+        cfg.radius = 10239;
+        cfg.lowYThreshold = 320;
+        cfg.lowYMin = -64;
+        cfg.javaSearchMode = 0;
+        cfg.threads = 12;
+        cfg.gpuAccel = false;
+        cfg.maxResults = 10;
+        ProgressLog log;
+        const SearchOutcome o = runSearch(cfg, nullptr,
+                                          [&](const SearchProgress& p) { log.add(p); });
+        const auto ev = log.snapshot();
+        EXPECT(o.error == SearchError::None && o.progress.completed);
+        EXPECT_EQ(o.hits.size(), 10u);
+        EXPECT_EQ(o.progress.hits, 33);
+        EXPECT(!log.overlapped.load());
+        const LiveHitsSummary s = summarizeLiveHits(ev, 33);
+        EXPECT(s.monotonic);
+        EXPECT(s.midWithHits >= 1);
+        EXPECT_EQ(s.maxMidHits, 33);
+        EXPECT_EQ(s.lastMidHits, 33);
+        EXPECT_EQ(s.lastCompletedHits, 33);
+        EXPECT_EQ(ev.back().hits, 33);
+        std::printf("CORE-04 live hits C (r=10239 thr=320 threads=12 maxResults=10): "
+                    "events=%d midEvents=%d midWithHits=%d maxMidHits=%d lastMidHits=%d "
+                    "completedHits=%d returned=%zu progressHits=%d\n",
+                    s.events, s.midEvents, s.midWithHits, s.maxMidHits, s.lastMidHits,
+                    s.lastCompletedHits, o.hits.size(), o.progress.hits);
+    }
+
+    // D. Default range (radius 262144) fast CPU: the canonical default search
+    //    also carries its hit in a non-completed event.
+    {
+        SearchConfig cfg = defaultSearchConfig();
+        cfg.seed = kKnownSeed;
+        cfg.threads = 12;
+        ProgressLog log;
+        const SearchOutcome o = runSearch(cfg, nullptr,
+                                          [&](const SearchProgress& p) { log.add(p); });
+        const auto ev = log.snapshot();
+        EXPECT(o.error == SearchError::None && o.progress.completed);
+        EXPECT_EQ(o.hits.size(), 1u);
+        EXPECT_EQ(o.progress.hits, 1);
+        EXPECT(!log.overlapped.load());
+        const LiveHitsSummary s = summarizeLiveHits(ev, 1);
+        EXPECT(s.monotonic);
+        EXPECT(s.midWithHits >= 1);
+        EXPECT_EQ(s.maxMidHits, 1);
+        EXPECT_EQ(s.lastMidHits, 1);
+        EXPECT_EQ(s.lastCompletedHits, 1);
+        std::printf("CORE-04 live hits D (default r=262144 cpu fast threads=12): "
+                    "events=%d midEvents=%d midWithHits=%d maxMidHits=%d lastMidHits=%d "
+                    "completedHits=%d outcomeHits=%zu\n",
+                    s.events, s.midEvents, s.midWithHits, s.maxMidHits, s.lastMidHits,
+                    s.lastCompletedHits, o.hits.size());
+    }
+
+    // E. GPU fast path (when a usable GPU is present): hits are only known
+    //    after the exact gate + 63-column HPos finish; the last non-completed
+    //    progress event must already carry the known total.
+    if (witchfinder::java263::gpu::probe().available) {
+        SearchConfig cfg = defaultSearchConfig();
+        cfg.seed = kKnownSeed;
+        cfg.versionId = 6;
+        cfg.centerX = 15008;
+        cfg.centerZ = -2784;
+        cfg.radius = 4096;
+        cfg.lowYThreshold = -40;
+        cfg.lowYMin = -64;
+        cfg.javaSearchMode = 0;
+        cfg.threads = 12;
+        cfg.gpuAccel = true;
+        cfg.maxResults = 10;
+        ProgressLog log;
+        const SearchOutcome o = runSearch(cfg, nullptr,
+                                          [&](const SearchProgress& p) { log.add(p); });
+        const auto ev = log.snapshot();
+        EXPECT(o.usedGpu);
+        EXPECT(o.error == SearchError::None && o.progress.completed);
+        EXPECT_EQ(o.hits.size(), 1u);
+        EXPECT_EQ(o.progress.hits, 1);
+        EXPECT(!log.overlapped.load());
+        const LiveHitsSummary s = summarizeLiveHits(ev, 1);
+        EXPECT(s.monotonic);
+        EXPECT(s.midWithHits >= 1);
+        EXPECT_EQ(s.maxMidHits, 1);
+        EXPECT_EQ(s.lastMidHits, 1);
+        EXPECT_EQ(s.lastCompletedHits, 1);
+        std::printf("CORE-04 live hits E (GPU fast r=4096): events=%d midEvents=%d "
+                    "midWithHits=%d maxMidHits=%d lastMidHits=%d completedHits=%d usedGpu=%d\n",
+                    s.events, s.midEvents, s.midWithHits, s.maxMidHits, s.lastMidHits,
+                    s.lastCompletedHits, o.usedGpu ? 1 : 0);
+    } else {
+        std::printf("CORE-04 live hits E: skipped (no usable OpenCL GPU)\n");
+    }
+}
+
+// CORE-06: Java's nextInt(bound) acceptance test `u - v + (bound - 1) >= 0`
+// wraps in 32-bit int for u near INT_MAX; the old C expression was signed
+// overflow UB.  Build exact pre-draw LCG states whose next(31) is a chosen
+// high u (invert the 48-bit LCG) and pin the Java wrap-around outcome + state.
+std::uint64_t lcgStateForNext31(std::uint64_t u, std::uint64_t lowBits) {
+    std::uint64_t inv = 1;
+    for (int i = 0; i < 6; ++i) inv *= 2 - UINT64_C(0x5DEECE66D) * inv;
+    inv &= (UINT64_C(1) << 48) - 1;
+    const std::uint64_t after =
+        ((u & UINT64_C(0x7FFFFFFF)) << 17) | (lowBits & UINT64_C(0x1FFFF));
+    return ((after - UINT64_C(0x0B)) * inv) & ((UINT64_C(1) << 48) - 1);
+}
+
+void testCore06NextIntOverflow() {
+    struct HighCase {
+        int bound;
+        std::uint64_t u;
+        int expected;
+        std::uint64_t stateBefore;
+        std::uint64_t stateAfter;
+    };
+    // u values 2147483640..2147483647 (0x7FFFFFF8..0x7FFFFFFF) overflow
+    // `u - v + 23` for bound 24; Java wraps negative -> reject + redraw.
+    const HighCase high[] = {
+        {24, 0x7FFFFFFFULL, 11, 0xa9c5e77c2aa9ULL, 0x42263326000bULL},
+        {24, 0x7FFFFFF8ULL, 0, 0xa4aad7f62aa9ULL, 0x11319930000bULL},
+        {24, 0x7FFFFFF9ULL, 21, 0x5c40fec02aa9ULL, 0xcf0b660a000bULL},
+        {24, 0x7FFFFFF0ULL, 16, 0xe7f9a1a62aa9ULL, 0xffffffe00000ULL},
+        {5, 0x7FFFFFFFULL, 4, 0xa9c5e77c2aa9ULL, 0x42263326000bULL},
+        {22, 0x7FFFFFFFULL, 19, 0xa9c5e77c2aa9ULL, 0x42263326000bULL},
+        {26, 0x7FFFFFFFULL, 7, 0xa9c5e77c2aa9ULL, 0x42263326000bULL},
+    };
+    for (const HighCase& c : high) {
+        const std::uint64_t before = lcgStateForNext31(c.u, 0);
+        EXPECT_EQ(before, c.stateBefore);
+        lysh_lcg r;
+        r.seed = c.stateBefore;
+        lysh_lcg probe = r;
+        EXPECT_EQ(lysh_lcg_next_bits(&probe, 31), static_cast<int>(c.u));
+        const int got = lysh_lcg_next_int_bound(&r, c.bound);
+        EXPECT_EQ(got, c.expected);
+        EXPECT_EQ(r.seed, c.stateAfter);
+    }
+
+    // Largest u that Java accepts for each bound (one draw, no redraw).
+    struct BoundaryCase { int bound; std::uint64_t u; int expected; };
+    const BoundaryCase boundary[] = {
+        {24, 2147483639ULL, 23},
+        {5, 2147483644ULL, 4},
+        {22, 2147483645ULL, 21},
+        {26, 2147483623ULL, 25},
+    };
+    for (const BoundaryCase& c : boundary) {
+        lysh_lcg r;
+        r.seed = lcgStateForNext31(c.u, 0);
+        const int got = lysh_lcg_next_int_bound(&r, c.bound);
+        EXPECT_EQ(got, c.expected);
+        EXPECT_EQ(r.seed, c.u << 17);
+        EXPECT((static_cast<std::int64_t>(c.u) - static_cast<std::int64_t>(c.u % c.bound) +
+                (c.bound - 1)) <= 0x7FFFFFFFLL);
+    }
+
+    // Normal-range behaviour is unchanged: pin independent Java Random vectors
+    // (including the power-of-two path) for several seeds and bounds.
+    struct NormalCase {
+        std::uint64_t seed;
+        int bound;
+        int expected;
+        std::uint64_t stateAfter;
+    };
+    const NormalCase normal[] = {
+        {0, 2, 1, 0xbb20b4600a74ULL},
+        {0, 24, 0, 0xbb20b4600a74ULL},
+        {0, 26, 18, 0xbb20b4600a74ULL},
+        {1, 24, 9, 0xbb1ad5732407ULL},
+        {1, 26, 17, 0xbb1ad5732407ULL},
+        {42, 24, 2, 0xba419d35d646ULL},
+        {42, 26, 0, 0xba419d35d646ULL},
+        {12345, 3, 1, 0x5c9f20d6b9cfULL},
+        {12345, 5, 1, 0x5c9f20d6b9cfULL},
+        {12345, 24, 19, 0x5c9f20d6b9cfULL},
+        {12345, 26, 9, 0x5c9f20d6b9cfULL},
+        {12345, 22, 17, 0x5c9f20d6b9cfULL},
+        {719506908782ULL, 24, 16, 0x545ba2d07352ULL},
+        {719506908782ULL, 26, 4, 0x545ba2d07352ULL},
+    };
+    for (const NormalCase& c : normal) {
+        lysh_lcg r;
+        lysh_lcg_set_seed(&r, c.seed);
+        const int got = lysh_lcg_next_int_bound(&r, c.bound);
+        EXPECT_EQ(got, c.expected);
+        EXPECT_EQ(r.seed, c.stateAfter);
+    }
+    std::printf("CORE-06 nextInt high-u: 7 overflow cases (u=0x7FFFFFF8..0x7FFFFFFF, "
+                "bounds 5/22/24/26) match Java wrap/reject + state; 4 accept-boundary "
+                "cases; 14 normal Java vectors unchanged\n");
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -3160,6 +3785,7 @@ int main(int argc, char** argv) {
     testJavaRangeModesAndLimits();
     testFastClimateStagedEquivalence();
     testFastVsExhaustiveOracle();
+    testCore03GpuRetry();
     testGpuFastPath();
     testBedrockSpawnModel();
     testBedrockAdapterVectors();
@@ -3171,6 +3797,11 @@ int main(int argc, char** argv) {
     testLowyExactPrecisionTier();
     testV031Bedrock96AndJavaFallback();
     testLogBus();
+    testCore01Zoom6x6();
+    testCore01HeightRegression();
+    testCore02OutpostRisk();
+    testCore04LiveHits();
+    testCore06NextIntOverflow();
 
     if (g_failures == 0) {
         std::printf("ALL TESTS PASSED (%d checks)\n", g_checks);

@@ -205,7 +205,11 @@ static inline int next_int(ulong *st, int bound) {
     int v;
     for (;;) {
         v = u % bound;
-        if (u - v + (bound - 1) >= 0) break;
+        /* Java's `(u - v) + (bound - 1) >= 0` is 32-bit signed arithmetic that
+         * wraps negative for u near INT_MAX (reject + redraw); the old
+         * expression had signed-overflow UB.  u >= v >= 0: accept iff
+         * u - v <= INT_MAX - (bound - 1), the exact wrap-around outcome. */
+        if ((uint)u - (uint)v <= (uint)0x7FFFFFFF - (uint)(bound - 1)) break;
         u = (int)next_bits(st, 31);
     }
     return v;

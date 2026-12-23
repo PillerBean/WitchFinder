@@ -115,9 +115,9 @@
     "en": "Low-Y Witch Hut Finder",
     "zh_TW": "低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder"
   },
-  "面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.13 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。": {
-    "en": "Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.13 preview: exact results, estimated Y and coverage are not official in-game measurements.",
-    "zh_TW": "面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.13 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。"
+  "面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v%1 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。": {
+    "en": "Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v%1 preview: exact results, estimated Y and coverage are not official in-game measurements.",
+    "zh_TW": "面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v%1 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。"
   },
   "版本": {
     "en": "Version",
@@ -591,13 +591,13 @@
     "en": "④ Clicking any result selects it and jumps the map to it (Java focuses the hit; Bedrock focuses the covered hut); the Copy / tp chip at the row end also selects it and copies /tp (Bedrock uses ~ for Y).",
     "zh_TW": "④ 點擊任意一筆結果會自動選取並讓地圖跳轉到該結果（Java 聚焦命中點、Bedrock 聚焦覆蓋小屋）；列尾「複製 / tp」會同時選取並複製 /tp（Bedrock 的 Y 使用 ~）。"
   },
-  "当前版本（v0.5.13）提供什么": {
-    "en": "What the current version (v0.5.13) offers",
-    "zh_TW": "當前版本（v0.5.13）提供什麼"
+  "当前版本（v%1）提供什么": {
+    "en": "What the current version (v%1) offers",
+    "zh_TW": "當前版本（v%1）提供什麼"
   },
-  "Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。": {
-    "en": "Java: formal version groups by biome-algorithm change (full list and current selection in the Search settings dropdown, newest→oldest, default newest 26.4); all 7 groups (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4) use the native exact tier. Only candidates with Y ≤ −40 are kept, ordered Y asc → X asc → Z asc.",
-    "zh_TW": "Java：按群系演算法變化分組的多個正式版本（完整清單與目前選擇見「搜尋設定」下拉，新→舊，預設取最新組 26.4）；全部 7 個版本組（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精確檔。僅保留 Y ≤ −40 的候選，按「Y 升序 → X 升序 → Z 升序」排列。"
+  "Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。只保留精确 Y 落在 [Y下限, Y上限] 内的候选（默认 [−64, −40]，两栏均可修改，允许 −64..320）；按「Y 升序 → X 升序 → Z 升序」排列。": {
+    "en": "Java: formal version groups by biome-algorithm change (full list and current selection in the Search settings dropdown, newest→oldest, default newest 26.4); all 7 groups (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4) use the native exact tier. Only candidates whose exact Y lies within [Y min, Y max] are kept — default [−64, −40]; both fields are editable and accept −64..320 — ordered Y asc → X asc → Z asc.",
+    "zh_TW": "Java：按群系演算法變化分組的多個正式版本（完整清單與目前選擇見「搜尋設定」下拉，新→舊，預設取最新組 26.4）；全部 7 個版本組（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精確檔。只保留精確 Y 落在 [Y下限, Y上限] 內的候選（預設 [−64, −40]，兩欄均可修改，允許 −64..320）；按「Y 升序 → X 升序 → Z 升序」排列。"
   },
   "Bedrock：按群系算法变化分组的多个正式版本（完整列表与当前选择见下拉；0.14–0.16 会标注「近似」）；按 24 格内径的刷怪球壳与模拟距离 D（4–12，默认取游戏默认值 4，可在「Bedrock 覆盖搜索」调整）求解覆盖数量最多的单方案。1.16–1.17.41 / 1.18 / 1.19 组在 D≥6 时已建模 96 格水平限制。": {
     "en": "Bedrock: multiple official versions grouped by biome-algorithm changes (see the dropdown for the full list and current selection; 0.14–0.16 is marked “Approx.”); uses a spawn shell with a 24-block inner radius and simulation distance D (4–12, defaulting to the game default of 4, adjustable in “Bedrock coverage”) to find the single plan covering the most huts. The 1.16–1.17.41 / 1.18 / 1.19 groups have the 96-block horizontal limit modelled at D≥6.",
@@ -611,13 +611,13 @@
     "en": "Map: draws real biome colors for the current version, seed, and visible range (y=63 sampling), showing the effective search box, region grid, hit points / coverage shell, covered huts, and biome legend; without a seed or when biomes are unavailable, the purple base map remains.",
     "zh_TW": "地圖：按當前版本、種子與可視範圍繪製真實群系顏色（y=63 取樣），並顯示有效搜尋框、區域網格、命中點 / 覆蓋球殼、覆蓋小屋與群系圖例；無種子或群系不可用時保留紫色底圖。"
   },
-  "种子列表（批量筛选）已移除，不再开发；范围预设档位目前仍是预览 / 规划中，不会产生结果。本工具是离线筛选辅助，不做真实生成验证（官方 oracle）；结果请进游戏确认。OpenCL GPU 全程搜索仅用于 Java 原生精准档；完全穷举档只提醒、仅使用 CPU（已开启的 GPU 不参与）；Bedrock 仅 CPU。开启 GPU 时会先做完整检测，失败则开关回退并保持 CPU，可再次点击开关或「重新检测」重试。": {
-    "en": "The seed list (batch screening) has been removed and will not be developed further; range-preset tiers are still preview / planned and produce no results. This tool is an offline screening aid and does not perform real-generation validation (official oracle); confirm results in-game. OpenCL GPU full search is only used for the Java native exact tier; the exhaustive tier is CPU-only (a GPU preference is retained but not used); Bedrock is CPU-only. When GPU is enabled it runs a full detection first; on failure the switch reverts and CPU mode is kept — click the switch again or Retry to re-check.",
-    "zh_TW": "種子清單（批次篩選）已移除，不再開發；範圍預設檔位目前仍是預覽／規劃中，不會產生結果。本工具是離線篩選輔助，不做真實生成驗證（官方 oracle）；結果請進遊戲確認。OpenCL GPU 全程搜尋僅用於 Java 原生精準檔；完全窮舉檔只提醒、僅使用 CPU（已開啟的 GPU 不參與）；Bedrock 僅 CPU。開啟 GPU 時會先做完整檢測，失敗則開關回退並保持 CPU，可再次點擊開關或「重新檢測」重試。"
+  "种子列表（批量筛选）已移除，不再开发；Java 快捷半径（局部 / 附近 / 较大 / 全图）已可用，点击即改半径并参与搜索；自定义范围预设档位未实装。本工具为预览版、离线筛选辅助，不做真实生成验证（官方 oracle）；结果请进游戏确认。OpenCL GPU 全程搜索仅用于 Java 原生精准档；完全穷举档只提醒、仅使用 CPU（已开启的 GPU 不参与）；Bedrock 仅 CPU。开启 GPU 时会先做完整检测，失败则开关回退并保持 CPU，可再次点击开关或「重新检测」重试。": {
+    "en": "The seed list (batch screening) has been removed and will not be developed further; the Java quick-radius pills (Local / Nearby / Large / Full map) are available — clicking one sets the radius and it takes part in the search; custom range-preset tiers are not implemented. This is a preview build and an offline screening aid; it does not perform real-generation validation (official oracle); confirm results in-game. OpenCL GPU full search is only used for the Java native exact tier; the exhaustive tier only warns and is CPU-only (an enabled GPU does not take part); Bedrock is CPU-only. When GPU is enabled it runs a full detection first; on failure the switch reverts and CPU mode is kept — click the switch again or Recheck to retry.",
+    "zh_TW": "種子清單（批次篩選）已移除，不再開發；Java 快捷半徑（局部／附近／較大／全圖）已可用，點擊即改半徑並參與搜尋；自訂範圍預設檔位尚未實作。本工具為預覽版、離線篩選輔助，不做真實生成驗證（官方 oracle）；結果請進遊戲確認。OpenCL GPU 全程搜尋僅用於 Java 原生精準檔；完全窮舉檔只提醒、僅使用 CPU（已開啟的 GPU 不參與）；Bedrock 僅 CPU。開啟 GPU 時會先做完整檢測，失敗則開關回退並保持 CPU，可再次點擊開關或「重新檢測」重試。"
   },
-  "Java 精度档（v0.5.13）": {
-    "en": "Java accuracy tiers (v0.5.13)",
-    "zh_TW": "Java 精度檔（v0.5.13）"
+  "Java 精度档（v%1）": {
+    "en": "Java accuracy tiers (v%1)",
+    "zh_TW": "Java 精度檔（v%1）"
   },
   "精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。": {
     "en": "Exact tier: WitchFinder native exact engine (version-specific real RTree / biome gate + exact footprint terrain heights + early-structure risk flags). Takes and averages surface heights over the actual 7×9 / 9×7 footprint; both 26.2 and 26.4 match the 11 public reference points at trueY 11/11.",
@@ -631,9 +631,9 @@
     "en": "Two Java tiers: the default native fast tier uses native qy14 climate probing + actual footprint-centre baseheight prefiltering and then exact recomputation; it is fast but candidate discovery is not guaranteed exhaustive. The exhaustive tier visits every placement candidate with a lossless precheck only: it misses nothing but is slow — about 4–5 min for the default range (auto 10 threads / 12 threads; ~15 min single-threaded). It only warns and never blocks Start: it shows the ETA and states that CPU only is used; an enabled GPU does not participate.",
     "zh_TW": "兩檔（僅 Java）：原生精準檔（預設）用 native qy14 climate 嗅探 + 實際 footprint 中心 baseheight 預篩，再精確重算；速度快但候選發現不保證窮盡。完全窮舉檔逐個 placement candidate、僅用無損 precheck，不漏候選但慢：預設範圍約 4–5 分鐘（自動 10 執行緒 / 12 執行緒；單執行緒約 15 分鐘）。只提醒、不阻止開始：顯示預計耗時，並說明僅使用 CPU，已開啟的 GPU 不參與。"
   },
-  "默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，原生精准档为 Y −54，约 0.65 s（12 线程）/3.4 s 单线程（erosion 早退 + final_get 低 Y 代理 + TLS 并行）；进度与提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 仅保留群系地图与 RTree 数据表用途。": {
-    "en": "On the default range (seed -143551518615525778, centre 0,0, radius 262,144), native fast gives Y −54 in about 0.65 s (12 threads) / 3.4 s single-threaded (erosion early-exit + final_get low-Y proxy + TLS parallelism); progress and early cancel are wired. The LowYSwampHut 2.0.3 engine has been removed; cubiomes remains only for the biome map and RTree data tables.",
-    "zh_TW": "預設範圍（種子 -143551518615525778、中心 0,0、半徑 262,144）下，原生精準檔為 Y −54，約 0.65 秒（12 執行緒）／3.4 秒單執行緒（erosion 早退 + final_get 低 Y 代理 + TLS 並行）；進度與提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 僅保留群系地圖與 RTree 資料表用途。"
+  "默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，原生精准档为 Y −54：v0.5.12 实测约 0.08–0.11 s（12 线程，best 0.082 / median 0.107 s）/ 0.336–0.358 s（单线程），机器相关（Ryzen 5 5600，详见 docs/release-notes-v0.5.12.md）；当前实现采用 erosion 部分和早退 gate、角点高度缓存、动态 band 调度与 TLS 并行；进度与提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 仅保留群系地图与 RTree 数据表用途。": {
+    "en": "On the default range (seed -143551518615525778, centre 0,0, radius 262,144), the native exact tier gives Y −54 in about 0.08–0.11 s (12 threads; best 0.082 / median 0.107 s) / 0.336–0.358 s (single-threaded) on our machine (Ryzen 5 5600; see docs/release-notes-v0.5.12.md). The current implementation uses the erosion partial-sum early-exit gate, corner height caching, dynamic band scheduling and TLS parallelism; progress and early cancel are wired. The LowYSwampHut 2.0.3 engine has been removed; cubiomes remains only for the biome map and RTree data tables.",
+    "zh_TW": "預設範圍（種子 -143551518615525778、中心 0,0、半徑 262,144）下，原生精準檔為 Y −54：v0.5.12 實測約 0.08–0.11 秒（12 執行緒，best 0.082／median 0.107 秒）／0.336–0.358 秒（單執行緒），視機器而定（Ryzen 5 5600，詳見 docs/release-notes-v0.5.12.md）；目前實作採用 erosion 部分和早退 gate、角點高度快取、動態 band 排程與 TLS 並行；進度與提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 僅保留群系地圖與 RTree 資料表用途。"
   },
   "原生精确档由本地引擎离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。": {
     "en": "The native exact tier is computed offline by the local engine; it is not an in-game measurement or actual structure generation. In-game confirmation is still recommended.",
@@ -795,9 +795,9 @@
     "en": "For the footprint's 63 columns, sample the surface height from the selected version's cubiomes-equivalent terrain noise, sum them, then integer-divide by 63 (truncating toward zero) to get “estimated Y”.",
     "zh_TW": "對 footprint 的 63 欄取所選版本 cubiomes 等效地形雜訊的地表高度，求和後整數除以 63（向零取整），得到「估算 Y」。"
   },
-  "只保留估算 Y ≤ −40 的候选，并按估算 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。": {
-    "en": "Keep only candidates with estimated Y ≤ −40 and output them by estimated Y ascending, then X and Z ascending. “Center dist” is the horizontal distance from the hut to the search center (center X, center Z).",
-    "zh_TW": "僅保留估算 Y ≤ −40 的候選，並按估算 Y 升序、再按 X 與 Z 升序輸出；「距中心」為小屋到搜尋中心 (中心X, 中心Z) 的水平距離。"
+  "只保留估算 Y 落入 [Y下限, Y上限] 的候选（默认 [−64, −40]，两栏均可修改），并按估算 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。": {
+    "en": "Keep only candidates whose estimated Y falls within [Y min, Y max] (default [−64, −40]; both fields are editable) and output them by estimated Y ascending, then X and Z ascending. “Center dist” is the horizontal distance from the hut to the search center (center X, center Z).",
+    "zh_TW": "僅保留估算 Y 落入 [Y下限, Y上限] 的候選（預設 [−64, −40]，兩欄均可修改），並按估算 Y 升序、再按 X 與 Z 升序輸出；「距中心」為小屋到搜尋中心 (中心X, 中心Z) 的水平距離。"
   },
   "不包含什么（近似档）": {
     "en": "Not included (approx tier)",
@@ -1043,6 +1043,418 @@
     "en": "Whole map",
     "zh_TW": "全圖"
   },
+  "恶地": {
+    "en": "Badlands",
+    "zh_TW": "惡地"
+  },
+  "恶地高原": {
+    "en": "Badlands Plateau",
+    "zh_TW": "惡地高原"
+  },
+  "竹林": {
+    "en": "Bamboo Jungle",
+    "zh_TW": "竹林"
+  },
+  "竹林丘陵": {
+    "en": "Bamboo Jungle Hills",
+    "zh_TW": "竹林丘陵"
+  },
+  "玄武岩三角洲": {
+    "en": "Basalt Deltas",
+    "zh_TW": "玄武岩三角洲"
+  },
+  "沙滩": {
+    "en": "Beach",
+    "zh_TW": "沙灘"
+  },
+  "桦木森林": {
+    "en": "Birch Forest",
+    "zh_TW": "樺木森林"
+  },
+  "桦木森林丘陵": {
+    "en": "Birch Forest Hills",
+    "zh_TW": "樺木森林丘陵"
+  },
+  "樱花树林": {
+    "en": "Cherry Grove",
+    "zh_TW": "櫻花樹林"
+  },
+  "冷水海洋": {
+    "en": "Cold Ocean",
+    "zh_TW": "冷水海洋"
+  },
+  "绯红森林": {
+    "en": "Crimson Forest",
+    "zh_TW": "緋紅森林"
+  },
+  "斑驳森林": {
+    "en": "Dappled Forest",
+    "zh_TW": "斑駁森林"
+  },
+  "黑森林": {
+    "en": "Dark Forest",
+    "zh_TW": "黑森林"
+  },
+  "黑森林丘陵": {
+    "en": "Dark Forest Hills",
+    "zh_TW": "黑森林丘陵"
+  },
+  "冷水深海": {
+    "en": "Deep Cold Ocean",
+    "zh_TW": "冷水深海"
+  },
+  "深暗之域": {
+    "en": "Deep Dark",
+    "zh_TW": "深暗之域"
+  },
+  "封冻深海": {
+    "en": "Deep Frozen Ocean",
+    "zh_TW": "封凍深海"
+  },
+  "温水深海": {
+    "en": "Deep Lukewarm Ocean",
+    "zh_TW": "溫水深海"
+  },
+  "深海": {
+    "en": "Deep Ocean",
+    "zh_TW": "深海"
+  },
+  "暖水深海": {
+    "en": "Deep Warm Ocean",
+    "zh_TW": "暖水深海"
+  },
+  "沙漠": {
+    "en": "Desert",
+    "zh_TW": "沙漠"
+  },
+  "沙漠丘陵": {
+    "en": "Desert Hills",
+    "zh_TW": "沙漠丘陵"
+  },
+  "沙漠湖泊": {
+    "en": "Desert Lakes",
+    "zh_TW": "沙漠湖泊"
+  },
+  "溶洞": {
+    "en": "Dripstone Caves",
+    "zh_TW": "鐘乳石洞穴"
+  },
+  "末地荒地": {
+    "en": "End Barrens",
+    "zh_TW": "終界荒地"
+  },
+  "末地高地": {
+    "en": "End Highlands",
+    "zh_TW": "終界高地"
+  },
+  "末地内陆": {
+    "en": "End Midlands",
+    "zh_TW": "終界內陸"
+  },
+  "风蚀恶地": {
+    "en": "Eroded Badlands",
+    "zh_TW": "風蝕惡地"
+  },
+  "繁花森林": {
+    "en": "Flower Forest",
+    "zh_TW": "繁花森林"
+  },
+  "森林": {
+    "en": "Forest",
+    "zh_TW": "森林"
+  },
+  "冻洋": {
+    "en": "Frozen Ocean",
+    "zh_TW": "凍洋"
+  },
+  "冰封山峰": {
+    "en": "Frozen Peaks",
+    "zh_TW": "冰封山峰"
+  },
+  "冻河": {
+    "en": "Frozen River",
+    "zh_TW": "凍河"
+  },
+  "巨型云杉针叶林": {
+    "en": "Giant Spruce Taiga",
+    "zh_TW": "巨型雲杉針葉林"
+  },
+  "巨型云杉针叶林丘陵": {
+    "en": "Giant Spruce Taiga Hills",
+    "zh_TW": "巨型雲杉針葉林丘陵"
+  },
+  "巨型针叶林": {
+    "en": "Giant Tree Taiga",
+    "zh_TW": "巨型針葉林"
+  },
+  "巨型针叶林丘陵": {
+    "en": "Giant Tree Taiga Hills",
+    "zh_TW": "巨型針葉林丘陵"
+  },
+  "沙砾山地": {
+    "en": "Gravelly Mountains",
+    "zh_TW": "礫石山地"
+  },
+  "雪林": {
+    "en": "Grove",
+    "zh_TW": "雪林"
+  },
+  "冰洞": {
+    "en": "Ice Caves",
+    "zh_TW": "冰洞"
+  },
+  "冰刺之地": {
+    "en": "Ice Spikes",
+    "zh_TW": "冰刺之地"
+  },
+  "尖峭山峰": {
+    "en": "Jagged Peaks",
+    "zh_TW": "尖峭山峰"
+  },
+  "丛林": {
+    "en": "Jungle",
+    "zh_TW": "叢林"
+  },
+  "丛林边缘": {
+    "en": "Jungle Edge",
+    "zh_TW": "叢林邊緣"
+  },
+  "丛林丘陵": {
+    "en": "Jungle Hills",
+    "zh_TW": "叢林丘陵"
+  },
+  "温水海洋": {
+    "en": "Lukewarm Ocean",
+    "zh_TW": "溫水海洋"
+  },
+  "繁茂洞穴": {
+    "en": "Lush Caves",
+    "zh_TW": "繁茂洞穴"
+  },
+  "红树林沼泽": {
+    "en": "Mangrove Swamp",
+    "zh_TW": "紅樹林沼澤"
+  },
+  "草甸": {
+    "en": "Meadow",
+    "zh_TW": "草甸"
+  },
+  "恶地高原变种": {
+    "en": "Modified Badlands Plateau",
+    "zh_TW": "惡地高原變種"
+  },
+  "沙砾山地变种": {
+    "en": "Modified Gravelly Mountains",
+    "zh_TW": "礫石山地變種"
+  },
+  "丛林变种": {
+    "en": "Modified Jungle",
+    "zh_TW": "叢林變種"
+  },
+  "丛林边缘变种": {
+    "en": "Modified Jungle Edge",
+    "zh_TW": "叢林邊緣變種"
+  },
+  "繁茂的恶地高原变种": {
+    "en": "Modified Wooded Badlands Plateau",
+    "zh_TW": "繁茂的惡地高原變種"
+  },
+  "山地边缘": {
+    "en": "Mountain Edge",
+    "zh_TW": "山地邊緣"
+  },
+  "山地": {
+    "en": "Mountains",
+    "zh_TW": "山地"
+  },
+  "蘑菇岛岸": {
+    "en": "Mushroom Field Shore",
+    "zh_TW": "蘑菇島岸"
+  },
+  "蘑菇岛": {
+    "en": "Mushroom Fields",
+    "zh_TW": "蘑菇島"
+  },
+  "下界荒地": {
+    "en": "Nether Wastes",
+    "zh_TW": "地獄荒地"
+  },
+  "海洋": {
+    "en": "Ocean",
+    "zh_TW": "海洋"
+  },
+  "原始桦木森林": {
+    "en": "Old Growth Birch Forest",
+    "zh_TW": "原始樺木森林"
+  },
+  "原始云杉针叶林": {
+    "en": "Old Growth Spruce Taiga",
+    "zh_TW": "原始雲杉針葉林"
+  },
+  "苍白之园": {
+    "en": "Pale Garden",
+    "zh_TW": "蒼白之園"
+  },
+  "平原": {
+    "en": "Plains",
+    "zh_TW": "平原"
+  },
+  "雨林": {
+    "en": "Rainforest",
+    "zh_TW": "雨林"
+  },
+  "河流": {
+    "en": "River",
+    "zh_TW": "河流"
+  },
+  "热带草原": {
+    "en": "Savanna",
+    "zh_TW": "熱帶草原"
+  },
+  "热带高原": {
+    "en": "Savanna Plateau",
+    "zh_TW": "熱帶高原"
+  },
+  "季节性森林": {
+    "en": "Seasonal Forest",
+    "zh_TW": "季節性森林"
+  },
+  "破碎的热带草原": {
+    "en": "Shattered Savanna",
+    "zh_TW": "破碎的熱帶草原"
+  },
+  "破碎的热带高原": {
+    "en": "Shattered Savanna Plateau",
+    "zh_TW": "破碎的熱帶高原"
+  },
+  "灌木林": {
+    "en": "Shrubland",
+    "zh_TW": "灌木林"
+  },
+  "末地小型岛屿": {
+    "en": "Small End Islands",
+    "zh_TW": "終界小型島嶼"
+  },
+  "积雪的沙滩": {
+    "en": "Snowy Beach",
+    "zh_TW": "積雪的沙灘"
+  },
+  "雪山": {
+    "en": "Snowy Mountains",
+    "zh_TW": "雪山"
+  },
+  "积雪平原（旧版）": {
+    "en": "Snowy Plains (Legacy)",
+    "zh_TW": "積雪平原（舊版）"
+  },
+  "积雪山坡": {
+    "en": "Snowy Slopes",
+    "zh_TW": "積雪山坡"
+  },
+  "积雪的针叶林": {
+    "en": "Snowy Taiga",
+    "zh_TW": "積雪的針葉林"
+  },
+  "积雪的针叶林丘陵": {
+    "en": "Snowy Taiga Hills",
+    "zh_TW": "積雪的針葉林丘陵"
+  },
+  "积雪的针叶林山地": {
+    "en": "Snowy Taiga Mountains",
+    "zh_TW": "積雪的針葉林山地"
+  },
+  "雪原": {
+    "en": "Snowy Tundra",
+    "zh_TW": "雪原"
+  },
+  "灵魂沙峡谷": {
+    "en": "Soul Sand Valley",
+    "zh_TW": "靈魂沙峽谷"
+  },
+  "石岸": {
+    "en": "Stone Shore",
+    "zh_TW": "石岸"
+  },
+  "裸岩山峰": {
+    "en": "Stony Peaks",
+    "zh_TW": "裸岩山峰"
+  },
+  "硫磺洞穴": {
+    "en": "Sulfur Caves",
+    "zh_TW": "硫磺洞穴"
+  },
+  "向日葵平原": {
+    "en": "Sunflower Plains",
+    "zh_TW": "向日葵平原"
+  },
+  "沼泽": {
+    "en": "Swamp",
+    "zh_TW": "沼澤"
+  },
+  "沼泽丘陵": {
+    "en": "Swamp Hills",
+    "zh_TW": "沼澤丘陵"
+  },
+  "针叶林": {
+    "en": "Taiga",
+    "zh_TW": "針葉林"
+  },
+  "针叶林丘陵": {
+    "en": "Taiga Hills",
+    "zh_TW": "針葉林丘陵"
+  },
+  "针叶林山地": {
+    "en": "Taiga Mountains",
+    "zh_TW": "針葉林山地"
+  },
+  "高大桦木森林": {
+    "en": "Tall Birch Forest",
+    "zh_TW": "高大樺木森林"
+  },
+  "高大桦木丘陵": {
+    "en": "Tall Birch Hills",
+    "zh_TW": "高大樺木丘陵"
+  },
+  "末地": {
+    "en": "The End",
+    "zh_TW": "終界"
+  },
+  "虚空": {
+    "en": "The Void",
+    "zh_TW": "虛空"
+  },
+  "暖水海洋": {
+    "en": "Warm Ocean",
+    "zh_TW": "暖水海洋"
+  },
+  "诡异森林": {
+    "en": "Warped Forest",
+    "zh_TW": "詭異森林"
+  },
+  "风袭沙砾丘陵": {
+    "en": "Windswept Gravelly Hills",
+    "zh_TW": "風襲礫石丘陵"
+  },
+  "风袭热带草原": {
+    "en": "Windswept Savanna",
+    "zh_TW": "風襲熱帶草原"
+  },
+  "繁茂的恶地高原": {
+    "en": "Wooded Badlands Plateau",
+    "zh_TW": "繁茂的惡地高原"
+  },
+  "森林丘陵": {
+    "en": "Wooded Hills",
+    "zh_TW": "森林丘陵"
+  },
+  "繁茂的山地": {
+    "en": "Wooded Mountains",
+    "zh_TW": "繁茂的山地"
+  },
+  "未知群系": {
+    "en": "Unknown",
+    "zh_TW": "未知群系"
+  },
   "已复制 /tp": {
     "en": "Copied /tp",
     "zh_TW": "已複製 /tp"
@@ -1095,10 +1507,6 @@
     "en": "Invalid search tier; please choose again.",
     "zh_TW": "搜尋檔位無效，請重新選擇。"
   },
-  "正在检测 GPU，请稍候。": {
-    "en": "Detecting GPU, please wait.",
-    "zh_TW": "正在偵測 GPU，請稍候。"
-  },
   "GPU 检测未通过：请重新开启 GPU 重试检测，或保持关闭 GPU 使用 CPU。": {
     "en": "GPU check failed: switch GPU on again to retry detection, or keep GPU off and use CPU.",
     "zh_TW": "GPU 偵測未通過：請重新開啟 GPU 重試偵測，或保持關閉 GPU 使用 CPU。"
@@ -1106,6 +1514,18 @@
   "GPU 搜索在 Y 上限 > 0 时仅支持小范围：请缩小范围、调整 Y 上限，或关闭 GPU 加速。": {
     "en": "With Y max > 0, GPU search supports small ranges only: shrink the range, adjust Y max, or turn GPU acceleration off.",
     "zh_TW": "GPU 搜尋在 Y 上限 > 0 時僅支援小範圍：請縮小範圍、調整 Y 上限，或關閉 GPU 加速。"
+  },
+  "开始搜索": {
+    "en": "Start search",
+    "zh_TW": "開始搜尋"
+  },
+  "正在检测 GPU，请稍候。": {
+    "en": "Detecting GPU, please wait.",
+    "zh_TW": "正在偵測 GPU，請稍候。"
+  },
+  "缺少必要信息": {
+    "en": "Missing required info",
+    "zh_TW": "缺少必要資訊"
   },
   "种子无效：请输入 −2^63 到 2^63−1 之间的整数。": {
     "en": "Invalid seed: enter an integer between −2^63 and 2^63−1.",
@@ -1699,14 +2119,6 @@
     "en": "Close error message",
     "zh_TW": "關閉錯誤提示"
   },
-  "开始搜索": {
-    "en": "Start search",
-    "zh_TW": "開始搜尋"
-  },
-  "缺少必要信息": {
-    "en": "Missing required info",
-    "zh_TW": "缺少必要資訊"
-  },
   "没有找到结果": {
     "en": "No results found",
     "zh_TW": "沒有找到結果"
@@ -2047,13 +2459,17 @@
     "en": "Restore defaults only affects app-level preferences: theme, language, search threads and GPU preference. Workbench parameters, current results, activity log and terminal stay unchanged. Unavailable while a search or GPU detection is running.",
     "zh_TW": "恢復預設只影響應用層級偏好：主題、語言、搜尋執行緒與 GPU 偏好。工作台參數、目前結果、活動日誌與終端保持不變；搜尋或 GPU 偵測進行中不可用。"
   },
+  "设置变更：%1 · %2 → %3": {
+    "en": "Setting changed: %1 · %2 → %3",
+    "zh_TW": "設定變更：%1 · %2 → %3"
+  },
   "WitchFinder v%1 启动 · 界面语言 %2 · 逻辑核心 %3 · GPU 偏好 %4": {
     "en": "WitchFinder v%1 started · UI language %2 · logical cores %3 · GPU preference %4",
     "zh_TW": "WitchFinder v%1 啟動 · 介面語言 %2 · 邏輯核心 %3 · GPU 偏好 %4"
   },
-  "WitchFinder 命令终端\n输入 help 查看命令；↑↓ 历史，Tab 补全。\n": {
-    "en": "WitchFinder command terminal\nType help for commands; ↑↓ history, Tab completion.\n",
-    "zh_TW": "WitchFinder 命令終端\n輸入 help 查看命令；↑↓ 歷史，Tab 補全。\n"
+  "界面语言解析：环境变量=%1 · 已保存=%2 · 生效=%3": {
+    "en": "UI language resolution: env=%1 · saved=%2 · effective=%3",
+    "zh_TW": "介面語言解析：環境變數=%1 · 已儲存=%2 · 生效=%3"
   },
   "精确档：WitchFinder 原生精确引擎（支持 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）": {
     "en": "Exact tier: WitchFinder native exact engine (supports 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4)",
@@ -2074,6 +2490,10 @@
   "中心 (%1, %2) · 半径 %3 格 · %4 个区域": {
     "en": "Center (%1, %2) · radius %3 blocks · %4 regions",
     "zh_TW": "中心 (%1, %2) · 半徑 %3 格 · %4 個區域"
+  },
+  "切换平台：已保存的半径 %1 对目标平台无效，已回退默认 %2 格": {
+    "en": "Platform switch: saved radius %1 is invalid for the target platform; fell back to the default %2 blocks",
+    "zh_TW": "切換平台：已儲存半徑 %1 對目標平台無效，已回退預設 %2 格"
   },
   "旧版近似：24–54 格球壳（忽略模拟距离；历史半径证据有限）": {
     "en": "Legacy approximation: 24–54 block shell (ignores simulation distance; limited historical radius evidence)",
@@ -2159,6 +2579,10 @@
     "en": "Search failed: internal error.",
     "zh_TW": "搜尋失敗：內部錯誤。"
   },
+  "搜索启动失败：内部错误。": {
+    "en": "Search failed to start: internal error.",
+    "zh_TW": "搜尋啟動失敗：內部錯誤。"
+  },
   "开始搜索 · %1 · 半径 %2 格 · %3": {
     "en": "Search started · %1 · radius %2 blocks · %3",
     "zh_TW": "開始搜尋 · %1 · 半徑 %2 格 · %3"
@@ -2166,6 +2590,10 @@
   "搜索参数：种子 %1 · 平台 %2 · 版本 %3 · 中心 (%4, %5) · 半径 %6 格 · 模式 %7 · 线程 %8": {
     "en": "Search params: seed %1 · platform %2 · version %3 · centre (%4, %5) · radius %6 blocks · mode %7 · threads %8",
     "zh_TW": "搜尋參數：種子 %1 · 平台 %2 · 版本 %3 · 中心 (%4, %5) · 半徑 %6 格 · 模式 %7 · 執行緒 %8"
+  },
+  "搜索调度：worker 线程 %1（硬件 %2 · 线程设置 %3） · 区域 %4 · 半径 %5 格 · 平台 %6 · 穷举=%7": {
+    "en": "Search scheduling: worker threads %1 (hardware %2 · thread setting %3) · regions %4 · radius %5 blocks · platform %6 · exhaustive=%7",
+    "zh_TW": "搜尋排程：worker 執行緒 %1（硬體 %2 · 執行緒設定 %3） · 區域 %4 · 半徑 %5 格 · 平台 %6 · 窮舉=%7"
   },
   "开始搜索：种子 %1 · Minecraft Bedrock %2 · 中心 (%3, %4) · 半径 %5 格 · 球壳 %6–%7 格 · 模拟距离 %8": {
     "en": "Start search: seed %1 · Minecraft Bedrock %2 · center (%3, %4) · radius %5 blocks · shell %6–%7 blocks · simulation distance %8",
@@ -2195,13 +2623,17 @@
     "en": "Note: the exhaustive tier uses CPU only; an enabled GPU does not participate in this search (warning only, Start is not blocked).",
     "zh_TW": "提示：完全窮舉檔僅使用 CPU；已開啟的 GPU 不參與本次搜尋（只提醒，不阻止開始）。"
   },
-  "搜索启动失败：内部错误。": {
-    "en": "Search failed to start: internal error.",
-    "zh_TW": "搜尋啟動失敗：內部錯誤。"
+  "GPU 已开启但完全穷举档仅使用 CPU": {
+    "en": "GPU is enabled, but the exhaustive tier uses CPU only",
+    "zh_TW": "GPU 已開啟但完全窮舉檔僅使用 CPU"
   },
   "正在停止搜索…": {
     "en": "Stopping the search…",
     "zh_TW": "正在停止搜尋…"
+  },
+  "收到取消请求": {
+    "en": "Cancel request received",
+    "zh_TW": "收到取消請求"
   },
   "区域扫描完成：找到 %1 座沼泽小屋 · 正在计算覆盖最多的小屋组合…": {
     "en": "Region scan complete: found %1 swamp hut(s) · computing the max-coverage hut combination…",
@@ -2214,6 +2646,10 @@
   "进度 %1% · 已扫描 %2 / %3 个区域 · 命中 %4": {
     "en": "Progress %1% · scanned %2 / %3 regions · hits %4",
     "zh_TW": "進度 %1% · 已掃描 %2 / %3 個區域 · 命中 %4"
+  },
+  "进度里程碑：%1% · 已扫描 %2 / %3 个区域 · 命中 %4 · 用时 %5 s": {
+    "en": "Progress milestone: %1% · scanned %2 / %3 regions · hits %4 · elapsed %5 s",
+    "zh_TW": "進度里程碑：%1% · 已掃描 %2 / %3 個區域 · 命中 %4 · 用時 %5 秒"
   },
   "加速后端：OpenCL GPU 全程搜索（预筛 + 收尾）": {
     "en": "Acceleration backend: OpenCL GPU full search (prefilter + finalize)",
@@ -2263,6 +2699,18 @@
     "en": "Search complete · no coverage plan · %1 s",
     "zh_TW": "搜尋完成 · 無覆蓋方案 · 用時 %1 s"
   },
+  "搜索收尾：用时 %1 s · 覆盖 %2 座 / 小屋 %3 座 · 已扫描 %4 / %5 区域 · 模式 %6": {
+    "en": "Search wrap-up: elapsed %1 s · covered %2 / huts %3 · scanned %4 / %5 regions · mode %6",
+    "zh_TW": "搜尋收尾：用時 %1 秒 · 覆蓋 %2 座／小屋 %3 座 · 已掃描 %4 / %5 區域 · 模式 %6"
+  },
+  "搜索收尾：用时 %1 s · 命中 %2 条 · 已扫描 %3 / %4 区域 · 模式 %5": {
+    "en": "Search wrap-up: elapsed %1 s · hits %2 · scanned %3 / %4 regions · mode %5",
+    "zh_TW": "搜尋收尾：用時 %1 秒 · 命中 %2 條 · 已掃描 %3 / %4 區域 · 模式 %5"
+  },
+  "GPU 检测：窗口关闭，放弃等待并分离后台预检线程": {
+    "en": "GPU probe: window closing; giving up the wait and detaching the background preflight thread",
+    "zh_TW": "GPU 檢測：視窗關閉，放棄等待並分離背景預檢執行緒"
+  },
   "界面语言加载失败：%1": {
     "en": "Could not load UI language: %1",
     "zh_TW": "介面語言載入失敗：%1"
@@ -2275,9 +2723,53 @@
     "en": "Default settings restored (theme, language, search threads; Java re-checks GPU)",
     "zh_TW": "已恢復預設設定（主題、語言、搜尋執行緒；Java 會重新偵測 GPU）"
   },
+  "已恢复默认设置（主题/语言/搜索线程）": {
+    "en": "Restored default preferences (theme / language / search threads)",
+    "zh_TW": "已恢復預設設定（主題／語言／搜尋執行緒）"
+  },
   "部分默认设置已恢复：界面语言保持当前": {
     "en": "Some defaults restored; the current UI language was kept.",
     "zh_TW": "部分預設設定已恢復：介面語言保持目前。"
+  },
+  "恢复默认设置时界面语言加载失败，已保留当前语言": {
+    "en": "UI language failed to load while restoring defaults; kept the current language",
+    "zh_TW": "恢復預設設定時介面語言載入失敗，已保留目前語言"
+  },
+  "群系瓦片：请求 (%1, %2)–(%3, %4) · %5×%6 · 平台 %7 · 版本 %8": {
+    "en": "Biome tile: request (%1, %2)–(%3, %4) · %5×%6 · platform %7 · version %8",
+    "zh_TW": "群系瓦片：請求 (%1, %2)–(%3, %4) · %5×%6 · 平台 %7 · 版本 %8"
+  },
+  "群系瓦片：完成 %1×%2 · 颜色 %3 · 群系 %4": {
+    "en": "Biome tile: done %1×%2 · colours %3 · biomes %4",
+    "zh_TW": "群系瓦片：完成 %1×%2 · 顏色 %3 · 群系 %4"
+  },
+  "群系瓦片：采样失败 · %1": {
+    "en": "Biome tile: sampling failed · %1",
+    "zh_TW": "群系瓦片：取樣失敗 · %1"
+  },
+  "GPU 状态更新：gpuActive %1 → %2 · gpuSelectable %3 → %4 · gpuProbing=%5 · gpuAvailable=%6 · platform=%7 · javaSearchMode=%8": {
+    "en": "GPU state update: gpuActive %1 → %2 · gpuSelectable %3 → %4 · gpuProbing=%5 · gpuAvailable=%6 · platform=%7 · javaSearchMode=%8",
+    "zh_TW": "GPU 狀態更新：gpuActive %1 → %2 · gpuSelectable %3 → %4 · gpuProbing=%5 · gpuAvailable=%6 · platform=%7 · javaSearchMode=%8"
+  },
+  "WitchFinder 命令终端\n输入 help 查看命令；↑↓ 历史，Tab 补全。\n": {
+    "en": "WitchFinder command terminal\nType help for commands; ↑↓ history, Tab completion.\n",
+    "zh_TW": "WitchFinder 命令終端\n輸入 help 查看命令；↑↓ 歷史，Tab 補全。\n"
+  },
+  "GPU 检测开始": {
+    "en": "GPU detection started",
+    "zh_TW": "GPU 檢測開始"
+  },
+  "GPU 检测：后台预检已提交（设备 + 上下文 + 全部内核）": {
+    "en": "GPU detection: background preflight submitted (device + context + all kernels)",
+    "zh_TW": "GPU 檢測：背景預檢已提交（裝置 + 上下文 + 全部核心）"
+  },
+  "GPU 检测完成：可用 · 设备 %1 · 架构 %2 · 用时 %3 ms": {
+    "en": "GPU detection complete: available · device %1 · architecture %2 · elapsed %3 ms",
+    "zh_TW": "GPU 檢測完成：可用 · 裝置 %1 · 架構 %2 · 用時 %3 ms"
+  },
+  "GPU 检测完成：不可用 · 用时 %1 ms": {
+    "en": "GPU detection complete: unavailable · elapsed %1 ms",
+    "zh_TW": "GPU 檢測完成：不可用 · 用時 %1 ms"
   },
   "GPU 检测通过：%1；已切换到 GPU 模式。": {
     "en": "GPU check passed: %1; switched to GPU mode.",
@@ -2294,6 +2786,38 @@
   "GPU 加速已关闭，后续使用 CPU。": {
     "en": "GPU acceleration turned off; using CPU.",
     "zh_TW": "GPU 加速已關閉，後續使用 CPU。"
+  },
+  "GPU 加速已关闭": {
+    "en": "GPU acceleration turned off",
+    "zh_TW": "GPU 加速已關閉"
+  },
+  "检查更新：请求 GitHub Releases 最新版": {
+    "en": "Update check: requesting the latest GitHub Releases entry",
+    "zh_TW": "檢查更新：請求 GitHub Releases 最新版"
+  },
+  "GitHub API 返回的 Release 信息缺少 tag_name。": {
+    "en": "The Release information returned by the GitHub API is missing tag_name.",
+    "zh_TW": "GitHub API 回傳的 Release 資訊缺少 tag_name。"
+  },
+  "GitHub API 请求失败（HTTP %1）。": {
+    "en": "GitHub API request failed (HTTP %1).",
+    "zh_TW": "GitHub API 請求失敗（HTTP %1）。"
+  },
+  "GitHub API 请求失败（HTTP %1）：%2": {
+    "en": "GitHub API request failed (HTTP %1): %2",
+    "zh_TW": "GitHub API 請求失敗（HTTP %1）：%2"
+  },
+  "无法连接 GitHub，请检查网络或代理后重试。": {
+    "en": "Cannot reach GitHub. Check your network or proxy and try again.",
+    "zh_TW": "無法連線 GitHub，請檢查網路或代理後重試。"
+  },
+  "无法连接 GitHub，请检查网络或代理后重试。（%1）": {
+    "en": "Cannot reach GitHub. Check your network or proxy and try again. (%1)",
+    "zh_TW": "無法連線 GitHub，請檢查網路或代理後重試。（%1）"
+  },
+  "检查更新：HTTP %1 · 状态 %2 · 最新版本 %3": {
+    "en": "Update check: HTTP %1 · state %2 · latest version %3",
+    "zh_TW": "檢查更新：HTTP %1 · 狀態 %2 · 最新版本 %3"
   },
   "可用命令：help · status · version · seed <值> · start · cancel · clear · theme <light|dark> · language <zh_CN|zh_TW|en>\n以上基础命令可用。": {
     "en": "Available commands: help · status · version · seed <value> · start · cancel · clear · theme <light|dark> · language <zh_CN|zh_TW|en>\nThe basic commands above are available.",
@@ -2318,6 +2842,10 @@
   "阶段：%1 · 平台 Java %2 · 结果 %3 条 · 用时 %4 s": {
     "en": "Phase: %1 · Platform: Java %2 · results: %3 · time %4 s",
     "zh_TW": "階段：%1 · 平臺 Java %2 · 結果 %3 條 · 用時 %4 s"
+  },
+  "搜索进行中，暂时不能修改种子。": {
+    "en": "A search is running; the seed cannot be changed right now.",
+    "zh_TW": "搜尋進行中，暫時不能修改種子。"
   },
   "用法：seed <世界种子>": {
     "en": "Usage: seed <world seed>",

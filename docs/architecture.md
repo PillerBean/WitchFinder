@@ -1,5 +1,15 @@
 # 架构与目录约定（WitchFinder v0.3.2）
 
+> **v0.5.14 审计 bug 修复（现行）**：CORE-01 zoom 6×6；CORE-02 outpost block 坐标；CORE-03 GPU 失败清理/重试
+> （`WF_GPU_FAIL_RUNTIME_ONCE`）；CORE-04 原子 `liveHits`（可选 out-param）；CORE-06 `nextInt` 无溢出比较。
+> APP：`gpuNotifyKey()/refreshGpuChanged()` 集中通知；`debugLog()/logSettingChange()` 真实 DEBUG；env/saved locale
+> 在 initLogging/启动日志前加载；`GpuProbeGate`（有界等待 + detach）；`validRadiusForPlatform()`；`terminalWelcomeActive_`；
+> `feedbackLogLines_` 与 entries 2000 同步；biomeLabel 102+unknown；Help/LowY 动态版本。
+> 测试：core **2797**（+180）、static **181**（+37）、独立 headless `tests/bridge_probe`（11 场景/125 checks）、
+> smoke +`smoke-73-settings-legacy-page2` / `smoke-74-activity-log-detailed`（72 场景/508 checks offscreen）。
+> 打包 `package.ps1` 强制 release notes/版本/新鲜度/Seeds 防线；benchmark W-01 修复（60/60）。
+> 详见 `docs/release-notes-v0.5.14.md` / `docs/bug-audit-v0.5.14-fixes.md`。
+>
 > **v0.5.13 两页 UI / Seeds 移除（现行）**：
 > - 种子列表（多种子/批量筛选）**永久移除、不再开发**：`src/ui/qml/pages/SeedsPage.qml` 删除，
 >   `Main.qml` 只保留 `searchComp`（SearchPage）与 `settingsComp`（SettingsPage）；侧栏 Repeater 2 项

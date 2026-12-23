@@ -3,6 +3,45 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.14] - 2026-12-23
+
+### Fixed — all v0.5.13 audit findings (CORE-01~06, APP-01~19) + W-01
+
+- **CORE**: CORE-01 zoom corner table 5×5→6×6 (stack OOB + swamp mask; 81×81 diff=0 vs 6×6 ref; only
+  4 chunks / 5 columns height ±1 corrected; target oracle heights unchanged); CORE-02 outpost frequency
+  block coords (`flags 0→0x40`, hposRisk 0→1 on 5/5 probes); CORE-03 GPU probe failure no longer cached
+  (`deviceTried/tried` cleanup + full retry; QA `WF_GPU_FAIL_RUNTIME_ONCE=1`; probe→success→cached→GPU
+  search usedGpu=1 hits=1); CORE-04 live hits via atomic across CPU parallel/single/GPU host (mid-event
+  hits 0→1; 33-hit run 9→31→33; maxResults semantics kept); CORE-05 stale comments; CORE-06 `nextInt`
+  signed-overflow UB → non-overflow Java-equivalent compare (CPU unchanged; GPU old UB "first draw
+  accepted" fixed → full-map raw swamp 183,945,393→183,945,392, downstream counts/hits identical).
+  Hits identical on CPU default/r1M/r10M (1/1/12) and GPU default/r10M/full −10/−40 (1/12/68/11).
+- **APP**: APP-01 central `gpuChanged` snapshot (`gpuNotifyKey/refreshGpuChanged`, 7 transitions each
+  exactly +1 emit); APP-02 real DEBUG events via `debugLog/logSettingChange` (Brief hides, Detailed/All
+  include; 164 DEBUG lines in real log); APP-03/19 env `WITCHFINDER_LOCALE/LOG/LOG_MODE` and saved locale
+  applied before initLogging/startup log/first probe (English startup line + GPU detection started);
+  APP-04 all LogBus strings i18n; APP-05/06/07 Help/LowY updated performance (0.082–0.107 s 12T, 0.336–0.358
+  s 1T), quick radius available/custom presets not, editable Y range −64..320, dynamic version; APP-08
+  update errors i18n; APP-09 102+unknown biome labels localized while keeping canonical ids; APP-10
+  progress/log follow semantics; APP-11 terminal welcome refresh on locale change; APP-12 radius validation
+  on platform switch; APP-13 gpuProbing no longer red range error + button text; APP-14 feedbackLog capped
+  at 2000 in sync; APP-15 running `seed` command message; APP-16 GpuProbeGate bounded shutdown (≤130 ms)
+  + detach (cold probe 8.3 s → close wall 0.78–2.8 s; no UAF); APP-17 package strict required docs/release
+  notes, exe kAppVersion/freshness in -SkipBuild, Seeds artifact guards (27/27 fixture); APP-18 test gaps:
+  core 2797 (+180), static 181 (+37), headless `tests/bridge_probe` 11 scenarios/125 checks (independent
+  CMake, restores QSettings/env/OpenCL cache), smoke +2 (`smoke-73-settings-legacy-page2`,
+  `smoke-74-activity-log-detailed`); W-01 benchmark expectations fixed (−55→−54; consistency restored
+  `--max-results 0` → full 33 hits; -Quick 60/60, full 60/60, FullScaling 63/63; `-WithBenchmark` usable).
+- **i18n/tests**: 594→**726** strings (+139/−7: 7 rewritten Help/LowY/About, 29 debug/error/terminal, 103
+  biome labels); i18n 25/726; static **181**; headless bridge **125**; offscreen full smoke **72 scenarios /
+  508 checks** (no window, QT_QPA_PLATFORM=offscreen + QT_QUICK_BACKEND=software; 1280×860, pairwise
+  distinct, stderr empty); selfcheck quick **210 checks/5.2 s**, standard **3267 checks/1m07s** incl. bridge
+  stage; benchmark 60/60; package 27/27 fixtures + zip verify. New QA env `WF_GPU_FAIL_RUNTIME_ONCE=1`.
+  New docs `bug-audit-v0.5.14-fixes.md`, release notes.
+- **Known limits**: CORE-01 4 chunks height changes outside old 675-chunk oracle; CPU full-map not rerun
+  (r10M tested, hits same); APP-10 no real wheel injection; APP-16 detach relies on process exit to stop
+  an in-flight OpenCL build (no driver cleanup guarantee); APP-08 no real network failure injection.
+
 ## [0.5.13] - 2026-12-23
 
 ### Removed — standalone seed-list / batch-screening page (permanent, not developed further)

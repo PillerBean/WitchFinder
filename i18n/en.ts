@@ -120,8 +120,8 @@
       <translation>Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.13 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.13 preview: exact results, estimated Y and coverage are not official in-game measurements.</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v%1 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v%1 preview: exact results, estimated Y and coverage are not official in-game measurements.</translation>
     </message>
     <message>
       <source>版本</source>
@@ -600,12 +600,12 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>④ Clicking any result selects it and jumps the map to it (Java focuses the hit; Bedrock focuses the covered hut); the Copy / tp chip at the row end also selects it and copies /tp (Bedrock uses ~ for Y).</translation>
     </message>
     <message>
-      <source>当前版本（v0.5.13）提供什么</source>
-      <translation>What the current version (v0.5.13) offers</translation>
+      <source>当前版本（v%1）提供什么</source>
+      <translation>What the current version (v%1) offers</translation>
     </message>
     <message>
-      <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
-      <translation>Java: formal version groups by biome-algorithm change (full list and current selection in the Search settings dropdown, newest→oldest, default newest 26.4); all 7 groups (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4) use the native exact tier. Only candidates with Y ≤ −40 are kept, ordered Y asc → X asc → Z asc.</translation>
+      <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。只保留精确 Y 落在 [Y下限, Y上限] 内的候选（默认 [−64, −40]，两栏均可修改，允许 −64..320）；按「Y 升序 → X 升序 → Z 升序」排列。</source>
+      <translation>Java: formal version groups by biome-algorithm change (full list and current selection in the Search settings dropdown, newest→oldest, default newest 26.4); all 7 groups (26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4) use the native exact tier. Only candidates whose exact Y lies within [Y min, Y max] are kept — default [−64, −40]; both fields are editable and accept −64..320 — ordered Y asc → X asc → Z asc.</translation>
     </message>
     <message>
       <source>Bedrock：按群系算法变化分组的多个正式版本（完整列表与当前选择见下拉；0.14–0.16 会标注「近似」）；按 24 格内径的刷怪球壳与模拟距离 D（4–12，默认取游戏默认值 4，可在「Bedrock 覆盖搜索」调整）求解覆盖数量最多的单方案。1.16–1.17.41 / 1.18 / 1.19 组在 D≥6 时已建模 96 格水平限制。</source>
@@ -620,12 +620,12 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>Map: draws real biome colors for the current version, seed, and visible range (y=63 sampling), showing the effective search box, region grid, hit points / coverage shell, covered huts, and biome legend; without a seed or when biomes are unavailable, the purple base map remains.</translation>
     </message>
     <message>
-      <source>种子列表（批量筛选）已移除，不再开发；范围预设档位目前仍是预览 / 规划中，不会产生结果。本工具是离线筛选辅助，不做真实生成验证（官方 oracle）；结果请进游戏确认。OpenCL GPU 全程搜索仅用于 Java 原生精准档；完全穷举档只提醒、仅使用 CPU（已开启的 GPU 不参与）；Bedrock 仅 CPU。开启 GPU 时会先做完整检测，失败则开关回退并保持 CPU，可再次点击开关或「重新检测」重试。</source>
-      <translation>The seed list (batch screening) has been removed and will not be developed further; range-preset tiers are still preview / planned and produce no results. This tool is an offline screening aid and does not perform real-generation validation (official oracle); confirm results in-game. OpenCL GPU full search is only used for the Java native exact tier; the exhaustive tier is CPU-only (a GPU preference is retained but not used); Bedrock is CPU-only. When GPU is enabled it runs a full detection first; on failure the switch reverts and CPU mode is kept — click the switch again or Retry to re-check.</translation>
+      <source>种子列表（批量筛选）已移除，不再开发；Java 快捷半径（局部 / 附近 / 较大 / 全图）已可用，点击即改半径并参与搜索；自定义范围预设档位未实装。本工具为预览版、离线筛选辅助，不做真实生成验证（官方 oracle）；结果请进游戏确认。OpenCL GPU 全程搜索仅用于 Java 原生精准档；完全穷举档只提醒、仅使用 CPU（已开启的 GPU 不参与）；Bedrock 仅 CPU。开启 GPU 时会先做完整检测，失败则开关回退并保持 CPU，可再次点击开关或「重新检测」重试。</source>
+      <translation>The seed list (batch screening) has been removed and will not be developed further; the Java quick-radius pills (Local / Nearby / Large / Full map) are available — clicking one sets the radius and it takes part in the search; custom range-preset tiers are not implemented. This is a preview build and an offline screening aid; it does not perform real-generation validation (official oracle); confirm results in-game. OpenCL GPU full search is only used for the Java native exact tier; the exhaustive tier only warns and is CPU-only (an enabled GPU does not take part); Bedrock is CPU-only. When GPU is enabled it runs a full detection first; on failure the switch reverts and CPU mode is kept — click the switch again or Recheck to retry.</translation>
     </message>
     <message>
-      <source>Java 精度档（v0.5.13）</source>
-      <translation>Java accuracy tiers (v0.5.13)</translation>
+      <source>Java 精度档（v%1）</source>
+      <translation>Java accuracy tiers (v%1)</translation>
     </message>
     <message>
       <source>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。</source>
@@ -640,8 +640,8 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>Two Java tiers: the default native fast tier uses native qy14 climate probing + actual footprint-centre baseheight prefiltering and then exact recomputation; it is fast but candidate discovery is not guaranteed exhaustive. The exhaustive tier visits every placement candidate with a lossless precheck only: it misses nothing but is slow — about 4–5 min for the default range (auto 10 threads / 12 threads; ~15 min single-threaded). It only warns and never blocks Start: it shows the ETA and states that CPU only is used; an enabled GPU does not participate.</translation>
     </message>
     <message>
-      <source>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，原生精准档为 Y −54，约 0.65 s（12 线程）/3.4 s 单线程（erosion 早退 + final_get 低 Y 代理 + TLS 并行）；进度与提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 仅保留群系地图与 RTree 数据表用途。</source>
-      <translation>On the default range (seed -143551518615525778, centre 0,0, radius 262,144), native fast gives Y −54 in about 0.65 s (12 threads) / 3.4 s single-threaded (erosion early-exit + final_get low-Y proxy + TLS parallelism); progress and early cancel are wired. The LowYSwampHut 2.0.3 engine has been removed; cubiomes remains only for the biome map and RTree data tables.</translation>
+      <source>默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，原生精准档为 Y −54：v0.5.12 实测约 0.08–0.11 s（12 线程，best 0.082 / median 0.107 s）/ 0.336–0.358 s（单线程），机器相关（Ryzen 5 5600，详见 docs/release-notes-v0.5.12.md）；当前实现采用 erosion 部分和早退 gate、角点高度缓存、动态 band 调度与 TLS 并行；进度与提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 仅保留群系地图与 RTree 数据表用途。</source>
+      <translation>On the default range (seed -143551518615525778, centre 0,0, radius 262,144), the native exact tier gives Y −54 in about 0.08–0.11 s (12 threads; best 0.082 / median 0.107 s) / 0.336–0.358 s (single-threaded) on our machine (Ryzen 5 5600; see docs/release-notes-v0.5.12.md). The current implementation uses the erosion partial-sum early-exit gate, corner height caching, dynamic band scheduling and TLS parallelism; progress and early cancel are wired. The LowYSwampHut 2.0.3 engine has been removed; cubiomes remains only for the biome map and RTree data tables.</translation>
     </message>
     <message>
       <source>原生精确档由本地引擎离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。</source>
@@ -804,8 +804,8 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>For the footprint's 63 columns, sample the surface height from the selected version's cubiomes-equivalent terrain noise, sum them, then integer-divide by 63 (truncating toward zero) to get “estimated Y”.</translation>
     </message>
     <message>
-      <source>只保留估算 Y ≤ −40 的候选，并按估算 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。</source>
-      <translation>Keep only candidates with estimated Y ≤ −40 and output them by estimated Y ascending, then X and Z ascending. “Center dist” is the horizontal distance from the hut to the search center (center X, center Z).</translation>
+      <source>只保留估算 Y 落入 [Y下限, Y上限] 的候选（默认 [−64, −40]，两栏均可修改），并按估算 Y 升序、再按 X 与 Z 升序输出；「距中心」为小屋到搜索中心 (中心X, 中心Z) 的水平距离。</source>
+      <translation>Keep only candidates whose estimated Y falls within [Y min, Y max] (default [−64, −40]; both fields are editable) and output them by estimated Y ascending, then X and Z ascending. “Center dist” is the horizontal distance from the hut to the search center (center X, center Z).</translation>
     </message>
     <message>
       <source>不包含什么（近似档）</source>
@@ -1052,6 +1052,418 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>Whole map</translation>
     </message>
     <message>
+      <source>恶地</source>
+      <translation>Badlands</translation>
+    </message>
+    <message>
+      <source>恶地高原</source>
+      <translation>Badlands Plateau</translation>
+    </message>
+    <message>
+      <source>竹林</source>
+      <translation>Bamboo Jungle</translation>
+    </message>
+    <message>
+      <source>竹林丘陵</source>
+      <translation>Bamboo Jungle Hills</translation>
+    </message>
+    <message>
+      <source>玄武岩三角洲</source>
+      <translation>Basalt Deltas</translation>
+    </message>
+    <message>
+      <source>沙滩</source>
+      <translation>Beach</translation>
+    </message>
+    <message>
+      <source>桦木森林</source>
+      <translation>Birch Forest</translation>
+    </message>
+    <message>
+      <source>桦木森林丘陵</source>
+      <translation>Birch Forest Hills</translation>
+    </message>
+    <message>
+      <source>樱花树林</source>
+      <translation>Cherry Grove</translation>
+    </message>
+    <message>
+      <source>冷水海洋</source>
+      <translation>Cold Ocean</translation>
+    </message>
+    <message>
+      <source>绯红森林</source>
+      <translation>Crimson Forest</translation>
+    </message>
+    <message>
+      <source>斑驳森林</source>
+      <translation>Dappled Forest</translation>
+    </message>
+    <message>
+      <source>黑森林</source>
+      <translation>Dark Forest</translation>
+    </message>
+    <message>
+      <source>黑森林丘陵</source>
+      <translation>Dark Forest Hills</translation>
+    </message>
+    <message>
+      <source>冷水深海</source>
+      <translation>Deep Cold Ocean</translation>
+    </message>
+    <message>
+      <source>深暗之域</source>
+      <translation>Deep Dark</translation>
+    </message>
+    <message>
+      <source>封冻深海</source>
+      <translation>Deep Frozen Ocean</translation>
+    </message>
+    <message>
+      <source>温水深海</source>
+      <translation>Deep Lukewarm Ocean</translation>
+    </message>
+    <message>
+      <source>深海</source>
+      <translation>Deep Ocean</translation>
+    </message>
+    <message>
+      <source>暖水深海</source>
+      <translation>Deep Warm Ocean</translation>
+    </message>
+    <message>
+      <source>沙漠</source>
+      <translation>Desert</translation>
+    </message>
+    <message>
+      <source>沙漠丘陵</source>
+      <translation>Desert Hills</translation>
+    </message>
+    <message>
+      <source>沙漠湖泊</source>
+      <translation>Desert Lakes</translation>
+    </message>
+    <message>
+      <source>溶洞</source>
+      <translation>Dripstone Caves</translation>
+    </message>
+    <message>
+      <source>末地荒地</source>
+      <translation>End Barrens</translation>
+    </message>
+    <message>
+      <source>末地高地</source>
+      <translation>End Highlands</translation>
+    </message>
+    <message>
+      <source>末地内陆</source>
+      <translation>End Midlands</translation>
+    </message>
+    <message>
+      <source>风蚀恶地</source>
+      <translation>Eroded Badlands</translation>
+    </message>
+    <message>
+      <source>繁花森林</source>
+      <translation>Flower Forest</translation>
+    </message>
+    <message>
+      <source>森林</source>
+      <translation>Forest</translation>
+    </message>
+    <message>
+      <source>冻洋</source>
+      <translation>Frozen Ocean</translation>
+    </message>
+    <message>
+      <source>冰封山峰</source>
+      <translation>Frozen Peaks</translation>
+    </message>
+    <message>
+      <source>冻河</source>
+      <translation>Frozen River</translation>
+    </message>
+    <message>
+      <source>巨型云杉针叶林</source>
+      <translation>Giant Spruce Taiga</translation>
+    </message>
+    <message>
+      <source>巨型云杉针叶林丘陵</source>
+      <translation>Giant Spruce Taiga Hills</translation>
+    </message>
+    <message>
+      <source>巨型针叶林</source>
+      <translation>Giant Tree Taiga</translation>
+    </message>
+    <message>
+      <source>巨型针叶林丘陵</source>
+      <translation>Giant Tree Taiga Hills</translation>
+    </message>
+    <message>
+      <source>沙砾山地</source>
+      <translation>Gravelly Mountains</translation>
+    </message>
+    <message>
+      <source>雪林</source>
+      <translation>Grove</translation>
+    </message>
+    <message>
+      <source>冰洞</source>
+      <translation>Ice Caves</translation>
+    </message>
+    <message>
+      <source>冰刺之地</source>
+      <translation>Ice Spikes</translation>
+    </message>
+    <message>
+      <source>尖峭山峰</source>
+      <translation>Jagged Peaks</translation>
+    </message>
+    <message>
+      <source>丛林</source>
+      <translation>Jungle</translation>
+    </message>
+    <message>
+      <source>丛林边缘</source>
+      <translation>Jungle Edge</translation>
+    </message>
+    <message>
+      <source>丛林丘陵</source>
+      <translation>Jungle Hills</translation>
+    </message>
+    <message>
+      <source>温水海洋</source>
+      <translation>Lukewarm Ocean</translation>
+    </message>
+    <message>
+      <source>繁茂洞穴</source>
+      <translation>Lush Caves</translation>
+    </message>
+    <message>
+      <source>红树林沼泽</source>
+      <translation>Mangrove Swamp</translation>
+    </message>
+    <message>
+      <source>草甸</source>
+      <translation>Meadow</translation>
+    </message>
+    <message>
+      <source>恶地高原变种</source>
+      <translation>Modified Badlands Plateau</translation>
+    </message>
+    <message>
+      <source>沙砾山地变种</source>
+      <translation>Modified Gravelly Mountains</translation>
+    </message>
+    <message>
+      <source>丛林变种</source>
+      <translation>Modified Jungle</translation>
+    </message>
+    <message>
+      <source>丛林边缘变种</source>
+      <translation>Modified Jungle Edge</translation>
+    </message>
+    <message>
+      <source>繁茂的恶地高原变种</source>
+      <translation>Modified Wooded Badlands Plateau</translation>
+    </message>
+    <message>
+      <source>山地边缘</source>
+      <translation>Mountain Edge</translation>
+    </message>
+    <message>
+      <source>山地</source>
+      <translation>Mountains</translation>
+    </message>
+    <message>
+      <source>蘑菇岛岸</source>
+      <translation>Mushroom Field Shore</translation>
+    </message>
+    <message>
+      <source>蘑菇岛</source>
+      <translation>Mushroom Fields</translation>
+    </message>
+    <message>
+      <source>下界荒地</source>
+      <translation>Nether Wastes</translation>
+    </message>
+    <message>
+      <source>海洋</source>
+      <translation>Ocean</translation>
+    </message>
+    <message>
+      <source>原始桦木森林</source>
+      <translation>Old Growth Birch Forest</translation>
+    </message>
+    <message>
+      <source>原始云杉针叶林</source>
+      <translation>Old Growth Spruce Taiga</translation>
+    </message>
+    <message>
+      <source>苍白之园</source>
+      <translation>Pale Garden</translation>
+    </message>
+    <message>
+      <source>平原</source>
+      <translation>Plains</translation>
+    </message>
+    <message>
+      <source>雨林</source>
+      <translation>Rainforest</translation>
+    </message>
+    <message>
+      <source>河流</source>
+      <translation>River</translation>
+    </message>
+    <message>
+      <source>热带草原</source>
+      <translation>Savanna</translation>
+    </message>
+    <message>
+      <source>热带高原</source>
+      <translation>Savanna Plateau</translation>
+    </message>
+    <message>
+      <source>季节性森林</source>
+      <translation>Seasonal Forest</translation>
+    </message>
+    <message>
+      <source>破碎的热带草原</source>
+      <translation>Shattered Savanna</translation>
+    </message>
+    <message>
+      <source>破碎的热带高原</source>
+      <translation>Shattered Savanna Plateau</translation>
+    </message>
+    <message>
+      <source>灌木林</source>
+      <translation>Shrubland</translation>
+    </message>
+    <message>
+      <source>末地小型岛屿</source>
+      <translation>Small End Islands</translation>
+    </message>
+    <message>
+      <source>积雪的沙滩</source>
+      <translation>Snowy Beach</translation>
+    </message>
+    <message>
+      <source>雪山</source>
+      <translation>Snowy Mountains</translation>
+    </message>
+    <message>
+      <source>积雪平原（旧版）</source>
+      <translation>Snowy Plains (Legacy)</translation>
+    </message>
+    <message>
+      <source>积雪山坡</source>
+      <translation>Snowy Slopes</translation>
+    </message>
+    <message>
+      <source>积雪的针叶林</source>
+      <translation>Snowy Taiga</translation>
+    </message>
+    <message>
+      <source>积雪的针叶林丘陵</source>
+      <translation>Snowy Taiga Hills</translation>
+    </message>
+    <message>
+      <source>积雪的针叶林山地</source>
+      <translation>Snowy Taiga Mountains</translation>
+    </message>
+    <message>
+      <source>雪原</source>
+      <translation>Snowy Tundra</translation>
+    </message>
+    <message>
+      <source>灵魂沙峡谷</source>
+      <translation>Soul Sand Valley</translation>
+    </message>
+    <message>
+      <source>石岸</source>
+      <translation>Stone Shore</translation>
+    </message>
+    <message>
+      <source>裸岩山峰</source>
+      <translation>Stony Peaks</translation>
+    </message>
+    <message>
+      <source>硫磺洞穴</source>
+      <translation>Sulfur Caves</translation>
+    </message>
+    <message>
+      <source>向日葵平原</source>
+      <translation>Sunflower Plains</translation>
+    </message>
+    <message>
+      <source>沼泽</source>
+      <translation>Swamp</translation>
+    </message>
+    <message>
+      <source>沼泽丘陵</source>
+      <translation>Swamp Hills</translation>
+    </message>
+    <message>
+      <source>针叶林</source>
+      <translation>Taiga</translation>
+    </message>
+    <message>
+      <source>针叶林丘陵</source>
+      <translation>Taiga Hills</translation>
+    </message>
+    <message>
+      <source>针叶林山地</source>
+      <translation>Taiga Mountains</translation>
+    </message>
+    <message>
+      <source>高大桦木森林</source>
+      <translation>Tall Birch Forest</translation>
+    </message>
+    <message>
+      <source>高大桦木丘陵</source>
+      <translation>Tall Birch Hills</translation>
+    </message>
+    <message>
+      <source>末地</source>
+      <translation>The End</translation>
+    </message>
+    <message>
+      <source>虚空</source>
+      <translation>The Void</translation>
+    </message>
+    <message>
+      <source>暖水海洋</source>
+      <translation>Warm Ocean</translation>
+    </message>
+    <message>
+      <source>诡异森林</source>
+      <translation>Warped Forest</translation>
+    </message>
+    <message>
+      <source>风袭沙砾丘陵</source>
+      <translation>Windswept Gravelly Hills</translation>
+    </message>
+    <message>
+      <source>风袭热带草原</source>
+      <translation>Windswept Savanna</translation>
+    </message>
+    <message>
+      <source>繁茂的恶地高原</source>
+      <translation>Wooded Badlands Plateau</translation>
+    </message>
+    <message>
+      <source>森林丘陵</source>
+      <translation>Wooded Hills</translation>
+    </message>
+    <message>
+      <source>繁茂的山地</source>
+      <translation>Wooded Mountains</translation>
+    </message>
+    <message>
+      <source>未知群系</source>
+      <translation>Unknown</translation>
+    </message>
+    <message>
       <source>已复制 /tp</source>
       <translation>Copied /tp</translation>
     </message>
@@ -1104,16 +1516,24 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>Invalid search tier; please choose again.</translation>
     </message>
     <message>
-      <source>正在检测 GPU，请稍候。</source>
-      <translation>Detecting GPU, please wait.</translation>
-    </message>
-    <message>
       <source>GPU 检测未通过：请重新开启 GPU 重试检测，或保持关闭 GPU 使用 CPU。</source>
       <translation>GPU check failed: switch GPU on again to retry detection, or keep GPU off and use CPU.</translation>
     </message>
     <message>
       <source>GPU 搜索在 Y 上限 &gt; 0 时仅支持小范围：请缩小范围、调整 Y 上限，或关闭 GPU 加速。</source>
       <translation>With Y max &gt; 0, GPU search supports small ranges only: shrink the range, adjust Y max, or turn GPU acceleration off.</translation>
+    </message>
+    <message>
+      <source>开始搜索</source>
+      <translation>Start search</translation>
+    </message>
+    <message>
+      <source>正在检测 GPU，请稍候。</source>
+      <translation>Detecting GPU, please wait.</translation>
+    </message>
+    <message>
+      <source>缺少必要信息</source>
+      <translation>Missing required info</translation>
     </message>
     <message>
       <source>种子无效：请输入 −2^63 到 2^63−1 之间的整数。</source>
@@ -1708,14 +2128,6 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>Close error message</translation>
     </message>
     <message>
-      <source>开始搜索</source>
-      <translation>Start search</translation>
-    </message>
-    <message>
-      <source>缺少必要信息</source>
-      <translation>Missing required info</translation>
-    </message>
-    <message>
       <source>没有找到结果</source>
       <translation>No results found</translation>
     </message>
@@ -2056,16 +2468,16 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>Restore defaults only affects app-level preferences: theme, language, search threads and GPU preference. Workbench parameters, current results, activity log and terminal stay unchanged. Unavailable while a search or GPU detection is running.</translation>
     </message>
     <message>
+      <source>设置变更：%1 · %2 → %3</source>
+      <translation>Setting changed: %1 · %2 → %3</translation>
+    </message>
+    <message>
       <source>WitchFinder v%1 启动 · 界面语言 %2 · 逻辑核心 %3 · GPU 偏好 %4</source>
       <translation>WitchFinder v%1 started · UI language %2 · logical cores %3 · GPU preference %4</translation>
     </message>
     <message>
-      <source>WitchFinder 命令终端
-输入 help 查看命令；↑↓ 历史，Tab 补全。
-</source>
-      <translation>WitchFinder command terminal
-Type help for commands; ↑↓ history, Tab completion.
-</translation>
+      <source>界面语言解析：环境变量=%1 · 已保存=%2 · 生效=%3</source>
+      <translation>UI language resolution: env=%1 · saved=%2 · effective=%3</translation>
     </message>
     <message>
       <source>精确档：WitchFinder 原生精确引擎（支持 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）</source>
@@ -2086,6 +2498,10 @@ Type help for commands; ↑↓ history, Tab completion.
     <message>
       <source>中心 (%1, %2) · 半径 %3 格 · %4 个区域</source>
       <translation>Center (%1, %2) · radius %3 blocks · %4 regions</translation>
+    </message>
+    <message>
+      <source>切换平台：已保存的半径 %1 对目标平台无效，已回退默认 %2 格</source>
+      <translation>Platform switch: saved radius %1 is invalid for the target platform; fell back to the default %2 blocks</translation>
     </message>
     <message>
       <source>旧版近似：24–54 格球壳（忽略模拟距离；历史半径证据有限）</source>
@@ -2172,12 +2588,20 @@ Type help for commands; ↑↓ history, Tab completion.
       <translation>Search failed: internal error.</translation>
     </message>
     <message>
+      <source>搜索启动失败：内部错误。</source>
+      <translation>Search failed to start: internal error.</translation>
+    </message>
+    <message>
       <source>开始搜索 · %1 · 半径 %2 格 · %3</source>
       <translation>Search started · %1 · radius %2 blocks · %3</translation>
     </message>
     <message>
       <source>搜索参数：种子 %1 · 平台 %2 · 版本 %3 · 中心 (%4, %5) · 半径 %6 格 · 模式 %7 · 线程 %8</source>
       <translation>Search params: seed %1 · platform %2 · version %3 · centre (%4, %5) · radius %6 blocks · mode %7 · threads %8</translation>
+    </message>
+    <message>
+      <source>搜索调度：worker 线程 %1（硬件 %2 · 线程设置 %3） · 区域 %4 · 半径 %5 格 · 平台 %6 · 穷举=%7</source>
+      <translation>Search scheduling: worker threads %1 (hardware %2 · thread setting %3) · regions %4 · radius %5 blocks · platform %6 · exhaustive=%7</translation>
     </message>
     <message>
       <source>开始搜索：种子 %1 · Minecraft Bedrock %2 · 中心 (%3, %4) · 半径 %5 格 · 球壳 %6–%7 格 · 模拟距离 %8</source>
@@ -2208,12 +2632,16 @@ Type help for commands; ↑↓ history, Tab completion.
       <translation>Note: the exhaustive tier uses CPU only; an enabled GPU does not participate in this search (warning only, Start is not blocked).</translation>
     </message>
     <message>
-      <source>搜索启动失败：内部错误。</source>
-      <translation>Search failed to start: internal error.</translation>
+      <source>GPU 已开启但完全穷举档仅使用 CPU</source>
+      <translation>GPU is enabled, but the exhaustive tier uses CPU only</translation>
     </message>
     <message>
       <source>正在停止搜索…</source>
       <translation>Stopping the search…</translation>
+    </message>
+    <message>
+      <source>收到取消请求</source>
+      <translation>Cancel request received</translation>
     </message>
     <message>
       <source>区域扫描完成：找到 %1 座沼泽小屋 · 正在计算覆盖最多的小屋组合…</source>
@@ -2226,6 +2654,10 @@ Type help for commands; ↑↓ history, Tab completion.
     <message>
       <source>进度 %1% · 已扫描 %2 / %3 个区域 · 命中 %4</source>
       <translation>Progress %1% · scanned %2 / %3 regions · hits %4</translation>
+    </message>
+    <message>
+      <source>进度里程碑：%1% · 已扫描 %2 / %3 个区域 · 命中 %4 · 用时 %5 s</source>
+      <translation>Progress milestone: %1% · scanned %2 / %3 regions · hits %4 · elapsed %5 s</translation>
     </message>
     <message>
       <source>加速后端：OpenCL GPU 全程搜索（预筛 + 收尾）</source>
@@ -2276,6 +2708,18 @@ Type help for commands; ↑↓ history, Tab completion.
       <translation>Search complete · no coverage plan · %1 s</translation>
     </message>
     <message>
+      <source>搜索收尾：用时 %1 s · 覆盖 %2 座 / 小屋 %3 座 · 已扫描 %4 / %5 区域 · 模式 %6</source>
+      <translation>Search wrap-up: elapsed %1 s · covered %2 / huts %3 · scanned %4 / %5 regions · mode %6</translation>
+    </message>
+    <message>
+      <source>搜索收尾：用时 %1 s · 命中 %2 条 · 已扫描 %3 / %4 区域 · 模式 %5</source>
+      <translation>Search wrap-up: elapsed %1 s · hits %2 · scanned %3 / %4 regions · mode %5</translation>
+    </message>
+    <message>
+      <source>GPU 检测：窗口关闭，放弃等待并分离后台预检线程</source>
+      <translation>GPU probe: window closing; giving up the wait and detaching the background preflight thread</translation>
+    </message>
+    <message>
       <source>界面语言加载失败：%1</source>
       <translation>Could not load UI language: %1</translation>
     </message>
@@ -2288,8 +2732,56 @@ Type help for commands; ↑↓ history, Tab completion.
       <translation>Default settings restored (theme, language, search threads; Java re-checks GPU)</translation>
     </message>
     <message>
+      <source>已恢复默认设置（主题/语言/搜索线程）</source>
+      <translation>Restored default preferences (theme / language / search threads)</translation>
+    </message>
+    <message>
       <source>部分默认设置已恢复：界面语言保持当前</source>
       <translation>Some defaults restored; the current UI language was kept.</translation>
+    </message>
+    <message>
+      <source>恢复默认设置时界面语言加载失败，已保留当前语言</source>
+      <translation>UI language failed to load while restoring defaults; kept the current language</translation>
+    </message>
+    <message>
+      <source>群系瓦片：请求 (%1, %2)–(%3, %4) · %5×%6 · 平台 %7 · 版本 %8</source>
+      <translation>Biome tile: request (%1, %2)–(%3, %4) · %5×%6 · platform %7 · version %8</translation>
+    </message>
+    <message>
+      <source>群系瓦片：完成 %1×%2 · 颜色 %3 · 群系 %4</source>
+      <translation>Biome tile: done %1×%2 · colours %3 · biomes %4</translation>
+    </message>
+    <message>
+      <source>群系瓦片：采样失败 · %1</source>
+      <translation>Biome tile: sampling failed · %1</translation>
+    </message>
+    <message>
+      <source>GPU 状态更新：gpuActive %1 → %2 · gpuSelectable %3 → %4 · gpuProbing=%5 · gpuAvailable=%6 · platform=%7 · javaSearchMode=%8</source>
+      <translation>GPU state update: gpuActive %1 → %2 · gpuSelectable %3 → %4 · gpuProbing=%5 · gpuAvailable=%6 · platform=%7 · javaSearchMode=%8</translation>
+    </message>
+    <message>
+      <source>WitchFinder 命令终端
+输入 help 查看命令；↑↓ 历史，Tab 补全。
+</source>
+      <translation>WitchFinder command terminal
+Type help for commands; ↑↓ history, Tab completion.
+</translation>
+    </message>
+    <message>
+      <source>GPU 检测开始</source>
+      <translation>GPU detection started</translation>
+    </message>
+    <message>
+      <source>GPU 检测：后台预检已提交（设备 + 上下文 + 全部内核）</source>
+      <translation>GPU detection: background preflight submitted (device + context + all kernels)</translation>
+    </message>
+    <message>
+      <source>GPU 检测完成：可用 · 设备 %1 · 架构 %2 · 用时 %3 ms</source>
+      <translation>GPU detection complete: available · device %1 · architecture %2 · elapsed %3 ms</translation>
+    </message>
+    <message>
+      <source>GPU 检测完成：不可用 · 用时 %1 ms</source>
+      <translation>GPU detection complete: unavailable · elapsed %1 ms</translation>
     </message>
     <message>
       <source>GPU 检测通过：%1；已切换到 GPU 模式。</source>
@@ -2306,6 +2798,38 @@ Type help for commands; ↑↓ history, Tab completion.
     <message>
       <source>GPU 加速已关闭，后续使用 CPU。</source>
       <translation>GPU acceleration turned off; using CPU.</translation>
+    </message>
+    <message>
+      <source>GPU 加速已关闭</source>
+      <translation>GPU acceleration turned off</translation>
+    </message>
+    <message>
+      <source>检查更新：请求 GitHub Releases 最新版</source>
+      <translation>Update check: requesting the latest GitHub Releases entry</translation>
+    </message>
+    <message>
+      <source>GitHub API 返回的 Release 信息缺少 tag_name。</source>
+      <translation>The Release information returned by the GitHub API is missing tag_name.</translation>
+    </message>
+    <message>
+      <source>GitHub API 请求失败（HTTP %1）。</source>
+      <translation>GitHub API request failed (HTTP %1).</translation>
+    </message>
+    <message>
+      <source>GitHub API 请求失败（HTTP %1）：%2</source>
+      <translation>GitHub API request failed (HTTP %1): %2</translation>
+    </message>
+    <message>
+      <source>无法连接 GitHub，请检查网络或代理后重试。</source>
+      <translation>Cannot reach GitHub. Check your network or proxy and try again.</translation>
+    </message>
+    <message>
+      <source>无法连接 GitHub，请检查网络或代理后重试。（%1）</source>
+      <translation>Cannot reach GitHub. Check your network or proxy and try again. (%1)</translation>
+    </message>
+    <message>
+      <source>检查更新：HTTP %1 · 状态 %2 · 最新版本 %3</source>
+      <translation>Update check: HTTP %1 · state %2 · latest version %3</translation>
     </message>
     <message>
       <source>可用命令：help · status · version · seed &lt;值&gt; · start · cancel · clear · theme &lt;light|dark&gt; · language &lt;zh_CN|zh_TW|en&gt;
@@ -2332,6 +2856,10 @@ The basic commands above are available.</translation>
     <message>
       <source>阶段：%1 · 平台 Java %2 · 结果 %3 条 · 用时 %4 s</source>
       <translation>Phase: %1 · Platform: Java %2 · results: %3 · time %4 s</translation>
+    </message>
+    <message>
+      <source>搜索进行中，暂时不能修改种子。</source>
+      <translation>A search is running; the seed cannot be changed right now.</translation>
     </message>
     <message>
       <source>用法：seed &lt;世界种子&gt;</source>

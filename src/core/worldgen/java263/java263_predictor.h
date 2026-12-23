@@ -108,9 +108,11 @@ HutPrediction predictSwampHutWithContext(std::uint64_t seed, int cx, int cz,
                                          int versionId, java263_ctx* ctx);
 
 /* Fast/lossy low-Y proxy (fast tier only): sample the final terrain density
- * at the footprint centre at probeY (normally the configured Y maximum);
- * returns true when that sample is air/water (<= 0).  Callee must have the
- * version tree selected and gate263_init(seed) done. */
+ * at the footprint centre at probeY and return true when that sample is
+ * air/water (<= 0).  The generic fast path (maxY > 0) passes
+ * probeY = clamp(maxY + 8, -64, 319); the maxY <= 0 fast tier uses the
+ * entrance/PSL proxy instead of this probe.  Callee must have the version
+ * tree selected and gate263_init(seed) done. */
 int swampHutFootprintCenterLowYQuick(std::uint64_t seed, int cx, int cz, int probeY);
 
 /* Evaluate the conservative early-structure risk flags for any chunk (not
@@ -139,11 +141,13 @@ HutPrediction predictSwampHut(std::uint64_t seed, int cx, int cz);
  *   6=26.4.  Returns false for non-Java / unknown ids. */
 bool versionProfileSupported(int versionId);
 
-/* Version-aware prediction.  Gate/RTree uses the version's exact tree and
+/* Version-aware prediction.  Gate/RTree uses the version's exact tree,
  * placement/gate/orientation/HPos/BB/spawn come from the shared terrain
- * engine.  For versionId != 0 the early profile is not yet validated, so a
- * gate-passing prediction carries the version's early flags; a clean candidate
- * (earlyRiskFlags == 0, hposRisk()==false) is eligible for certifiedOnly. */
+ * engine, and the early-risk profile is version-aware (camp only in 26.3/26.4,
+ * wider envelopes for un-mapped old-era layouts).  All 7 Java groups are
+ * full-world early-risk Oracle validated; no version sets
+ * kRiskEarlyUnvalidated, so a clean gate-passing candidate (earlyRiskFlags ==
+ * 0, hposRisk()==false) is eligible for certifiedOnly. */
 HutPrediction predictSwampHutVersion(std::uint64_t seed, int cx, int cz,
                                      int versionId);
 
@@ -153,8 +157,15 @@ HutPrediction predictSwampHutVersion(std::uint64_t seed, int cx, int cz,
  * return hits with hpos <= maxY sorted by (hpos, x, z).  This is the exact
  * candidate-enumeration path (no old phase-1 climate approximation).  It is
  * CPU-bound: each placement candidate costs a getBaseHeight + gate, and each
- * gate survivor costs a 3x3-chunk heightmap (~0.1 s here).  Not thread-safe
- * with itself (the C port uses file-scope state). */
+ * gate survivor costs a 3x3-chunk heightmap (~0.1 s here).
+ *
+ * Thread-safety: all mutable C-port state (noise, density, aquifer, carver,
+ * gate caches) is thread-local (wf_tls.h); there is no file-scope mutable
+ * state.  Independent calls on different threads are safe and are how
+ * searchNativeParallel runs the search; each thread lazily (re)builds its own
+ * per-seed gate/density/noise state on first use.  A single thread must not
+ * interleave calls that switch seeds/tree versions concurrently (the TLS
+ * state is per-thread, not per-call). */
 struct ExactSearchResult {
     std::vector<HutPrediction> hits;
     std::int64_t candidates = 0;
@@ -171,6 +182,15 @@ ExactSearchResult searchSwampHutExact(std::uint64_t seed,
                                       std::int64_t minZ, std::int64_t maxZ,
                                       int maxY, bool certifiedOnly = false);
 
+/* Version-aware exact search.  `onProgress` is invoked serially with
+ * (processedRegions, totalRegions) while the search runs.  Optional
+ * `liveHits`, when non-null, is incremented by 1 immediately after each hit
+ * is appended to the returned result, so a progress callback can read the
+ * number of hits discovered so far (monotonically non-decreasing, and equal
+ * to ExactSearchResult::hits.size() once the call returns).  Hits filtered out
+ * by minY/maxY/certifiedOnly are never counted; maxResults truncation is a
+ * caller-side operation and does not affect the count.  Passing null keeps
+ * the previous behaviour. */
 ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                                              std::int64_t minX, std::int64_t maxX,
                                              std::int64_t minZ, std::int64_t maxZ,
@@ -179,7 +199,8 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                                              int minY = -64,
                                              int prefilterMode = 0,
                                              const std::atomic<bool>* cancelRequested = nullptr,
-                                             ExactProgressFn onProgress = {});
+                                             ExactProgressFn onProgress = {},
+                                             std::atomic<int>* liveHits = nullptr);
 
 } // namespace java263
 } // namespace witchfinder

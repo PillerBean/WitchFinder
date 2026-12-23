@@ -7,10 +7,35 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 ## 下载
 
-- **[WitchFinder v0.5.13](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.13)** — `WitchFinder-v0.5.13-win64.zip`
-  - SHA-256 见同目录 `WitchFinder-v0.5.13-win64.zip.sha256`
+- **[WitchFinder v0.5.14](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.14)** — `WitchFinder-v0.5.14-win64.zip`
+  - SHA-256 见同目录 `WitchFinder-v0.5.14-win64.zip.sha256`
 - 解压**整个目录**后双击 `WitchFinder.exe`；无需 JDK / Python / 安装器。
   请保留 Qt DLL、`WitchFinder\`（QML 元数据）、`i18n\` 与 `WitchFinderBedrock.dll`。
+
+## v0.5.14 亮点 — 修复全部已知 bug（v0.5.13 审计 25 项 + W-01）
+
+> v0.5.13 只读审计的 **25 项发现（CORE-01~06、APP-01~19）+ W-01 全部修复**，并补齐 core / static /
+> headless bridge / offscreen smoke 回归；hits 与 v0.5.13 逐行一致。逐项状态见
+> [bug-audit-v0.5.14-fixes.md](docs/bug-audit-v0.5.14-fixes.md)。
+
+- **CORE**：CORE-01 zoom 角点表 5×5→6×6（越界读 + swamp mask/高度图；81×81 diff=0，仅 4 chunks/5 列高度 ±1
+  修正，target oracle 不变）；CORE-02 outpost 频率 block 坐标（5/5 对照 risk 0→0x40）；CORE-03 GPU 预检失败后
+  真正可重试（失败清理 + 完整重试）；CORE-04 进行中 hits 实时（原子 liveHits；并行渐进 9→31→33）；
+  CORE-06 `nextInt` 溢出 UB（CPU/GPU；全图 raw swamp 183,945,393→**183,945,392**，下游 hits/counts 不变）；
+  CORE-05 注释。
+- **APP**：APP-01 `gpuChanged` 集中快照通知（侧栏/GpuOverlay 不再显示旧后端）；APP-02 真实 DEBUG 事件
+  （详细档/全部过滤生效）；APP-03/19 saved/env locale、`WITCHFINDER_LOG=_MODE` 在启动日志/首探针前生效；
+  APP-04 日志全 i18n；APP-05/06/07 Help/LowY 新性能/快捷半径/Y 范围（动态版本号）；APP-08 更新错误 i18n；
+  APP-09 群系图例 102+unknown 本地化；APP-10 进度/日志自动跟随；APP-11 欢迎语重译；APP-12 切平台半径校验；
+  APP-13 GPU 检测不再显示红错；APP-14 feedbackLog 2000 封顶；APP-15 运行中 seed 提示；APP-16 关窗 API
+  有界等待+detach（冷缓存 probe 8.3s→关窗进程墙钟 0.78–2.8s）；APP-17 package 严格校验（27/27 fixture）；
+  APP-18 测试盲区（core+180、static +37、headless bridge 125、smoke +2）。
+- **W-01**：`benchmarks/benchmark.ps1` 期望修正（−55→−54；consistency 恢复 `--max-results 0` 重验完整
+  **33 hits**）→ 60/60、FullScaling 63/63；`-WithBenchmark` 恢复可用。
+- 验证：core **2797**（+180）、Java probe PASS、coverage 134、static **181**、i18n **25（726 条）**、
+  headless bridge **11 场景/125 checks**、全量 offscreen smoke **72 场景/508 checks**（无弹窗）、
+  selfcheck quick 210 / standard 3267、benchmark 60/60、package fixture 27/27；详见
+  [release-notes-v0.5.14.md](docs/release-notes-v0.5.14.md)。
 
 ## v0.5.13 亮点 — 移除种子列表页；bug 排查记录；自检打包流程
 
@@ -372,11 +397,11 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
   不再提供「验证候选」入口或自动游戏内验证；结果请进游戏确认。Java 已不显示
   农场规划（Bedrock 的刷怪球壳覆盖即其覆盖/农场规划）。
 
-## 验证摘要（v0.5.13）
+## 验证摘要（v0.5.14）
 
 | 检查 | 结果 |
 |---|---|
-| core 回归 | `witchfinder_tests.exe` **ALL TESTS PASSED（2617 checks）**（v0.5.8 +54 staged-climate；v0.5.11 +28 LogBus；v0.5.12 未新增测试，复用既有 oracle/hits/cancel/线程一致性覆盖 CPU/GPU 新算法） |
+| core 回归 | `witchfinder_tests.exe` **ALL TESTS PASSED（2797 checks）**（2617 + 180 v0.5.14 CORE-01~06 回归：zoom 6×6/高度、outpost risk、GPU retry、liveHits、nextInt 溢出）；ctest 3/3 |
 | Java probe | `witchfinder_java263_probe --selftest` PASS |
 | 公开参考点 / Oracle | 11/11 refs exact；3 个 fast-vs-exhaustive oracle 范围 identical（1 / 33 / 1） |
 | GPU vs CPU | 默认范围 / Y≤0 / oracle 320（generic GPU 33/33）hits 一致；r10M −10 hits 12/12 一致（1 个既有 Y 差 1）；强制 GPU 失败不回落 CPU；GPU+穷举成功但 `usedGpu=false` / CPU-only |
@@ -391,9 +416,10 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 | 移除验证占位（v0.5.10） | `ValidateCandidateOverlay` 删除；无「验证候选」/`openOverlay("validate")`/「真实生成：未验证」；结果列改「精度」；Help/LowY 明示「不做真实生成验证」；活动栏日志空态不再指向已删除的设置分类；点击/截图核对无残留入口 |
 | 活动栏 / 快捷半径 / 帧率（v0.5.11） | 反馈真实事件 + 警告/错误徽标 + 复制/清空；LogBus 默认关闭、简要/详细、每日文件、保留 7 天、筛选/复制/清空/打开文件夹；`WITCHFINDER_LOG=1` 实测落盘；快捷半径 局部10000/附近100000/较大2000000/全图30000000（点击实测）；GPU full-map 帧探针 p95 100→25 ms、>50ms 119→0（悬停取消按钮同样），r3M 0.336 s、full 13.32 s |
 | CPU / GPU 算法（v0.5.12） | CPU：erosion gate / Perlin / 角缓存 / floor / 动态 band；clean default −10 0.091 s（median 0.108）、−40 0.082 s、r1M 0.721 s、r3M 6.321 s、r10M 71.49 s；CPU hits 1/1/1/12 一致；逐位 dump SHA 一致。GPU：entrance 早退 / 强 probe / batch 32768 / 全局 pairs；同窗 full −10 12.718→11.900 s、−40 12.327→11.551 s、r10M 1.645→1.548 s；counts 五负载逐项不变、hits 68/11/12/1/1 一致；帧探针 avg 8.35 / p95 25 / >50 ms 0（一轮 idle 1 帧）；core 2617 + probe PASS |
+| 修复全部已知 bug（v0.5.14） | CORE-01~06 + APP-01~19 + W-01 全部修复；hits CPU 1/1/12、GPU 1/12/68/11 逐行一致；GPU full raw swamp −1（CORE-06 正确性修复）；core 2797、static 181、bridge 125、i18n 726、benchmark 60/60（FullScaling 63/63）、package fixture 27/27；offscreen 全量 smoke 72/508 PASS（无弹窗） |
 | 种子列表页移除（v0.5.13） | `SeedsPage.qml` 删除、pages 仅 Search/Settings、侧栏 2 项、帮助改「已移除，不再开发」；`WITCHFINDER_PAGE=1`→设置、旧 `=2` clamp→设置（截图实测）；QML 无 Seeds/种子列表/批量筛选 UI 引用；marker 29→5；i18n 648→594；smoke 移除 1 场景（静态/组合预期 70/494；v0.5.13 只跑定向 5 场景/38 checks + workflow 4/31 PASS；全量因避免弹窗干扰未重跑，见下） |
 | 审计 / workflow（v0.5.13） | 只读 bug 审计报告 `docs/bug-audit-v0.5.13.md`（**未修 bug**，仅记录）；`docs/dev-workflow.md` + `scripts/selfcheck.ps1` 分层自检/打包流程（quick/standard/release；安静窗口、快停、zip 校验） |
-| UI / i18n | UI static **144 PASS**；i18n **25 PASS**（594 条）；dist smoke：v0.5.12 全量 **501 checks / 71 scenarios PASS**；v0.5.13 定向 **5 场景/38 checks**（build）+ workflow **4 场景/31 checks** PASS；**v0.5.13 全量 70 场景未重跑**（避免弹窗干扰；待安静环境） |
+| UI / i18n | UI static **181 PASS**（+37 修复哨兵）；i18n **25 PASS**（726 条）；headless bridge **125 PASS**；全量 offscreen smoke **72 场景/508 checks PASS**（无弹窗；73 legacy PAGE2、74 detailed 日志）；selfcheck quick 210 / standard 3267；`-WithBenchmark` 60/60 |
 | 帧探针（v0.5.7） | GPU 全图 841 帧 / avg 14.23 ms / p95 33 / max 42 ms / >50 ms 0；CPU r=8M auto 10T 956 帧 / avg 8.33 / p95 24 / max 26 ms / >33 ms 0；手动 12T avg 8.35 / max 31 ms |
 
 研究文档：[opencl-gpu-feasibility.md](docs/research/opencl-gpu-feasibility.md)、
@@ -415,7 +441,8 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 
 ## 文档
 
-- [docs/release-notes-v0.5.13.md](docs/release-notes-v0.5.13.md) — 本版发布说明（历史版本见 `docs/release-notes-v*.md`）
+- [docs/release-notes-v0.5.14.md](docs/release-notes-v0.5.14.md) — 本版发布说明（历史版本见 `docs/release-notes-v*.md`）
+- [docs/bug-audit-v0.5.14-fixes.md](docs/bug-audit-v0.5.14-fixes.md) — v0.5.13 审计 25 项 + W-01 的逐项修复状态
 - [docs/bug-audit-v0.5.13.md](docs/bug-audit-v0.5.13.md) — 只读 bug 审计汇总（未修复；含 [core](docs/bug-audit-v0.5.13-core.md) / [app](docs/bug-audit-v0.5.13-app.md) 附件）
 - [docs/dev-workflow.md](docs/dev-workflow.md) — 分层自检/打包流程规划（`scripts/selfcheck.ps1`）
 - [docs/plans/settings-page-redesign-v0.5.7.md](docs/plans/settings-page-redesign-v0.5.7.md) — 设置页重做方案（v0.5.9 已实施）

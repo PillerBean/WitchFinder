@@ -1,5 +1,7 @@
 # WitchFinder v0.5.13 — UI / QmlBridge / 日志 / i18n / 打包 只读审计
 
+> **v0.5.14 更新**：本报告 APP-01~19 已全部修复（APP-18 测试盲区已补 core/static/bridge/offscreen smoke）；逐项状态/测试见 [bug-audit-v0.5.14-fixes.md](bug-audit-v0.5.14-fixes.md)。以下为 v0.5.13 审计快照（当时未修）。
+
 - 审计 agent：`bug-audit-app`（task-30）
 - 审计快照：**2026-12-23 12:36 +08:00**；基线 `a139e42` + lead 正在进行的 v0.5.13 工作树（`CMakeLists.txt` / `kAppVersion` 已为 0.5.13，SeedsPage 已删，i18n 594 条）。
 - 方式：只读代码审计 + 定向静态检查 + 2 次定向 GUI 启动（未跑完整 smoke，未改源码/测试/docs/版本号，未做任何 git 写操作）。

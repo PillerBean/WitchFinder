@@ -24,6 +24,7 @@ extern "C" {
 #include "height263.h"
 #include "java263_zoom.h"
 #include "gate263.h"
+#include "rng.h"
 #include "biome_lookup_263.h"
 #include "biome_lookup_262.h"
 #include "biome_lookup_264.h"
@@ -108,6 +109,24 @@ int selfTest() {
         check(h[0] == -54 && h[240] == 63 && h[251] == 61 && h[255] == 28, "target sampled heights");
         std::printf("target: hpos=%d heights_fnv=%016llx\n", p.hpos,
                     (unsigned long long)fnvHeights(h));
+    }
+    {
+        // CORE-01: y=62 fuzzy-zoom mask needs the 6x6 quart corner table
+        // (block [16cx,16cx+15] -> quart [4cx-1,4cx+4]).  Chunk 908,-214 is
+        // all swamp under 6x6; the old 5x5 table returned 249/256.
+        gate263_set_tree_version(GATE263_TREE_263);
+        gate263_init(kSeed);
+        unsigned char m[256];
+        java263_zoom_swamp_mask(908, -214, m);
+        int swamp = 0;
+        for (int i = 0; i < 256; ++i) swamp += m[i];
+        check(swamp == 256, "zoom 6x6: chunk 908,-214 mask is 256/256 swamp");
+        java263_ctx *zctx = java263_ctx_create(kSeed);
+        int zh[256];
+        java263_eval_chunk(zctx, 961, -201, 1, zh);
+        java263_ctx_destroy(zctx);
+        check(zh[7] == 62, "zoom 6x6 height: 961,-201 col (7,0) == 62 (old 63)");
+        check(fnvHeights(zh) == 0xdf7c6f76ca034314ULL, "zoom 6x6 height: 961,-201 hash");
     }
     struct Case { int cx, cz, hpos; bool wide; int x0, z0, x1, z1; };
     const Case cases[] = {
@@ -327,6 +346,18 @@ int selfTest() {
                       "26.4 actual mineshaft start flagged");
             }
         }
+        {
+            // CORE-02: pillagerOutpostFrequency takes BLOCK coords.  Candidate
+            // 4931,-3291 has a real outpost at chunk 4931,-3293 within the
+            // coarse +/-6 chunk radius; the old chunk->chunk double shift lost
+            // the kRiskOtherBeardCoarse bit (0x40) and hposRisk.
+            HutPrediction p = predictSwampHutVersion(kSeed, 4931, -3291, 0);
+            check(p.placement_candidate && p.gate_ok, "outpost anchor candidate gate passes");
+            check(p.hpos == 63, "outpost anchor candidate HPos 63");
+            check((p.earlyRiskFlags & kRiskOtherBeardCoarse) != 0,
+                  "outpost anchor candidate carries 0x40 coarse other-beard risk");
+            check(p.hposRisk(), "outpost anchor candidate hposRisk");
+        }
         for (int vid : {1, 2, 3, 4, 5, 6}) {
             auto r = searchSwampHutExactVersion(
                 kSeed, 15008 - 1000, 15008 + 1000, -2784 - 1000, -2784 + 1000, -40, vid);
@@ -341,6 +372,14 @@ int selfTest() {
         auto r263 = witchfinder::java263::searchSwampHutExact(
             kSeed, 15008 - 1000, 15008 + 1000, -2784 - 1000, -2784 + 1000, -40, true);
         check(r263.hits.size() == 1 && r263.hits[0].hpos == -54, "26.3 certifiedOnly keeps target");
+    }
+    {
+        // CORE-06: high-u nextInt(24) uses Java's wrap-around rejection
+        // without signed-overflow UB.  This state's next(31) == 0x7FFFFFFF.
+        lysh_lcg r;
+        r.seed = 0xa9c5e77c2aa9ULL;
+        check(lysh_lcg_next_int_bound(&r, 24) == 11 && r.seed == 0x42263326000bULL,
+              "nextInt(24) high-u rejects and redraws (Java wrap semantics)");
     }
     if (failures == 0) {
         std::printf("PASS java263_probe_selftest\n");
