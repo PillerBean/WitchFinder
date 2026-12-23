@@ -1,5 +1,18 @@
 # 验证记录（WitchFinder v0.3.2）
 
+> **v0.5.13 种子列表页移除 + Bug 只读审计 + 自检打包流程（2026-12-23）**：
+> - **种子列表永久移除**：`SeedsPage.qml` 删除、pages 仅 Search/Settings、侧栏 2 项、Help「已移除，不再开发」；
+>   `WITCHFINDER_PAGE=1`→设置、旧 `=2` 实测 clamp→设置；QML 无 Seeds/种子列表/批量筛选 UI 引用；
+>   `docs/images/screenshot-seeds.png` 删除；i18n 648→594；marker 29→5。core **2617**、probe PASS、
+>   UI static **144**、i18n **25/594**；v0.5.13 定向 smoke **5 场景/38 checks**（build）与 workflow
+>   4 场景/31 checks PASS；**全量 70 场景因避免弹窗干扰本轮未重跑**（v0.5.12 71/501 PASS；预期 494/70 待安静环境）。
+> - **Bug 审计（未修）**：`docs/bug-audit-v0.5.13.md` + core/app 附件，25 项（P1×1、P2×5、P3×19）；
+>   详细证据与复现物 `_scratch/bug-audit-v0513/`。最严重 CORE-01（zoom 5×5→6×6 OOB / 高度图 ±1）；
+>   其余 P2：CORE-02/03/04、APP-01/02。本版未改这些逻辑，仅移除种子页及对应文案/测试/截图。
+> - **自检打包流程**：`scripts/selfcheck.ps1` v1 + `docs/dev-workflow.md`；quick 实测约 4.6–5 s/173 checks，
+>   standard 控制台约 27 s（core/coverage/java probe/i18n）+ 定向 smoke；release 预算 10–14 min；
+>   含安静窗口、快停、zip/SHA/文档/解压版校验；完整记录见 `_scratch/selfcheck/`。
+>
 > **v0.5.12 CPU/GPU 算法继续优化（2026-12-23）**：core **2617 PASS**、Java probe PASS、UI static
 > **144 PASS**（+3：CPU erosion gate/角缓存/动态 band、GPU probe/batch/全局 pairs 防回归）、i18n
 > **25 PASS（648 条）**、最终 dist smoke **501 checks / 71 scenarios PASS**。

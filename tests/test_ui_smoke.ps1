@@ -19,7 +19,7 @@
 
     Scenarios cover: initial, running (radius 524288), known-seed completed
     (15008 / -55 / -2784), no-hit 123456789, invalid seed "abc", Bedrock idle
-    (26.60-26.71, D=4), farm-planning preview, Seeds page, Settings page,
+    (26.60-26.71, D=4), Settings page (2-page UI after the v0.5.13 Seeds removal),
 help/about/update/gpu/more/lowY overlays, dark theme, English done,
     zh_TW done, activity tabs (progress / feedback / log / command terminal),
     update check against GitHub (404 -> noRelease), dark completed, 1000x650
@@ -139,8 +139,7 @@ $scenarios = @(
     @{ Name = "smoke-04-nohit-123456789"; Delay = 9500; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_SEED = "123456789"; WITCHFINDER_AUTOSTART = "1" } },
     @{ Name = "smoke-05-invalid-seed-abc"; Delay = 2600; Timeout = 35000; Env = @{ WITCHFINDER_SEED = "abc"; WITCHFINDER_AUTOSTART = "1" } },
     @{ Name = "smoke-06-bedrock-idle-d4"; Delay = 1800; Env = @{ WITCHFINDER_PLATFORM = "1" } },
-    @{ Name = "smoke-08-seeds-page"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "1" } },
-    @{ Name = "smoke-09-settings-page"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "2" } },
+    @{ Name = "smoke-09-settings-page"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "1" } },
     @{ Name = "smoke-10-overlay-help"; Delay = 1800; Env = @{ WITCHFINDER_OVERLAY = "help" } },
     @{ Name = "smoke-11-overlay-about"; Delay = 1800; Env = @{ WITCHFINDER_OVERLAY = "about" } },
     @{ Name = "smoke-12-overlay-update"; Delay = 1800; Env = @{ WITCHFINDER_OVERLAY = "update" } },
@@ -162,7 +161,7 @@ $scenarios = @(
     @{ Name = "smoke-28-locale-switch-running"; Delay = 5200; Timeout = 40000; Slow = $true; Env = @{ WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1"; WITCHFINDER_LOCALE_AFTER = "en"; WITCHFINDER_LOCALE_AFTER_MS = "3000" } },
     # Extra final-rebuild checks: English narrow layout / overlays + runtime switch to zh_TW.
     @{ Name = "smoke-29-min-size-en-done"; Delay = 9500; Timeout = 45000; Width = 1000; Height = 650; Slow = $true; Env = @{ WITCHFINDER_LOCALE = "en"; WITCHFINDER_WIDTH = "1000"; WITCHFINDER_HEIGHT = "650"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1" } },
-    @{ Name = "smoke-30-settings-en-min"; Delay = 1800; Width = 1000; Height = 650; Env = @{ WITCHFINDER_LOCALE = "en"; WITCHFINDER_PAGE = "2"; WITCHFINDER_WIDTH = "1000"; WITCHFINDER_HEIGHT = "650" } },
+    @{ Name = "smoke-30-settings-en-min"; Delay = 1800; Width = 1000; Height = 650; Env = @{ WITCHFINDER_LOCALE = "en"; WITCHFINDER_PAGE = "1"; WITCHFINDER_WIDTH = "1000"; WITCHFINDER_HEIGHT = "650" } },
     @{ Name = "smoke-31-about-en"; Delay = 1800; Env = @{ WITCHFINDER_LOCALE = "en"; WITCHFINDER_OVERLAY = "about" } },
     @{ Name = "smoke-33-locale-switch-zh-tw"; Delay = 4200; Timeout = 35000; Env = @{ WITCHFINDER_LOCALE_AFTER = "zh_TW"; WITCHFINDER_LOCALE_AFTER_MS = "2000" } },
     # ---- v0.3 feature scenarios -------------------------------------------
@@ -225,14 +224,14 @@ $scenarios = @(
     # ---- v0.5.9 settings-page redesign scenarios ---------------------------
     # 3 categories / 4 cards: Search & GPU (available), GPU failure + retry,
     # Advanced, English 1000x650, running locks, exhaustive CPU-only, Bedrock.
-    @{ Name = "smoke-63-settings-search-gpu"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "1" } },
-    @{ Name = "smoke-64-settings-gpu-failed"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "1"; WF_GPU_DISABLE = "1" } },
-    @{ Name = "smoke-65-settings-advanced"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "2" } },
-    @{ Name = "smoke-66-settings-advanced-en-min"; Delay = 1800; Width = 1000; Height = 650; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "2"; WITCHFINDER_LOCALE = "en"; WITCHFINDER_WIDTH = "1000"; WITCHFINDER_HEIGHT = "650" } },
-    @{ Name = "smoke-67-settings-search-gpu-running"; Delay = 3300; Timeout = 35000; Slow = $true; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "1"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1"; WITCHFINDER_RADIUS = "30000000" } },
-    @{ Name = "smoke-68-settings-advanced-running"; Delay = 3300; Timeout = 35000; Slow = $true; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "2"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1"; WITCHFINDER_RADIUS = "30000000" } },
-    @{ Name = "smoke-69-settings-search-gpu-exhaustive"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "1"; WITCHFINDER_JAVA_MODE = "1" } },
-    @{ Name = "smoke-70-settings-search-gpu-bedrock"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "2"; WITCHFINDER_SETTINGS_CATEGORY = "1"; WITCHFINDER_PLATFORM = "1" } },
+    @{ Name = "smoke-63-settings-search-gpu"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "1"; WITCHFINDER_SETTINGS_CATEGORY = "1" } },
+    @{ Name = "smoke-64-settings-gpu-failed"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "1"; WITCHFINDER_SETTINGS_CATEGORY = "1"; WF_GPU_DISABLE = "1" } },
+    @{ Name = "smoke-65-settings-advanced"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "1"; WITCHFINDER_SETTINGS_CATEGORY = "2" } },
+    @{ Name = "smoke-66-settings-advanced-en-min"; Delay = 1800; Width = 1000; Height = 650; Env = @{ WITCHFINDER_PAGE = "1"; WITCHFINDER_SETTINGS_CATEGORY = "2"; WITCHFINDER_LOCALE = "en"; WITCHFINDER_WIDTH = "1000"; WITCHFINDER_HEIGHT = "650" } },
+    @{ Name = "smoke-67-settings-search-gpu-running"; Delay = 3300; Timeout = 35000; Slow = $true; Env = @{ WITCHFINDER_PAGE = "1"; WITCHFINDER_SETTINGS_CATEGORY = "1"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1"; WITCHFINDER_RADIUS = "30000000" } },
+    @{ Name = "smoke-68-settings-advanced-running"; Delay = 3300; Timeout = 35000; Slow = $true; Env = @{ WITCHFINDER_PAGE = "1"; WITCHFINDER_SETTINGS_CATEGORY = "2"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_AUTOSTART = "1"; WITCHFINDER_RADIUS = "30000000" } },
+    @{ Name = "smoke-69-settings-search-gpu-exhaustive"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "1"; WITCHFINDER_SETTINGS_CATEGORY = "1"; WITCHFINDER_JAVA_MODE = "1" } },
+    @{ Name = "smoke-70-settings-search-gpu-bedrock"; Delay = 1800; Env = @{ WITCHFINDER_PAGE = "1"; WITCHFINDER_SETTINGS_CATEGORY = "1"; WITCHFINDER_PLATFORM = "1" } },
     # ---- v0.5.11 real activity dock + Java quick-radius presets ------------
     # Feedback error entry + badge when the on-demand GPU probe fails.
     @{ Name = "smoke-71-activity-feedback-gpu-fail"; Delay = 2200; Env = @{ WITCHFINDER_ACTIVITY = "1"; WITCHFINDER_ACTIVITY_TAB = "1"; WF_GPU_DISABLE = "1" } },

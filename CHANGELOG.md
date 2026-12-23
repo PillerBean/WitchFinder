@@ -3,6 +3,46 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.13] - 2026-12-23
+
+### Removed — standalone seed-list / batch-screening page (permanent, not developed further)
+
+- Deleted `src/ui/qml/pages/SeedsPage.qml` and its build/dist/qmldir copies; no batch filtering,
+  TXT import or CSV export planning remains; single-seed search is the only search entry.
+- `Main.qml`: only `searchComp` (SearchPage) + `settingsComp` (SettingsPage); sidebar 2 items,
+  no preview tag; `pageTitle` 2 entries; `switchPage` clamps 0..1; `WITCHFINDER_PAGE=1` is Settings
+  and legacy `=2` clamps to Settings (screenshot-verified for both). Help says the seed list was
+  removed and will not be developed further.
+- i18n 648→594 messages (54 Seeds strings removed, 1 new Help string; automatic prune); QML
+  preview/planned markers 29→5; `docs/images/screenshot-seeds.png` removed; docs/README/USAGE/
+  architecture updated to 2-page UI. Historical notes/archive kept as history.
+- Tests: UI static **144** (3 Seeds preview assertions replaced by 3 removal/two-page assertions;
+  marker threshold 28→4); smoke removes `smoke-08-seeds-page`, Settings scenarios PAGE 2→1 (expected
+  494 checks / 70 scenarios; **full 70-scene rerun was skipped to stop popping windows on the user's
+  desktop** — targeted 5 scenes/38 checks on build + workflow 4 scenes/31 checks PASS; v0.5.12 full
+  71/501 PASS); core **2617** unchanged.
+
+### Added — read-only bug audit (not fixed) + self-check/packaging workflow
+
+- `docs/bug-audit-v0.5.13.md` (+ `-core.md`, `-app.md`): two independent read-only audits, **25
+  findings (P1×1, P2×5, P3×19), none fixed in this release**. Highlights: CORE-01 P1 zoom 5×5→6×6
+  corner table OOB + swamp mask/height ±1 (fast & exhaustive share it); CORE-02 outpost frequency
+  chunk-vs-block coords; CORE-03 GPU probe `tried` never resets on failure (retry returns old error);
+  CORE-04 Java live hits always 0 during search; APP-01 platform/search-mode switch doesn't emit
+  `gpuChanged`; APP-02 Detailed log / All filter have no real DEBUG events; APP-03/04 saved-locale
+  ordering and bare-Chinese LogBus strings; APP-05~07 stale Help numbers/range-preset/Y≤−40 claims;
+  APP-17 packaging gaps; APP-18/19 test blind spots. Evidence/repros: `_scratch/bug-audit-v0513/`.
+  Workflow testing added **W-01**: official `benchmarks/benchmark.ps1` expectations are stale
+  (−55 vs actual −54; 33 vs actual 10 hits → 8/60 FAIL, pre-existing); not fixed, so
+  `-WithBenchmark` stays disabled until updated; use CLI/`_scratch/opt-harness` for algorithm rounds.
+- `scripts/selfcheck.ps1` (PS 5.1, ~1,790 lines, self-contained) + `docs/dev-workflow.md`:
+  layered self-check/packaging workflow. `quick` (~4.6–5 s, 173 checks: version/worktree/static/
+  i18n; no build/GUI) → `standard` (build + i18n + core 2617 + coverage 134 + Java probe + targeted
+  smoke; ~3–4 min) → `release` (full smoke + package + zip/SHA/doc/byte hashes + extracted i18n +
+  extracted 5-scene smoke; 10–14 min). Opt-in `-WithFrameProbe`/`-WithBenchmark`, quiet window/lock,
+  fail-fast exit codes, logs/summary/selfcheck.json, no hard-coded counts/pages/version. Docs cover
+  change→tier routing, what replaces manual checks, remaining blind spots, future CI/golden work.
+
 ## [0.5.12] - 2026-12-23
 
 ### Performance — CPU/GPU Java search algorithms, no result changes

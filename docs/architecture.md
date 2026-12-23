@@ -1,5 +1,14 @@
 # 架构与目录约定（WitchFinder v0.3.2）
 
+> **v0.5.13 两页 UI / Seeds 移除（现行）**：
+> - 种子列表（多种子/批量筛选）**永久移除、不再开发**：`src/ui/qml/pages/SeedsPage.qml` 删除，
+>   `Main.qml` 只保留 `searchComp`（SearchPage）与 `settingsComp`（SettingsPage）；侧栏 Repeater 2 项
+>   （搜索工作台 / 设置），无 `tag` 预览徽标；`pageTitle` 2 项；`switchPage(index)` clamp 0..1，
+>   旧 QA 钩子 `WITCHFINDER_PAGE=2` 兼容映射到设置页（新值为 `1`）；`initialPage` 仍由 `main.cpp` 注入。
+> - 帮助文案「种子列表（批量筛选）已移除，不再开发；…」；i18n 648→594 条；QML placeholder marker 29→5。
+> - 本轮 bug 审计只记录未修：`docs/bug-audit-v0.5.13.md`；自检打包流程见 `docs/dev-workflow.md` /
+>   `scripts/selfcheck.ps1`。历史 release notes / ADR / archive 中的种子列表预览描述均为历史记录。
+>
 > **v0.5.12 CPU/GPU 算法（现行，结果不变）**：
 > - CPU fast：`noise263.c` 镜像 perm(512)+等价 lerp+内联 floor + `nz263_get_xz_gate_h`（erosion
 >   sound partial-sum 早退，B=1.10f；仅 fast tier）；`density263.c` `D263CornerVol`/`corner_vol263`
@@ -66,7 +75,7 @@ v0.3.2 在 v0.3.1 的结构上**仅重做 MapPanel 地图视角 / 瓦片缓存 /
 - **地图（v0.3.2）**：矩形铺满地图卡内容区（世界比例不拉伸；圆仍正圆）；**固定 0.5–8 px/block、默认 1.0 局部视图**（不 fit 搜索范围）；
   **居中 / 聚焦 / 始终可平移**；**世界对齐 48 格瓦片 + 64-tile LRU**（约 14.7 万采样格）+ 120 ms 去抖；**框内无文字**（仅图标按钮 + Tooltip；图例在框外）；
   y=63 真实群系；叠加搜索框 / 网格 / Java 命中点 / Bedrock 覆盖球壳 / 覆盖小屋 / AFK 中心；D 行与 4..12 刻度对齐（v0.3.1）。
-- **仍为占位 / 规划**：种子列表批量筛选、Java 农场规划、真实生成验证、更多世界类型 / 线程 / 最大结果数 / 范围预设 / 耗时预测、
+- **仍为占位 / 规划**：Java 农场规划、真实生成验证、更多世界类型 / 线程 / 最大结果数 / 范围预设 / 耗时预测、
   反馈 / 日志、GPU/OpenCL。占位不接后端、不生成结果、不伪造数据（ADR 0004 / README 功能状态表）。
 
 | 层 | 负责 | 是否 Qt |
@@ -130,7 +139,7 @@ src/
   ui/
     qml/Main.qml, Theme.qml
     qml/pages/SearchPage.qml         # 版本 / 范围 / 平台模式 / D 滑块 / 精确档提示 / 结果（Java + Bedrock）/ 详情 / 地图卡
-    qml/pages/SeedsPage.qml, SettingsPage.qml
+    qml/pages/SettingsPage.qml
     qml/components/                  # MapPanel（v0.3.2 局部视图 / 瓦片 LRU / 无框内文字）、ActivityDock、HardwareActivityPanel、Help/About/Update/Gpu/
                                      # LowYCondition/MoreOptions/Validate 弹层、App* 控件、ChatToast 等
     qml/assets/icons*/               # 浅色 / white / muted 图标 + brand mark
@@ -463,7 +472,7 @@ Overlay / Width / Height）→ `loadFromModule("WitchFinder","Main")` → 图标
   `SettingsPage` 的搜索 / 模型说明按平台 / 版本 / 范围实时值，并展示 v0.3.1 开放状态（含「Java 精确档（部分版本） · 可用」、结果说明精确 / 近似 / 几何）；
   `AboutOverlay` v0.3.2 文案（多版本 / 精确档 / Bedrock / 地图 / 许可）；`HelpOverlay` 四步 + 「当前版本（v0.3.2）提供什么」+「Java 精度档（v0.3.2）」；`LowYConditionOverlay`
   按平台 / 精确档显示 Java 条件（精确 4 节 / 近似保留）或 Bedrock 规则（96 更新）；`MoreOptionsOverlay` 平台 / 版本 / 范围已开放、精度模式动态、其余规划中；
-  `ValidateCandidateOverlay` 仍 Java 低 Y 规划；`UpdateOverlay` / `GpuOverlay` 基本沿用；`SeedsPage` 仍预览。
+  `ValidateCandidateOverlay` 仍 Java 低 Y 规划；`UpdateOverlay` / `GpuOverlay` 基本沿用；`SeedsPage` 已于 v0.5.13 移除。
 - **状态机**：`phase` 增加 `coverage`（Bedrock 扫描完成 → 求解覆盖）；`runningLabel` 在 coverage 显示「正在计算最佳覆盖方案…」；
   `actionHint` 完成态：Java「搜索完成 · 命中 N 条 · 用时 mm:ss」；Bedrock「搜索完成 · 覆盖 N 座小屋 · 用时 mm:ss」/「搜索完成 · 未找到可覆盖方案 · 用时 mm:ss」；
   取消：Java「已停止 · 保留 N 条结果」；Bedrock「已停止 · 未生成覆盖方案」；Bedrock 无覆盖：`totalHuts<=0` →「范围内没有找到沼泽小屋。」；

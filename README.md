@@ -7,10 +7,30 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 ## 下载
 
-- **[WitchFinder v0.5.12](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.12)** — `WitchFinder-v0.5.12-win64.zip`
-  - SHA-256 见同目录 `WitchFinder-v0.5.12-win64.zip.sha256`
+- **[WitchFinder v0.5.13](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.13)** — `WitchFinder-v0.5.13-win64.zip`
+  - SHA-256 见同目录 `WitchFinder-v0.5.13-win64.zip.sha256`
 - 解压**整个目录**后双击 `WitchFinder.exe`；无需 JDK / Python / 安装器。
   请保留 Qt DLL、`WitchFinder\`（QML 元数据）、`i18n\` 与 `WitchFinderBedrock.dll`。
+
+## v0.5.13 亮点 — 移除种子列表页；bug 排查记录；自检打包流程
+
+> 种子列表（多种子/批量筛选）不再单独开页，也不再把批量筛选作为规划功能：**永久移除**。
+> 另两项是工程改进：排查出的 bug 先记录、不立即修；把“自检 + 打包”整理成可重复的分层流程。
+
+- **种子列表页移除（永久）**：删除 `SeedsPage.qml`、侧栏「种子列表」入口与「预览」标记、相关 QML/翻译/测试场景/文档入口；
+  工作区现在只有 **搜索工作台 / 设置** 两页。`WITCHFINDER_PAGE=1` 为设置页；旧 hook 值 `2` 仍兼容
+  （clamp 到设置页）；批量筛选 / 导入 TXT / 导出 CSV 不再开发。
+  Help 改为「种子列表（批量筛选）已移除，不再开发」；i18n 648→**594 条**，QML placeholder marker 29→**5**。
+- **Bug 排查（只记录，不修）**：独立只读审计（core/算法 与 UI/桥接/日志/i18n/打包两组）结果见
+  [docs/bug-audit-v0.5.13.md](docs/bug-audit-v0.5.13.md)；本版除种子页移除相关的文案/入口清理外**没有修任何审计 bug**。
+- **自检/打包流程**：见 [docs/dev-workflow.md](docs/dev-workflow.md) 与 `scripts/selfcheck.ps1`；
+  分层（quick 秒级静态/i18n/版本 → standard core+probe+定向 smoke → release 全量 smoke/打包/zip 校验）、
+  安静窗口、失败快停、证据/日志路径；把全量实机矩阵从日常循环移到发布前/高风险改动。
+  验证：core **2617**、Java probe PASS、UI static **144**、i18n **25（594 条）**；v0.5.13 **定向 smoke**
+  5 场景/38 checks（build）与 workflow 4 场景/31 checks PASS（含搜索页/设置页/两页导航）；**全量 70 场景**
+  因避免弹窗干扰用户本轮未重跑（v0.5.12 全量 71 场景/501 checks 通过；预期 494/70 待安静环境复跑）。
+  本轮**无算法/UI 功能新增**（仅两页导航）。详见
+  [release-notes-v0.5.13.md](docs/release-notes-v0.5.13.md)。
 
 ## v0.5.12 亮点 — CPU / GPU 算法继续优化（结果不变）
 
@@ -347,11 +367,12 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 - **Beardifier / camp / trial 等**未逐列写回 HPos；flagged 候选不是 certified exact。
 - **旧 era 1 列高度边界**：287,999/288,000 列一致；26.4 为 288,000/288,000。
 - **Bedrock 覆盖**为球壳几何模型，不是 BDS oracle；1.20–1.20.41 子集 96 格限制未建模。
-- 占位功能（种子列表批量筛选、范围预设档等）仍为预览 / 规划中；**真实生成验证（官方 oracle）已取消**，
+- 种子列表 / 批量筛选已在 v0.5.13 **永久移除且不再开发**；其他未实现能力（如可建农场评分）不占页面入口。
+  **真实生成验证（官方 oracle）已取消**，
   不再提供「验证候选」入口或自动游戏内验证；结果请进游戏确认。Java 已不显示
   农场规划（Bedrock 的刷怪球壳覆盖即其覆盖/农场规划）。
 
-## 验证摘要（v0.5.12）
+## 验证摘要（v0.5.13）
 
 | 检查 | 结果 |
 |---|---|
@@ -370,7 +391,9 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 | 移除验证占位（v0.5.10） | `ValidateCandidateOverlay` 删除；无「验证候选」/`openOverlay("validate")`/「真实生成：未验证」；结果列改「精度」；Help/LowY 明示「不做真实生成验证」；活动栏日志空态不再指向已删除的设置分类；点击/截图核对无残留入口 |
 | 活动栏 / 快捷半径 / 帧率（v0.5.11） | 反馈真实事件 + 警告/错误徽标 + 复制/清空；LogBus 默认关闭、简要/详细、每日文件、保留 7 天、筛选/复制/清空/打开文件夹；`WITCHFINDER_LOG=1` 实测落盘；快捷半径 局部10000/附近100000/较大2000000/全图30000000（点击实测）；GPU full-map 帧探针 p95 100→25 ms、>50ms 119→0（悬停取消按钮同样），r3M 0.336 s、full 13.32 s |
 | CPU / GPU 算法（v0.5.12） | CPU：erosion gate / Perlin / 角缓存 / floor / 动态 band；clean default −10 0.091 s（median 0.108）、−40 0.082 s、r1M 0.721 s、r3M 6.321 s、r10M 71.49 s；CPU hits 1/1/1/12 一致；逐位 dump SHA 一致。GPU：entrance 早退 / 强 probe / batch 32768 / 全局 pairs；同窗 full −10 12.718→11.900 s、−40 12.327→11.551 s、r10M 1.645→1.548 s；counts 五负载逐项不变、hits 68/11/12/1/1 一致；帧探针 avg 8.35 / p95 25 / >50 ms 0（一轮 idle 1 帧）；core 2617 + probe PASS |
-| UI / i18n | UI static **144 PASS**；i18n **25 PASS**（648 条）；最终 dist smoke **501 checks / 71 scenarios PASS**（71 张截图两两不同、stderr 全空） |
+| 种子列表页移除（v0.5.13） | `SeedsPage.qml` 删除、pages 仅 Search/Settings、侧栏 2 项、帮助改「已移除，不再开发」；`WITCHFINDER_PAGE=1`→设置、旧 `=2` clamp→设置（截图实测）；QML 无 Seeds/种子列表/批量筛选 UI 引用；marker 29→5；i18n 648→594；smoke 移除 1 场景（静态/组合预期 70/494；v0.5.13 只跑定向 5 场景/38 checks + workflow 4/31 PASS；全量因避免弹窗干扰未重跑，见下） |
+| 审计 / workflow（v0.5.13） | 只读 bug 审计报告 `docs/bug-audit-v0.5.13.md`（**未修 bug**，仅记录）；`docs/dev-workflow.md` + `scripts/selfcheck.ps1` 分层自检/打包流程（quick/standard/release；安静窗口、快停、zip 校验） |
+| UI / i18n | UI static **144 PASS**；i18n **25 PASS**（594 条）；dist smoke：v0.5.12 全量 **501 checks / 71 scenarios PASS**；v0.5.13 定向 **5 场景/38 checks**（build）+ workflow **4 场景/31 checks** PASS；**v0.5.13 全量 70 场景未重跑**（避免弹窗干扰；待安静环境） |
 | 帧探针（v0.5.7） | GPU 全图 841 帧 / avg 14.23 ms / p95 33 / max 42 ms / >50 ms 0；CPU r=8M auto 10T 956 帧 / avg 8.33 / p95 24 / max 26 ms / >33 ms 0；手动 12T avg 8.35 / max 31 ms |
 
 研究文档：[opencl-gpu-feasibility.md](docs/research/opencl-gpu-feasibility.md)、
@@ -392,7 +415,9 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 
 ## 文档
 
-- [docs/release-notes-v0.5.12.md](docs/release-notes-v0.5.12.md) — 本版发布说明（历史版本见 `docs/release-notes-v*.md`）
+- [docs/release-notes-v0.5.13.md](docs/release-notes-v0.5.13.md) — 本版发布说明（历史版本见 `docs/release-notes-v*.md`）
+- [docs/bug-audit-v0.5.13.md](docs/bug-audit-v0.5.13.md) — 只读 bug 审计汇总（未修复；含 [core](docs/bug-audit-v0.5.13-core.md) / [app](docs/bug-audit-v0.5.13-app.md) 附件）
+- [docs/dev-workflow.md](docs/dev-workflow.md) — 分层自检/打包流程规划（`scripts/selfcheck.ps1`）
 - [docs/plans/settings-page-redesign-v0.5.7.md](docs/plans/settings-page-redesign-v0.5.7.md) — 设置页重做方案（v0.5.9 已实施）
 - [CHANGELOG.md](CHANGELOG.md) — 完整变更历史
 - [docs/USAGE.md](docs/USAGE.md) — 使用教程

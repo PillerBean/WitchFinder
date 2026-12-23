@@ -14,8 +14,8 @@
         releases page); QML has no XMLHttpRequest/fetch/WebSocket; the only QML
         update trigger is an explicit button click (plus the main.cpp QA env
         hook), so startup is offline;
-      * placeholder features are visibly marked (preview / planned / not wired)
-        and the batch SeedsPage neither reads backend.hits nor calls start();
+      * v0.5.13: the standalone seed-list/batch page is removed (no SeedsPage,
+        no 种子列表 nav entry; only 搜索 / 设置 remain and legacy PAGE=2 clamps);
       * Java results are populated only from SearchJob's SearchOutcome.hits;
         Bedrock rows come from SearchOutcome.coverage.huts (page.covHuts);
         version options come from the registry; the biome map uses biomeGrid();
@@ -86,6 +86,7 @@ function Get-BalancedBlocks {
 $qmlDir = Join-Path $RepoRoot "src\ui\qml"
 $qmlFiles = @(Get-ChildItem -LiteralPath $qmlDir -Recurse -Filter "*.qml" -File | Sort-Object FullName)
 $qmlText = (@($qmlFiles | ForEach-Object { Read-Text $_.FullName }) -join "`n")
+$mainQmlText = Read-Text (Join-Path $qmlDir "Main.qml")
 $bridgePath = Join-Path $RepoRoot "src\ui\qml_bridge.cpp"
 $headerPath = Join-Path $RepoRoot "src\ui\qml_bridge.h"
 $mainPath = Join-Path $RepoRoot "src\main.cpp"
@@ -157,8 +158,7 @@ $markerCount = 0
 foreach ($kw in @($kwPlanned, $kwPreview, $kwNotWired, $kwNotConnected)) {
     $markerCount += ([regex]::Matches($qmlText, $kw)).Count
 }
-Check ($markerCount -ge 28) "remaining placeholder/preview markers appear $markerCount times across QML (preview / planned / not wired; validation placeholder removed, feedback/log now real)"
-$seedsText = Read-Text (Join-Path $qmlDir "pages\SeedsPage.qml")
+Check ($markerCount -ge 4) "remaining placeholder/preview markers appear $markerCount times across QML (preview / planned / not wired; SeedsPage removed in v0.5.13)"
 $searchText = Read-Text (Join-Path $qmlDir "pages\SearchPage.qml")
 $settingsText = Read-Text (Join-Path $qmlDir "pages\SettingsPage.qml")
 $moreText = Read-Text (Join-Path $qmlDir "components\MoreOptionsOverlay.qml")
@@ -179,7 +179,6 @@ $density263Text = Read-Text (Join-Path $RepoRoot "src\core\worldgen\java263\dens
 $java263SearchText = Read-Text (Join-Path $RepoRoot "src\core\search\java263_search.cpp")
 $cmakeText = Read-Text (Join-Path $RepoRoot "CMakeLists.txt")
 $biomeHeaderText = Read-Text (Join-Path $RepoRoot "src\core\worldgen\biome_map.h")
-Check (([regex]::IsMatch($seedsText, $kwPreview)) -and ([regex]::IsMatch($seedsText, $kwNotWired))) "SeedsPage marks batch filtering as preview / not wired"
 Check ($searchText -notmatch '规划中|验证候选|验证入口|真实生成|openValidate|ValidateCandidate|验证（规划中）' -and $searchText -match 'text: qsTranslate\("WitchFinder", "精度"\)' -and $searchText -notmatch '农场规划|农场评分|低 Y 查找|gpuUnsupportedMode|exhaustiveAck|exhaustiveTooLarge') "SearchPage has no planning/validation entry; result column is 精度 and Java farm/refusal gates stay gone"
 Check ($moreText -match 'backend\.threadSetting' -and $moreText -match 'backend\.autoThreadCount' -and $moreText -match 'AppComboBox' -and $moreText -match '\u641c\u7d22\u7ebf\u7a0b' -and $moreText -match '\u53ef\u8c03' -and $moreText -notmatch 'Repeater|backend\.versionLabel|backend\.isBedrock|backend\.javaExact|backend\.threadCount \+' -and $moreText -notmatch '\u6e38\u620f\u7248\u672c|\u4e16\u754c\u7c7b\u578b|\u7cbe\u5ea6\u6a21\u5f0f') "MoreOptionsOverlay is a real hidden-parameter editor: only search threads; no read-only duplicate rows"
 # v0.5.10: the generation-validation placeholder is cancelled and removed.
@@ -214,8 +213,10 @@ Check ($headerText -match 'Q_INVOKABLE bool resetPreferences\(\);' -and $resetBo
 Check ($resetBody -match 'if \(running_ \|\| cancelling_ \|\| gpuProbing_\) return false;' -and $resetBody -match 'setDark\(false\)' -and $resetBody -match 'I18n::instance\(\)\.load\(sys\)' -and $resetBody -match 'ui/language' -and $resetBody -match 'threadSetting_ = 0' -and $resetBody -match 'search/threadSetting' -and $resetBody -match 'if \(platform_ == 0\)' -and $resetBody -match 'gpuEnabled_ = true;' -and $resetBody -match 'startGpuDetection\(\)' -and $resetBody -match 'return languageOk;') "resetPreferences applies only theme/language/threads (+ Java GPU re-detect) and returns language success"
 Check ($resetBody -notmatch 'resetSession|persistScope|setGpuEnabled|setLocale\(' -and $resetBody -notmatch 'platform_\s*=(?!=)|versionId_|centerX_|centerZ_|radius_|lowYMin_|lowYMax_|maxResults_|javaSearchMode_|bedrockSimDistance_|mode_\s*=' -and $resetBody -match 'if \(platform_ == 0\)') "resetPreferences does not reset workbench/result state and skips the GPU preference on Bedrock"
 Check ([regex]::IsMatch($aboutText, $kwPreview)) "AboutOverlay states v0.2 is a preview"
-Check ($seedsText -notmatch 'backend\.hits') "SeedsPage does not read backend.hits (no fake batch results)"
-Check ($seedsText -notmatch 'backend\.start\s*\(') "SeedsPage does not call backend.start() (batch search is preview only)"
+# v0.5.13: the standalone seed-list page is removed permanently (not a placeholder).
+Check (-not (Test-Path (Join-Path $qmlDir "pages\SeedsPage.qml")) -and $qmlText -notmatch 'SeedsPage|seedsComp' -and $mainQmlText -notmatch '种子列表|批量筛选|SeedsPage|seedsComp' -and $searchText -notmatch '种子列表|批量筛选' -and $settingsText -notmatch '种子列表|批量筛选' -and (Get-ChildItem (Join-Path $qmlDir "pages") -Filter *.qml | Measure-Object).Count -eq 2) "standalone seed-list/batch page is deleted; pages are SearchPage + SettingsPage only, no 种子列表 / 批量筛选 UI references"
+Check ($mainQmlText -match 'Component \{ id: searchComp; SearchPage \{\} \}' -and $mainQmlText -match 'Component \{ id: settingsComp; SettingsPage \{\} \}' -and $mainQmlText -notmatch 'seedsComp' -and $mainQmlText -match 'return \[qsTranslate\("WitchFinder", "搜索"\), qsTranslate\("WitchFinder", "设置"\)\]\[index\]' -and $mainQmlText -match 'Math\.min\(1, index\)' -and $mainQmlText -match 'index === 0 \? searchComp : settingsComp' -and $mainQmlText -match '\{ title: qsTranslate\("WitchFinder", "搜索工作台"\), iconName: "search" \}[\s\S]{0,160}\{ title: qsTranslate\("WitchFinder", "设置"\), iconName: "settings" \}') "Main.qml exposes only 搜索工作台 + 设置 (2 pages); switchPage clamps legacy page 2 to Settings"
+Check ($helpText -match '种子列表（批量筛选）已移除，不再开发' -and $helpText -notmatch '种子列表（批量筛选）与范围预设档位') "Help states the seed-list/batch feature is removed and no longer developed"
 
 # 5. Real results only come from SearchOutcome.hits --------------------------
 $appendCount = ([regex]::Matches($bridgeText, 'hits_\.append\(')).Count
@@ -272,8 +273,8 @@ Check ($mainText -match 'engine\.loadFromModule\(QStringLiteral\("WitchFinder"\)
 # 9. Version / branding ------------------------------------------------------
 $typesText = Read-Text (Join-Path $RepoRoot "src\core\model\types.h")
 $cmakeText = Read-Text (Join-Path $RepoRoot "CMakeLists.txt")
-Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.12"') "kAppVersion is 0.5.12"
-Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.12') "CMake project is WitchFinder 0.5.12"
+Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.13"') "kAppVersion is 0.5.13"
+Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.13') "CMake project is WitchFinder 0.5.13"
 Check ($cmakeText -match 'WITCHFINDER_BUILD_GUI' -and $cmakeText -match 'WITCHFINDER_BUILD_TESTS') "CMake uses WITCHFINDER_BUILD_GUI / WITCHFINDER_BUILD_TESTS options"
 
 

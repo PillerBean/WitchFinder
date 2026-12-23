@@ -26,7 +26,6 @@ Window {
     readonly property int sidebarWidth: 232
 
     Component { id: searchComp; SearchPage {} }
-    Component { id: seedsComp; SeedsPage {} }
     Component { id: settingsComp; SettingsPage {} }
 
     onClosing: function(close) {
@@ -37,15 +36,16 @@ Window {
 
     function pageTitle(index) {
         const _localeTag = backend.locale
-        return [qsTranslate("WitchFinder", "搜索"), qsTranslate("WitchFinder", "种子列表"),
-                qsTranslate("WitchFinder", "设置")][index]
+        return [qsTranslate("WitchFinder", "搜索"), qsTranslate("WitchFinder", "设置")][index]
     }
 
     function switchPage(index) {
-        index = Math.max(0, Math.min(2, index))
+        // v0.5.13: the standalone Seeds page was removed; only 搜索 / 设置 remain.
+        // Clamp legacy hook value 2 (former Settings index) to the new index 1.
+        index = Math.max(0, Math.min(1, index))
         if (root.currentPage === index) return
         root.currentPage = index
-        pageLoader.sourceComponent = index === 0 ? searchComp : (index === 1 ? seedsComp : settingsComp)
+        pageLoader.sourceComponent = index === 0 ? searchComp : settingsComp
     }
 
     function toggleFullscreen() {
@@ -199,9 +199,8 @@ Window {
 
                 Repeater {
                     model: [
-                        { title: qsTranslate("WitchFinder", "搜索工作台"), iconName: "search", tag: "" },
-                        { title: qsTranslate("WitchFinder", "种子列表"), iconName: "grid", tag: qsTranslate("WitchFinder", "预览") },
-                        { title: qsTranslate("WitchFinder", "设置"), iconName: "settings", tag: "" }
+                        { title: qsTranslate("WitchFinder", "搜索工作台"), iconName: "search" },
+                        { title: qsTranslate("WitchFinder", "设置"), iconName: "settings" }
                     ]
                     Rectangle {
                         Layout.fillWidth: true
@@ -228,24 +227,6 @@ Window {
                             font.family: Theme.fontFamily
                             font.pixelSize: 12
                             font.weight: index === root.currentPage ? Font.DemiBold : Font.Normal
-                        }
-                        Rectangle {
-                            visible: modelData.tag.length > 0 && index !== root.currentPage
-                            anchors.right: parent.right
-                            anchors.rightMargin: 8
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: navTag.implicitWidth + 10
-                            height: 17
-                            radius: 8
-                            color: "#16FFFFFF"
-                            Text {
-                                id: navTag
-                                anchors.centerIn: parent
-                                text: modelData.tag
-                                color: Theme.sidebarMuted
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 8
-                            }
                         }
                         MouseArea {
                             id: navMouse

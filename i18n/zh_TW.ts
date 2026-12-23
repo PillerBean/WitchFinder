@@ -8,10 +8,6 @@
       <translation>搜尋</translation>
     </message>
     <message>
-      <source>种子列表</source>
-      <translation>種子清單</translation>
-    </message>
-    <message>
       <source>设置</source>
       <translation>設定</translation>
     </message>
@@ -66,10 +62,6 @@
     <message>
       <source>搜索工作台</source>
       <translation>搜尋工作臺</translation>
-    </message>
-    <message>
-      <source>预览</source>
-      <translation>預覽</translation>
     </message>
     <message>
       <source>帮助与教程</source>
@@ -128,8 +120,8 @@
       <translation>低 Y 女巫小屋查找器 · Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.12 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.12 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.13 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>面向 Minecraft Java 版與基岩版的離線桌面工具：Java 支援多個版本組並篩選低 Y 女巫小屋候選（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精確檔；僅舊 era 仍有 1 列殘餘高度（26.4 高度已 288,000/288,000 與 Oracle 一致））；Bedrock 按刷怪球殼覆蓋求解覆蓋最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 組 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支援可調中心與半徑、真實群系上色地圖，並可一鍵複製 /tp 命令。目前 v0.5.13 為預覽版：精確檔、估算 Y 與覆蓋模型都不是官方遊戲內實測結果，僅供篩選參考。</translation>
     </message>
     <message>
       <source>版本</source>
@@ -608,8 +600,8 @@
       <translation>④ 點擊任意一筆結果會自動選取並讓地圖跳轉到該結果（Java 聚焦命中點、Bedrock 聚焦覆蓋小屋）；列尾「複製 / tp」會同時選取並複製 /tp（Bedrock 的 Y 使用 ~）。</translation>
     </message>
     <message>
-      <source>当前版本（v0.5.12）提供什么</source>
-      <translation>當前版本（v0.5.12）提供什麼</translation>
+      <source>当前版本（v0.5.13）提供什么</source>
+      <translation>當前版本（v0.5.13）提供什麼</translation>
     </message>
     <message>
       <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
@@ -628,12 +620,12 @@
       <translation>地圖：按當前版本、種子與可視範圍繪製真實群系顏色（y=63 取樣），並顯示有效搜尋框、區域網格、命中點 / 覆蓋球殼、覆蓋小屋與群系圖例；無種子或群系不可用時保留紫色底圖。</translation>
     </message>
     <message>
-      <source>种子列表（批量筛选）与范围预设档位目前仍是预览 / 规划中，不会产生结果。本工具是离线筛选辅助，不做真实生成验证（官方 oracle）；结果请进游戏确认。OpenCL GPU 全程搜索仅用于 Java 原生精准档；完全穷举档只提醒、仅使用 CPU（已开启的 GPU 不参与）；Bedrock 仅 CPU。开启 GPU 时会先做完整检测，失败则开关回退并保持 CPU，可再次点击开关或「重新检测」重试。</source>
-      <translation>種子列表（批次篩選）與範圍預設檔位目前仍是預覽／規劃中，不會產生結果。本工具是離線篩選輔助，不做真實生成驗證（官方 oracle）；結果請進遊戲確認。OpenCL GPU 全程搜尋僅用於 Java 原生精準檔；完全窮舉檔只提醒、僅使用 CPU（已開啟的 GPU 不參與）；Bedrock 僅 CPU。開啟 GPU 時會先做完整偵測，失敗則開關回復並保持 CPU，可再次點擊開關或「重新偵測」重試。</translation>
+      <source>种子列表（批量筛选）已移除，不再开发；范围预设档位目前仍是预览 / 规划中，不会产生结果。本工具是离线筛选辅助，不做真实生成验证（官方 oracle）；结果请进游戏确认。OpenCL GPU 全程搜索仅用于 Java 原生精准档；完全穷举档只提醒、仅使用 CPU（已开启的 GPU 不参与）；Bedrock 仅 CPU。开启 GPU 时会先做完整检测，失败则开关回退并保持 CPU，可再次点击开关或「重新检测」重试。</source>
+      <translation>種子清單（批次篩選）已移除，不再開發；範圍預設檔位目前仍是預覽／規劃中，不會產生結果。本工具是離線篩選輔助，不做真實生成驗證（官方 oracle）；結果請進遊戲確認。OpenCL GPU 全程搜尋僅用於 Java 原生精準檔；完全窮舉檔只提醒、僅使用 CPU（已開啟的 GPU 不參與）；Bedrock 僅 CPU。開啟 GPU 時會先做完整檢測，失敗則開關回退並保持 CPU，可再次點擊開關或「重新檢測」重試。</translation>
     </message>
     <message>
-      <source>Java 精度档（v0.5.12）</source>
-      <translation>Java 精度檔（v0.5.12）</translation>
+      <source>Java 精度档（v0.5.13）</source>
+      <translation>Java 精度檔（v0.5.13）</translation>
     </message>
     <message>
       <source>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。</source>
@@ -1830,220 +1822,6 @@
     <message>
       <source> · 点击复制</source>
       <translation> · 點選複製</translation>
-    </message>
-    <message>
-      <source>已输入 </source>
-      <translation>已輸入 </translation>
-    </message>
-    <message>
-      <source> 行</source>
-      <translation> 行</translation>
-    </message>
-    <message>
-      <source>有效种子 </source>
-      <translation>有效種子 </translation>
-    </message>
-    <message>
-      <source>忽略 </source>
-      <translation>忽略 </translation>
-    </message>
-    <message>
-      <source>（预览计数）</source>
-      <translation>（預覽計數）</translation>
-    </message>
-    <message>
-      <source>每行一个种子；# 开头为注释</source>
-      <translation>每行一個種子；# 開頭為註解</translation>
-    </message>
-    <message>
-      <source>已填入示例种子</source>
-      <translation>已填入範例種子</translation>
-    </message>
-    <message>
-      <source>预览：不会启动批量筛选</source>
-      <translation>預覽：不會啟動批次篩選</translation>
-    </message>
-    <message>
-      <source>一次批量筛选多个种子，汇总各版本的低 Y 命中与覆盖结果（批量筛选规划中）。</source>
-      <translation>一次批次篩選多個種子，彙總各版本的低 Y 命中與覆蓋結果（批次篩選規劃中）。</translation>
-    </message>
-    <message>
-      <source>不会生成结果</source>
-      <translation>不會生成結果</translation>
-    </message>
-    <message>
-      <source>预览 · 批量筛选尚未接入</source>
-      <translation>預覽 · 批次篩選尚未接入</translation>
-    </message>
-    <message>
-      <source>规划中</source>
-      <translation>規劃中</translation>
-    </message>
-    <message>
-      <source>以下为界面预览：可以编辑或粘贴种子列表，但不会启动批量搜索，也不会生成任何结果。当前可用的真实功能是「搜索工作台」的单种子搜索（Java 多版本低 Y、Bedrock 球壳覆盖与可调范围）。</source>
-      <translation>以下為介面預覽：可以編輯或貼上種子清單，但不會啟動批次搜尋，也不會產生任何結果。當前可用的真實功能是「搜尋工作臺」的單種子搜尋（Java 多版本低 Y、Bedrock 球殼覆蓋與可調範圍）。</translation>
-    </message>
-    <message>
-      <source>每行一个种子</source>
-      <translation>每行一個種子</translation>
-    </message>
-    <message>
-      <source>每行一个世界种子，例如：
--143551518615525778
-123456789
-# 以 # 开头的行视为注释</source>
-      <translation>每行一個世界種子，例如：
--143551518615525778
-123456789
-# 以 # 開頭的行視為註解</translation>
-    </message>
-    <message>
-      <source>导入 TXT</source>
-      <translation>匯入 TXT</translation>
-    </message>
-    <message>
-      <source>导入 TXT · 规划中</source>
-      <translation>匯入 TXT · 規劃中</translation>
-    </message>
-    <message>
-      <source>批量筛选接入后可读取 .txt；现在可直接在上方粘贴种子。</source>
-      <translation>批次篩選接入後可讀取 .txt；現在可直接在上方貼上種子。</translation>
-    </message>
-    <message>
-      <source>粘贴示例</source>
-      <translation>貼上範例</translation>
-    </message>
-    <message>
-      <source>支持空行与 # 注释；每行一个 64 位有符号整数种子。以上计数仅为本地预览。</source>
-      <translation>支援空行與 # 註解；每行一個 64 位元有號整數種子。以上計數僅為本機預覽。</translation>
-    </message>
-    <message>
-      <source>筛选条件</source>
-      <translation>篩選條件</translation>
-    </message>
-    <message>
-      <source>跟随工作台</source>
-      <translation>跟隨工作台</translation>
-    </message>
-    <message>
-      <source>与单种子一致</source>
-      <translation>與單種子一致</translation>
-    </message>
-    <message>
-      <source>跟随当前平台</source>
-      <translation>跟隨工作台</translation>
-    </message>
-    <message>
-      <source>Bedrock 批量筛选尚未接入（界面预览）；单种子 Bedrock 覆盖搜索已可用</source>
-      <translation>Bedrock 批次篩選尚未接入（介面預覽）；單種子 Bedrock 覆蓋搜尋已可用</translation>
-    </message>
-    <message>
-      <source>世界类型</source>
-      <translation>世界類型</translation>
-    </message>
-    <message>
-      <source>普通世界</source>
-      <translation>普通世界</translation>
-    </message>
-    <message>
-      <source>跟随工作台（按平台分组）</source>
-      <translation>跟隨工作台（平臺）</translation>
-    </message>
-    <message>
-      <source>跟随工作台（自定义中心 / 半径）</source>
-      <translation>跟隨工作台（自訂範圍）</translation>
-    </message>
-    <message>
-      <source>球壳 24 格内径 · 模拟距离跟随工作台</source>
-      <translation>球殼 24 · 模擬距離跟隨工作台</translation>
-    </message>
-    <message>
-      <source>排序</source>
-      <translation>排序</translation>
-    </message>
-    <message>
-      <source>覆盖数量优先（单方案）</source>
-      <translation>覆蓋數量優先</translation>
-    </message>
-    <message>
-      <source>线程</source>
-      <translation>執行緒</translation>
-    </message>
-    <message>
-      <source> 线程（自动）</source>
-      <translation> 執行緒（自動）</translation>
-    </message>
-    <message>
-      <source>Y 门槛</source>
-      <translation>Y 門檻</translation>
-    </message>
-    <message>
-      <source>Y ≤ −40</source>
-      <translation>Y ≤ −40</translation>
-    </message>
-    <message>
-      <source>Y 升序</source>
-      <translation>Y 升序</translation>
-    </message>
-    <message>
-      <source>批量筛选将复用与单种子搜索相同的平台 / 版本 / 范围与精度档或覆盖规则；每个种子独立输出。</source>
-      <translation>批次篩選將沿用與單種子搜尋相同的平臺 / 版本 / 範圍與精度檔或覆蓋規則；每個種子獨立輸出。</translation>
-    </message>
-    <message>
-      <source>开始筛选</source>
-      <translation>開始篩選</translation>
-    </message>
-    <message>
-      <source>批量筛选尚未接入 · 当前不会启动搜索；请使用「搜索工作台」进行单种子搜索。</source>
-      <translation>批次篩選尚未接入 · 當前不會啟動搜尋；請使用「搜尋工作台」進行單種子搜尋。</translation>
-    </message>
-    <message>
-      <source>筛选结果</source>
-      <translation>篩選結果</translation>
-    </message>
-    <message>
-      <source>导出 CSV</source>
-      <translation>匯出 CSV</translation>
-    </message>
-    <message>
-      <source>批量筛选接入后可导出 CSV（规划中）</source>
-      <translation>批次篩選接入後可匯出 CSV（規劃中）</translation>
-    </message>
-    <message>
-      <source>种子</source>
-      <translation>種子</translation>
-    </message>
-    <message>
-      <source>状态</source>
-      <translation>狀態</translation>
-    </message>
-    <message>
-      <source>命中</source>
-      <translation>命中</translation>
-    </message>
-    <message>
-      <source>最低 Y</source>
-      <translation>最低 Y</translation>
-    </message>
-    <message>
-      <source>批量筛选尚未接入</source>
-      <translation>批次篩選尚未接入</translation>
-    </message>
-    <message>
-      <source>接入后，这里会显示每个种子的状态与命中 / 覆盖摘要。</source>
-      <translation>接入後，這裡會顯示每個種子的狀態與命中 / 覆蓋摘要。</translation>
-    </message>
-    <message>
-      <source>当前页面仅用于展示布局与交互预览，不会生成结果。</source>
-      <translation>當前頁面僅用於展示版面與互動預覽，不會生成結果。</translation>
-    </message>
-    <message>
-      <source>规划流程：导入种子 → 并行筛选 → 导出命中种子 / CSV</source>
-      <translation>規劃流程：匯入種子 → 平行篩選 → 匯出命中種子 / CSV</translation>
-    </message>
-    <message>
-      <source>导出命中种子（每行一个至少命中一次的种子）与结果 CSV 均为规划中；当前版本暂不提供批量导出。</source>
-      <translation>匯出命中種子（每行一個至少命中一次的種子）與結果 CSV 均為規劃中；當前版本暫不提供批次匯出。</translation>
     </message>
     <message>
       <source>通用</source>

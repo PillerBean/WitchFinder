@@ -8,10 +8,6 @@
       <translation>Search</translation>
     </message>
     <message>
-      <source>种子列表</source>
-      <translation>Seed list</translation>
-    </message>
-    <message>
       <source>设置</source>
       <translation>Settings</translation>
     </message>
@@ -66,10 +62,6 @@
     <message>
       <source>搜索工作台</source>
       <translation>Search workbench</translation>
-    </message>
-    <message>
-      <source>预览</source>
-      <translation>Preview</translation>
     </message>
     <message>
       <source>帮助与教程</source>
@@ -128,8 +120,8 @@
       <translation>Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.12 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.12 preview: exact results, estimated Y and coverage are not official in-game measurements.</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 全部使用原生精确档；仅旧 era 仍有 1 列残余高度（26.4 高度已 288,000/288,000 与 Oracle 一致））；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v0.5.13 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 7 — 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 26.4 — use the native exact tier; only the old era retains 1 residual height column (26.4 is 288,000/288,000 Oracle-exact)); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v0.5.13 preview: exact results, estimated Y and coverage are not official in-game measurements.</translation>
     </message>
     <message>
       <source>版本</source>
@@ -608,8 +600,8 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>④ Clicking any result selects it and jumps the map to it (Java focuses the hit; Bedrock focuses the covered hut); the Copy / tp chip at the row end also selects it and copies /tp (Bedrock uses ~ for Y).</translation>
     </message>
     <message>
-      <source>当前版本（v0.5.12）提供什么</source>
-      <translation>What the current version (v0.5.12) offers</translation>
+      <source>当前版本（v0.5.13）提供什么</source>
+      <translation>What the current version (v0.5.13) offers</translation>
     </message>
     <message>
       <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 7 个版本组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）均使用原生精确档。仅保留 Y ≤ −40 的候选，按「Y 升序 → X 升序 → Z 升序」排列。</source>
@@ -628,12 +620,12 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>Map: draws real biome colors for the current version, seed, and visible range (y=63 sampling), showing the effective search box, region grid, hit points / coverage shell, covered huts, and biome legend; without a seed or when biomes are unavailable, the purple base map remains.</translation>
     </message>
     <message>
-      <source>种子列表（批量筛选）与范围预设档位目前仍是预览 / 规划中，不会产生结果。本工具是离线筛选辅助，不做真实生成验证（官方 oracle）；结果请进游戏确认。OpenCL GPU 全程搜索仅用于 Java 原生精准档；完全穷举档只提醒、仅使用 CPU（已开启的 GPU 不参与）；Bedrock 仅 CPU。开启 GPU 时会先做完整检测，失败则开关回退并保持 CPU，可再次点击开关或「重新检测」重试。</source>
-      <translation>The seed list (batch screening) and range presets are still preview / planned and do not produce results. This tool is an offline screening aid and does not perform real-generation validation (official oracle); confirm results in-game. Full OpenCL GPU search is used only for the Java native fast tier; the exhaustive tier only warns and uses CPU only (an enabled GPU does not participate); Bedrock is CPU only. Turning GPU on runs a full check first; failure reverts the switch to off and keeps CPU; click the switch or Check again to retry.</translation>
+      <source>种子列表（批量筛选）已移除，不再开发；范围预设档位目前仍是预览 / 规划中，不会产生结果。本工具是离线筛选辅助，不做真实生成验证（官方 oracle）；结果请进游戏确认。OpenCL GPU 全程搜索仅用于 Java 原生精准档；完全穷举档只提醒、仅使用 CPU（已开启的 GPU 不参与）；Bedrock 仅 CPU。开启 GPU 时会先做完整检测，失败则开关回退并保持 CPU，可再次点击开关或「重新检测」重试。</source>
+      <translation>The seed list (batch screening) has been removed and will not be developed further; range-preset tiers are still preview / planned and produce no results. This tool is an offline screening aid and does not perform real-generation validation (official oracle); confirm results in-game. OpenCL GPU full search is only used for the Java native exact tier; the exhaustive tier is CPU-only (a GPU preference is retained but not used); Bedrock is CPU-only. When GPU is enabled it runs a full detection first; on failure the switch reverts and CPU mode is kept — click the switch again or Retry to re-check.</translation>
     </message>
     <message>
-      <source>Java 精度档（v0.5.12）</source>
-      <translation>Java accuracy tiers (v0.5.12)</translation>
+      <source>Java 精度档（v0.5.13）</source>
+      <translation>Java accuracy tiers (v0.5.13)</translation>
     </message>
     <message>
       <source>精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。</source>
@@ -1830,220 +1822,6 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
     <message>
       <source> · 点击复制</source>
       <translation> · click to copy</translation>
-    </message>
-    <message>
-      <source>已输入 </source>
-      <translation>Entered </translation>
-    </message>
-    <message>
-      <source> 行</source>
-      <translation> line(s)</translation>
-    </message>
-    <message>
-      <source>有效种子 </source>
-      <translation>Valid seeds: </translation>
-    </message>
-    <message>
-      <source>忽略 </source>
-      <translation>Ignored </translation>
-    </message>
-    <message>
-      <source>（预览计数）</source>
-      <translation> (preview count)</translation>
-    </message>
-    <message>
-      <source>每行一个种子；# 开头为注释</source>
-      <translation>One seed per line; lines starting with # are comments</translation>
-    </message>
-    <message>
-      <source>已填入示例种子</source>
-      <translation>Sample seed filled in</translation>
-    </message>
-    <message>
-      <source>预览：不会启动批量筛选</source>
-      <translation>Preview: batch filtering will not start</translation>
-    </message>
-    <message>
-      <source>一次批量筛选多个种子，汇总各版本的低 Y 命中与覆盖结果（批量筛选规划中）。</source>
-      <translation>Filter multiple seeds at once and summarize low-Y hits and coverage results across versions (batch filtering is planned).</translation>
-    </message>
-    <message>
-      <source>不会生成结果</source>
-      <translation>Will not produce results</translation>
-    </message>
-    <message>
-      <source>预览 · 批量筛选尚未接入</source>
-      <translation>Preview · Batch filtering is not integrated yet</translation>
-    </message>
-    <message>
-      <source>规划中</source>
-      <translation>Planned</translation>
-    </message>
-    <message>
-      <source>以下为界面预览：可以编辑或粘贴种子列表，但不会启动批量搜索，也不会生成任何结果。当前可用的真实功能是「搜索工作台」的单种子搜索（Java 多版本低 Y、Bedrock 球壳覆盖与可调范围）。</source>
-      <translation>This is a UI preview: you can edit or paste a seed list, but batch search will not start and no results will be generated. The currently available real feature is single-seed search in “Search workbench” (Java multi-version low-Y, Bedrock shell coverage, and adjustable range).</translation>
-    </message>
-    <message>
-      <source>每行一个种子</source>
-      <translation>One seed per line</translation>
-    </message>
-    <message>
-      <source>每行一个世界种子，例如：
--143551518615525778
-123456789
-# 以 # 开头的行视为注释</source>
-      <translation>One world seed per line, for example:
--143551518615525778
-123456789
-# Lines starting with # are treated as comments</translation>
-    </message>
-    <message>
-      <source>导入 TXT</source>
-      <translation>Import TXT</translation>
-    </message>
-    <message>
-      <source>导入 TXT · 规划中</source>
-      <translation>Import TXT · Planned</translation>
-    </message>
-    <message>
-      <source>批量筛选接入后可读取 .txt；现在可直接在上方粘贴种子。</source>
-      <translation>Reading .txt files will be supported once batch filtering is integrated; for now you can paste seeds above.</translation>
-    </message>
-    <message>
-      <source>粘贴示例</source>
-      <translation>Paste sample</translation>
-    </message>
-    <message>
-      <source>支持空行与 # 注释；每行一个 64 位有符号整数种子。以上计数仅为本地预览。</source>
-      <translation>Blank lines and # comments are supported; one 64-bit signed integer seed per line. The counts above are a local preview only.</translation>
-    </message>
-    <message>
-      <source>筛选条件</source>
-      <translation>Filter conditions</translation>
-    </message>
-    <message>
-      <source>跟随工作台</source>
-      <translation>Workbench</translation>
-    </message>
-    <message>
-      <source>与单种子一致</source>
-      <translation>Same rules</translation>
-    </message>
-    <message>
-      <source>跟随当前平台</source>
-      <translation>Workbench</translation>
-    </message>
-    <message>
-      <source>Bedrock 批量筛选尚未接入（界面预览）；单种子 Bedrock 覆盖搜索已可用</source>
-      <translation>Bedrock batch filtering is not integrated yet (UI preview); single-seed Bedrock coverage search is available</translation>
-    </message>
-    <message>
-      <source>世界类型</source>
-      <translation>World type</translation>
-    </message>
-    <message>
-      <source>普通世界</source>
-      <translation>Normal world</translation>
-    </message>
-    <message>
-      <source>跟随工作台（按平台分组）</source>
-      <translation>Workbench · platform</translation>
-    </message>
-    <message>
-      <source>跟随工作台（自定义中心 / 半径）</source>
-      <translation>Workbench · custom range</translation>
-    </message>
-    <message>
-      <source>球壳 24 格内径 · 模拟距离跟随工作台</source>
-      <translation>Shell 24 · sim distance: workbench</translation>
-    </message>
-    <message>
-      <source>排序</source>
-      <translation>Sort</translation>
-    </message>
-    <message>
-      <source>覆盖数量优先（单方案）</source>
-      <translation>Coverage count first</translation>
-    </message>
-    <message>
-      <source>线程</source>
-      <translation>Threads</translation>
-    </message>
-    <message>
-      <source> 线程（自动）</source>
-      <translation> threads (auto)</translation>
-    </message>
-    <message>
-      <source>Y 门槛</source>
-      <translation>Y threshold</translation>
-    </message>
-    <message>
-      <source>Y ≤ −40</source>
-      <translation>Y ≤ −40</translation>
-    </message>
-    <message>
-      <source>Y 升序</source>
-      <translation>Y ascending</translation>
-    </message>
-    <message>
-      <source>批量筛选将复用与单种子搜索相同的平台 / 版本 / 范围与精度档或覆盖规则；每个种子独立输出。</source>
-      <translation>Batch filtering will reuse the same platform / version / range and accuracy tier or coverage rules as single-seed search; each seed is output independently.</translation>
-    </message>
-    <message>
-      <source>开始筛选</source>
-      <translation>Start filtering</translation>
-    </message>
-    <message>
-      <source>批量筛选尚未接入 · 当前不会启动搜索；请使用「搜索工作台」进行单种子搜索。</source>
-      <translation>Batch filtering is not integrated yet · no search will start; use “Search workbench” for single-seed search.</translation>
-    </message>
-    <message>
-      <source>筛选结果</source>
-      <translation>Filter results</translation>
-    </message>
-    <message>
-      <source>导出 CSV</source>
-      <translation>Export CSV</translation>
-    </message>
-    <message>
-      <source>批量筛选接入后可导出 CSV（规划中）</source>
-      <translation>CSV export will be available once batch filtering is integrated (planned)</translation>
-    </message>
-    <message>
-      <source>种子</source>
-      <translation>Seed</translation>
-    </message>
-    <message>
-      <source>状态</source>
-      <translation>Status</translation>
-    </message>
-    <message>
-      <source>命中</source>
-      <translation>Hits</translation>
-    </message>
-    <message>
-      <source>最低 Y</source>
-      <translation>Lowest Y</translation>
-    </message>
-    <message>
-      <source>批量筛选尚未接入</source>
-      <translation>Batch filtering is not integrated yet</translation>
-    </message>
-    <message>
-      <source>接入后，这里会显示每个种子的状态与命中 / 覆盖摘要。</source>
-      <translation>Once integrated, each seed's status and hit / coverage summary will appear here.</translation>
-    </message>
-    <message>
-      <source>当前页面仅用于展示布局与交互预览，不会生成结果。</source>
-      <translation>This page is for layout and interaction preview only; it will not produce results.</translation>
-    </message>
-    <message>
-      <source>规划流程：导入种子 → 并行筛选 → 导出命中种子 / CSV</source>
-      <translation>Planned flow: Import seeds → Parallel filtering → Export seeds with hits / CSV</translation>
-    </message>
-    <message>
-      <source>导出命中种子（每行一个至少命中一次的种子）与结果 CSV 均为规划中；当前版本暂不提供批量导出。</source>
-      <translation>Exporting seeds with hits (one per line for each seed with at least one hit) and a results CSV are both planned; this version does not offer batch export.</translation>
     </message>
     <message>
       <source>通用</source>
