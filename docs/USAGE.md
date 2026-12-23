@@ -1,6 +1,6 @@
-# 使用教程 · WitchFinder v0.5.11
+# 使用教程 · WitchFinder v0.5.12
 
-适用版本：**WitchFinder v0.5.11（预览版，Windows 10/11 x64）**。
+适用版本：**WitchFinder v0.5.12（预览版，Windows 10/11 x64）**。
 当前能力：Java 1.21–26.4（7 个版本组）原生精确筛选、Bedrock 0.14.0–26.71（17 组）刷怪球壳覆盖、
 真实群系上色地图、OpenCL GPU 预筛（Java 原生精准档）。
 
@@ -88,6 +88,20 @@
   单元（r≤3M）与默认范围仍用 8192：r3M **0.336 s**、default best **0.155 s**。需要最大吞吐可设
   `WF_GPU_CHUNK=8192`（全图约 11.7 s，但约 36 fps）。CPU 搜索帧率不变（avg 8.34 ms / p95 24 ms /
   >33 ms 0）。
+- **v0.5.12 CPU/GPU 算法继续优化（结果不变）**：CPU 新增 erosion 可证明部分和早退 gate（erosion
+  Perlin 8→4.09，仅 fast 档）、Perlin 镜像 perm/lerp 微优化、`final_chunk/final_col` 角缓存
+  （finalize 44.6→33.4 ms）、内联 floor、动态 `workers×8` band 调度。本机 clean best/median：
+  default −10 **0.091/0.108 s**（v0.5.11 0.124/0.125）、−40 **0.082/0.107 s**、r1M **0.721/0.758 s**
+  （0.874/0.963）、r3M **6.321/6.766 s**、r10M **71.49 s**（v0.5.8 记录 86.1 s；12 hits 一致）。
+  GPU 新增 entrance 死 wrap 删除 + `ce2<=thr` 早退、更强免费 low-Y probe（probePass −10
+  14,123→13,496、−40 10,339→5,972）、baseheight batch 16384→32768（finalBH 0.64→0.57 s）、
+  entrance 候选跨 chunk 全局追加（去掉 3364 次 pair 阻塞读）。同窗 A/B：full −10 **12.718→11.900 s
+  （−6.4%）**、−40 **12.327→11.551 s（−6.3%）**、r10M **1.645→1.548 s（−5.9%）**；r3M/default 不变；
+  默认 chunk 策略不变；帧探针 avg≈8.35 ms / p95 25 / >50 ms 0（一轮 idle 1 帧 58 ms），搜索 12.86→~12.0 s。
+  结果对拍：CPU hits default/r1M/r3M/r10M 1/1/1/12 一致、逐位 dump SHA 一致；GPU full 68/11、r10M 12、
+  r3M 1、default 1 一致，五负载 counts 逐项不变；core **2617**、静态 **144**、i18n 25（648）、
+  smoke **501 checks / 71 scenarios**。调参开关 `WF_CPU_BANDS`（默认 8）、`WF_GPU_BANDS`（默认 1）、
+  `WF_GPU_CHUNK` 仍为 QA 用。CPU full-map（约 13 分钟）本轮未重跑；r10M 同比例约 1.20–1.24×。
 
 ### CPU fast 优化（v0.5.8）
 
@@ -217,5 +231,5 @@
 - **首次 GPU 启动较慢**：完整预检会编译 fast/strict/density OpenCL 程序（首次数秒至十余秒）；之后使用磁盘缓存。
 - **结果与参考不同**：确认版本组、种子、中心/半径、Y 上限与搜索档；fast 档为 lossy。
 
-更多细节见 [README](../README.md)、[release-notes-v0.5.11.md](release-notes-v0.5.11.md)、
+更多细节见 [README](../README.md)、[release-notes-v0.5.12.md](release-notes-v0.5.12.md)、
 [research/opencl-gpu-feasibility.md](research/opencl-gpu-feasibility.md) 与 [CHANGELOG.md](../CHANGELOG.md)。

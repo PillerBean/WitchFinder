@@ -49,9 +49,16 @@ int resolveJavaThreadCount(int requested, std::int64_t total) {
 }
 
 // Parallel Java native search.  Each worker owns a thread-local gate/density/
-// aquifer/carver/noise state and its own java263_ctx (see wf_tls.h); work is
-// split by contiguous gx rows.  Progress is reported serially from the calling
-// thread; cancellation is polled every ~20 ms and by every worker per region.
+// aquifer/carver/noise state and its own java263_ctx (see wf_tls.h).  The gx
+// row range is split into more contiguous bands than workers and workers claim
+// bands dynamically from a shared counter: prefilter cost is spatially uneven
+// (and a hit band also carries the serial exact finalization), so a static
+// one-band-per-worker split leaves workers waiting on the slowest band.  Each
+// band is still a full searchSwampHutExactVersion call with the old per-band
+// semantics; results are merged and sorted at the end exactly as before, so
+// the returned hit set/order stays deterministic.  Progress is reported
+// serially from the calling thread; cancellation is polled every ~20 ms and
+// by every worker per region.
 java263::ExactSearchResult searchNativeParallel(
     std::uint64_t seed, std::int64_t minX, std::int64_t maxX,
     std::int64_t minZ, std::int64_t maxZ, int maxY, int versionId,
@@ -77,36 +84,64 @@ java263::ExactSearchResult searchNativeParallel(
             minY, prefilterMode, cancelRequested, onProgress);
     }
 
+    // Bands per worker.  8 gives good tail granularity on both the default
+    // (1025-row) and larger grids without measurable per-band overhead (the
+    // per-band java263_ctx is a lazy calloc, only touched for a hit band);
+    // WF_CPU_BANDS=1 reproduces the old one-band-per-worker static split.
+    int bandFactor = 8;
+    if (const char* bandEnv = std::getenv("WF_CPU_BANDS")) {
+        const int v = std::atoi(bandEnv);
+        if (v >= 1 && v <= 32) bandFactor = v;
+    }
+    std::int64_t bandCount = static_cast<std::int64_t>(workers) * bandFactor;
+    if (bandCount > gxCount) bandCount = gxCount;
+    if (bandCount < 1) bandCount = 1;
+
     std::unique_ptr<std::atomic<std::int64_t>[]> done(
         new std::atomic<std::int64_t>[workers]);
     for (int i = 0; i < workers; ++i) done[i].store(0, std::memory_order_relaxed);
     std::atomic<int> active{0};
     std::atomic<bool> stop{false};
+    std::atomic<std::int64_t> nextBand{0};
     std::vector<java263::ExactSearchResult> parts(static_cast<std::size_t>(workers));
     std::vector<std::exception_ptr> errors(static_cast<std::size_t>(workers));
     std::vector<std::thread> threads;
     threads.reserve(static_cast<std::size_t>(workers));
     for (int w = 0; w < workers; ++w) {
-        const std::int64_t rowBegin = minGx + (gxCount * w) / workers;
-        const std::int64_t rowEnd = minGx + (gxCount * (w + 1)) / workers - 1;
-        if (rowBegin > rowEnd) continue;
-        const std::int64_t bandMinX = std::max(minX, rowBegin * 512LL);
-        const std::int64_t bandMaxX = std::min(maxX, rowEnd * 512LL + 511LL);
         active.fetch_add(1, std::memory_order_acq_rel);
         try {
-            threads.emplace_back([&, w, rowBegin, rowEnd, bandMinX, bandMaxX]() {
+            threads.emplace_back([&, w]() {
                 try {
-                    parts[static_cast<std::size_t>(w)] =
-                        java263::searchSwampHutExactVersion(
-                            seed, bandMinX, bandMaxX, minZ, maxZ, maxY,
-                            versionId, certifiedOnly, minY, prefilterMode, &stop,
-                            [&, w](std::int64_t d, std::int64_t) {
-                                done[w].store(d, std::memory_order_relaxed);
-                            });
-                    const std::int64_t bandTotal =
-                        (rowEnd - rowBegin + 1) * gzCount;
-                    if (!parts[static_cast<std::size_t>(w)].cancelled)
-                        done[w].store(bandTotal, std::memory_order_relaxed);
+                    auto& acc = parts[static_cast<std::size_t>(w)];
+                    std::int64_t baseDone = 0;
+                    for (;;) {
+                        if (stop.load(std::memory_order_relaxed)) break;
+                        const std::int64_t b = nextBand.fetch_add(1, std::memory_order_relaxed);
+                        if (b >= bandCount) break;
+                        const std::int64_t rowBegin = minGx + (gxCount * b) / bandCount;
+                        const std::int64_t rowEnd = minGx + (gxCount * (b + 1)) / bandCount - 1;
+                        if (rowBegin > rowEnd) continue;
+                        const std::int64_t bandMinX = std::max(minX, rowBegin * 512LL);
+                        const std::int64_t bandMaxX = std::min(maxX, rowEnd * 512LL + 511LL);
+                        java263::ExactSearchResult part =
+                            java263::searchSwampHutExactVersion(
+                                seed, bandMinX, bandMaxX, minZ, maxZ, maxY,
+                                versionId, certifiedOnly, minY, prefilterMode, &stop,
+                                [&, w, baseDone](std::int64_t d, std::int64_t) {
+                                    done[w].store(baseDone + d, std::memory_order_relaxed);
+                                });
+                        acc.candidates += part.candidates;
+                        acc.gatePasses += part.gatePasses;
+                        acc.processed += part.processed;
+                        acc.cancelled = acc.cancelled || part.cancelled;
+                        acc.hits.insert(acc.hits.end(), part.hits.begin(), part.hits.end());
+                        baseDone += part.processed;
+                        done[w].store(baseDone, std::memory_order_relaxed);
+                        if (part.cancelled) {
+                            stop.store(true, std::memory_order_relaxed);
+                            break;
+                        }
+                    }
                 } catch (...) {
                     errors[static_cast<std::size_t>(w)] = std::current_exception();
                     stop.store(true, std::memory_order_relaxed);

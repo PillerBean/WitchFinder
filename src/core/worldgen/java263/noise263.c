@@ -45,6 +45,26 @@ static NZ_FORCEINLINE float flerp3(float a1, float a2, float a3,
 }
 static NZ_FORCEINLINE float fsmoothstep(float x) { return x * x * x * (x * (x * 6.0f - 15.0f) + 10.0f); }
 
+/* Inline floor.  The default MSVC x64 target has SSE2 only (no roundsd), so
+ * floor() compiles to a CRT call; two to three of those per Perlin sample were
+ * a large share of the noise cost.  For |x| < 2^31 the result is exactly
+ * floor(x) via a truncating convert plus one compare; out-of-range values
+ * (never produced by the block-coordinate callers) fall back to floor(). */
+static NZ_FORCEINLINE int floor263_i(double x) {
+    if (x >= -2147483648.0 && x < 2147483648.0) {
+        int i = (int)x;
+        return i > x ? i - 1 : i;
+    }
+    return (int)floor(x);
+}
+static NZ_FORCEINLINE double floor263(double x) {
+    if (x >= -2147483648.0 && x < 2147483648.0) {
+        int i = (int)x;
+        return (double)(i > x ? i - 1 : i);
+    }
+    return floor(x);
+}
+
 /* 26.3 XoroshiroRandomSource.nextDouble(): nextBits(53) * 1.110223E-16F (float multiply, then widen). */
 static double xr_next_double_263(xoroshiro_t *s) {
     /* javap: nextBits(53) -> l2d; ldc2_w 1.1102230246251565E-16d; dmul (NOT float!) */
@@ -57,12 +77,17 @@ static NZ_FORCEINLINE double wrap263(double x) {
     /* GradientNoise.wrap: half-round-off = Math.nextDown(1.6777216E7); 3.3554432E7 */
     const double half = 16777215.999999998;
     if (x >= -half && x < half) return x;
-    return x - floor(x / 33554432.0 + 0.5) * 33554432.0;
+    return x - floor263(x / 33554432.0 + 0.5) * 33554432.0;
 }
 
 typedef struct {
     double ox, oy, oz;
-    unsigned char perm[256];
+    /* perm[0..255] is the permutation; perm[256..511] mirrors it.  The
+     * hash lookups after the first one always index a value in [0,255] plus a
+     * normalized (0..255) integer coordinate, i.e. [0,511], so the mirror lets
+     * them skip the per-lookup &0xFF mask.  Exports still copy only the first
+     * 256 bytes (byte-identical to before). */
+    unsigned char perm[512];
     /* y == 0.0 fast path (climate noise): Perlin's y setup is constant per
      * layer, and each corner's g1*ry term depends only on the hash.  These are
      * derived at init with exactly the same float expressions the generic
@@ -87,6 +112,7 @@ static void perlin_init(PNoise *p, xoroshiro_t *rng) {
         p->perm[i] = p->perm[j + i];
         p->perm[j + i] = t;
     }
+    for (int i = 0; i < 256; i++) p->perm[i + 256] = p->perm[i];
     p->fy0 = (int)floor(p->oy);
     p->ry0 = (float)(p->oy - p->fy0);
     p->ay0 = fsmoothstep(p->ry0);
@@ -118,24 +144,36 @@ static NZ_FORCEINLINE float grad_dot_xz(int hash, float x, float z) {
 /* PerlinNoise.get: relative coords float, x/y/z alphas from original relative y (same as relative y for Perlin). */
 static NZ_FORCEINLINE float perlin_sample_and_lerp(const PNoise *p, int x, int y, int z,
                                     float rx, float ry, float rz, float origRy) {
-    int x0 = permute(p, x), x1 = permute(p, x + 1);
-    int xy00 = permute(p, x0 + y), xy01 = permute(p, x0 + y + 1);
-    int xy10 = permute(p, x1 + y), xy11 = permute(p, x1 + y + 1);
-    float d000 = grad_dot(permute(p, xy00 + z), rx, ry, rz);
-    float d100 = grad_dot(permute(p, xy10 + z), rx - 1.0f, ry, rz);
-    float d010 = grad_dot(permute(p, xy01 + z), rx, ry - 1.0f, rz);
-    float d110 = grad_dot(permute(p, xy11 + z), rx - 1.0f, ry - 1.0f, rz);
-    float d001 = grad_dot(permute(p, xy00 + z + 1), rx, ry, rz - 1.0f);
-    float d101 = grad_dot(permute(p, xy10 + z + 1), rx - 1.0f, ry, rz - 1.0f);
-    float d011 = grad_dot(permute(p, xy01 + z + 1), rx, ry - 1.0f, rz - 1.0f);
-    float d111 = grad_dot(permute(p, xy11 + z + 1), rx - 1.0f, ry - 1.0f, rz - 1.0f);
+    /* Normalize the integer cell coordinates to 0..255: every later hash lookup
+     * indexes a perm value (0..255) plus such a coordinate (+1), i.e. 0..511,
+     * so the mirrored perm table can be indexed without the &0xFF mask. */
+    int xq = x & 0xFF, yq = y & 0xFF, zq = z & 0xFF;
+    int x0 = p->perm[xq], x1 = p->perm[(xq + 1) & 0xFF];
+    int xy00 = p->perm[x0 + yq], xy01 = p->perm[x0 + yq + 1];
+    int xy10 = p->perm[x1 + yq], xy11 = p->perm[x1 + yq + 1];
     float ax = fsmoothstep(rx), ay = fsmoothstep(origRy), az = fsmoothstep(rz);
-    return flerp3(ax, ay, az, d000, d100, d010, d110, d001, d101, d011, d111);
+    /* Same expression tree as flerp3(ax, ay, az, d000..d111), evaluated pair
+     * by pair so only two corner dots are live at a time. */
+    float d0 = grad_dot(p->perm[xy00 + zq], rx, ry, rz);
+    float d1 = grad_dot(p->perm[xy10 + zq], rx - 1.0f, ry, rz);
+    float a0 = d0 + ax * (d1 - d0);
+    d0 = grad_dot(p->perm[xy01 + zq], rx, ry - 1.0f, rz);
+    d1 = grad_dot(p->perm[xy11 + zq], rx - 1.0f, ry - 1.0f, rz);
+    float a1 = d0 + ax * (d1 - d0);
+    float b0 = a0 + ay * (a1 - a0);
+    d0 = grad_dot(p->perm[xy00 + zq + 1], rx, ry, rz - 1.0f);
+    d1 = grad_dot(p->perm[xy10 + zq + 1], rx - 1.0f, ry, rz - 1.0f);
+    a0 = d0 + ax * (d1 - d0);
+    d0 = grad_dot(p->perm[xy01 + zq + 1], rx, ry - 1.0f, rz - 1.0f);
+    d1 = grad_dot(p->perm[xy11 + zq + 1], rx - 1.0f, ry - 1.0f, rz - 1.0f);
+    a1 = d0 + ax * (d1 - d0);
+    float b1 = a0 + ay * (a1 - a0);
+    return b0 + az * (b1 - b0);
 }
 
 static NZ_FORCEINLINE float perlin_get(const PNoise *p, double _x, double _y, double _z) {
     double x = wrap263(_x) + p->ox, y = wrap263(_y) + p->oy, z = wrap263(_z) + p->oz;
-    int fx = (int)floor(x), fy = (int)floor(y), fz = (int)floor(z);
+    int fx = floor263_i(x), fy = floor263_i(y), fz = floor263_i(z);
     float rx = (float)(x - fx), ry = (float)(y - fy), rz = (float)(z - fz);
     return perlin_sample_and_lerp(p, fx, fy, fz, rx, ry, rz, ry);
 }
@@ -151,31 +189,43 @@ static NZ_FORCEINLINE float grad_dot_y0(float gx, float gy, float gz, float x, f
  * gx*rx + (g1*ry0) + gz*rz with the exact same rounding order. */
 static NZ_FORCEINLINE float perlin_sample_y0(const PNoise *p, int x, int z,
                                      float rx, float rz) {
-    int x0 = permute(p, x), x1 = permute(p, x + 1);
+    int xq = x & 0xFF, zq = z & 0xFF;
+    int x0 = p->perm[xq], x1 = p->perm[(xq + 1) & 0xFF];
     int y = p->fy0;
-    int xy00 = permute(p, x0 + y), xy01 = permute(p, x0 + y + 1);
-    int xy10 = permute(p, x1 + y), xy11 = permute(p, x1 + y + 1);
-    int h000 = permute(p, xy00 + z), h100 = permute(p, xy10 + z);
-    int h010 = permute(p, xy01 + z), h110 = permute(p, xy11 + z);
-    int h001 = permute(p, xy00 + z + 1), h101 = permute(p, xy10 + z + 1);
-    int h011 = permute(p, xy01 + z + 1), h111 = permute(p, xy11 + z + 1);
-    float d000 = grad_dot_y0(GRAD[h000 & 15][0], p->gy0[h000 & 15], GRAD[h000 & 15][2], rx, rz);
-    float d100 = grad_dot_y0(GRAD[h100 & 15][0], p->gy0[h100 & 15], GRAD[h100 & 15][2], rx - 1.0f, rz);
-    float d010 = grad_dot_y0(GRAD[h010 & 15][0], p->gy1[h010 & 15], GRAD[h010 & 15][2], rx, rz);
-    float d110 = grad_dot_y0(GRAD[h110 & 15][0], p->gy1[h110 & 15], GRAD[h110 & 15][2], rx - 1.0f, rz);
-    float d001 = grad_dot_y0(GRAD[h001 & 15][0], p->gy0[h001 & 15], GRAD[h001 & 15][2], rx, rz - 1.0f);
-    float d101 = grad_dot_y0(GRAD[h101 & 15][0], p->gy0[h101 & 15], GRAD[h101 & 15][2], rx - 1.0f, rz - 1.0f);
-    float d011 = grad_dot_y0(GRAD[h011 & 15][0], p->gy1[h011 & 15], GRAD[h011 & 15][2], rx, rz - 1.0f);
-    float d111 = grad_dot_y0(GRAD[h111 & 15][0], p->gy1[h111 & 15], GRAD[h111 & 15][2], rx - 1.0f, rz - 1.0f);
+    int xy00 = p->perm[x0 + y], xy01 = p->perm[x0 + y + 1];
+    int xy10 = p->perm[x1 + y], xy11 = p->perm[x1 + y + 1];
+    int h000 = p->perm[xy00 + zq], h100 = p->perm[xy10 + zq];
+    int h010 = p->perm[xy01 + zq], h110 = p->perm[xy11 + zq];
+    int h001 = p->perm[xy00 + zq + 1], h101 = p->perm[xy10 + zq + 1];
+    int h011 = p->perm[xy01 + zq + 1], h111 = p->perm[xy11 + zq + 1];
     float ax = fsmoothstep(rx), az = fsmoothstep(rz);
-    return flerp3(ax, p->ay0, az, d000, d100, d010, d110, d001, d101, d011, d111);
+    /* Same expression tree as flerp3(ax, p->ay0, az, d000..d111), pair by pair. */
+    int i0 = h000 & 15, i1 = h100 & 15;
+    float d0 = grad_dot_y0(GRAD[i0][0], p->gy0[i0], GRAD[i0][2], rx, rz);
+    float d1 = grad_dot_y0(GRAD[i1][0], p->gy0[i1], GRAD[i1][2], rx - 1.0f, rz);
+    float a0 = d0 + ax * (d1 - d0);
+    i0 = h010 & 15; i1 = h110 & 15;
+    d0 = grad_dot_y0(GRAD[i0][0], p->gy1[i0], GRAD[i0][2], rx, rz);
+    d1 = grad_dot_y0(GRAD[i1][0], p->gy1[i1], GRAD[i1][2], rx - 1.0f, rz);
+    float a1 = d0 + ax * (d1 - d0);
+    float b0 = a0 + p->ay0 * (a1 - a0);
+    i0 = h001 & 15; i1 = h101 & 15;
+    d0 = grad_dot_y0(GRAD[i0][0], p->gy0[i0], GRAD[i0][2], rx, rz - 1.0f);
+    d1 = grad_dot_y0(GRAD[i1][0], p->gy0[i1], GRAD[i1][2], rx - 1.0f, rz - 1.0f);
+    a0 = d0 + ax * (d1 - d0);
+    i0 = h011 & 15; i1 = h111 & 15;
+    d0 = grad_dot_y0(GRAD[i0][0], p->gy1[i0], GRAD[i0][2], rx, rz - 1.0f);
+    d1 = grad_dot_y0(GRAD[i1][0], p->gy1[i1], GRAD[i1][2], rx - 1.0f, rz - 1.0f);
+    a1 = d0 + ax * (d1 - d0);
+    float b1 = a0 + p->ay0 * (a1 - a0);
+    return b0 + az * (b1 - b0);
 }
 
 /* perlin_get() for an exact y == 0.0: y = wrap263(0)+oy = oy and fy/ry/ay are
  * the per-layer constants precomputed in perlin_init(). */
 static NZ_FORCEINLINE float perlin_get_y0(const PNoise *p, double _x, double _z) {
     double x = wrap263(_x) + p->ox, z = wrap263(_z) + p->oz;
-    int fx = (int)floor(x), fz = (int)floor(z);
+    int fx = floor263_i(x), fz = floor263_i(z);
     float rx = (float)(x - fx), rz = (float)(z - fz);
     return perlin_sample_y0(p, fx, fz, rx, rz);
 }
@@ -188,29 +238,41 @@ static NZ_FORCEINLINE float grad_dot_z0(float gx, float gy, float gz, float x, f
 
 static NZ_FORCEINLINE float perlin_sample_z0(const PNoise *p, int x, int y,
                                      float rx, float ry) {
-    int x0 = permute(p, x), x1 = permute(p, x + 1);
-    int xy00 = permute(p, x0 + y), xy01 = permute(p, x0 + y + 1);
-    int xy10 = permute(p, x1 + y), xy11 = permute(p, x1 + y + 1);
+    int xq = x & 0xFF, yq = y & 0xFF;
+    int x0 = p->perm[xq], x1 = p->perm[(xq + 1) & 0xFF];
+    int xy00 = p->perm[x0 + yq], xy01 = p->perm[x0 + yq + 1];
+    int xy10 = p->perm[x1 + yq], xy11 = p->perm[x1 + yq + 1];
     int fz = p->fz0;
-    int h000 = permute(p, xy00 + fz), h100 = permute(p, xy10 + fz);
-    int h010 = permute(p, xy01 + fz), h110 = permute(p, xy11 + fz);
-    int h001 = permute(p, xy00 + fz + 1), h101 = permute(p, xy10 + fz + 1);
-    int h011 = permute(p, xy01 + fz + 1), h111 = permute(p, xy11 + fz + 1);
-    float d000 = grad_dot_z0(GRAD[h000 & 15][0], GRAD[h000 & 15][1], p->gz0[h000 & 15], rx, ry);
-    float d100 = grad_dot_z0(GRAD[h100 & 15][0], GRAD[h100 & 15][1], p->gz0[h100 & 15], rx - 1.0f, ry);
-    float d010 = grad_dot_z0(GRAD[h010 & 15][0], GRAD[h010 & 15][1], p->gz0[h010 & 15], rx, ry - 1.0f);
-    float d110 = grad_dot_z0(GRAD[h110 & 15][0], GRAD[h110 & 15][1], p->gz0[h110 & 15], rx - 1.0f, ry - 1.0f);
-    float d001 = grad_dot_z0(GRAD[h001 & 15][0], GRAD[h001 & 15][1], p->gz1[h001 & 15], rx, ry);
-    float d101 = grad_dot_z0(GRAD[h101 & 15][0], GRAD[h101 & 15][1], p->gz1[h101 & 15], rx - 1.0f, ry);
-    float d011 = grad_dot_z0(GRAD[h011 & 15][0], GRAD[h011 & 15][1], p->gz1[h011 & 15], rx, ry - 1.0f);
-    float d111 = grad_dot_z0(GRAD[h111 & 15][0], GRAD[h111 & 15][1], p->gz1[h111 & 15], rx - 1.0f, ry - 1.0f);
+    int h000 = p->perm[xy00 + fz], h100 = p->perm[xy10 + fz];
+    int h010 = p->perm[xy01 + fz], h110 = p->perm[xy11 + fz];
+    int h001 = p->perm[xy00 + fz + 1], h101 = p->perm[xy10 + fz + 1];
+    int h011 = p->perm[xy01 + fz + 1], h111 = p->perm[xy11 + fz + 1];
     float ax = fsmoothstep(rx), ay = fsmoothstep(ry);
-    return flerp3(ax, ay, p->az0, d000, d100, d010, d110, d001, d101, d011, d111);
+    /* Same expression tree as flerp3(ax, ay, p->az0, d000..d111), pair by pair. */
+    int i0 = h000 & 15, i1 = h100 & 15;
+    float d0 = grad_dot_z0(GRAD[i0][0], GRAD[i0][1], p->gz0[i0], rx, ry);
+    float d1 = grad_dot_z0(GRAD[i1][0], GRAD[i1][1], p->gz0[i1], rx - 1.0f, ry);
+    float a0 = d0 + ax * (d1 - d0);
+    i0 = h010 & 15; i1 = h110 & 15;
+    d0 = grad_dot_z0(GRAD[i0][0], GRAD[i0][1], p->gz0[i0], rx, ry - 1.0f);
+    d1 = grad_dot_z0(GRAD[i1][0], GRAD[i1][1], p->gz0[i1], rx - 1.0f, ry - 1.0f);
+    float a1 = d0 + ax * (d1 - d0);
+    float b0 = a0 + ay * (a1 - a0);
+    i0 = h001 & 15; i1 = h101 & 15;
+    d0 = grad_dot_z0(GRAD[i0][0], GRAD[i0][1], p->gz1[i0], rx, ry);
+    d1 = grad_dot_z0(GRAD[i1][0], GRAD[i1][1], p->gz1[i1], rx - 1.0f, ry);
+    a0 = d0 + ax * (d1 - d0);
+    i0 = h011 & 15; i1 = h111 & 15;
+    d0 = grad_dot_z0(GRAD[i0][0], GRAD[i0][1], p->gz1[i0], rx, ry - 1.0f);
+    d1 = grad_dot_z0(GRAD[i1][0], GRAD[i1][1], p->gz1[i1], rx - 1.0f, ry - 1.0f);
+    a1 = d0 + ax * (d1 - d0);
+    float b1 = a0 + ay * (a1 - a0);
+    return b0 + p->az0 * (b1 - b0);
 }
 
 static NZ_FORCEINLINE float perlin_get_z0(const PNoise *p, double _x, double _y) {
     double x = wrap263(_x) + p->ox, y = wrap263(_y) + p->oy;
-    int fx = (int)floor(x), fy = (int)floor(y);
+    int fx = floor263_i(x), fy = floor263_i(y);
     float rx = (float)(x - fx), ry = (float)(y - fy);
     return perlin_sample_z0(p, fx, fy, rx, ry);
 }
@@ -219,40 +281,52 @@ static NZ_FORCEINLINE float perlin_get_z0(const PNoise *p, double _x, double _y)
 static NZ_FORCEINLINE float perlin_vol(const PNoise *p, int bx, int by, int bz,
                         double xzScale, double yScale, float amp) {
     double z = wrap263((double)bz * xzScale) + p->oz;
-    int fz = (int)floor(z); float rz = (float)(z - fz); float az = fsmoothstep(rz);
+    int fz = floor263_i(z); float rz = (float)(z - fz); float az = fsmoothstep(rz);
     double x = wrap263((double)bx * xzScale) + p->ox;
-    int fx = (int)floor(x); float rx = (float)(x - fx); float ax = fsmoothstep(rx);
+    int fx = floor263_i(x); float rx = (float)(x - fx); float ax = fsmoothstep(rx);
     double y = wrap263((double)by * yScale) + p->oy;
-    int fy = (int)floor(y); float ry = (float)(y - fy); float ay = fsmoothstep(ry);
+    int fy = floor263_i(y); float ry = (float)(y - fy); float ay = fsmoothstep(ry);
 
-    int x0 = permute(p, fx), x1 = permute(p, fx + 1);
-    int xy00 = permute(p, x0 + fy), xy01 = permute(p, x0 + fy + 1);
-    int xy10 = permute(p, x1 + fy), xy11 = permute(p, x1 + fy + 1);
-    int h000 = permute(p, xy00 + fz), h100 = permute(p, xy10 + fz);
-    int h010 = permute(p, xy01 + fz), h110 = permute(p, xy11 + fz);
-    int h001 = permute(p, xy00 + fz + 1), h101 = permute(p, xy10 + fz + 1);
-    int h011 = permute(p, xy01 + fz + 1), h111 = permute(p, xy11 + fz + 1);
-    float d000 = grad_dot_xz(h000, rx, rz) + (float)GRAD[h000 & 15][1] * ry;
-    float d100 = grad_dot_xz(h100, rx - 1.0f, rz) + (float)GRAD[h100 & 15][1] * ry;
-    float d010 = grad_dot_xz(h010, rx, rz) + (float)GRAD[h010 & 15][1] * (ry - 1.0f);
-    float d110 = grad_dot_xz(h110, rx - 1.0f, rz) + (float)GRAD[h110 & 15][1] * (ry - 1.0f);
-    float d001 = grad_dot_xz(h001, rx, rz - 1.0f) + (float)GRAD[h001 & 15][1] * ry;
-    float d101 = grad_dot_xz(h101, rx - 1.0f, rz - 1.0f) + (float)GRAD[h101 & 15][1] * ry;
-    float d011 = grad_dot_xz(h011, rx, rz - 1.0f) + (float)GRAD[h011 & 15][1] * (ry - 1.0f);
-    float d111 = grad_dot_xz(h111, rx - 1.0f, rz - 1.0f) + (float)GRAD[h111 & 15][1] * (ry - 1.0f);
-    return amp * flerp3(ax, ay, az, d000, d100, d010, d110, d001, d101, d011, d111);
+    int xq = fx & 0xFF, yq = fy & 0xFF, zq = fz & 0xFF;
+    int x0 = p->perm[xq], x1 = p->perm[(xq + 1) & 0xFF];
+    int xy00 = p->perm[x0 + yq], xy01 = p->perm[x0 + yq + 1];
+    int xy10 = p->perm[x1 + yq], xy11 = p->perm[x1 + yq + 1];
+    int h000 = p->perm[xy00 + zq], h100 = p->perm[xy10 + zq];
+    int h010 = p->perm[xy01 + zq], h110 = p->perm[xy11 + zq];
+    int h001 = p->perm[xy00 + zq + 1], h101 = p->perm[xy10 + zq + 1];
+    int h011 = p->perm[xy01 + zq + 1], h111 = p->perm[xy11 + zq + 1];
+    /* flerp3(ax, ay, az, d000..d111) evaluated pair by pair (same tree). */
+    int i0 = h000 & 15, i1 = h100 & 15;
+    float d0 = grad_dot_xz(h000, rx, rz) + (float)GRAD[i0][1] * ry;
+    float d1 = grad_dot_xz(h100, rx - 1.0f, rz) + (float)GRAD[i1][1] * ry;
+    float a0 = d0 + ax * (d1 - d0);
+    i0 = h010 & 15; i1 = h110 & 15;
+    d0 = grad_dot_xz(h010, rx, rz) + (float)GRAD[i0][1] * (ry - 1.0f);
+    d1 = grad_dot_xz(h110, rx - 1.0f, rz) + (float)GRAD[i1][1] * (ry - 1.0f);
+    float a1 = d0 + ax * (d1 - d0);
+    float b0 = a0 + ay * (a1 - a0);
+    i0 = h001 & 15; i1 = h101 & 15;
+    d0 = grad_dot_xz(h001, rx, rz - 1.0f) + (float)GRAD[i0][1] * ry;
+    d1 = grad_dot_xz(h101, rx - 1.0f, rz - 1.0f) + (float)GRAD[i1][1] * ry;
+    a0 = d0 + ax * (d1 - d0);
+    i0 = h011 & 15; i1 = h111 & 15;
+    d0 = grad_dot_xz(h011, rx, rz - 1.0f) + (float)GRAD[i0][1] * (ry - 1.0f);
+    d1 = grad_dot_xz(h111, rx - 1.0f, rz - 1.0f) + (float)GRAD[i1][1] * (ry - 1.0f);
+    a1 = d0 + ax * (d1 - d0);
+    float b1 = a0 + ay * (a1 - a0);
+    return amp * (b0 + az * (b1 - b0));
 }
 
 /* ---------------- SmearedPerlinNoise (BlendedNoise only) ---------------- */
 static NZ_FORCEINLINE double compute_fudge_y(double originalY, double relativeY, double fudgeYScale) {
     double limit;
     if (originalY >= 0.0 && originalY < relativeY) limit = originalY; else limit = relativeY;
-    return floor(limit / fudgeYScale + 1.0e-7f) * fudgeYScale;
+    return floor263(limit / fudgeYScale + 1.0e-7f) * fudgeYScale;
 }
 
 static NZ_FORCEINLINE float smeared_get(const PNoise *p, double fudgeYScale, double _x, double _y, double _z) {
     double x = wrap263(_x) + p->ox, y = wrap263(_y) + p->oy, z = wrap263(_z) + p->oz;
-    int fx = (int)floor(x), fy = (int)floor(y), fz = (int)floor(z);
+    int fx = floor263_i(x), fy = floor263_i(y), fz = floor263_i(z);
     float rx = (float)(x - fx), rz = (float)(z - fz);
     double ryD = y - fy;
     float fudged = (float)(ryD - compute_fudge_y(_y, ryD, fudgeYScale));
@@ -262,33 +336,44 @@ static NZ_FORCEINLINE float smeared_get(const PNoise *p, double fudgeYScale, dou
 static NZ_FORCEINLINE float smeared_vol(const PNoise *p, double fudgeYScale, int bx, int by, int bz,
                          double xzScale, double yScale, float amp) {
     double z = wrap263((double)bz * xzScale) + p->oz;
-    int fz = (int)floor(z); float rz = (float)(z - fz); float az = fsmoothstep(rz);
+    int fz = floor263_i(z); float rz = (float)(z - fz); float az = fsmoothstep(rz);
     double x = wrap263((double)bx * xzScale) + p->ox;
-    int fx = (int)floor(x); float rx = (float)(x - fx); float ax = fsmoothstep(rx);
+    int fx = floor263_i(x); float rx = (float)(x - fx); float ax = fsmoothstep(rx);
     double originalY = (double)by * yScale;
     double y = wrap263(originalY) + p->oy;
-    int fy = (int)floor(y);
+    int fy = floor263_i(y);
     double ryD = y - fy;
     float ry = (float)ryD;
     float ay = fsmoothstep(ry);
     float fudged = (float)(ryD - compute_fudge_y(originalY, ryD, fudgeYScale));
 
-    int x0 = permute(p, fx), x1 = permute(p, fx + 1);
-    int xy00 = permute(p, x0 + fy), xy01 = permute(p, x0 + fy + 1);
-    int xy10 = permute(p, x1 + fy), xy11 = permute(p, x1 + fy + 1);
-    int h000 = permute(p, xy00 + fz), h100 = permute(p, xy10 + fz);
-    int h010 = permute(p, xy01 + fz), h110 = permute(p, xy11 + fz);
-    int h001 = permute(p, xy00 + fz + 1), h101 = permute(p, xy10 + fz + 1);
-    int h011 = permute(p, xy01 + fz + 1), h111 = permute(p, xy11 + fz + 1);
-    float d000 = grad_dot_xz(h000, rx, rz) + (float)GRAD[h000 & 15][1] * fudged;
-    float d100 = grad_dot_xz(h100, rx - 1.0f, rz) + (float)GRAD[h100 & 15][1] * fudged;
-    float d010 = grad_dot_xz(h010, rx, rz) + (float)GRAD[h010 & 15][1] * (fudged - 1.0f);
-    float d110 = grad_dot_xz(h110, rx - 1.0f, rz) + (float)GRAD[h110 & 15][1] * (fudged - 1.0f);
-    float d001 = grad_dot_xz(h001, rx, rz - 1.0f) + (float)GRAD[h001 & 15][1] * fudged;
-    float d101 = grad_dot_xz(h101, rx - 1.0f, rz - 1.0f) + (float)GRAD[h101 & 15][1] * fudged;
-    float d011 = grad_dot_xz(h011, rx, rz - 1.0f) + (float)GRAD[h011 & 15][1] * (fudged - 1.0f);
-    float d111 = grad_dot_xz(h111, rx - 1.0f, rz - 1.0f) + (float)GRAD[h111 & 15][1] * (fudged - 1.0f);
-    return amp * flerp3(ax, ay, az, d000, d100, d010, d110, d001, d101, d011, d111);
+    int xq = fx & 0xFF, yq = fy & 0xFF, zq = fz & 0xFF;
+    int x0 = p->perm[xq], x1 = p->perm[(xq + 1) & 0xFF];
+    int xy00 = p->perm[x0 + yq], xy01 = p->perm[x0 + yq + 1];
+    int xy10 = p->perm[x1 + yq], xy11 = p->perm[x1 + yq + 1];
+    int h000 = p->perm[xy00 + zq], h100 = p->perm[xy10 + zq];
+    int h010 = p->perm[xy01 + zq], h110 = p->perm[xy11 + zq];
+    int h001 = p->perm[xy00 + zq + 1], h101 = p->perm[xy10 + zq + 1];
+    int h011 = p->perm[xy01 + zq + 1], h111 = p->perm[xy11 + zq + 1];
+    int i0 = h000 & 15, i1 = h100 & 15;
+    float d0 = grad_dot_xz(h000, rx, rz) + (float)GRAD[i0][1] * fudged;
+    float d1 = grad_dot_xz(h100, rx - 1.0f, rz) + (float)GRAD[i1][1] * fudged;
+    float a0 = d0 + ax * (d1 - d0);
+    i0 = h010 & 15; i1 = h110 & 15;
+    d0 = grad_dot_xz(h010, rx, rz) + (float)GRAD[i0][1] * (fudged - 1.0f);
+    d1 = grad_dot_xz(h110, rx - 1.0f, rz) + (float)GRAD[i1][1] * (fudged - 1.0f);
+    float a1 = d0 + ax * (d1 - d0);
+    float b0 = a0 + ay * (a1 - a0);
+    i0 = h001 & 15; i1 = h101 & 15;
+    d0 = grad_dot_xz(h001, rx, rz - 1.0f) + (float)GRAD[i0][1] * fudged;
+    d1 = grad_dot_xz(h101, rx - 1.0f, rz - 1.0f) + (float)GRAD[i1][1] * fudged;
+    a0 = d0 + ax * (d1 - d0);
+    i0 = h011 & 15; i1 = h111 & 15;
+    d0 = grad_dot_xz(h011, rx, rz - 1.0f) + (float)GRAD[i0][1] * (fudged - 1.0f);
+    d1 = grad_dot_xz(h111, rx - 1.0f, rz - 1.0f) + (float)GRAD[i1][1] * (fudged - 1.0f);
+    a1 = d0 + ax * (d1 - d0);
+    float b1 = a0 + ay * (a1 - a0);
+    return amp * (b0 + az * (b1 - b0));
 }
 
 /* ---------------- NormalNoise -> NoiseStack ---------------- */
@@ -450,6 +535,64 @@ float nz263_get_xz_h(const void *handle, double x, double z) {
         value += nn->l[k].vf * perlin_get_y0(&nn->l[k].second, x * f2, z * f2);
     }
     return value;
+}
+
+/* Sound partial-sum gate for nz263_get_xz_h(handle, x, z) against [lo, hi].
+ *
+ * Each layer k contributes vf_k * (p1 + p2) where p1/p2 are y==0 Perlin
+ * samples.  A y==0 / z==0 Perlin sample is a convex combination (smoothstep
+ * weights) of the eight corner dots g.(r-c), r,c in [0,1]^3, with |g.(r-c)|
+ * <= max(|dx|+|dy|, |dx|+|dz|, |dy|+|dz|) (GRAD contains all 12 sign patterns
+ * of the weight-2 gradients).  Maximising that convex bound over r in [0,1]^3
+ * gives 1.0363538 (dense grid + multi-start refinement).  With B = 1.10 the
+ * per-term bound |vf_k|*B has a >6% margin over the universal maximum, so
+ * |remaining contribution| <= rem is sound (plus 1e-3 for float rounding).
+ *
+ * The layer order/accumulation is exactly nz263_get_xz_h()'s, so when no early
+ * exit is taken the final value is bit-identical.  Returns 0 when the value is
+ * certainly outside [lo, hi], 1 when certainly inside and the exact value was
+ * computed (*valueOut set), 2 when certainly inside with remaining layers
+ * skipped. */
+int nz263_get_xz_gate_h(const void *handle, double x, double z, float lo, float hi,
+                        float *valueOut) {
+    const NZNoise *nn = (const NZNoise *)handle;
+    if (!nn) return 0;
+    const float B = 1.10f;
+    float rem = 1e-3f;
+    for (int k = 0; k < nn->n; k++) rem += 2.0f * fabsf(nn->l[k].vf) * B;
+    float value = 0.0f;
+    for (int k = 0; k < nn->n; k++) {
+        double f = nn->l[k].freq;
+        float vf = nn->l[k].vf;
+        value += vf * perlin_get_y0(&nn->l[k].first, x * f, z * f);
+        double f2 = f * NZ_INPUT_FACTOR;
+        value += vf * perlin_get_y0(&nn->l[k].second, x * f2, z * f2);
+        rem -= 2.0f * fabsf(vf) * B;
+        /* One branch pair per octave (the two layers are evaluated together):
+         * the bound is only useful once a full octave was added, and fewer
+         * unpredictable branches keep the gate cheaper than the Perlin layers
+         * it skips. */
+        const float upper = value + rem, lower = value - rem;
+        if (upper < lo || lower > hi) return 0;
+        if (lower >= lo && upper <= hi) return 2;
+    }
+    *valueOut = value;
+    return (value >= lo && value <= hi) ? 1 : 0;
+}
+
+/* Per-layer terms of nz263_get_xz_h() in accumulation order (each term already
+ * multiplied by vf), used by the erosion early-exit calibration probe. */
+int nz263_xz_layer_terms(const void *handle, double x, double z, float *out, int maxOut) {
+    const NZNoise *nn = (const NZNoise *)handle;
+    if (!nn) return 0;
+    int m = 0;
+    for (int k = 0; k < nn->n && m + 2 <= maxOut; k++) {
+        double f = nn->l[k].freq;
+        out[m++] = nn->l[k].vf * perlin_get_y0(&nn->l[k].first, x * f, z * f);
+        double f2 = f * NZ_INPUT_FACTOR;
+        out[m++] = nn->l[k].vf * perlin_get_y0(&nn->l[k].second, x * f2, z * f2);
+    }
+    return m;
 }
 
 /* z == 0.0 evaluation for a pre-resolved handle: identical expression order to

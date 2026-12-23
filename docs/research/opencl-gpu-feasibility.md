@@ -447,3 +447,34 @@ gatePasses 81 → hits 11（显示 10）。全图 rawScreen 33.36s + CPU 尾部 
   r10M **2.266 s**（12 hits）、r3M 0.336 s、default best 0.155 s；hits 对拍 OK。
   `WF_GPU_CHUNK=8192` 仍可重获约 11.7 s / 1.5 s 最大吞吐，但帧率回落到 ~36 fps。
 - 取舍：全图 −10 比 v0.5.8 慢 1.85 s（+16%）换取 >50 ms 帧 119→0；CPU 路径不变。
+
+## 18. v0.5.12：GPU 算法继续优化（同窗 full −10 −6.4%、−40 −6.3%、r10M −5.9%）
+
+- **entrance（A）**：`perlin_get` 的 double wrap 选择链在 ±30M 世界边界内恒等（entrance 坐标
+  <1e6 ≪ halfWrap 16.78M）→ 删除；`entrance_at` 在 `ce2<=thr` 时直接返回（返回 min(ce2,ent2)，
+  必过；~3% probe）。debug `screenEntrance` 1.47→~1.35 s（D 后该字段只含 enqueue，见下）。
+- **更强免费 low-Y probe（B）**：`dg_final_probe_pass` 复用已算 8-cell 角点，按与 `dg_fill_col` 相同
+  `value+=step` 顺序检查同一 y-cell 内 y≥probeY 的全部列值 + y0+8；sound（base≤maxY+17 ⇒ 所有
+  y≥probeY 样本 density≤0）。probePass −10 14,123→13,496（yc=7 只多查 y0+8），−40
+  10,339→5,972（−42%）；probeSec 仍 0.018–0.019；footBH −10 0.211→0.190、−40 0.16→0.11。
+  base/gate/hits/probeIn 逐项不变。
+- **baseheight batch（C）**：`kBaseheightBatch` 16384→32768（48 MiB finalCol buffer）；foot63
+  27,090 列 2→1 launch，finalBH 0.64→0.57 s（−10）/0.30 s 持平（−40）。`gpu-bh` debug 显示
+  `Finish` 占 100%：此前的 ~0.1 s 是 GPU 低占用尾延迟，非 host。
+- **全局 entrance pairs（D）**：候选跨 chunk append 到同一 device buffer（全局 atomic；
+  `pairCap=min(grid,16,777,216)`、kernel `pos<pairCap` guard、host `totalEnt>pairCap` 报错），
+  去掉每 chunk 的 pairCount+pairs 阻塞读（full 3364→1）；rawScreen 11.83→11.09 s、readPairs
+  0.121→0.007 s；`screenSwamp` debug 现包含 entrance 重叠时间，`screenEntrance` 仅 host enqueue。
+  队列仍 in-order；每 chunk 仍读 swampCount；两次独立进程 hits 一致；counts 同基线。
+- **同窗 A/B（v0.5.11 exe vs v0.5.12 exe，best）**：full −10 12.718→**11.900 s**（−6.4%）、
+  full −40 12.327→**11.551 s**（−6.3%）、r10M 1.645→**1.548 s**（−5.9%）、r3M 0.328→0.324、
+  default 0.154→0.153。lead clean 复跑 best：full −10 11.933、−40 11.572、r10M 1.540、r3M 0.332、
+  default 0.157；`--dump` hits 68/11 vs 基线 diff 为空，r10M/r3M/default 逐行一致。
+  `WF_GPU_CHUNK=8192`（仅归因）after full −10 11.244 s；默认 2048 的 frame pacing 代价 ~0.65 s。
+- **帧率回归（lead，默认 2048，1280×860 置顶）**：两轮 idle avg 8.34–8.35 ms / p95 25 / p99 25 /
+  max 49–58 / >33ms 1 / >50ms 0–1；hover 取消按钮 avg 8.35 / p95 25 / max 49–50 / >50ms 0；
+  fps 119.7–119.8；搜索 11.97–12.06 s（v0.5.11 12.86–12.90）。p95 与 v0.5.11 同级，D 保留。
+- **否定**：y0/z0 表特化（host 预计算 ay/az 有 1 ulp；改 kernel 内算后 r3M 全量逐位一致但 swamp
+  0.096→0.096，表 load 抵消 ALU）未进生产；erosion 每 perlin 早退（counts 一致但无差异、B=0.95
+  非已证界）未保留。剩余 main 瓶颈仍是 screenSwamp（含 entrance 重叠约 11.1 s）。
+- 报告：`_scratch/gpu-opt-v0512/report.md`；`state_probe2.patch` 为不含 D 的回退快照。

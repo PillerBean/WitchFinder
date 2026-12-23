@@ -172,6 +172,11 @@ $mechanicsText = Read-Text (Join-Path $RepoRoot "src\core\search\bedrock_mechani
 $mechanicsHText = Read-Text (Join-Path $RepoRoot "src\core\search\bedrock_mechanics.h")
 $engineText = Read-Text (Join-Path $RepoRoot "src\core\search\search_engine.cpp")
 $openclText = Read-Text (Join-Path $RepoRoot "src\core\gpu\java263_opencl.cpp")
+$openclKernelText = Read-Text (Join-Path $RepoRoot "src\core\gpu\java263_opencl_kernel.hpp")
+$densityKernelText = Read-Text (Join-Path $RepoRoot "src\core\gpu\java263_density_kernel.hpp")
+$noise263Text = Read-Text (Join-Path $RepoRoot "src\core\worldgen\java263\noise263.c")
+$density263Text = Read-Text (Join-Path $RepoRoot "src\core\worldgen\java263\density263.c")
+$java263SearchText = Read-Text (Join-Path $RepoRoot "src\core\search\java263_search.cpp")
 $cmakeText = Read-Text (Join-Path $RepoRoot "CMakeLists.txt")
 $biomeHeaderText = Read-Text (Join-Path $RepoRoot "src\core\worldgen\biome_map.h")
 Check (([regex]::IsMatch($seedsText, $kwPreview)) -and ([regex]::IsMatch($seedsText, $kwNotWired))) "SeedsPage marks batch filtering as preview / not wired"
@@ -187,6 +192,10 @@ Check ($bridgeText -match 'void QmlBridge::addFeedback' -and $bridgeText -match 
 Check ($bridgeText -match 'addFeedback\(0, msg\)' -and $bridgeText -match 'addFeedback\(1, note\)' -and $bridgeText -match 'addFeedback\(2, I18n::t\("开始搜索' -and $bridgeText -match 'finishGpuProbe' -and $bridgeText -match 'GPU 检测未通过' -and $bridgeText -match 'startBlockMessage\(block\)') "feedback is fed by real search/GPU/blocked-start events, not static text"
 Check ($searchText -match 'readonly property var rangePresets' -and $searchText -match '局部[\s\S]{0,80}10000[\s\S]{0,120}附近[\s\S]{0,80}100000[\s\S]{0,120}较大[\s\S]{0,80}2000000[\s\S]{0,120}全图[\s\S]{0,80}30000000' -and $searchText -match 'visible: !page\.isBedrock[\s\S]{0,500}model: page\.rangePresets[\s\S]{0,4000}onClicked: backend\.radius = modelData\.value' -and $searchText -match 'id: radiusField[\s\S]{0,1800}model: page\.rangePresets') "Java quick-radius pills 局部/附近/较大/全图 = 10000/100000/2000000/30000000 sit under the radius field and are Java-only"
 Check ($openclText -match 'constexpr int kChunk = 2048;' -and $openclText -match 'gxCount \* gzCount <= 250000000LL' -and $openclText -match 'chunk = 8192;' -and $openclText -match 'WF_GPU_CHUNK' -and $openclText -match 'UI frame pacing') "GPU chunk is adaptive: 2048 for long ranges (UI frame pacing), 8192 for <=250M-cell short ranges; WF_GPU_CHUNK override kept for QA"
+# v0.5.12 algorithm optimizations: CPU erosion gate/corner cache/dynamic bands; GPU probe/batch/global pairs.
+Check ($noise263Text -match 'nz263_get_xz_gate_h' -and $noise263Text -match 'const float B = 1\.10f' -and $noise263Text -match 'nz263_xz_layer_terms' -and $density263Text -match 'd263_climate_erosion_gate' -and $density263Text -match 'D263CornerVol' -and $density263Text -match 'corner_vol263') "CPU fast tier has provable erosion partial-sum gate, mirrored-perm/floor micro-opts and per-corner final_chunk cache"
+Check ($java263SearchText -match 'WF_CPU_BANDS' -and $java263SearchText -match 'bandFactor = 8' -and $java263SearchText -match 'nextBand\.fetch_add' -and $java263SearchText -match 'std::sort\(result\.hits') "CPU exact search uses dynamic worker*8 band scheduling with deterministic final sort (WF_CPU_BANDS override)"
+Check ($openclText -match 'kBaseheightBatch = 32768' -and $openclText -match 'pairCapI' -and $openclText -match 'totalEnt > pairCap' -and $openclKernelText -match 'ce2 <= passThr' -and $openclKernelText -match 'if \(pos < pairCap\)' -and $densityKernelText -match 'dg_final_probe_pass' -and $densityKernelText -match 'outPass\[i\] = \(uchar\)dg_final_probe_pass') "GPU has stronger free probe, 32768 baseheight batch and capped global entrance-pair buffer with overflow guard"
 # v0.5.9 settings redesign: 3 categories / 4 real cards; no status lists,
 # placeholders, fake switches or workbench writes.  Reset = app-level only.
 Check (($settingsText -match 'readonly property var categoryDefs') -and ($settingsText -match '"通用"') -and ($settingsText -match '"搜索与 GPU"') -and ($settingsText -match '"高级"') -and ($settingsText -notmatch '设置分类[\s\S]{0,600}"日志"')) "SettingsPage has exactly the 3-category rail (通用 / 搜索与 GPU / 高级), no 日志 category"
@@ -263,8 +272,8 @@ Check ($mainText -match 'engine\.loadFromModule\(QStringLiteral\("WitchFinder"\)
 # 9. Version / branding ------------------------------------------------------
 $typesText = Read-Text (Join-Path $RepoRoot "src\core\model\types.h")
 $cmakeText = Read-Text (Join-Path $RepoRoot "CMakeLists.txt")
-Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.11"') "kAppVersion is 0.5.11"
-Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.11') "CMake project is WitchFinder 0.5.11"
+Check ($typesText -match 'kAppVersion\s*=\s*"0\.5\.12"') "kAppVersion is 0.5.12"
+Check ($cmakeText -match 'project\(WitchFinder VERSION 0\.5\.12') "CMake project is WitchFinder 0.5.12"
 Check ($cmakeText -match 'WITCHFINDER_BUILD_GUI' -and $cmakeText -match 'WITCHFINDER_BUILD_TESTS') "CMake uses WITCHFINDER_BUILD_GUI / WITCHFINDER_BUILD_TESTS options"
 
 

@@ -1,5 +1,16 @@
 # 架构与目录约定（WitchFinder v0.3.2）
 
+> **v0.5.12 CPU/GPU 算法（现行，结果不变）**：
+> - CPU fast：`noise263.c` 镜像 perm(512)+等价 lerp+内联 floor + `nz263_get_xz_gate_h`（erosion
+>   sound partial-sum 早退，B=1.10f；仅 fast tier）；`density263.c` `D263CornerVol`/`corner_vol263`
+>   缓存每 (bx,bz) 角 spline+jagged；`java263_search.cpp` 动态 `workers×8` band（原子领取、合并排序、
+>   取消/进度不变；`WF_CPU_BANDS=1..32`，默认 8）。exhaustive 路径与结果不变。
+> - GPU fast：`perlin_get` 去死 wrap；`entrance_at` `ce2<=passThr` 早退；`dg_final_probe_pass`
+>   复用 8-cell 角点检查 y≥probeY 全部列值+y0+8；`kBaseheightBatch=32768`；entrance 候选跨 chunk
+>   写入同一 device buffer（`pairCap=min(grid,16,777,216)`、kernel guard、host overflow error），
+>   仅循环后一次读回。`WF_GPU_BANDS=1`（默认）与 `WF_GPU_CHUNK` 保持不变；chunk 策略仍 2048/8192。
+> - 基线/数字：详见 `docs/release-notes-v0.5.12.md`；hits/counts/逐位探针全部一致。
+>
 > **v0.5.11 活动栏 / 快捷半径 / GPU chunk（现行）**：
 > - 活动栏 4 个 tab 均为真功能。反馈：`QmlBridge::addFeedback(level,msg)` → `feedbackEntries_`
 >   （QVariantList `{level,time,message}`，上限 2000）+ `feedbackWarningCount/ErrorCount` + 可选

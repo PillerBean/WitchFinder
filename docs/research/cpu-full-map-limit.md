@@ -164,3 +164,34 @@ CPU 利用率：Java 路径单线程 → 最多 1 个逻辑线程 ≈ 全机 12 
 - 剩余瓶颈：climate gate≈84%（~320 ns/cand；offset12 层 + erosion8 层必算）；静态 gx 行分片
   未做动态负载均衡（r1M 12T 有效并行 ~5×，SMT）；`maxY>0` 通用路径仍用旧 final_get 探针。
 - 日志：`_scratch/cpu-opt/report.md`、`_scratch/opt-results/`（scratch，不发布）。
+
+## 8. v0.5.12：CPU fast 再提速 1.2–1.5×（default 0.124→0.091 s、r10M 86.1→71.5 s）
+
+5 项保留改动（全部逐位等价 / hits 对拍）：
+
+1. **erosion 可证明部分和早退**：`nz263_get_xz_gate_h` + `d263_climate_erosion_gate`；逐 octave
+   累积，`rem=Σ2·|vf|·B`，`B=1.10f`（gradient 凸组合 universal max 1.03635 + 6% 余量 + 1e-3）；
+   拒绝/早接受区间 `[0.55,1.30]` 与旧 `eroQ>5499` 判据等价（16.3M 候选 mismatch=0）。
+   erosion Perlin 8→平均 **4.09**（−48.9%）；完整 gate 296→263 ns/cand；仅 fast tier。
+2. **Perlin 微优化**：`PNoise.perm` 256→512 镜像表（免 `&0xFF`）、`flerp3` 等价 pair-by-pair 树；
+   y0/z0/generic/vol/smeared 全路径一致；perlin 15.4→13.5 ns、climate_begin 232→177 ns。
+3. **`d263_final_chunk` / `d263_final_col` 角缓存**：每 (bx,bz) 角 spline+jagged 只算一次，49 个
+   y 复用；final_chunk 5.39→**2.62 ms**、final_col 0.34→0.168 ms、target finalize
+   44.59→**33.39 ms**；6.7MB 二进制 dump SHA-256 完全一致（`A392D124…FF99`）。
+4. **内联 floor**（SSE2 下 floor 是 CRT 调用）：|x|<2^31 截断+比较精确 floor，超界回退；
+   offset gate 206→197 ns/cand。
+5. **动态 band 调度**（`java263_search.cpp`）：`workers×8` 个连续 gx band，原子领取；
+   每 band 仍完整 `searchSwampHutExactVersion`；合并后统一按 `(hpos,x0,z0)` 排序；progress/cancel
+   语义保持；`WF_CPU_BANDS=1..32`（默认 8，1=旧静态）。default 不均衡度 2.09→~1.3。
+
+clean 复跑（Ryzen 5 5600 12T，`--version 6 --max-results 0 --dump --threads 12`，best/median）：
+default −10 **0.091/0.108 s**（v0.5.11 0.124/0.125）、−40 **0.082/0.107 s**（0.124/0.127）、
+r1M **0.721/0.758 s**（v0.5.8 0.874/0.963）、r3M **6.321/6.766 s**（同窗 before ~7.96）、
+r10M **71.49 s**（v0.5.8 86.1 s；同窗 before 89.1 s；12 hits 完全一致）。1T：default 0.415→0.336–0.358 s、
+r1M 5.979→5.250 s。core **2617 PASS**、probe PASS；hits default/r1M/r3M/r10M 1/1/1/12 一致；
+noise 5 入口 hash 一致；threads 1/4/12 一致。CPU full-map 未重跑（估算 ~11 分钟级）。
+
+剩余：offset（ShiftA+ShiftB）仍占 gate ~66%；跨候选 4/8-lane SIMD 是下一个大杠杆（预计 r10M
+可到 40–50 s 级，本轮未做；需保持 float 运算顺序/无 FMA + runtime dispatch）；finalize 仍吃
+default 关键路径（aquifer/carver ~21 ms/32 ms）；exhaustive gate 未动。
+报告：`_scratch/cpu-opt-v0512/report.md`。

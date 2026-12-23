@@ -277,10 +277,9 @@ bool fastSwampClimatePass(int bx, int bz) {
     // this replaces, so the accept/reject decision is bit-identical.
     d263_climate_pos climate;
     d263_climate_begin(bx, bz, &climate);
-    const float ero = d263_climate_erosion(&climate);
-    if (ero < 0.50f || ero > 1.30f) return false;
-    const long eroQ = static_cast<long>(ero * 10000.0f);
-    if (eroQ <= 5499) return false;
+    // Erosion gate with a sound partial-sum early exit (same decision as the
+    // explicit in-range + 10000-quantisation checks it replaces).
+    if (!d263_climate_erosion_gate(&climate)) return false;
     const float temp = d263_climate_temperature(&climate);
     const long tempQ = static_cast<long>(temp * 10000.0f);
     if (tempQ < -4499 || tempQ > 2000) return false;

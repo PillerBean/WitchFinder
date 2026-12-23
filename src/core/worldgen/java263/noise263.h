@@ -32,6 +32,19 @@ unsigned nz263_generation(void);
 float nz263_get_xz_h(const void *handle, double x, double z);
 /* nz263_get(id, x, y, 0.0) for a resolved handle (constant z=0 Perlin setup). */
 float nz263_get_xy_h(const void *handle, double x, double y);
+/* Per-layer terms of nz263_get_xz_h() in accumulation order (out[2k] = first,
+ * out[2k+1] = second; each term already includes vf), for the erosion gate
+ * calibration probe.  Returns the number of terms written. */
+int nz263_xz_layer_terms(const void *handle, double x, double z, float *out, int maxOut);
+
+/* Sound partial-sum gate for nz263_get_xz_h(handle, x, z) against [lo, hi].
+ * Runs the layers in the same largest-first order as the full evaluation and
+ * stops as soon as the bounds of the remaining layers prove the value lies
+ * outside or inside the interval.  Returns 0 (certain fail), 1 (certain pass,
+ * exact value stored in *valueOut) or 2 (certain pass, remaining layers
+ * skipped, *valueOut untouched).  See the implementation for the bound. */
+int nz263_get_xz_gate_h(const void *handle, double x, double z, float lo, float hi,
+                        float *valueOut);
 
 /* old_blended_noise (base_3d_noise) with 26.3 BlendedNoise(0.25,0.125,80,160,8). */
 float blended263_get(int bx, int by, int bz);

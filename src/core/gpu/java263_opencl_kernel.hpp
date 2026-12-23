@@ -30,15 +30,17 @@ static inline float grad_dot(int hash, float x, float y, float z) {
     return t + g.z * z;
 }
 
+/* v0.5.12: the GradientNoise.wrap() selects are dead in the fast screen.
+ * Inside the ±30M world border the largest entrance coordinate is
+ * |bx|*0.75*max_cave_freq <= 22.5M*0.0318 < 1e6 (and the unused double
+ * swamp-tree helpers stay below 3.75M), far inside halfWrap=16,777,216, so
+ * wrap() would always return its input.  Dropping the three select chains
+ * (and their divide/floor fallback) removes ~7% of screenEntrance. */
 static inline float perlin_get(__global const uchar *perm, __global const double *off,
                         int base, double _x, double _y, double _z) {
-    const double halfWrap = 16777215.999999998;
-    double wx = (_x >= -halfWrap && _x < halfWrap) ? _x : _x - floor(_x / 33554432.0 + 0.5) * 33554432.0;
-    double wy = (_y >= -halfWrap && _y < halfWrap) ? _y : _y - floor(_y / 33554432.0 + 0.5) * 33554432.0;
-    double wz = (_z >= -halfWrap && _z < halfWrap) ? _z : _z - floor(_z / 33554432.0 + 0.5) * 33554432.0;
-    double x = wx + off[base * 3 + 0];
-    double y = wy + off[base * 3 + 1];
-    double z = wz + off[base * 3 + 2];
+    double x = _x + off[base * 3 + 0];
+    double y = _y + off[base * 3 + 1];
+    double z = _z + off[base * 3 + 2];
     int fx = (int)floor(x), fy = (int)floor(y), fz = (int)floor(z);
     float rx = (float)(x - (double)fx);
     float ry = (float)(y - (double)fy);
@@ -323,11 +325,16 @@ static inline float grad263_cl(int coord, int fromC, int toC, float fromV, float
 #define CL_MAXL 3
 static inline float entrance_at(__global const uchar *cperm, __global const double *coff,
                                 __global const double *cfreq, __global const float *cvf,
-                                __global const int *ccounts, int bx, int by, int bz) {
+                                __global const int *ccounts, int bx, int by, int bz,
+                                float passThr) {
     float ce = nz_get(cperm, coff, cfreq, cvf, ccounts, 0,
                       (double)bx * 0.75, (double)by * 0.5, (double)bz * 0.75);
     // Note: CL_MAXL must match host layer stride.  Passed noise arrays use stride CL_MAXL.
     float ce2 = (ce + 0.37f) + grad263_cl(by, -10, 30, 0.3f, 0.0f);
+    // Sound shortcut: entrance_at() returns min(ce2, ent2), so when
+    // ce2 <= passThr the probe passes regardless of the other six noise
+    // groups (the caller rejects only e > thr).  ~3% of probes take it.
+    if (ce2 <= passThr) return ce2;
     float m = nz_get(cperm, coff, cfreq, cvf, ccounts, 1, (double)bx, (double)by, (double)bz);
     float r = nz_get(cperm, coff, cfreq, cvf, ccounts, 2, (double)bx, (double)by, (double)bz);
     float rough = ((m * -0.05f) + -0.05f) * (fabs(r) + -0.4f);
@@ -384,7 +391,8 @@ kernel void entrance_dense_collect(ulong seed, int gxMin, int gzMin, uint width,
                                    __global const uchar *cperm, __global const double *coff,
                                    __global const double *cfreq, __global const float *cvf,
                                    __global const int *ccounts,
-                                   __global uint *outPairs, __global uint *passCount) {
+                                   __global uint *outPairs, __global uint *passCount,
+                                   uint pairCap) {
     uint gid = get_global_id(0);
     if (gid >= n) return;
     uint lin = idx[gid];
@@ -416,14 +424,20 @@ kernel void entrance_dense_collect(ulong seed, int gxMin, int gzMin, uint width,
         const int ys[5] = {40, 45, 50, 55, 60};
         const float thr[5] = {0.02181167f, 0.01153287f, -0.000595f, -0.01999721f, -0.04002222f};
         for (int q = 0; q < 5; q++) {
-            float e = entrance_at(cperm, coff, cfreq, cvf, ccounts, bxI, ys[q], bzI);
+            float e = entrance_at(cperm, coff, cfreq, cvf, ccounts, bxI, ys[q], bzI, thr[q]);
             // Most swamp candidates already fail the y=40 probe; reject early so
             // the remaining y levels do not pay for 7 more NormalNoise samples.
             if (e > thr[q]) return;
         }
     }
+    // v0.5.12: append to the persistent device candidate buffer; the host
+    // only reads passCount/pairs once after all chunks (no per-chunk pair
+    // readbacks).  The guard keeps an unexpected overflow from writing out of
+    // bounds; the host detects passCount > pairCap and reports it.
     uint pos = atomic_inc(passCount);
-    outPairs[pos * 2 + 0] = (uint)cx;
-    outPairs[pos * 2 + 1] = (uint)cz;
+    if (pos < pairCap) {
+        outPairs[pos * 2 + 0] = (uint)cx;
+        outPairs[pos * 2 + 1] = (uint)cz;
+    }
 }
 )WFOCL";

@@ -1027,7 +1027,11 @@ static void dg_final_col(NOISE_ARGS, int bx, int bz, __private float *out) {
 /* column value at probeY=maxY+17 is <= 0 is therefore a superset of    */
 /* the baseheight low-Y passers (sound in strict FP; no epsilon).       */
 /* ------------------------------------------------------------------ */
-static inline float dg_col_interp2(const float *c8, int sx, int sz, int xc, int zc, int yc) {
+/* v0.5.12: split out the x/z interpolation endpoints (v0 at y0, v1 at y0+8)
+ * and the per-y step so the probe can check every column value above probeY
+ * inside the same 8-cell for free (see dg_final_probe_pass). */
+static inline void dg_col_parts(const float *c8, int sx, int sz, int xc, int zc,
+                                float *v0Out, float *v1Out, float *stepOut) {
     float alphaX = (float)xc * 0.25f, alphaZ = (float)zc * 0.25f;
     float v000 = c8[(0 * 2 + 0) * 2 + 0];
     float v100 = (sx == 2) ? c8[(1 * 2 + 0) * 2 + 0] : v000;
@@ -1043,8 +1047,14 @@ static inline float dg_col_interp2(const float *c8, int sx, int sz, int xc, int 
     float v11_ = dg_lerp(alphaZ, v110, v111);
     float v_0_ = dg_lerp(alphaX, v00_, v10_);
     float v_1_ = dg_lerp(alphaX, v01_, v11_);
-    float step = (v_1_ - v_0_) * 0.125f;
-    float value = v_0_;
+    *v0Out = v_0_;
+    *v1Out = v_1_;
+    *stepOut = (v_1_ - v_0_) * 0.125f;
+}
+static inline float dg_col_interp2(const float *c8, int sx, int sz, int xc, int zc, int yc) {
+    float v0, v1, step;
+    dg_col_parts(c8, sx, sz, xc, zc, &v0, &v1, &step);
+    float value = v0;
     for (int y = 0; y < yc; y++) value += step;
     return value;
 }
@@ -1081,6 +1091,71 @@ static float dg_final_col_y(NOISE_ARGS, int bx, int by, int bz) {
     if (nv >= -1000000.0f && nv < 0.0f) nd = 64.0f;
     else nd = tv + dg_maxf(fabs(rav), fabs(rbv)) * 1.5f;
     return dg_minf(sq, nd) + 0.0f;
+}
+
+/* v0.5.12: stronger, still-free low-Y probe.
+ *
+ * Base <= maxY+17 implies that *every* column sample at y >= probeY = maxY+17
+ * is non-solid, i.e. density <= 0 (a positive density returns SOLID, which is
+ * non-AIR).  dg_final_col_y() already evaluates the 8 corners of the y-cell
+ * [y0, y0+8] containing probeY and the x/z interpolated endpoints v0 (at y0)
+ * and v1 (at y0+8).  The remaining column values of that cell are produced by
+ * the same `value += step` accumulation as dg_fill_col (so bit-identical), and
+ * y0+8's column value is v1 (the yc=0 sample of the next cell, whose x/z
+ * interpolation is the same v_1_).  All of them are >= probeY and <= 319
+ * (probeY <= 17 on this path because the probe only runs for maxY <= 0), so
+ * rejecting on any positive value is sound and costs only compares/adds on
+ * top of the corner work the single-y probe already does.  The current
+ * probeY sample is checked first, exactly as before. */
+static inline int dg_final_probe_pass(NOISE_ARGS, int bx, int by, int bz) {
+    int xc = dg_floormod(bx, 4), zc = dg_floormod(bz, 4);
+    int x0 = bx - xc, z0 = bz - zc;
+    int yc = dg_floormod(by, 8);
+    int y0 = by - yc;
+    int sx = (xc == 0) ? 1 : 2;
+    int sz = (zc == 0) ? 1 : 2;
+    __private float mc[8] = {0}, nc[8] = {0}, tc[8] = {0}, rac[8] = {0}, rbc[8] = {0};
+    for (int ix = 0; ix < sx; ix++) {
+        for (int iz = 0; iz < sz; iz++) {
+            int cx = x0 + ix * 4, cz = z0 + iz * 4;
+            for (int iy = 0; iy < 2; iy++) {
+                int cy = y0 + iy * 8;
+                int idx = (ix * 2 + iz) * 2 + iy;
+                mc[idx] = dg_final_inner(NOISE_PASS, cx, cy, cz, 1) * 0.64f;
+                nc[idx] = dg_noodle_fn(NOISE_PASS, 0, cx, cy, cz, 1);
+                tc[idx] = dg_noodle_fn(NOISE_PASS, 1, cx, cy, cz, 1);
+                rac[idx] = dg_noodle_fn(NOISE_PASS, 2, cx, cy, cz, 1);
+                rbc[idx] = dg_noodle_fn(NOISE_PASS, 3, cx, cy, cz, 1);
+            }
+        }
+    }
+    float mv0, mv1, ms, nv0, nv1, ns, tv0, tv1, ts, rav0, rav1, ras, rbv0, rbv1, rbs;
+    dg_col_parts(mc, sx, sz, xc, zc, &mv0, &mv1, &ms);
+    dg_col_parts(nc, sx, sz, xc, zc, &nv0, &nv1, &ns);
+    dg_col_parts(tc, sx, sz, xc, zc, &tv0, &tv1, &ts);
+    dg_col_parts(rac, sx, sz, xc, zc, &rav0, &rav1, &ras);
+    dg_col_parts(rbc, sx, sz, xc, zc, &rbv0, &rbv1, &rbs);
+    // Same accumulation order as dg_fill_col: value_k = v0 + k*step, k=0..7.
+    float mv = mv0, nv = nv0, tv = tv0, rav = rav0, rbv = rbv0;
+    for (int k = 0; k < 8; k++) {
+        if (k >= yc) {
+            float sq = dg_squeeze(mv);
+            float nd;
+            if (nv >= -1000000.0f && nv < 0.0f) nd = 64.0f;
+            else nd = tv + dg_maxf(fabs(rav), fabs(rbv)) * 1.5f;
+            if (dg_minf(sq, nd) + 0.0f > 0.0f) return 0;
+        }
+        mv += ms; nv += ns; tv += ts; rav += ras; rbv += rbs;
+    }
+    // y0+8: the yc=0 sample of the next cell is the x/z interpolation v1.
+    {
+        float sq = dg_squeeze(mv1);
+        float nd;
+        if (nv1 >= -1000000.0f && nv1 < 0.0f) nd = 64.0f;
+        else nd = tv1 + dg_maxf(fabs(rav1), fabs(rbv1)) * 1.5f;
+        if (dg_minf(sq, nd) + 0.0f > 0.0f) return 0;
+    }
+    return 1;
 }
 
 /* Footprint-centre RNG (identical to psl_foot_center in the strict kernel
@@ -1514,11 +1589,13 @@ __kernel void density_baseheight(
 }
 
 /* Sound PSL -> baseheight low-Y prefilter.  For every (cx, cz) candidate it
- * samples the exact density_final_col value at (footprint centre, probeY)
- * and sets outPass[i] = (value <= 0).  Callers must pass probeY = maxY + 17
- * (the low-Y baseheight filter keeps base <= maxY+17); see the soundness
- * argument at dg_final_col_y.  No epsilon is needed: the value is bit-equal
- * to the column sample density_baseheight() would consume. */
+ * evaluates the exact density_final_col samples at (footprint centre, probeY)
+ * and at every other column sample of that 8-cell above probeY, plus y0+8
+ * (see dg_final_probe_pass), and sets outPass[i] = 1 iff all are <= 0.
+ * Callers must pass probeY = maxY + 17 (the low-Y baseheight filter keeps
+ * base <= maxY+17); see the soundness argument at dg_final_col_y and
+ * dg_final_probe_pass.  No epsilon is needed: every checked value is
+ * bit-equal to a column sample density_baseheight() would consume. */
 __kernel void density_final_probe(
     NOISE_ARGS,
     ulong seed, __global const uint *pairs, uint n, int probeY,
@@ -1530,7 +1607,6 @@ __kernel void density_final_probe(
     int cz = (int)pairs[(size_t)i * 2 + 1];
     int bx, bz;
     dg_foot_center(seed, cx, cz, &bx, &bz);
-    float d = dg_final_col_y(NOISE_PASS, bx, probeY, bz);
-    outPass[i] = (d <= 0.0f) ? (uchar)1 : (uchar)0;
+    outPass[i] = (uchar)dg_final_probe_pass(NOISE_PASS, bx, probeY, bz);
 }
 )WFDENSITY_CL";

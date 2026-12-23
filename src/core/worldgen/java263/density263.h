@@ -37,6 +37,10 @@ typedef struct {
 } d263_climate_pos;
 void d263_climate_begin(int bx, int bz, d263_climate_pos *c);
 float d263_climate_erosion(d263_climate_pos *c);
+/* Fast-tier erosion gate with the same accept/reject decision as the old
+ * (ero in [0.50,1.30] && eroQ > 5499) test, using a sound partial-sum early
+ * exit.  Memoises c->ero only when the exact value was computed. */
+int d263_climate_erosion_gate(d263_climate_pos *c);
 float d263_climate_temperature(d263_climate_pos *c);
 float d263_climate_ridge(d263_climate_pos *c);
 float d263_climate_continent(d263_climate_pos *c);

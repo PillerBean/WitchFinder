@@ -67,8 +67,10 @@ constexpr int kDensityNoiseCount = 31;
 constexpr int kBlendedLayers = 40;
 // Internal batch for exact baseheight: each column's final_col output is
 // 384 floats (1.5 KB), so 16384 columns = 24 MiB of device memory.  Full-map
-// runs have ~105k PSL survivors, batched into 7 chunks.
-constexpr std::size_t kBaseheightBatch = 16384;
+// runs have ~105k PSL survivors, batched into 7 chunks.  v0.5.12: 32768
+// (48 MiB) lets the 27,090-column 63-footprint pass run in one launch instead
+// of two; the per-launch tail latency (~0.1 s) is paid once.
+constexpr std::size_t kBaseheightBatch = 32768;
 
 constexpr const char* kDensityNoiseIds[kDensityNoiseCount] = {
     "offset", "temperature", "vegetation", "continentalness", "erosion", "ridge",
@@ -968,6 +970,18 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
         const std::int64_t hCap = std::min<std::int64_t>(chunk, gzCount);
         const std::size_t maxChunkCands =
             static_cast<std::size_t>(wCap) * static_cast<std::size_t>(hCap);
+        // v0.5.12: entrance survivors are appended to ONE persistent device
+        // buffer by a single counter that runs across chunks, so the per-chunk
+        // passCount + pairs blocking readbacks disappear (3364 chunks on the
+        // full map => ~0.4 s).  The in-order queue then overlaps entrance(k)
+        // with swamp(k+1); only the swamp count is still read per chunk.
+        // Capacity = min(grid cells, 16M pairs); full-map runs produce ~0.66M.
+        // The kernel guards writes past the cap and the host checks the total
+        // after the loop, so an unexpected candidate explosion cannot corrupt
+        // memory and is reported as an error instead of truncating results.
+        const std::int64_t pairCapI = std::min<std::int64_t>(out.totalGrid, 16777216LL);
+        const cl_uint pairCap = static_cast<cl_uint>(std::max<std::int64_t>(pairCapI, 1));
+        cl_uint zeroInit = 0;
         cl_int e = 0;
         bufs.swampIdx = api.CreateBuffer(rt.context, CL_MEM_READ_WRITE,
                                          maxChunkCands * sizeof(cl_uint), nullptr, &e);
@@ -975,9 +989,11 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
         bufs.swampCount = api.CreateBuffer(rt.context, CL_MEM_READ_WRITE, sizeof(cl_uint), nullptr, &e);
         WF_CLCHK(e);
         bufs.pairs = api.CreateBuffer(rt.context, CL_MEM_READ_WRITE,
-                                      maxChunkCands * 2 * sizeof(cl_uint), nullptr, &e);
+                                      static_cast<std::size_t>(pairCap) * 2 * sizeof(cl_uint),
+                                      nullptr, &e);
         WF_CLCHK(e);
-        bufs.pairCount = api.CreateBuffer(rt.context, CL_MEM_READ_WRITE, sizeof(cl_uint), nullptr, &e);
+        bufs.pairCount = api.CreateBuffer(rt.context, CL_MEM_READ_WRITE | CL_MEM_COPY_HOST_PTR,
+                                          sizeof(cl_uint), &zeroInit, &e);
         WF_CLCHK(e);
 
     const std::uint64_t seedArg = seed;
@@ -1016,11 +1032,8 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
             const cl_int gxi = static_cast<cl_int>(gx0);
             const cl_int gzi = static_cast<cl_int>(gz0);
             // In-order queue: non-blocking zero writes are guaranteed to
-            // complete before the following kernels read/atomic-inc the
-            // counters.  This removes two host round-trips per chunk.
+            // complete before the following kernel atomic-inc's the counter.
             WF_CLCHK(api.EnqueueWriteBuffer(rt.queue, bufs.swampCount, CL_FALSE, 0, sizeof(cl_uint),
-                                            &zero, 0, nullptr, nullptr));
-            WF_CLCHK(api.EnqueueWriteBuffer(rt.queue, bufs.pairCount, CL_FALSE, 0, sizeof(cl_uint),
                                             &zero, 0, nullptr, nullptr));
             WF_CLCHK(api.SetKernelArg(rt.kSwampIndices, 0, sizeof(seedArg), &seedArg));
             WF_CLCHK(api.SetKernelArg(rt.kSwampIndices, 1, sizeof(gxi), &gxi));
@@ -1051,7 +1064,6 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
             detailReadSwampSec += std::chrono::duration<double>(tDetailC - tDetailB).count();
             swampKernelSec += std::chrono::duration<double>(tDetailC - tSwamp0).count();
             swampTotal += nSwamp;
-            cl_uint nEnt = 0;
             if (nSwamp > 0) {
                 const auto tEnt0 = std::chrono::steady_clock::now();
                 WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 0, sizeof(seedArg), &seedArg));
@@ -1069,46 +1081,47 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
                 WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 11, sizeof(cl_mem), &bufs.caveCounts));
                 WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 12, sizeof(cl_mem), &bufs.pairs));
                 WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 13, sizeof(cl_mem), &bufs.pairCount));
+                WF_CLCHK(api.SetKernelArg(rt.kEntranceDense, 14, sizeof(pairCap), &pairCap));
                 const size_t nRounded = (static_cast<size_t>(nSwamp) + 63) / 64 * 64;
                 size_t gd[1] = {nRounded};
                 size_t ld[1] = {64};
                 WF_CLCHK(api.EnqueueNDRangeKernel(rt.queue, rt.kEntranceDense, 1, nullptr, gd, ld,
                                                   0, nullptr, nullptr));
-                WF_CLCHK(api.EnqueueReadBuffer(rt.queue, bufs.pairCount, CL_TRUE, 0, sizeof(cl_uint),
-                                               &nEnt, 0, nullptr, nullptr));
+                // No blocking read: the entrance kernel appends to the global
+                // candidate buffer and the next chunk's swamp kernel is queued
+                // right behind it.
                 entranceKernelSec += std::chrono::duration<double>(
                     std::chrono::steady_clock::now() - tEnt0).count();
             }
-            const auto tDetailD = std::chrono::steady_clock::now();
-            entranceTotal += nEnt;
-            if (nEnt > 0) {
-                std::vector<cl_uint> pairs(static_cast<size_t>(nEnt) * 2);
-                WF_CLCHK(api.EnqueueReadBuffer(rt.queue, bufs.pairs, CL_TRUE, 0,
-                                               pairs.size() * sizeof(cl_uint), pairs.data(), 0,
-                                               nullptr, nullptr));
-                // Grow geometrically: reserving exactly size+nEnt every chunk makes
-                // the vector reallocate and copy all previous candidates on every
-                // chunk (quadratic: ~2 GB copied on a full-map run).
-                if (out.candidates.capacity() < out.candidates.size() + nEnt) {
-                    const std::size_t want = out.candidates.size() + nEnt;
-                    out.candidates.reserve(
-                        std::max<std::size_t>(want, out.candidates.capacity() * 2 + 1024));
-                }
-                for (cl_uint k = 0; k < nEnt; ++k) {
-                    const auto cx = static_cast<std::int32_t>(pairs[static_cast<size_t>(k) * 2]);
-                    const auto cz = static_cast<std::int32_t>(pairs[static_cast<size_t>(k) * 2 + 1]);
-                    out.candidates.emplace_back(cx, cz);
-                }
-            }
-            const auto tDetailE = std::chrono::steady_clock::now();
-            detailReadPairsSec += std::chrono::duration<double>(tDetailE - tDetailD).count();
                 out.scannedGrid += w * h;
                 if (onProgress) onProgress(out.scannedGrid, out.totalGrid);
-            const auto tDetailF = std::chrono::steady_clock::now();
-            detailProgSec += std::chrono::duration<double>(tDetailF - tDetailE).count();
             ++detailChunks;
             }
         }
+        // Single readback of the global entrance counter, then the candidates.
+        cl_uint totalEnt = 0;
+        const auto tFinal0 = std::chrono::steady_clock::now();
+        WF_CLCHK(api.EnqueueReadBuffer(rt.queue, bufs.pairCount, CL_TRUE, 0, sizeof(cl_uint),
+                                       &totalEnt, 0, nullptr, nullptr));
+        if (totalEnt > pairCap) {
+            *errp = "GPU entrance candidate buffer overflow (" + std::to_string(totalEnt) +
+                    " > " + std::to_string(pairCap) + ")";
+            return false;
+        }
+        if (totalEnt > 0) {
+            std::vector<cl_uint> pairs(static_cast<std::size_t>(totalEnt) * 2);
+            WF_CLCHK(api.EnqueueReadBuffer(rt.queue, bufs.pairs, CL_TRUE, 0,
+                                           pairs.size() * sizeof(cl_uint), pairs.data(), 0,
+                                           nullptr, nullptr));
+            out.candidates.reserve(totalEnt);
+            for (cl_uint k = 0; k < totalEnt; ++k) {
+                out.candidates.emplace_back(
+                    static_cast<std::int32_t>(pairs[static_cast<std::size_t>(k) * 2]),
+                    static_cast<std::int32_t>(pairs[static_cast<std::size_t>(k) * 2 + 1]));
+            }
+        }
+        detailReadPairsSec += std::chrono::duration<double>(std::chrono::steady_clock::now() - tFinal0).count();
+        entranceTotal = totalEnt;
         if (dbg) {
             std::fprintf(stderr,
                          "gpu-screen-detail: init=%.3f zeroArg=%.3f enq=%.3f readSwamp=%.3f "
@@ -1326,10 +1339,12 @@ BaseheightBatchResult baseheightColumns(std::uint64_t seed,
                                         const std::atomic<bool>* cancelRequested) {
     BaseheightBatchResult out;
     const auto started = std::chrono::steady_clock::now();
+    const auto bd0 = started;
     const std::size_t n = columns.size();
     out.baseheights.assign(n, -64);
     Runtime& rt = runtime();
     std::lock_guard<std::mutex> lock(rt.mutex);
+    const auto bdLock = std::chrono::steady_clock::now();
     std::string err;
     auto fail = [&](const std::string& e) {
         out.ok = false;
@@ -1353,6 +1368,7 @@ BaseheightBatchResult baseheightColumns(std::uint64_t seed,
         return cancelledResult();
     if (n > 0xffffffffull) return fail("baseheight input too large");
     if (!ensureSeedPacks(rt, seed, &err)) return fail(err);
+    const auto bdSeed = std::chrono::steady_clock::now();
 
     const OclApi& api = rt.api;
     const std::size_t batch = std::min<std::size_t>(n, kBaseheightBatch);
@@ -1372,6 +1388,8 @@ BaseheightBatchResult baseheightColumns(std::uint64_t seed,
     *baseBuf = createBufferChecked(api, rt.context, CL_MEM_READ_WRITE,
                                    batch * sizeof(cl_int), nullptr, "baseOut", &err);
     if (!*baseBuf) return fail(err);
+    const auto bdAlloc = std::chrono::steady_clock::now();
+    double bdWrite = 0.0, bdArgs = 0.0, bdEnq = 0.0, bdFinish = 0.0, bdRead = 0.0;
 
     std::vector<cl_int> pts(batch * 2);
     const size_t local = 64;
@@ -1384,9 +1402,12 @@ BaseheightBatchResult baseheightColumns(std::uint64_t seed,
             pts[i * 2 + 1] = static_cast<cl_int>(columns[off + i].second);
         }
         const cl_uint nu = static_cast<cl_uint>(cnt);
+        const auto tW0 = std::chrono::steady_clock::now();
         if (api.EnqueueWriteBuffer(rt.queue, *ptsBuf, CL_TRUE, 0, cnt * 2 * sizeof(cl_int),
                                    pts.data(), 0, nullptr, nullptr) != CL_SUCCESS)
             return fail("clEnqueueWriteBuffer(basePts) failed");
+        const auto tA0 = std::chrono::steady_clock::now();
+        bdWrite += std::chrono::duration<double>(tA0 - tW0).count();
 
         // density_final_col: 0..11 noise pack, 12 pts, 13 n, 14 out floats.
         if (!setDensityNoiseArgs(api, rt.kFinalCol, rt, &err) ||
@@ -1394,6 +1415,8 @@ BaseheightBatchResult baseheightColumns(std::uint64_t seed,
             !setArgValue(api, rt.kFinalCol, 13, nu, &err) ||
             !setArgValue(api, rt.kFinalCol, 14, *colBuf, &err))
             return fail(err);
+        const auto tE0 = std::chrono::steady_clock::now();
+        bdArgs += std::chrono::duration<double>(tE0 - tA0).count();
         const size_t global = roundUp64(cnt);
         if (api.EnqueueNDRangeKernel(rt.queue, rt.kFinalCol, 1, nullptr, &global, &local, 0,
                                      nullptr, nullptr) != CL_SUCCESS)
@@ -1412,16 +1435,27 @@ BaseheightBatchResult baseheightColumns(std::uint64_t seed,
         if (api.EnqueueNDRangeKernel(rt.queue, rt.kFinalBase, 1, nullptr, &global, &local, 0,
                                      nullptr, nullptr) != CL_SUCCESS)
             return fail("clEnqueueNDRangeKernel(density_baseheight) failed");
+        const auto tF0 = std::chrono::steady_clock::now();
+        bdEnq += std::chrono::duration<double>(tF0 - tE0).count();
         if (api.Finish(rt.queue) != CL_SUCCESS) return fail("density baseheight execution failed");
+        const auto tR0 = std::chrono::steady_clock::now();
+        bdFinish += std::chrono::duration<double>(tR0 - tF0).count();
         if (api.EnqueueReadBuffer(rt.queue, *baseBuf, CL_TRUE, 0, cnt * sizeof(cl_int),
                                   out.baseheights.data() + off, 0, nullptr, nullptr) != CL_SUCCESS)
             return fail("clEnqueueReadBuffer(baseOut) failed");
+        bdRead += std::chrono::duration<double>(std::chrono::steady_clock::now() - tR0).count();
     }
     out.ok = true;
     out.seconds = secondsSince(started);
     if (std::getenv("WF_GPU_DEBUG")) {
-        std::fprintf(stderr, "gpu-bh: n=%zu batches=%zu sec=%.3f\n", n,
-                     (n + kBaseheightBatch - 1) / kBaseheightBatch, out.seconds);
+        std::fprintf(stderr,
+                     "gpu-bh: n=%zu batches=%zu sec=%.3f | lock=%.3f seed=%.3f alloc=%.3f "
+                     "write=%.3f args=%.3f enq=%.3f finish=%.3f read=%.3f\n",
+                     n, (n + kBaseheightBatch - 1) / kBaseheightBatch, out.seconds,
+                     std::chrono::duration<double>(bdLock - bd0).count(),
+                     std::chrono::duration<double>(bdSeed - bdLock).count(),
+                     std::chrono::duration<double>(bdAlloc - bdSeed).count(), bdWrite, bdArgs,
+                     bdEnq, bdFinish, bdRead);
     }
     return out;
 }

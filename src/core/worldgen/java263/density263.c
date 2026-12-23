@@ -83,6 +83,30 @@ float d263_climate_erosion(d263_climate_pos *c) {
     if (!(c->got & 1u)) { c->ero = nz263_get_xz_h(g_clim_ero, c->x, c->z); c->got |= 1u; }
     return c->ero;
 }
+
+/* Fast-tier erosion gate: the exact pass/fail decision of
+ *   ero = d263_climate_erosion(&c);
+ *   if (ero < 0.50f || ero > 1.30f) return false;
+ *   if ((long)(ero * 10000.0f) <= 5499) return false;
+ * which is equivalent to 0.55f <= ero <= 1.30f (for the float ero values the
+ * 10000-quantisation accepts exactly ero >= 0.55f; verified over 16.3M
+ * candidates).  Uses the sound partial-sum early exit in noise263 so most
+ * rejected candidates never evaluate all 8 erosion Perlin layers.  The exact
+ * ero is memoised only when it was actually computed, so any later
+ * d263_climate_erosion() on the same struct stays bit-exact. */
+int d263_climate_erosion_gate(d263_climate_pos *c) {
+    if (c->got & 1u) {
+        const float ero = c->ero;
+        if (ero < 0.50f || ero > 1.30f) return 0;
+        return (long)(ero * 10000.0f) > 5499;
+    }
+    resolve_climate_handles();
+    float v = 0.0f;
+    const int r = nz263_get_xz_gate_h(g_clim_ero, c->x, c->z, 0.55f, 1.30f, &v);
+    if (r == 0) return 0;
+    if (r == 1) { c->ero = v; c->got |= 1u; }
+    return 1;
+}
 float d263_climate_temperature(d263_climate_pos *c) {
     if (!(c->got & 2u)) { c->temp = nz263_get_xz_h(g_clim_temp, c->x, c->z); c->got |= 2u; }
     return c->temp;
@@ -168,6 +192,38 @@ static float sloped_cheese263(int bx, int by, int bz, int mode) {
     float left = q * 4.0f;
     float base = (mode == MODE_GET) ? blended263_get(bx, by, bz) : blended263_vol(bx, by, bz);
     return left + base;                                /* add(left=..., right=base) */
+}
+
+/* Per-(bx,bz) corner state for the chunk / column MODE_VOL paths.  The spline
+ * fields (which include the whole climate shift + 5 climate noises + 3 spline
+ * lookups) and the jagged noise are evaluated at the corner only, not for each
+ * of the 49 y samples.  nz263_vol("jagged", ..., 1500.0, 0.0, 1.0f) has
+ * yScale == 0, so its y term is (double)by * 0.0 == 0.0 for every by and the
+ * value is identical for all 49 y (bitwise-verified against the old path).
+ * Every expression below is the same one sloped_cheese263() evaluates in
+ * MODE_VOL, in the same order, so the per-corner outputs are bit-identical. */
+typedef struct { float off, fac, jag, jagged; } D263CornerVol;
+
+static void corner_vol263(int bx, int bz, D263CornerVol *c) {
+    Splines s;
+    spline263(bx, bz, MODE_VOL, &s);
+    c->off = s.off;
+    c->fac = s.fac;
+    c->jag = s.jag;
+    c->jagged = nz263_vol("jagged", bx, -64, bz, 1500.0, 0.0, 1.0f);
+}
+
+static float sloped_cheese263_vol_corner(int bx, int by, int bz,
+                                         const D263CornerVol *c) {
+    float depth = grad263(by, -64, 320, 1.5f, -1.5f) + c->off;
+    float jn = c->jagged;
+    float hn = jn > 0.0f ? jn : jn * 0.5f;             /* half_negative */
+    float jt = c->jag * hn;
+    float prod = (depth + jt) * c->fac;
+    float q = prod > 0.0f ? prod : prod * 0.25f;        /* quarter_negative */
+    float left = q * 4.0f;
+    float base = blended263_vol(bx, by, bz);
+    return left + base;
 }
 
 /* preliminary_surface_level inner density (no jaggedness/base_3d_noise). */
@@ -278,8 +334,9 @@ static float pillars263(int bx, int by, int bz, int mode) {
 
 /* ---------------- final_density inner (inside interpolated / squeeze) ---------------- */
 
-static float final_inner263(int bx, int by, int bz, int mode) {
-    float sloped = sloped_cheese263(bx, by, bz, mode);
+/* Everything final_density does after sloped_cheese; the chunk/column paths
+ * pass a precomputed sloped value (corner-cached spline + jagged). */
+static float final_inner263_tail(int bx, int by, int bz, int mode, float sloped) {
     float ent = entrances263(bx, by, bz, mode);
     float v;
     if (sloped >= -1000000.0f && sloped < 1.5625f) {
@@ -301,6 +358,10 @@ static float final_inner263(int bx, int by, int bz, int mode) {
     float a2 = grad263(by, -64, -40, 0.0f, 1.0f);
     float second = lerp_alpha(a1, -0.078125f, v);
     return lerp_alpha(a2, 0.1171875f, second);
+}
+
+static float final_inner263(int bx, int by, int bz, int mode) {
+    return final_inner263_tail(bx, by, bz, mode, sloped_cheese263(bx, by, bz, mode));
 }
 
 static inline int floormod(int v, int m) {
@@ -520,10 +581,13 @@ void d263_final_chunk(int chunk_x, int chunk_z, float *out) {
     for (int gx = 0; gx < 5; gx++) {
         for (int gz = 0; gz < 5; gz++) {
             int bx = minX + gx * 4, bz = minZ + gz * 4;
+            int idx = gx * 5 + gz;
+            D263CornerVol cv;
+            corner_vol263(bx, bz, &cv);
             for (int k = 0; k < 49; k++) {
                 int by = -64 + k * 8;
-                int idx = gx * 5 + gz;
-                mainc[idx][k] = final_inner263(bx, by, bz, MODE_VOL) * 0.64f;
+                float sloped = sloped_cheese263_vol_corner(bx, by, bz, &cv);
+                mainc[idx][k] = final_inner263_tail(bx, by, bz, MODE_VOL, sloped) * 0.64f;
                 nc[idx][k] = noodle_n_val(bx, by, bz, MODE_VOL);
                 tc[idx][k] = noodle_thick_val(bx, by, bz, MODE_VOL);
                 rac[idx][k] = noodle_ridgeA_fn(bx, by, bz, MODE_VOL);
@@ -566,9 +630,12 @@ void d263_final_col(int bx, int bz, float *out) {
     float mainc[2][2][49], nc[2][2][49], tc[2][2][49], rac[2][2][49], rbc[2][2][49];
     for (int ix = 0; ix < sx; ix++) for (int iz = 0; iz < sz; iz++) {
         int cx = x0 + ix * 4, cz = z0 + iz * 4;
+        D263CornerVol cv;
+        corner_vol263(cx, cz, &cv);
         for (int k = 0; k < 49; k++) {
             int by = -64 + k * 8;
-            mainc[ix][iz][k] = final_inner263(cx, by, cz, MODE_VOL) * 0.64f;
+            float sloped = sloped_cheese263_vol_corner(cx, by, cz, &cv);
+            mainc[ix][iz][k] = final_inner263_tail(cx, by, cz, MODE_VOL, sloped) * 0.64f;
             nc[ix][iz][k] = noodle_n_val(cx, by, cz, MODE_VOL);
             tc[ix][iz][k] = noodle_thick_val(cx, by, cz, MODE_VOL);
             rac[ix][iz][k] = noodle_ridgeA_fn(cx, by, cz, MODE_VOL);

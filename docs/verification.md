@@ -1,5 +1,17 @@
 # 验证记录（WitchFinder v0.3.2）
 
+> **v0.5.12 CPU/GPU 算法继续优化（2026-12-23）**：core **2617 PASS**、Java probe PASS、UI static
+> **144 PASS**（+3：CPU erosion gate/角缓存/动态 band、GPU probe/batch/全局 pairs 防回归）、i18n
+> **25 PASS（648 条）**、最终 dist smoke **501 checks / 71 scenarios PASS**。
+> CPU clean best：default −10 **0.091 s**（median 0.108；v0.5.11 0.124）、−40 **0.082 s**、r1M **0.721 s**、
+> r3M **6.321 s**、r10M **71.49 s**（12 hits 一致；v0.5.8 记录 86.1 s）；CPU hits default/r1M/r3M/r10M
+> 1/1/1/12 一致，noise/chunk/col 6.7MB dump SHA 一致；erosion gate 16.3M 候选 mismatch=0。
+> GPU 同窗 A/B：full −10 **12.718→11.900 s（−6.4%）**、−40 **12.327→11.551 s（−6.3%）**、r10M
+> **1.645→1.548 s（−5.9%）**；clean best full −10 11.933 / −40 11.572 / r10M 1.540 / r3M 0.332 /
+> default 0.157；counts 五负载逐项不变、hits 68/11/12/1/1 一致；帧探针（默认 2048）avg 8.34–8.35 /
+> p95 25 / p99 25 / >33ms 1 / >50ms 0（一轮 idle 1 帧 58 ms），hover avg8.35/p9525/>50ms0，搜索
+> 11.97–12.06 s（v0.5.11 12.86–12.90 s）。详见 [release-notes-v0.5.12.md](release-notes-v0.5.12.md)。
+>
 > **v0.5.11 活动栏/快捷半径/GPU 帧率（2026-12-23）**：core **2617 PASS**（+28 LogBus：默认 Off、
 > 目录失败显式报错、Brief/Detailed 过滤、每日文件、清空、10000 环+dropped）、probe PASS、UI static
 > **141 PASS**（+活动栏真实反馈/日志绑定与真实事件、快捷半径值/顺序/位置/Java-only、GPU 自适应 chunk）、

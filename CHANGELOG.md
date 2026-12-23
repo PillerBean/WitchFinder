@@ -3,6 +3,46 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.12] - 2026-12-23
+
+### Performance — CPU/GPU Java search algorithms, no result changes
+
+- **CPU fast tier (5 kept changes)**:
+  - provable erosion partial-sum early-exit gate (`nz263_get_xz_gate_h` / `d263_climate_erosion_gate`,
+    B=1.10f, universal perlin bound 1.0364 + margin; 8→4.09 erosion Perlins per candidate; fast tier
+    only, exhaustive untouched; 16.3M-candidate calibration mismatch=0);
+  - Perlin micro-opts: 256→512 mirrored perm table (no mask), equivalent pair-by-pair lerp tree
+    (perlin 15.4→13.5 ns, climate_begin 232→177 ns); inline exact floor for |x|<2^31;
+  - `d263_final_chunk`/`d263_final_col` per-(bx,bz) corner cache for spline/jagged reused across all
+    49 y samples (`final_chunk` 5.39→2.62 ms, target finalize 44.6→33.4 ms); bit-identical 6.7MB dump;
+  - dynamic band scheduling: `workers×8` contiguous gx bands claimed atomically, merged + sorted
+    deterministically; cancel/progress/tests preserved; `WF_CPU_BANDS=1..32` override.
+  - clean best/median: default −10 0.091/0.108 s (was 0.124/0.125), −40 0.082/0.107 (was 0.124/0.127),
+    r1M 0.721/0.758 (was 0.874/0.963), r3M 6.321/6.766 (~1.26×), r10M 71.49 s (was 86.1; 12 hits same).
+- **GPU fast tier (4 kept changes; default chunk policy unchanged)**:
+  - dead double-Perlin wrap selects removed (coords <1e6 ≪ halfWrap inside ±30M world) + `entrance_at`
+    `ce2<=thr` early return;
+  - stronger free low-Y probe `dg_final_probe_pass`: checks all y≥probeY samples in the same 8-cell
+    plus y0+8, same `value += step` order; probePass −10 14,123→13,496, −40 10,339→5,972;
+    footBH −10 0.21→0.19 s, −40 0.16→0.11 s; probe time unchanged;
+  - `kBaseheightBatch` 16384→32768: 27,090-column foot63 2→1 launch, finalBH 0.64→0.57 s;
+  - entrance candidates appended across chunks into one device buffer (global atomic, pairCap
+    min(grid,16.7M), kernel guard + host overflow error), removing 3364 per-chunk pair blocking
+    reads (rawScreen 11.83→11.09 s); in-order queue/determinism kept.
+  - same-window A/B: full −10 12.718→11.900 s (−6.4%), full −40 12.327→11.551 s (−6.3%),
+    r10M 1.645→1.548 s (−5.9%), r3M 0.328→0.324, default 0.154→0.153; clean best full −10 11.933,
+    −40 11.572, r10M 1.540, r3M 0.332, default 0.157. Counts unchanged on 5 workloads
+    (full−10 183,945,393/658,082/106,324/859/430/68; full−40 +129/81/11; etc.), hits 68/11/12/1/1 equal.
+  - frame probe default 2048: avg 8.34–8.35 ms, p95 25, p99 25, >33 ms 1, >50 ms 0 (one idle run had
+    1 frame 58 ms), hover-cancel p95 25 / >50 ms 0, fps 119.8, search 11.97–12.06 s (v0.5.11 12.86–12.90);
+    chunk 8192 override full −10 11.244 s (attribution only).
+- **Not kept (negative)**: GPU y0/z0 table specializations (1 ulp fixed, r3M bit-identical, no speedup);
+  per-Perlins erosion early exit (no credible gain, unproven bound).
+- **Verification**: core 2617 PASS, Java probe PASS, UI static **144** (+3 CPU/GPU algorithm guard
+  checks), i18n 25 (648; version 0.5.12), final-dist smoke 501 checks / 71 scenarios; clean benchmark log
+  `_scratch/v0512-clean/`, CPU report `_scratch/cpu-opt-v0512/report.md`, GPU report
+  `_scratch/gpu-opt-v0512/report.md`. Search results unchanged.
+
 ## [0.5.11] - 2026-12-23
 
 ### Added — real activity dock feedback/log, Java quick radius, GPU frame pacing
