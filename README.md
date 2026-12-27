@@ -7,12 +7,38 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 ## 下载
 
-- **[WitchFinder v0.5.14](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.14)** — `WitchFinder-v0.5.14-win64.zip`
-  - SHA-256 见同目录 `WitchFinder-v0.5.14-win64.zip.sha256`
+- **[WitchFinder v0.5.15](https://github.com/PillerBean/WitchFinder/releases/tag/v0.5.15)** — `WitchFinder-v0.5.15-win64.zip`
+  - SHA-256 见同目录 `WitchFinder-v0.5.15-win64.zip.sha256`
 - 解压**整个目录**后双击 `WitchFinder.exe`；无需 JDK / Python / 安装器。
   请保留 Qt DLL、`WitchFinder\`（QML 元数据）、`i18n\` 与 `WitchFinderBedrock.dll`。
 
-## v0.5.14 亮点 — 修复全部已知 bug（v0.5.13 审计 25 项 + W-01）
+## v0.5.15 亮点 — 世界类型（群系巨大化 / 单群系沼泽 / 巨大化）+ GPU 搜索；输入框/地图/悬停/更新动画修复
+
+> Java 搜索页「世界类型」现在四选一：**默认 / 巨大化 / 群系巨大化 / 单群系 · 沼泽**；同时影响群系地图与搜索。
+> 严格基于 Minecraft **26.3 游戏逆向**（反编译 `NoiseRouterData` + `overworld_amplified` 实际数据）与真实
+> `server-26.3.jar` oracle；详见 [release-notes-v0.5.15.md](docs/release-notes-v0.5.15.md) 与
+> [docs/BACKLOG.md](docs/BACKLOG.md) round 3。
+
+- **巨大化 Amplified（只改地形）**：群系/气候仍 default；地形 router 换 `overworld_amplified` 样条（120 nodes/498
+  floats）+ `slideOverworld(true)`（top 304→320、bottomTarget 0.4）+ amplified `depth` 进 gate；CPU fast/exhaustive +
+  GPU fast。26.3 真机：amplified terrain **401/401 chunk 逐位全等**、13/13 真实 hit HPos/BB 全等、CPU 预测最低 15
+  候选 15/15 真机 HPos=63、8/8 gate-fail 负控无 hut。
+  **使用注意**：巨大化地形整体抬升，默认 Y 上限 `-40` 通常 **0 命中**（该 seed ±131072 无 HPos≤-40）；请调高 Y 上限
+  （如 70/80）。真实 hit 例：`(-131056, 63, -26624)`。CPU exhaustive 为精确档；GPU generic Y>0 在 63/64 边界可能 ±1
+  （既有 lossy 代理；r262144,Ymax70：GPU 7173 vs CPU fast 7183），UI 已提示。
+- **群系巨大化 LargeBiomes**：`*_large` 气候（temp/veg/cont/ero）+ CPU/GPU 搜索；26.3 真机 large 5/5 真实 hit
+  HPos/BB 精确；复核确认 `overworld_large_biomes` 与 default 样条表相同（差异仅在 large 气候输入），无额外地形公式改动。
+  默认种子 r10M 1 hit 1.29 s；真机 r262144 默认命中与旧版一致。
+- **单群系 · 沼泽 SingleSwamp**：群系门恒通过；GPU 对全部 placement candidate 走 entrance→PSL→baseheight→HPos；
+  默认种子 r262144 2 hits（15008,-2784,Y=-54；-256720,86384,Y=-41）0.28 s。UI 仅允许 GPU fast（关闭 GPU/穷举会提示）。
+- **4 个 UI 修复**：BUG-001 输入框整框可点（下半/四角/padding 聚焦；offscreen 探针 15 passed）；BUG-002 地图边界/
+  圆角/裁剪/图例槽统一（1280×860、1000×650）；BUG-003 hover 不再从纯黑（`Theme.alpha(target,0)` 全局哨兵）；
+  BUG-004 检查更新 checking 旋转+脉冲动画。
+- **验证**：core **3507**、quick **241**（static **212**、i18n **735**）、worldtype probe **27/27**（含 Amplified 真实
+  hit 8==8==8）、bridge 11 场景/125、benchmark 60/60、offscreen smoke **10 场景/73 checks**（75–81 世界类型/放大化）。
+  1.0.0 前未跑全量 72 smoke/全量 benchmark/帧探针；真机 oracle 仅 26.3；详见发布说明的验证边界。
+
+## v0.5.14 亮点（上一版）— 修复全部已知 bug（v0.5.13 审计 25 项 + W-01）
 
 > v0.5.13 只读审计的 **25 项发现（CORE-01~06、APP-01~19）+ W-01 全部修复**，并补齐 core / static /
 > headless bridge / offscreen smoke 回归；hits 与 v0.5.13 逐行一致。逐项状态见
@@ -397,10 +423,11 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
   不再提供「验证候选」入口或自动游戏内验证；结果请进游戏确认。Java 已不显示
   农场规划（Bedrock 的刷怪球壳覆盖即其覆盖/农场规划）。
 
-## 验证摘要（v0.5.14）
+## 验证摘要（v0.5.15）
 
 | 检查 | 结果 |
 |---|---|
+| 世界类型 + 4 UI 修复（v0.5.15） | **巨大化**：26.3 真机 amplified terrain 401/401 heightmap、13/13 真实 hit HPos/BB、15/15 候选 HPos=63、8/8 gate 负控、28 真实 hits 63..137；**群系巨大化** 真机 5/5 hit HPos/BB、r10M 1 hit；**单群系沼泽** 默认 r262144 2 hits 0.28 s；默认冻结 16/16 样本、13/13 真机 HPos；core **3507**、quick **241**（static **212**/i18n **735**）、worldtype probe **27/27**、bridge 125、benchmark 60/60、offscreen smoke **10 场景/73**（未跑全量 72）；BUG-001 探针 15 passed；真机仅 26.3（26.4 CPU 小范围 8==8） |
 | core 回归 | `witchfinder_tests.exe` **ALL TESTS PASSED（2797 checks）**（2617 + 180 v0.5.14 CORE-01~06 回归：zoom 6×6/高度、outpost risk、GPU retry、liveHits、nextInt 溢出）；ctest 3/3 |
 | Java probe | `witchfinder_java263_probe --selftest` PASS |
 | 公开参考点 / Oracle | 11/11 refs exact；3 个 fast-vs-exhaustive oracle 范围 identical（1 / 33 / 1） |
@@ -441,12 +468,13 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 
 ## 文档
 
-- [docs/release-notes-v0.5.14.md](docs/release-notes-v0.5.14.md) — 本版发布说明（历史版本见 `docs/release-notes-v*.md`）
+- [docs/release-notes-v0.5.15.md](docs/release-notes-v0.5.15.md) — 本版发布说明（历史版本见 `docs/release-notes-v*.md`）
+- [docs/release-notes-v0.5.14.md](docs/release-notes-v0.5.14.md) — 上一版发布说明
 - [docs/bug-audit-v0.5.14-fixes.md](docs/bug-audit-v0.5.14-fixes.md) — v0.5.13 审计 25 项 + W-01 的逐项修复状态
 - [docs/bug-audit-v0.5.13.md](docs/bug-audit-v0.5.13.md) — 只读 bug 审计汇总（未修复；含 [core](docs/bug-audit-v0.5.13-core.md) / [app](docs/bug-audit-v0.5.13-app.md) 附件）
 - [docs/dev-workflow.md](docs/dev-workflow.md) — 分层自检/打包流程规划（`scripts/selfcheck.ps1`）
 - [AGENTS.md](AGENTS.md) · [docs/agent-workflow-v2.md](docs/agent-workflow-v2.md) — **2026-12-27 起生效的开发流程（v2.1）**：后台静默、只测一次、change-scoped 快速自检、只提交不擅自发布
-- [docs/BACKLOG.md](docs/BACKLOG.md) — 待办记录（世界类型选择 + 输入框/地图/悬停动画/更新动画；当前不实现）
+- [docs/BACKLOG.md](docs/BACKLOG.md) — 待办与实施记录（v0.5.15 世界类型/UI 修复已完成；含严格 26.3 逆向验证边界）
 - [docs/plans/settings-page-redesign-v0.5.7.md](docs/plans/settings-page-redesign-v0.5.7.md) — 设置页重做方案（v0.5.9 已实施）
 - [CHANGELOG.md](CHANGELOG.md) — 完整变更历史
 - [docs/USAGE.md](docs/USAGE.md) — 使用教程

@@ -2,7 +2,8 @@
 
 > 记录日期：2026-12-27（用户口述待办，**现在不实现**；未经排期批准不要动代码）。
 > 规则：本表是待办的唯一来源；新待办先记录 ID/范围/验收，再进入 `docs/agent-workflow-v2.md` 的排期流程。
-> 当前已发布基线：v0.5.14（`81aadda`）。状态：`Recorded`（已记录，未排期）/ `Scheduled` / `Doing` / `Done`。
+> 当前已发布基线：**v0.5.15**（2026-12-27；见 [release-notes-v0.5.15.md](release-notes-v0.5.15.md)）。上一版 v0.5.14（`81aadda`）。
+> 状态：`Recorded`（已记录，未排期）/ `Scheduled` / `Doing` / `Done`。
 > 参考项目：`D:\DeepSeek harness\史莱姆区块查找器\SlimeFinder`（只读参考，不修改）。
 
 | ID | 类型 | 状态 | 一句话 |

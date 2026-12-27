@@ -3,9 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased] - 2026-12-27
+## [0.5.15] - 2026-12-27
 
-### Fixed — BUG-001..004 (UI) + Added — B-001a/B-001b world-type search & GPU (no version bump/release yet)
+### Added — world types (LargeBiomes / SingleSwamp / Amplified) + GPU world-type search; Fixed — BUG-001..004
+
+Full release notes: [docs/release-notes-v0.5.15.md](docs/release-notes-v0.5.15.md). 1.0.0 前仍按快速自检（未跑全量 72 smoke / 全量 benchmark / 帧探针）。
 
 - **BUG-001**: `Field.qml` TextInput now fills the whole field rect (`anchors.fill`, `leftPadding: 9`,
   dynamic rightPadding, `activeFocusOnPress`), so clicks/drags anywhere in the field (including the
