@@ -1040,6 +1040,10 @@
       <translation>默认</translation>
     </message>
     <message>
+      <source>巨大化</source>
+      <translation>巨大化</translation>
+    </message>
+    <message>
       <source>群系巨大化</source>
       <translation>群系巨大化</translation>
     </message>
@@ -1988,8 +1992,12 @@
       <translation>世界类型</translation>
     </message>
     <message>
-      <source>世界类型作用于 Java 的群系地图与搜索；单群系仅支持沼泽，搜索需开启 GPU 加速。</source>
-      <translation>世界类型作用于 Java 的群系地图与搜索；单群系仅支持沼泽，搜索需开启 GPU 加速。</translation>
+      <source>世界类型作用于 Java 的群系地图与搜索：巨大化只改变地形高度，群系巨大化改变群系与气候布局；单群系仅支持沼泽，搜索需开启 GPU 加速。</source>
+      <translation>世界类型作用于 Java 的群系地图与搜索：巨大化只改变地形高度，群系巨大化改变群系与气候布局；单群系仅支持沼泽，搜索需开启 GPU 加速。</translation>
+    </message>
+    <message>
+      <source>巨大化地形整体抬升：低 Y 上限（如 -40）通常没有命中，可调高 Y 上限。巨大化 + Y 上限&gt;0 的 GPU 结果在 63/64 边界可能 ±1；需要精确请用 CPU 完全穷举档。</source>
+      <translation>巨大化地形整体抬升：低 Y 上限（如 -40）通常没有命中，可调高 Y 上限。巨大化 + Y 上限&gt;0 的 GPU 结果在 63/64 边界可能 ±1；需要精确请用 CPU 完全穷举档。</translation>
     </message>
     <message>
       <source>世界种子</source>

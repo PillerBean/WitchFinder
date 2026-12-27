@@ -270,7 +270,13 @@ $scenarios = @(
     # LargeBiomes r=10M: one hit (-8525104, 3189856, Y=-47), GPU ~1.3 s.
     @{ Name = "smoke-77-worldtype-large-done"; Delay = 8000; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_WORLD_TYPE = "1"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "10000000"; WITCHFINDER_AUTOSTART = "1" } },
     # SingleSwamp r=262144: two hits (15008,-2784,Y=-54; -256720,86384,Y=-41), GPU ~0.3 s.
-    @{ Name = "smoke-78-worldtype-single-done"; Delay = 8000; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_WORLD_TYPE = "2"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "262144"; WITCHFINDER_AUTOSTART = "1" } }
+    @{ Name = "smoke-78-worldtype-single-done"; Delay = 8000; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_WORLD_TYPE = "2"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "262144"; WITCHFINDER_AUTOSTART = "1" } },
+    # B-001c: Amplified map/selector (biomes = default; terrain amplified; no autostart).
+    @{ Name = "smoke-79-worldtype-amplified"; Delay = 3800; Timeout = 30000; Env = @{ WITCHFINDER_WORLD_TYPE = "3"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "30000" } },
+    # B-001c: Amplified search done via GPU fast (seed known, default radius; may be zero hits).
+    @{ Name = "smoke-80-worldtype-amplified-done"; Delay = 8000; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_WORLD_TYPE = "3"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "262144"; WITCHFINDER_AUTOSTART = "1" } },
+    # B-001c: real 26.3 amplified hit (HPos=63) at (-131056,-26624), Y max 70, GPU generic path (small range).
+    @{ Name = "smoke-81-worldtype-amplified-hit"; Delay = 8000; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_WORLD_TYPE = "3"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_CENTER_X = "-131056"; WITCHFINDER_CENTER_Z = "-26624"; WITCHFINDER_RADIUS = "4096"; WITCHFINDER_LOWY_MAX = "70"; WITCHFINDER_AUTOSTART = "1" } }
 )
 foreach ($s in $scenarios) {
     if (-not $s.ContainsKey("Env")) { $s["Env"] = @{} }

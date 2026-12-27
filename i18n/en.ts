@@ -1040,6 +1040,10 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>Default</translation>
     </message>
     <message>
+      <source>巨大化</source>
+      <translation>Amplified</translation>
+    </message>
+    <message>
       <source>群系巨大化</source>
       <translation>Large Biomes</translation>
     </message>
@@ -1988,8 +1992,12 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>World type</translation>
     </message>
     <message>
-      <source>世界类型作用于 Java 的群系地图与搜索；单群系仅支持沼泽，搜索需开启 GPU 加速。</source>
-      <translation>World type applies to Java biome maps and searches; Single Biome supports Swamp only, and searching requires GPU acceleration.</translation>
+      <source>世界类型作用于 Java 的群系地图与搜索：巨大化只改变地形高度，群系巨大化改变群系与气候布局；单群系仅支持沼泽，搜索需开启 GPU 加速。</source>
+      <translation>World type applies to Java biome maps and searches: Amplified changes terrain height only; Large Biomes changes biome and climate layout; Single Biome supports Swamp only and requires GPU acceleration.</translation>
+    </message>
+    <message>
+      <source>巨大化地形整体抬升：低 Y 上限（如 -40）通常没有命中，可调高 Y 上限。巨大化 + Y 上限&gt;0 的 GPU 结果在 63/64 边界可能 ±1；需要精确请用 CPU 完全穷举档。</source>
+      <translation>Amplified raises the terrain: a low Y max (e.g. -40) usually has no hits — raise the Y max. Amplified + GPU with Y max &gt; 0 may differ by ±1 at the 63/64 sea-level boundary; use the CPU exhaustive tier for exact results.</translation>
     </message>
     <message>
       <source>世界种子</source>

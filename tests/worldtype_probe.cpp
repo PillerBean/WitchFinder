@@ -125,6 +125,13 @@ std::int64_t g_largeRadius = 0;
 bool g_singleOverride = false;
 std::int64_t g_singleSeed = 0;
 std::int64_t g_singleRadius = 0;
+// Real 26.3 amplified swamp-hut hit (HPos=63; oracle_amp/amp_candidates_real.json):
+// chunk (-8191,-1664), BB origin (-131056, 63, -26624).
+std::int64_t g_ampSeed = -143551518615525778LL;
+std::int64_t g_ampCx = -131056;
+std::int64_t g_ampCz = -26624;
+std::int64_t g_ampRadius = 4096;
+int g_ampYMax = 70;
 
 // Search GPU-fast ranges for a hit.  Hits are rare (full map Y<=-40 is ~11
 // hits), so the probe searches increasing radii; the CPU parity comparison
@@ -277,6 +284,40 @@ void testSingle(const std::vector<std::int64_t>& seeds) {
     verifyNeighbourhood("SingleSwamp", nb, WorldGenType::SingleSwamp);
 }
 
+void testAmplified() {
+    std::printf("\n== Amplified (worldType=3, real 26.3 amplified hit: HPos=63) ==\n");
+    SearchConfig gpu = makeConfig(g_ampSeed, g_ampCx, g_ampCz, g_ampRadius, g_ampYMax,
+                                  WorldGenType::Amplified, true, 0);
+    SearchConfig cpu = gpu;
+    cpu.gpuAccel = false;
+    SearchConfig exh = cpu;
+    exh.javaSearchMode = 1;
+    const SearchOutcome g = run(gpu).out;
+    const SearchOutcome c = run(cpu).out;
+    const SearchOutcome e = run(exh).out;
+    printHits("Amplified GPU fast", g);
+    printHits("Amplified CPU fast", c);
+    printHits("Amplified CPU exhaustive", e);
+    check(g.error == SearchError::None && g.usedGpu && g.progress.completed,
+          "Amplified: GPU generic (Y>0) fast path ran on GPU and completed");
+    check(c.error == SearchError::None && c.progress.completed,
+          "Amplified: CPU fast completed on the real-hit neighbourhood");
+    check(e.error == SearchError::None && e.progress.completed,
+          "Amplified: CPU exhaustive completed on the real-hit neighbourhood");
+    auto hasReal = [](const SearchOutcome& o) {
+        for (const auto& h : o.hits) {
+            if (h.x == -131056 && h.z == -26624 && h.approxY == 63) return true;
+        }
+        return false;
+    };
+    check(hasReal(g), "Amplified: GPU fast found the real 26.3 hit (-131056,-26624, Y=63)");
+    check(hasReal(c), "Amplified: CPU fast found the real 26.3 hit (-131056,-26624, Y=63)");
+    check(hasReal(e), "Amplified: CPU exhaustive found the real 26.3 hit (-131056,-26624, Y=63)");
+    check(sameHits(g, c), "Amplified: GPU fast == CPU fast on the real-hit neighbourhood");
+    check(fastIsSubsetOfExhaustive(g, e),
+          "Amplified: every GPU fast hit is also found by CPU exhaustive");
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -293,6 +334,16 @@ int main(int argc, char** argv) {
             g_singleOverride = true;
         } else if (arg == "--single-radius") {
             g_singleRadius = std::atoll(argv[++i]);
+        } else if (arg == "--amplified-seed") {
+            g_ampSeed = std::atoll(argv[++i]);
+        } else if (arg == "--amplified-center-x") {
+            g_ampCx = std::atoll(argv[++i]);
+        } else if (arg == "--amplified-center-z") {
+            g_ampCz = std::atoll(argv[++i]);
+        } else if (arg == "--amplified-radius") {
+            g_ampRadius = std::atoll(argv[++i]);
+        } else if (arg == "--amplified-y-max") {
+            g_ampYMax = std::atoi(argv[++i]);
         }
     }
     const auto info = java263::gpu::probe();
@@ -308,6 +359,7 @@ int main(int argc, char** argv) {
                                        123456789LL, 42LL, 1LL, 7LL};
     testLarge(seeds);
     testSingle(seeds);
+    testAmplified();
 
     std::printf("\nWORLDTYPE PROBE %s (%d checks, %d failed)\n",
                 g_failures == 0 ? "PASSED" : "FAILED", g_checks, g_failures);

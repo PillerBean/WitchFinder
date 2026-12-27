@@ -4,6 +4,7 @@
 #include <math.h>
 
 #include "terrain_table.h"
+#include "terrain_table_amplified.h"
 
 /* MathHelper.binarySearch(0, n, i -> v < locations[i])
  * —— 返回第一个满足谓词的下标，都不满足则返回 n。NaN 时谓词恒 false，与 Java 一致。 */
@@ -25,24 +26,26 @@ static int lower_bound(const float *loc, int n, float v) {
 /* MathHelper.lerp(float delta, float start, float end) */
 static inline float lerpf(float delta, float a, float b) { return a + delta * (b - a); }
 
-float lysh_spline_apply(int root, const lysh_noise_point *p) {
-    const lysh_spline_node *n = &LYSH_TERRAIN_NODES[root];
+/* 表参数化的 SplineImpl.apply（default 与 amplified 表共用，float 求值顺序不变）。 */
+static float spline_apply_table(const lysh_spline_node *nodes, const float *floats,
+                                const int *child_arr, int root, const lysh_noise_point *p) {
+    const lysh_spline_node *n = &nodes[root];
 
     if (n->kind == 1) return n->constant;      /* FixedFloatFunction */
 
     float f = ((const float *)p)[n->coord];
-    const float *loc = &LYSH_TERRAIN_FLOATS[n->loc];
-    const float *der = &LYSH_TERRAIN_FLOATS[n->der];
-    const int *ch = &LYSH_TERRAIN_CHILD[n->child];
+    const float *loc = &floats[n->loc];
+    const float *der = &floats[n->der];
+    const int *ch = &child_arr[n->child];
 
     int i = lower_bound(loc, n->n, f) - 1;
     int j = n->n - 1;
 
     if (i < 0) {
-        return lysh_spline_apply(ch[0], p) + der[0] * (f - loc[0]);
+        return spline_apply_table(nodes, floats, child_arr, ch[0], p) + der[0] * (f - loc[0]);
     }
     if (i == j) {
-        return lysh_spline_apply(ch[j], p) + der[j] * (f - loc[j]);
+        return spline_apply_table(nodes, floats, child_arr, ch[j], p) + der[j] * (f - loc[j]);
     }
 
     float g = loc[i];
@@ -50,8 +53,8 @@ float lysh_spline_apply(int root, const lysh_noise_point *p) {
     float k = (f - g) / (h - g);
 
     const int ci = ch[i], cj = ch[i + 1];
-    float l = lysh_spline_apply(ci, p);
-    float m = lysh_spline_apply(cj, p);
+    float l = spline_apply_table(nodes, floats, child_arr, ci, p);
+    float m = spline_apply_table(nodes, floats, child_arr, cj, p);
     float d1 = der[i], d2 = der[i + 1];
 
     /* 三次 Hermite：注意两个 p/q 的符号与顺序，照抄字节码 */
@@ -59,6 +62,25 @@ float lysh_spline_apply(int root, const lysh_noise_point *p) {
     float qq = -d2 * (h - g) + (m - l);
 
     return lerpf(k, l, m) + k * (1.0f - k) * lerpf(k, pp, qq);
+}
+
+float lysh_spline_apply(int root, const lysh_noise_point *p) {
+    return spline_apply_table(LYSH_TERRAIN_NODES, LYSH_TERRAIN_FLOATS,
+                              LYSH_TERRAIN_CHILD, root, p);
+}
+
+void lysh_terrain_splines_263_amplified(const lysh_noise_point *p,
+                                        float *offset_spline, float *factor,
+                                        float *jaggedness) {
+    *offset_spline = spline_apply_table(LYSH_AMP_TERRAIN_NODES, LYSH_AMP_TERRAIN_FLOATS,
+                                        LYSH_AMP_TERRAIN_CHILD,
+                                        LYSH_AMP_TERRAIN_SURFACE_OFFSET, p);
+    *factor = spline_apply_table(LYSH_AMP_TERRAIN_NODES, LYSH_AMP_TERRAIN_FLOATS,
+                                 LYSH_AMP_TERRAIN_CHILD,
+                                 LYSH_AMP_TERRAIN_SURFACE_FACTOR, p);
+    *jaggedness = spline_apply_table(LYSH_AMP_TERRAIN_NODES, LYSH_AMP_TERRAIN_FLOATS,
+                                     LYSH_AMP_TERRAIN_CHILD,
+                                     LYSH_AMP_TERRAIN_SURFACE_JAGGEDNESS, p);
 }
 
 float lysh_normalized_weirdness(float w) {

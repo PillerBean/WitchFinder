@@ -653,7 +653,8 @@ bool buildNoiseBuffers(const OclApi& api, cl_context ctx, Buffers& b, std::uint6
     NoisePack climate, cave;
     // LargeBiomes uses the *_large climate noises for temperature, vegetation,
     // continentalness and erosion; offset and ridge are shared.  SingleSwamp
-    // skips the climate gate and uses the default pack.
+    // and Amplified use the default climate pack (26.3: amplified terrain
+    // only; its biome/climate screen is identical to default).
     const bool large = worldType == WorldGenType::LargeBiomes;
     if (!climate.build(seed,
                        {"offset",
@@ -832,9 +833,11 @@ void releaseSeedPacks(Runtime& rt) {
 // MAXL=16 + 40 blended layers) and the aquifer positional RNG state.
 bool ensureSeedPacks(Runtime& rt, std::uint64_t seed, WorldGenType worldType,
                      std::string* err) {
-    // SingleSwamp uses the default climate/density packs (only its biome gate
-    // is bypassed).  The cache key must include the world type: default and
-    // LargeBiomes have different climate AND density noise packs for one seed.
+    // SingleSwamp and Amplified use the default climate/density packs (only
+    // LargeBiomes swaps in the *_large climate noises).  The cache key must
+    // include the pack world type: default and LargeBiomes differ for one
+    // seed, while Default/SingleSwamp/Amplified share one pack and may reuse
+    // it.  (Amplified terrain tables/PSL live in the kernels, not the packs.)
     const bool large = worldType == WorldGenType::LargeBiomes;
     const int packWorldType = large ? 1 : 0;
     if (rt.seedReady && rt.seed == seed && rt.worldType == packWorldType) return true;
@@ -1053,6 +1056,9 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
     }
     const bool single = worldType == WorldGenType::SingleSwamp;
     const bool large = worldType == WorldGenType::LargeBiomes;
+    // Amplified: 26.3 changes terrain only.  The swamp climate gate, 1.30
+    // default erosion bound and entrance probes are the default ones, so
+    // `large == false` / `single == false` already selects the right path.
     const std::int64_t gxCount = maxGx - minGx + 1;
     const std::int64_t gzCount = maxGz - minGz + 1;
     out.totalGrid = gxCount * gzCount;
@@ -1318,7 +1324,8 @@ PslFilterResult pslFilterCandidates(std::uint64_t seed,
     }
     if (cancelRequested && cancelRequested->load(std::memory_order_relaxed))
         return cancelledResult();
-    // SingleSwamp uses the default climate pack; LargeBiomes the _large pack.
+    // SingleSwamp and Amplified use the default climate pack; LargeBiomes the
+    // _large pack.  Only the PSL kernel tables/slide switch for Amplified.
     if (!ensureSeedPacks(rt, seed, worldType, &err)) return fail(err);
     if (n > 0xffffffffull) return fail("PSL filter input too large");
 
@@ -1327,6 +1334,7 @@ PslFilterResult pslFilterCandidates(std::uint64_t seed,
     const cl_ulong seedArg = static_cast<cl_ulong>(seed);
     const cl_int pslMin = 56;
     const cl_uint zero = 0;
+    const cl_int ampArg = worldType == WorldGenType::Amplified ? 1 : 0;
 
     std::vector<cl_uint> inPairs(n * 2);
     for (std::size_t i = 0; i < n; ++i) {
@@ -1354,14 +1362,15 @@ PslFilterResult pslFilterCandidates(std::uint64_t seed,
         return fail("clEnqueueWriteBuffer(pslCount) failed");
 
     // psl_filter_pairs: 0 seed, 1 inPairs, 2 n, 3 pslMin, 4..8 climate,
-    //                   9 outPairs, 10 outCount.
+    //                   9 outPairs, 10 outCount, 11 amp.
     if (!setArgValue(api, rt.kPslFilter, 0, seedArg, &err) ||
         !setArgValue(api, rt.kPslFilter, 1, *inBuf, &err) ||
         !setArgValue(api, rt.kPslFilter, 2, nu, &err) ||
         !setArgValue(api, rt.kPslFilter, 3, pslMin, &err) ||
         !setClimateArgs(api, rt.kPslFilter, 4, rt, &err) ||
         !setArgValue(api, rt.kPslFilter, 9, *outBuf, &err) ||
-        !setArgValue(api, rt.kPslFilter, 10, *countBuf, &err))
+        !setArgValue(api, rt.kPslFilter, 10, *countBuf, &err) ||
+        !setArgValue(api, rt.kPslFilter, 11, ampArg, &err))
         return fail(err);
 
     const size_t global = roundUp64(n);
@@ -1389,6 +1398,10 @@ PslFilterResult pslFilterCandidates(std::uint64_t seed,
     }
     out.ok = true;
     out.seconds = secondsSince(started);
+    if (std::getenv("WF_GPU_DEBUG")) {
+        std::fprintf(stderr, "gpu-psl: in=%zu pass=%zu amp=%d sec=%.3f\n", n,
+                     out.candidates.size(), (int)ampArg, out.seconds);
+    }
     return out;
 }
 
@@ -1432,6 +1445,7 @@ FinalProbeResult finalDensityProbe(std::uint64_t seed,
     const cl_uint nu = static_cast<cl_uint>(n);
     const cl_ulong seedArg = static_cast<cl_ulong>(seed);
     const cl_int probeYArg = static_cast<cl_int>(probeY);
+    const cl_int ampArg = worldType == WorldGenType::Amplified ? 1 : 0;
     std::vector<cl_uint> inPairs(n * 2);
     for (std::size_t i = 0; i < n; ++i) {
         inPairs[i * 2 + 0] =
@@ -1450,14 +1464,15 @@ FinalProbeResult finalDensityProbe(std::uint64_t seed,
                                    nullptr, "probePass", &err);
     if (!*passBuf) return fail(err);
 
-    // density_final_probe: 0..11 noise pack, 12 seed, 13 pairs, 14 n, 15 probeY,
-    //                       16 outPass.
+    // density_final_probe: 0..11 noise pack, 12 amp, 13 seed, 14 pairs, 15 n,
+    //                       16 probeY, 17 outPass.
     if (!setDensityNoiseArgs(api, rt.kFinalProbe, rt, &err) ||
-        !setArgValue(api, rt.kFinalProbe, 12, seedArg, &err) ||
-        !setArgValue(api, rt.kFinalProbe, 13, *inBuf, &err) ||
-        !setArgValue(api, rt.kFinalProbe, 14, nu, &err) ||
-        !setArgValue(api, rt.kFinalProbe, 15, probeYArg, &err) ||
-        !setArgValue(api, rt.kFinalProbe, 16, *passBuf, &err))
+        !setArgValue(api, rt.kFinalProbe, 12, ampArg, &err) ||
+        !setArgValue(api, rt.kFinalProbe, 13, seedArg, &err) ||
+        !setArgValue(api, rt.kFinalProbe, 14, *inBuf, &err) ||
+        !setArgValue(api, rt.kFinalProbe, 15, nu, &err) ||
+        !setArgValue(api, rt.kFinalProbe, 16, probeYArg, &err) ||
+        !setArgValue(api, rt.kFinalProbe, 17, *passBuf, &err))
         return fail(err);
     const size_t global = roundUp64(n);
     const size_t local = 64;
@@ -1470,6 +1485,12 @@ FinalProbeResult finalDensityProbe(std::uint64_t seed,
         return fail("clEnqueueReadBuffer(probePass) failed");
     out.ok = true;
     out.seconds = secondsSince(started);
+    if (std::getenv("WF_GPU_DEBUG")) {
+        std::size_t pass = 0;
+        for (unsigned char v : out.pass) pass += v ? 1u : 0u;
+        std::fprintf(stderr, "gpu-probe: in=%zu pass=%zu probeY=%d amp=%d sec=%.3f\n", n, pass,
+                     probeY, (int)ampArg, out.seconds);
+    }
     return out;
 }
 
@@ -1512,6 +1533,7 @@ BaseheightBatchResult baseheightColumns(std::uint64_t seed,
 
     const OclApi& api = rt.api;
     const std::size_t batch = std::min<std::size_t>(n, kBaseheightBatch);
+    const cl_int ampArg = worldType == WorldGenType::Amplified ? 1 : 0;
     ScopedMems mem(api);
     cl_mem* ptsBuf = mem.slot();
     cl_mem* colBuf = mem.slot();
@@ -1549,11 +1571,12 @@ BaseheightBatchResult baseheightColumns(std::uint64_t seed,
         const auto tA0 = std::chrono::steady_clock::now();
         bdWrite += std::chrono::duration<double>(tA0 - tW0).count();
 
-        // density_final_col: 0..11 noise pack, 12 pts, 13 n, 14 out floats.
+        // density_final_col: 0..11 noise pack, 12 amp, 13 pts, 14 n, 15 out.
         if (!setDensityNoiseArgs(api, rt.kFinalCol, rt, &err) ||
-            !setArgValue(api, rt.kFinalCol, 12, *ptsBuf, &err) ||
-            !setArgValue(api, rt.kFinalCol, 13, nu, &err) ||
-            !setArgValue(api, rt.kFinalCol, 14, *colBuf, &err))
+            !setArgValue(api, rt.kFinalCol, 12, ampArg, &err) ||
+            !setArgValue(api, rt.kFinalCol, 13, *ptsBuf, &err) ||
+            !setArgValue(api, rt.kFinalCol, 14, nu, &err) ||
+            !setArgValue(api, rt.kFinalCol, 15, *colBuf, &err))
             return fail(err);
         const auto tE0 = std::chrono::steady_clock::now();
         bdArgs += std::chrono::duration<double>(tE0 - tA0).count();
@@ -1562,15 +1585,16 @@ BaseheightBatchResult baseheightColumns(std::uint64_t seed,
                                      nullptr, nullptr) != CL_SUCCESS)
             return fail("clEnqueueNDRangeKernel(density_final_col) failed");
 
-        // density_baseheight: 0..11 noise pack, 12 pts, 13 n, 14 cols,
-        //                     15 aq_lo, 16 aq_hi, 17 outBase.
+        // density_baseheight: 0..11 noise pack, 12 amp, 13 pts, 14 n, 15 cols,
+        //                     16 aq_lo, 17 aq_hi, 18 outBase.
         if (!setDensityNoiseArgs(api, rt.kFinalBase, rt, &err) ||
-            !setArgValue(api, rt.kFinalBase, 12, *ptsBuf, &err) ||
-            !setArgValue(api, rt.kFinalBase, 13, nu, &err) ||
-            !setArgValue(api, rt.kFinalBase, 14, *colBuf, &err) ||
-            !setArgValue(api, rt.kFinalBase, 15, rt.aqLo, &err) ||
-            !setArgValue(api, rt.kFinalBase, 16, rt.aqHi, &err) ||
-            !setArgValue(api, rt.kFinalBase, 17, *baseBuf, &err))
+            !setArgValue(api, rt.kFinalBase, 12, ampArg, &err) ||
+            !setArgValue(api, rt.kFinalBase, 13, *ptsBuf, &err) ||
+            !setArgValue(api, rt.kFinalBase, 14, nu, &err) ||
+            !setArgValue(api, rt.kFinalBase, 15, *colBuf, &err) ||
+            !setArgValue(api, rt.kFinalBase, 16, rt.aqLo, &err) ||
+            !setArgValue(api, rt.kFinalBase, 17, rt.aqHi, &err) ||
+            !setArgValue(api, rt.kFinalBase, 18, *baseBuf, &err))
             return fail(err);
         if (api.EnqueueNDRangeKernel(rt.queue, rt.kFinalBase, 1, nullptr, &global, &local, 0,
                                      nullptr, nullptr) != CL_SUCCESS)
@@ -1589,9 +1613,9 @@ BaseheightBatchResult baseheightColumns(std::uint64_t seed,
     out.seconds = secondsSince(started);
     if (std::getenv("WF_GPU_DEBUG")) {
         std::fprintf(stderr,
-                     "gpu-bh: n=%zu batches=%zu sec=%.3f | lock=%.3f seed=%.3f alloc=%.3f "
+                     "gpu-bh: n=%zu batches=%zu amp=%d sec=%.3f | lock=%.3f seed=%.3f alloc=%.3f "
                      "write=%.3f args=%.3f enq=%.3f finish=%.3f read=%.3f\n",
-                     n, (n + kBaseheightBatch - 1) / kBaseheightBatch, out.seconds,
+                     n, (n + kBaseheightBatch - 1) / kBaseheightBatch, (int)ampArg, out.seconds,
                      std::chrono::duration<double>(bdLock - bd0).count(),
                      std::chrono::duration<double>(bdSeed - bdLock).count(),
                      std::chrono::duration<double>(bdAlloc - bdSeed).count(), bdWrite, bdArgs,
@@ -1632,6 +1656,10 @@ GateBatchResult gateCandidates(std::uint64_t seed, int versionId,
     }
     if (cancelRequested && cancelRequested->load(std::memory_order_relaxed))
         return cancelledResult();
+    // Amplified keeps the default RTree tree and the five default climate
+    // fields, but 26.3 sets its climate depth to overworld_amplified/depth
+    // (offsetToDepth(amplified offset) -> `amp` in sg_climate6).  Only
+    // SingleSwamp bypasses the biome gate entirely.
     if (worldType == WorldGenType::SingleSwamp) {
         // Every biome is swamp: the RTree biome gate is identically 1, so no
         // tree/kernel work is needed.
@@ -1668,11 +1696,12 @@ GateBatchResult gateCandidates(std::uint64_t seed, int versionId,
 
     // rtree_gate_pairs: 0 pts, 1 n, 2..6 climate, 7 nodes, 8 params, 9 steps,
     //                   10 stepCount, 11 order, 12 nodeCount, 13 distancePlus,
-    //                   14 outGate (no seed argument).
+    //                   14 outGate, 15 amp (no seed argument).
     const int stepCount = rt.trees[tree].stepCount;
     const int order = rt.trees[tree].order;
     const int nodeCount = rt.trees[tree].nodeCount;
     const int distancePlus = rt.trees[tree].distancePlus;
+    const cl_int ampArg = worldType == WorldGenType::Amplified ? 1 : 0;
     if (!setArgValue(api, rt.kRtreeGate, 0, *ptsBuf, &err) ||
         !setArgValue(api, rt.kRtreeGate, 1, nu, &err) ||
         !setClimateArgs(api, rt.kRtreeGate, 2, rt, &err) ||
@@ -1683,7 +1712,8 @@ GateBatchResult gateCandidates(std::uint64_t seed, int versionId,
         !setArgValue(api, rt.kRtreeGate, 11, order, &err) ||
         !setArgValue(api, rt.kRtreeGate, 12, nodeCount, &err) ||
         !setArgValue(api, rt.kRtreeGate, 13, distancePlus, &err) ||
-        !setArgValue(api, rt.kRtreeGate, 14, *outBuf, &err))
+        !setArgValue(api, rt.kRtreeGate, 14, *outBuf, &err) ||
+        !setArgValue(api, rt.kRtreeGate, 15, ampArg, &err))
         return fail(err);
     const size_t global = roundUp64(n);
     const size_t local = 64;
@@ -1696,6 +1726,11 @@ GateBatchResult gateCandidates(std::uint64_t seed, int versionId,
         return fail("clEnqueueReadBuffer(gateOut) failed");
     out.ok = true;
     out.seconds = secondsSince(started);
+    if (std::getenv("WF_GPU_DEBUG")) {
+        std::size_t pass = 0;
+        for (unsigned char v : out.gate) pass += v ? 1u : 0u;
+        std::fprintf(stderr, "gpu-gate: n=%zu pass=%zu sec=%.3f\n", n, pass, out.seconds);
+    }
     return out;
 }
 

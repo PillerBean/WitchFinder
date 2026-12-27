@@ -351,7 +351,10 @@ if ($route.RunWorldTypeProbe) {
     $wtLog = Join-Path $runDir "08-worldtype-probe.log"
     $probeArgs = @(
         "--large-seed", "-143551518615525778", "--large-radius", "10000000",
-        "--single-seed", "-143551518615525778", "--single-radius", "262144"
+        "--single-seed", "-143551518615525778", "--single-radius", "262144",
+        "--amplified-seed", "-143551518615525778",
+        "--amplified-center-x", "-131056", "--amplified-center-z", "-26624",
+        "--amplified-radius", "4096", "--amplified-y-max", "70"
     )
     $code = Invoke-Logged "worldtype-probe" $probeExe $probeArgs $wtLog
     if ($code -ne 0) { Show-Failure $wtLog; Write-Host "flow: FAILED at world-type probe." -ForegroundColor Red; exit 1 }

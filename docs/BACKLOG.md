@@ -9,7 +9,7 @@
 |---|---|---|---|
 | **B-001a** | Feature | **Done** (2026-12-27) | 世界类型选择 UI/状态/持久化 + 群系地图（默认 / 群系巨大化 / 单群系·沼泽）；搜索非默认类型明确阻止 |
 | **B-001b** | Feature | **Done** (2026-12-27) | 世界类型搜索 + GPU：LargeBiomes（large 气候/地形）与单群系·沼泽（群系门旁路 + GPU 全候选 entrance；单群系 UI 仅 GPU fast） |
-| **B-001c** | Feature | **Recorded — NOT implemented** | **巨大化（Amplified，Java）搜索 + GPU**：与群系巨大化不同；默认群系布局 + `overworld_amplified` 地形噪声 router（factor/offset/jaggedness/sloped_cheese/depth + surface slides）；**当前 UI 没有「巨大化」选项** |
+| **B-001c** | Feature | **Done** (2026-12-27) | **巨大化（Amplified，Java）真实实现**：严格按 26.3 逆向 `overworld_amplified` 地形 router（样条/PSL/final/slide/gate depth/GPU），默认群系；UI 新增巨大化 |
 | **BUG-001** | Bug | **Done** (2026-12-27) | 鼠标在输入框下半部分时无法点击进入填写模式 |
 | **BUG-002** | Bug | **Done** (2026-12-27) | 地图边界与窗口不契合 |
 | **BUG-003** | Bug | **Done** (2026-12-27) | 悬停动画总是从纯黑渐变，而不是从背景色渐变（问题处很多） |
@@ -92,6 +92,59 @@
 
 ---
 
+## 2026-12-27 round 3：B-001c 巨大化（Amplified）真实实现（完成；仍只提交代码）
+
+**用户要求**：开始真实实现；巨大化只改地形算法；群系巨大化主要改群系算法、地形算法微调；为保证准确性，严格基于游戏逆向实现还原。
+**依据**：只读 26.3 反编译 `NoiseRouterData.java`（`registerTerrainNoises`/`preliminarySurfaceLevel`/`slideOverworld`/`slide`）+
+26.3 客户端实际数据 `_scratch/java263/decomp/data/minecraft/worldgen/density_function/overworld_amplified/*.json` + 真机 26.3 server；
+不用记忆/近似。
+
+- **Amplified 地形（严格 26.3）**：
+  - 样条：解析 `overworld_amplified/{offset,factor,jaggedness}.json` 得 120 nodes/498 floats/249 children（roots 0/74/108）；同一生成器对
+    `overworld/` 复现现有 default 表 bit-exact（115/490/245，roots 0/74/103），存 `terrain_table_amplified.h`；CPU `spline` 表参数化；GPU
+    `DG_AMP_SPLINE_*`/`PSL_AMP_SPLINE_*` 同源生成。
+  - `slideOverworld(amplified=true)`：PSL/final 的 top gradient **304→320**、bottomTarget **0.4**（topTarget -0.078125；default 240→256 / 0.1171875）；
+    PSL upperBound/findTopSurface、final density/probe/baseheight/HPos、aquifer PSL 全跟随。
+  - 气候/群系仍 **default**（`noise_settings/amplified.json`：temp/veg/cont/ero/ridge=default）；但 **`depth=overworld_amplified/depth`**
+    （offsetToDepth(amplified offset)）→ `gate263_climate np[4]` 用 amplified offset；RTree 表仍 default。CPU gate/precheck 与 GPU
+    `rtree_gate_pairs` 均改用 amplified depth（GPU 原默认 depth 的 bug 已修；发现 52 个 amplified-depth RTree flip 点并对拍）。
+  - 实现文件：`spline.{c,h}`、`terrain_table_amplified.h`、`density263.{c,h}`、`gate263.{c,h}`、`java263_predictor.{cpp,h}`、
+    `cubiomes_adapter.cpp`、GPU density/strict/opencl/search。
+- **LargeBiomes 复核（地形微调）**：`overworld_large_biomes/*` 的 large 气候 refs 规范化后与 default 函数树逐项相等（唯一差异是
+  continents/erosion large inputs 与 large offset；样条表相同）；真机 large：5/5 `/locate` hits HPos/BB/gate 全等，terrain heightmap 397/400
+  （3 个差异都在 default 真机 hit 的 Cheb≤2 邻域）。**没有可证实的 large 地形公式需微调；现有 large 路径保留。**
+- **26.3 真机 oracle（`_scratch/java263/oracle_amp/`，真实 server-26.3.jar，seed -143551518615525778）**：
+  - preset 证据：amplified=`minecraft:amplified`、large=`minecraft:large_biomes`、default=`minecraft:overworld`；biome source 均
+    `minecraft:overworld`（large 仅 large noise settings/气候输入）。
+  - **Amplified**：terrain heightmap **401/401 chunk 逐位全等**（`terrain_all_chunks`）；真实结构 **13/13** hit 的 HPos/BB origin/wide 全等
+    （HPos 63..137；如 (938,-174) 真机 HPos **107**，BB [15008,107,-2784,15016,113,-2778]）；CPU 预测最低 15 候选 **15/15 真机 swamp_hut
+    HPos=63+wide 全等**；8/8 gate-fail 负控真机无 hut；真实 28 hits HPos 63..137，**无 ≤−40**（该 seed ±131072 扫描：0 low-Y，最低 gate-passing 63）。
+  - **Default 复核**：frozen terrain 16/16 样本全等（938,-174 256/256，h0=-54、BB avg -54.0）；真实 default 13/13 hit HPos+gate 全等
+    （11/11 public refs）；全量 frozen 358/401，其余 43 个全在 13 个 default hit 的 Cheb≤2 邻域且该簇有 154 个表面流体 chunk，oracle 倾向
+    **carver/aquifer/fluid 表面效应**（非公式回归；先前 9/16 差异已定位为未冻结世界 ~90s ticking 的流体流动抬高
+    `MOTION_BLOCKING_NO_LEAVES`，已用 `/tick freeze` 排除）。Large 其余 3/400 差异同样在 default hit 邻域。
+  - HPos 语义：Java `total/count` 整数除法（正 floor、负向 0 截断）；与 `java263_mean_height` 一致；仅采信 Status=full/BB.minY==HPos。
+- **搜索行为**：`worldType=3` 走 CPU fast/exhaustive 与 GPU fast；默认 Y 上限 -40 在 amplified 通常 **0 hits**（地形抬升；UI 新增
+  「巨大化地形整体抬升…可调高 Y 上限」提示）。真实 hit 例：(-131056, 63, -26624)（chunk -8191,-1664）：CPU fast/exhaustive + GPU 均找到 Y=63；
+  r4096 ymax70 GPU 8 == CPU fast 8 == exhaustive 8；r16384 28==28==28。Amplified GPU generic Y>0：amplified 专属区域上限
+  `kGpuGenericMaxRegionsAmplified=2,000,000`（默认 r262144 可走 GPU；r400000/full map 仍 upfront 拒绝；100,000 swamp candidate 上限）；
+  **既有 lossy HPos 代理**：r262144 ymax70 GPU 7173 vs CPU fast 7183（海平面 63/64 边界 ±1，net -10）；需要精确用 CPU 完全穷举档
+  （r4096/16384 已证一致）。CPU fast 在 Ymax80 也可漏 1（36 vs exhaustive37）→ fast 是 lossy；exhaustive 精确。
+- **Bridge/UI**：世界类型下拉四项（默认0 / 巨大化3 / 群系巨大化1 / 单群系·沼泽2；按 value 映射 index）；`worldTypeLabel(3)=巨大化`；
+  amplified 地图群系与 default 相同；单群系限制保留；bridge 对 amplified Y>0 使用 2M cap；警告文案；i18n **735**；static **212**；
+  新 smoke：79（地图）、80（r262144、Ymax-40→0 hits）、81（center=-131056,-26624 r4096 Ymax70 → 8 hits，含真机 hit Y63）。
+- **最终门禁（一次，headless，无窗口）**：build → quick **241**（static **212**、i18n 24/**735**）→ core **3507** → java/coverage probes →
+  benchmark 60/60 → bridge 11/125 → **worldtype probe 27/27 PASS**（Large 19 + Amplified 8）→ offscreen smoke **10 场景/73 checks**
+  （01,60,75,76,77,78,79,80,81,12）。证据 `_scratch/flow/20261227-234116/`、`_scratch/java263/oracle_amp/oracle.json`、
+  `_scratch/runs/20261227-amplified/`。
+- **验证边界/未做**：真实 oracle 仅 26.3（26.4 同树只做 CPU 小范围 8==8 与旧测试，无 26.4 真机；地形数据以 26.3 为准）；
+  amplified 低 Y 结论基于该 seed ±131072 扫描 + 28 真机 hits（其它 seed/全图可能有罕见低 Y，未全图穷举）；GPU generic Y>0 的 ±1 HPos 与
+  2M 区域/100k candidate 上限为已知快速档边界（精确走 CPU 完全穷举）；map 按 default 群系布局（amplified depth 在极少数 surface biome 边界
+  理论上可能不同，本样本 gate 0/4 翻转；搜索 gate 用 amplified depth 精确）；未跑全量 72 smoke/全量 benchmark/帧探针；
+  未 bump 版本/未打包/未发布（需用户明确要求）；dist 便携 exe 本轮另行同步（见交付说明）。
+
+---
+
 ## B-001 — 世界类型选择（群系巨大化；单群系只支持沼泽）
 
 **用户原话**：「世界类型选择支持（群系巨大化，单群系只支持沼泽群系）（参考SlimeFinder实现方式）」
@@ -109,8 +162,7 @@
 >   及低 Y 命中。需要在 CPU `density263/height263/entrance` 与 GPU density/strict/finalProbe/baseheight/PSL 内核
 >   另移植一整套 amplified router，并用真实数据/独立实现做 oracle。
 > - **禁止**用 default 或 LargeBiomes 冒充 Amplified（会静默给出错误低 Y 结果），也**不能只加 UI 选项**。
-> - **B-001c 状态**：`Recorded`（未做）——单独排期；当前 `dist\WitchFinder\WitchFinder.exe` 的「世界类型」下拉只有
->   默认 / 群系巨大化 / 单群系·沼泽。
+> - **B-001c 状态**：`Done`（round 3，见下文）；此前 `Recorded` 时 UI 只有默认 / 群系巨大化 / 单群系·沼泽。
 
 - **状态（2026-12-27 排期）**：拆成 **B-001a（本轮 Doing：UI/状态 + 群系地图）** 与 **B-001b（Recorded：世界类型搜索门）**。
   地图层可用 cubiomes `LARGE_BIOMES` / 单群系固定 swamp；搜索门（fast/exhaustive/GPU）的 swamp climate tree 与 RTree
@@ -135,7 +187,7 @@
   - 性能：巨大化/单群系不破坏 GPU/CPU 契约（GPU 失败不回退等）；必要时独立基准。
   - 文档/测试：i18n 三语、Help/About/USAGE、static 哨兵、offscreen smoke、QSettings 持久化/重置。
 - **已确认（2026-12-27）**：巨大化（Amplified）与群系巨大化（Large Biomes）都要，且是两种不同世界类型；SlimeFinder 的“默认/巨大化合并”
-  只适用于它的群系地图，不能用于女巫小屋低 Y 搜索。**Amplified 尚未实现**（B-001c）。
+  只适用于它的群系地图，不能用于女巫小屋低 Y 搜索。Amplified 曾未实现（B-001c）；**round 3 已完成**。
 - **B-001c（巨大化 Amplified，待做）范围草稿**：
   1. 取得与 26.3/26.4 对应的 amplified noise router 数据（`factor/offset/jaggedness/sloped_cheese/depth` + surface slides；
      注意 1.18–26.x 间可能变动），与当前 default `terrain_table` 对照；

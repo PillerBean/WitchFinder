@@ -105,7 +105,9 @@ std::pair<int, int> swampHutPlacementCandidateChunk(std::uint64_t seed,
 int gateTreeForVersion(int versionId);
 
 /* Fast exact-prediction helper for GPU-selected candidates: caller must have
- * selected the version tree and created `ctx` on the current thread. */
+ * selected the version tree, the gate263 world type (gate263_set_world_type;
+ * 3 = Amplified) and created `ctx` on the current thread.  The gate, terrain
+ * HPos and early-risk computation then follow that world type. */
 HutPrediction predictSwampHutWithContext(std::uint64_t seed, int cx, int cz,
                                          int versionId, java263_ctx* ctx);
 
@@ -194,8 +196,11 @@ ExactSearchResult searchSwampHutExact(std::uint64_t seed,
  * caller-side operation and does not affect the count.  Passing null keeps
  * the previous behaviour.  `worldType` selects the search gate/terrain world
  * type (B-001b): Default (existing semantics), LargeBiomes (large climate and
- * terrain), or SingleSwamp (swamp gate bypassed; default climate terrain).
- * The previous thread-local gate world type is restored on return. */
+ * terrain), SingleSwamp (swamp gate bypassed; default climate terrain), or
+ * Amplified (B-001c: default climate/RTree gate, no single bypass,
+ * overworld_amplified terrain splines + slide parameters for baseheight/PSL/
+ * final/HPos).  The previous thread-local gate world type is restored on
+ * return. */
 ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                                              std::int64_t minX, std::int64_t maxX,
                                              std::int64_t minZ, std::int64_t maxZ,

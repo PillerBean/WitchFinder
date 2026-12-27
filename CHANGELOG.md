@@ -57,24 +57,47 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   75, 76, 77, 78, 12), quick 236 checks. `flow.ps1` builds before quick (i18n qm freshness), accepts
   `-AllowOtherGui` for offscreen smoke when the user's app is open, and runs the worldtype probe when
   world-type/search/GPU/bridge/QML-search files change. Evidence `_scratch/flow/20261227-225930/`.
-- Not done: full-map (13.7B) single-swamp benchmark (estimated ~49M entrance survivors <64M cap; not
-  measured); Y>0 generic-path pre-existing lossy GPU/CPU difference (29 vs 31 at r20000,yMax60) is
-  outside this round's Y<=-40 scope; Bedrock world types rejected; full 72-scene smoke/full
-  benchmark/frame probe (pre-1.0 fast self-check only); version bump/package/tag/release (requires
-  explicit user request). **LargeBiomes verification limits**: cubiomes 26.4 gate oracle (180+180
-  samples) and CPU/GPU fast/exhaustive neighbourhood parity are covered, but there is no real
-  Minecraft LargeBiomes save/NBT terrain-height oracle yet; the tool's existing HPos/PSL/baseheight/
-  entrance model (not a full block-level terrain generator) only had its 4 large climate noises
-  switched (per cubiomes `LARGE_BIOMES`); older Java version groups' large gate/terrain were not
-  independently oracle-checked; the large fast tier reuses default-calibrated entrance/PSL low-Y
-  proxies, so large fast-vs-exhaustive recall on a wide range is not yet measured (fast is lossy by
-  design; exhaustive is lossless with respect to the large gate).
-- **Amplified (巨大化) is NOT implemented (B-001c, Recorded).** "巨大化 (Amplified)" and "群系巨大化
-  (Large Biomes)" are different world types: LargeBiomes changes climate/biome layout (done above);
-  Amplified keeps default biomes but replaces the terrain noise router (`overworld_amplified` factor /
-  offset / jaggedness / sloped_cheese / depth + amplified surface slides), which changes start_y,
-  HPos, PSL, baseheight and entrance. The current world-type selector has only Default / LargeBiomes /
-  SingleSwamp; there is no Amplified option, and it must not be aliased to Default or LargeBiomes.
+- **B-001c — Amplified (巨大化) real implementation, strictly from 26.3 game reverse engineering**
+  (user 2026-12-27: Amplified changes terrain only; LargeBiomes mostly biomes + slight terrain change;
+  base on game RE):
+  - `overworld_amplified/{offset,factor,jaggedness}.json` (26.3 client data) flattened to 120
+    nodes/498 floats/249 children (roots 0/74/108; generator reproduces default table bit-exact);
+    `slideOverworld(amplified=true)`: top gradient 304→320, bottomTarget 0.4 (default 240→256 /
+    0.1171875); PSL/upperBound/findTopSurface/final density/aquifer/baseheight/HPos all follow.
+    Climate/biome remains default; **depth uses amplified offset** (`overworld_amplified/depth`) so
+    `gate263_climate np[4]` and GPU RTree gate use amplified depth (52 RTree flip points verified).
+    GPU density + strict PSL kernels get amplified tables/slides; amplified uses default seed packs;
+    `kGpuGenericMaxRegionsAmplified=2,000,000` (covers default r262144, r400000/full map rejected)
+    and a 100,000 generic swamp-candidate cap; CPU fast/exhaustive and GPU fast accept worldType 3.
+  - **26.3 real server oracle** (headless, seed -143551518615525778, preset proof amplified /
+    large_biomes / overworld in `world_gen_settings.dat`): amplified terrain **401/401 chunks
+    bit-exact**, 13/13 real swamp-hut HPos+BB exact, 15/15 lowest candidates (HPos=63) real huts,
+    8/8 gate-failed negative controls have no hut; 28 real amplified hits HPos 63..137, **no ≤-40**
+    (raise Y max; UI warns). Real hit (-131056,-26624,Hpos=63): r4096 Ymax70 GPU 8 == CPU fast 8 ==
+    CPU exhaustive 8. LargeBiomes re-checked: `overworld_large_biomes` canonical == default trees;
+    real large 5/5 HPos/BB/gate exact, 397/400 heightmap chunks (3 in default-hit clusters).
+    Default frozen terrain 16/16 samples exact and 13/13 real HPos/gate exact; 358/401 full with
+    residual 43 only in default-hit Chebyshev≤2 clusters (154 surface-fluid chunks; carver/aquifer/
+    fluid effect, not a formula regression). Earlier 9/16 default mismatch was post-tick fluid flow
+    in the oracle world, fixed with `/tick freeze` (HPos semantics = Java int total/count truncation).
+  - UI: four choices 默认/巨大化(3)/群系巨大化(1)/单群系·沼泽(2), value→index mapping, label, map
+    pill, amplified warning (low-Y usually empty; GPU Y>0 63/64 ±1 caveat; prefer CPU exhaustive);
+    i18n 735; static 212; new smoke-79 (map), smoke-80 (r262144 low-Y → 0 hits), smoke-81 (real hit
+    neighbourhood → 8 hits at Y63).
+  - **Final gate** (once, headless, no window; `scripts/flow.ps1`): build → quick **241** (static
+    **212**, i18n 24/**735**) → core **3507** → java/coverage probes → benchmark 60/60 → bridge
+    11/125 → worldtype probe **27/27** → offscreen smoke **10 scenes/73 checks**
+    (01,60,75,76,77,78,79,80,81,12). Evidence `_scratch/flow/20261227-234116/`,
+    `_scratch/java263/oracle_amp/oracle.json`, `_scratch/runs/20261227-amplified/`.
+  - Not done/limits: real oracle is 26.3 only (26.4 same-tree CPU small-range parity 8==8, no 26.4
+    real server; older version groups not re-oracle'd for amplified); amplified low-Y ruled out only
+    for this seed ±131072 + 28 real hits (full-map/other seeds not exhaustive); GPU generic Y>0
+    remains the pre-existing lossy HPos proxy (±1 at 63/64 sea-level boundary; r262144 Ymax70 GPU
+    7173 vs CPU fast 7183) and is capped at 2M regions; CPU fast also lossy (Ymax80: 36 vs exhaustive
+    37) — CPU exhaustive is the exact tier; amplified map uses default biome layout (amplified depth
+    can rarely flip a surface biome boundary; search gate is exact); full 72-scene smoke/full
+    benchmark/frame probe not run; no version bump/package/tag/release. Dist portable exe is synced
+    separately by the delivery step (not a release).
 
 ## [0.5.14] - 2026-12-23
 

@@ -451,8 +451,13 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
     ExactSearchResult result;
     const int tree = treeForVersionId(versionId);
     if (tree < 0 || minX > maxX || minZ > maxZ) return result;
+    // Accept Default/LargeBiomes/SingleSwamp/Amplified.  Amplified is a real
+    // world type here: default climate prefilter + normal gate263 precheck/gate
+    // (no single bypass), and HPos/PSL/baseheight go through d263 amplified.
     const WorldGenType effectiveWorldType =
-        (worldType == WorldGenType::LargeBiomes || worldType == WorldGenType::SingleSwamp)
+        (worldType == WorldGenType::LargeBiomes ||
+         worldType == WorldGenType::SingleSwamp ||
+         worldType == WorldGenType::Amplified)
             ? worldType
             : WorldGenType::Default;
     const int previous = gate263_tree_version();

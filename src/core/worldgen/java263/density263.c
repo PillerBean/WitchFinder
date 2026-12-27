@@ -53,7 +53,9 @@ static WF_J263_TLS const void *g_clim_cont, *g_clim_ero, *g_clim_ridge;
 static WF_J263_TLS int g_d263_world_type;
 
 void d263_set_world_type(int world_type) {
-    if (world_type != 0 && world_type != 1 && world_type != 2) world_type = 0;
+    /* 0 default, 1 large (large climate only), 2 single (default climate/terrain),
+     * 3 amplified (default climate, overworld_amplified splines + slide). */
+    if (world_type < 0 || world_type > 3) world_type = 0;
     g_d263_world_type = world_type;
 }
 
@@ -187,9 +189,16 @@ static void spline263(int bx, int bz, int mode, Splines *out) {
     p.erosion = c.ero;
     p.weirdness = c.ridge;
     p.normalized_weirdness = folded263(c.ridge);
-    float ro = lysh_spline_apply(0, &p);
-    float rf = lysh_spline_apply(74, &p);
-    float rj = lysh_spline_apply(103, &p);
+    float ro, rf, rj;
+    if (g_d263_world_type == 3) {
+        /* Amplified: 26.3 overworld_amplified/{offset,factor,jaggedness}.json
+         * spline tables (climate remains default). */
+        lysh_terrain_splines_263_amplified(&p, &ro, &rf, &rj);
+    } else {
+        ro = lysh_spline_apply(0, &p);
+        rf = lysh_spline_apply(74, &p);
+        rj = lysh_spline_apply(103, &p);
+    }
     out->off = -0.50375f + ro;
     out->fac = rf;
     out->jag = rj;
@@ -252,10 +261,16 @@ static float psl_density263(int bx, int by, int bz, int mode) {
     float prod = depth * s.fac;
     float q = prod > 0.0f ? prod : prod * 0.25f;
     float c = clampf(-0.703125f + q * 4.0f, -64.0f, 64.0f);
-    float a1 = grad263(by, 240, 256, 1.0f, 0.0f);
+    /* slideOverworld(amplified) (NoiseRouterData.java):
+     *   default  : topStart 80 -> topEnd 64 (240..256), bottomTarget 0.1171875
+     *   amplified: topStart 16 -> topEnd 0  (304..320), bottomTarget 0.4
+     * topTarget is -0.078125 in both. */
+    const int amp = g_d263_world_type == 3;
+    float a1 = amp ? grad263(by, 304, 320, 1.0f, 0.0f)
+                   : grad263(by, 240, 256, 1.0f, 0.0f);
     float a2 = grad263(by, -64, -40, 0.0f, 1.0f);
     float inner = lerp_alpha(a1, -0.078125f, c);
-    float left = lerp_alpha(a2, 0.1171875f, inner);
+    float left = lerp_alpha(a2, amp ? 0.4f : 0.1171875f, inner);
     return -0.390625f + left;
 }
 
@@ -372,10 +387,15 @@ static float final_inner263_tail(int bx, int by, int bz, int mode, float sloped)
         float pr = (pil >= -1000000.0f && pil < 0.03f) ? -1000000.0f : pil;
         v = maxf(mm, pr);
     }
-    float a1 = grad263(by, 240, 256, 1.0f, 0.0f);
+    /* slideOverworld(amplified) around the caves value before postProcess(4,8):
+     * amplified uses top gradient 304..320 and bottomTarget 0.4 (default 240..256,
+     * 0.1171875); same topTarget -0.078125. */
+    const int amp = g_d263_world_type == 3;
+    float a1 = amp ? grad263(by, 304, 320, 1.0f, 0.0f)
+                   : grad263(by, 240, 256, 1.0f, 0.0f);
     float a2 = grad263(by, -64, -40, 0.0f, 1.0f);
     float second = lerp_alpha(a1, -0.078125f, v);
-    return lerp_alpha(a2, 0.1171875f, second);
+    return lerp_alpha(a2, amp ? 0.4f : 0.1171875f, second);
 }
 
 static float final_inner263(int bx, int by, int bz, int mode) {

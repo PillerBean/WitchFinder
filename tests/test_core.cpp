@@ -41,6 +41,7 @@ extern "C" {
 #include "core/worldgen/java263/java263_zoom.h"
 #include "core/worldgen/java263/noise263.h"
 #include "core/worldgen/java263/rng.h"
+#include "core/worldgen/java263/spline.h"
 }
 #include "core/worldgen/java263/java263_predictor.h"
 #include "core/worldgen/version_registry.h"
@@ -2622,6 +2623,8 @@ void testWorldTypeSearchAndSingle() {
         c.platform = Platform::Java;
         c.versionId = kJavaDefaultId;
         c.worldType = static_cast<WorldGenType>(3);
+        EXPECT(validateSearchConfig(c));  // B-001c: Amplified is a Java world type
+        c.worldType = static_cast<WorldGenType>(4);
         EXPECT(!validateSearchConfig(c));
         c.worldType = static_cast<WorldGenType>(-1);
         EXPECT(!validateSearchConfig(c));
@@ -3851,6 +3854,477 @@ void testCore01HeightRegression() {
                 "columns (15,5)=63 (0,3)=63 (14,7)=63 (14,8)=63 (7,0)=62\n");
 }
 
+// ---------------------------------------------------------------------------
+// B-001c: Amplified (worldType=3) = 26.3 DEFAULT climate/biome/RTree gate +
+// overworld_amplified offset/factor/jaggedness splines and slideOverworld(true)
+// (top gradient 304..320, bottomTarget 0.4) through PSL/final/baseheight/HPos.
+//
+// Oracle: real 26.3 server on seed -143551518615525778, level-type
+// minecraft:amplified + terrainonly datapack (no features/structures);
+// world_amp_terrain MOTION_BLOCKING_NO_LEAVES heightmaps decoded as world Y
+// (value - 64).  Fixed FNV-1a hashes / column values below are from that
+// oracle; raw data in _scratch/runs/20261227-amplified/amp_oracle_heightmaps.json.
+// ---------------------------------------------------------------------------
+void testWorldTypeAmplified() {
+    const std::uint64_t seed = static_cast<std::uint64_t>(kKnownSeed);
+    const int previousTree = gate263_tree_version();
+    const int previousWorldType = gate263_world_type();
+
+    EXPECT_EQ(static_cast<int>(WorldGenType::Amplified), 3);
+    EXPECT(worldGenTypeFromInt(3) == WorldGenType::Amplified);
+
+    // d263: 0..3 accepted; invalid falls back to Default.
+    for (int wt = 0; wt <= 3; ++wt) {
+        d263_set_world_type(wt);
+        EXPECT_EQ(d263_world_type(), wt);
+    }
+    d263_set_world_type(4);
+    EXPECT_EQ(d263_world_type(), 0);
+    d263_set_world_type(-1);
+    EXPECT_EQ(d263_world_type(), 0);
+
+    // gate263 mapping: amplified -> d263 3; single -> d263 0; large -> d263 1.
+    gate263_set_tree_version(GATE263_TREE_263);
+    gate263_set_world_type(3);
+    EXPECT_EQ(gate263_world_type(), 3);
+    EXPECT_EQ(d263_world_type(), 3);
+    gate263_init(seed);
+    EXPECT_EQ(gate263_world_type(), 3);
+    EXPECT_EQ(d263_world_type(), 3);
+    gate263_set_world_type(2);
+    EXPECT_EQ(gate263_world_type(), 2);
+    EXPECT_EQ(d263_world_type(), 0);
+    gate263_set_world_type(1);
+    EXPECT_EQ(d263_world_type(), 1);
+    gate263_set_world_type(0);
+    EXPECT_EQ(d263_world_type(), 0);
+
+    // ---- climate noises equal Default; depth follows amplified offset --------
+    const int pts[][2] = {{15008, -2784}, {2, 9}, {-3328, -2235}, {107, 259}, {80008, 80008}};
+    struct Clim5 { float t, v, c, e, r; };
+    auto readClim = [&](int bx, int bz) {
+        Clim5 x{d263_temperature_get(bx, 64, bz), d263_vegetation_get(bx, 64, bz),
+                d263_continents_get(bx, 64, bz), d263_erosion_get(bx, 64, bz),
+                d263_ridges_get(bx, 64, bz)};
+        return x;
+    };
+    gate263_set_world_type(0);
+    gate263_init(seed);
+    Clim5 defClim[5];
+    for (int i = 0; i < 5; ++i) defClim[i] = readClim(pts[i][0], pts[i][1]);
+    const int gateQ[][3] = {{0, 0, 0}, {2, 9, 30}, {3752, 16, -696}, {107, 20, 259}};
+    int defBiome[4], defSwamp[4];
+    int64_t defNp[4][6];
+    for (int i = 0; i < 4; ++i) {
+        gate263_climate(gateQ[i][0], gateQ[i][1], gateQ[i][2], defNp[i]);
+        defSwamp[i] = gate263_bool_is_swamp(defNp[i]);
+        defBiome[i] = gate263_biome_at(gateQ[i][0], gateQ[i][1], gateQ[i][2]);
+    }
+    const int64_t zeroNp[6] = {0, 0, 0, 0, 0, 0};
+    const int defZeroSwamp = gate263_bool_is_swamp(zeroNp);
+    const int preQ[][2] = {{0, 0}, {2, 9}, {3752, -696}};
+
+    gate263_set_world_type(3);
+    gate263_init(seed);
+    for (int i = 0; i < 5; ++i) {
+        Clim5 a = readClim(pts[i][0], pts[i][1]);
+        EXPECT(a.t == defClim[i].t);
+        EXPECT(a.v == defClim[i].v);
+        EXPECT(a.c == defClim[i].c);
+        EXPECT(a.e == defClim[i].e);
+        EXPECT(a.r == defClim[i].r);
+    }
+    // 26.3 noise_settings/amplified.json: temperature/vegetation/continents/
+    // erosion/ridges = overworld/* (default), but depth = overworld_amplified/
+    // depth = offsetToDepth(amplified offset).  So the 6-param Climate.Sampler
+    // matches Default on 5 values and follows the AMPLIFIED offset for depth;
+    // the RTree winner/gate can therefore differ from Default via depth only.
+    bool sawNonSwampBiome = false;
+    int diffDepth = 0, diffBiome = 0;
+    for (int i = 0; i < 4; ++i) {
+        int64_t np[6];
+        gate263_climate(gateQ[i][0], gateQ[i][1], gateQ[i][2], np);
+        for (int k = 0; k < 4; ++k) EXPECT_EQ(np[k], defNp[i][k]);
+        EXPECT_EQ(np[5], defNp[i][5]);
+        const int64_t depthQ = static_cast<int64_t>(
+            d263_depth_get(gateQ[i][0] * 4, gateQ[i][1] * 4, gateQ[i][2] * 4) * 10000.0f);
+        EXPECT_EQ(np[4], depthQ);
+        if (np[4] != defNp[i][4]) ++diffDepth;
+        // Pure RTree(np) lookup: identical on the same np; no single bypass.
+        EXPECT_EQ(gate263_bool_is_swamp(np), defSwamp[i]);
+        const int b = gate263_biome_at(gateQ[i][0], gateQ[i][1], gateQ[i][2]);
+        if (b != 6) sawNonSwampBiome = true;
+        if (b != defBiome[i]) ++diffBiome;
+    }
+    EXPECT(diffDepth > 0);     // amplified depth is really used by the sampler
+    EXPECT(sawNonSwampBiome);  // amplified must NOT force-swamp the biome gate
+    EXPECT_EQ(gate263_bool_is_swamp(zeroNp), defZeroSwamp);
+    // precheck == real any-quartY swamp scan; gate == RTree(np at qy=start_y>>2);
+    // block wrappers match their quart-coordinate forms.
+    for (int i = 0; i < 3; ++i) {
+        int anySwamp = 0;
+        for (int qy = -17; qy <= 80; ++qy) {
+            if (gate263_biome_at(preQ[i][0], qy, preQ[i][1]) == 6) { anySwamp = 1; break; }
+        }
+        EXPECT_EQ(gate263_precheck(preQ[i][0], preQ[i][1]), anySwamp);
+        int64_t gnp[6];
+        gate263_climate(preQ[i][0], 95 >> 2, preQ[i][1], gnp);
+        EXPECT_EQ(gate263_gate(95, preQ[i][0], preQ[i][1]), gate263_bool_is_swamp(gnp));
+        EXPECT_EQ(gate263_gate_at_block(95, preQ[i][0] * 4, preQ[i][1] * 4),
+                  gate263_gate(95, preQ[i][0], preQ[i][1]));
+    }
+    std::printf("B-001c gate: climate t/v/c/e/r == default; depth differs in %d/4 "
+                "(amplified offset), biome_at differs in %d/4; zero-np swamp=%d (no bypass)\n",
+                diffDepth, diffBiome, defZeroSwamp);
+
+    // ---- amplified splines / slide (PSL, final, sloped_cheese) differ ----
+    struct Terr { float off, fac, jag, psl, sloped, fin; };
+    auto readTerr = [&](int bx, int by, int bz) {
+        Terr t{d263_offset_get(bx, by, bz), d263_factor_get(bx, by, bz),
+               d263_jaggedness_get(bx, by, bz), d263_psl_get(bx, bz),
+               d263_sloped_cheese_get(bx, by, bz), d263_final_get(bx, by, bz)};
+        return t;
+    };
+    const int tpts[][3] = {{15008, 64, -2784}, {2, 64, 9}, {-3328, 64, -2235}, {107, 64, 259}};
+    gate263_set_world_type(0);
+    gate263_init(seed);
+    Terr defT[4];
+    for (int i = 0; i < 4; ++i) defT[i] = readTerr(tpts[i][0], tpts[i][1], tpts[i][2]);
+    const int defBase0 = gate263_baseheight(15008, -2784);
+
+    gate263_set_world_type(3);
+    gate263_init(seed);
+    int diffOff = 0, diffFac = 0, diffJag = 0, diffPsl = 0, diffSloped = 0, diffFin = 0;
+    for (int i = 0; i < 4; ++i) {
+        Terr a = readTerr(tpts[i][0], tpts[i][1], tpts[i][2]);
+        if (a.off != defT[i].off) ++diffOff;
+        if (a.fac != defT[i].fac) ++diffFac;
+        if (a.jag != defT[i].jag) ++diffJag;
+        if (a.psl != defT[i].psl) ++diffPsl;
+        if (a.sloped != defT[i].sloped) ++diffSloped;
+        if (a.fin != defT[i].fin) ++diffFin;
+    }
+    EXPECT(diffOff > 0);
+    EXPECT(diffFac > 0);
+    EXPECT(diffPsl > 0);
+    EXPECT(diffSloped > 0);
+    EXPECT(diffFin > 0);
+    // Direct amplified-table check at a synthetic NoisePoint where all three
+    // splines differ from Default (float32 reference eval of the same JSON;
+    // p.normalized_weirdness = lysh_normalized_weirdness(w)).
+    {
+        lysh_noise_point p;
+        p.continentalness = 0.352400154f;
+        p.erosion = -0.892014205f;
+        p.weirdness = 0.799066007f;
+        p.normalized_weirdness = lysh_normalized_weirdness(p.weirdness);
+        EXPECT(std::fabs(p.normalized_weirdness - 0.602802038f) < 1e-7f);
+        float ao = 0.0f, af = 0.0f, aj = 0.0f;
+        lysh_terrain_splines_263_amplified(&p, &ao, &af, &aj);
+        EXPECT(std::fabs(ao - 2.1022079f) < 1e-5f);
+        EXPECT(std::fabs(af - 0.605005205f) < 1e-5f);
+        EXPECT(std::fabs(aj - 0.232805178f) < 1e-5f);
+        EXPECT(std::fabs(lysh_spline_apply(0, &p) - 1.03837883f) < 1e-5f);
+        EXPECT(std::fabs(lysh_spline_apply(74, &p) - 4.69000006f) < 1e-5f);
+        EXPECT(std::fabs(lysh_spline_apply(103, &p) - 0.116402589f) < 1e-5f);
+        EXPECT(ao != lysh_spline_apply(0, &p));
+        EXPECT(af != lysh_spline_apply(74, &p));
+        EXPECT(aj != lysh_spline_apply(103, &p));
+    }
+    const int ampBase0 = gate263_baseheight(15008, -2784);
+    EXPECT(ampBase0 != defBase0);
+    std::printf("B-001c splines: diff off/fac/jag/psl/sloped/final=%d/%d/%d/%d/%d/%d of 4; "
+                "baseheight(15008,-2784) default=%d amplified=%d\n",
+                diffOff, diffFac, diffJag, diffPsl, diffSloped, diffFin, defBase0, ampBase0);
+
+    // ---- 26.3 real amplified oracle: full 16x16 heightmaps ----
+    gate263_set_world_type(3);
+    gate263_init(seed);
+    java263_ctx* actx = java263_ctx_create(seed);
+    EXPECT(actx != nullptr);
+    if (actx) {
+        EXPECT_EQ(gate263_world_type(), 3);
+        EXPECT_EQ(d263_world_type(), 3);
+        struct OH { int cx, cz; unsigned long long fnv; int h0, h240; };
+        const OH oh[] = {
+            {938, -174, 0x64b593b7ccc6765eULL, 97, 107},
+            {2, 9, 0x20c2b7a7f4b55b8aULL, 122, 113},
+            {-3328, -2235, 0x47f1fbe93e5b1b09ULL, 138, 185},
+            {107, 259, 0x9526367a6ee16958ULL, 137, 63},
+            {0, 0, 0x02146eff237f6883ULL, 63, 63},
+        };
+        int h[256];
+        for (const OH& o : oh) {
+            java263_eval_chunk(actx, o.cx, o.cz, 1, h);
+            EXPECT_EQ(fnvHeights256(h), o.fnv);
+            EXPECT_EQ(h[0], o.h0);
+            EXPECT_EQ(h[240], o.h240);
+        }
+        // HPos over the known default hit BB: amplified terrain there is ~108.
+        java263_eval_chunk_footprint(actx, 938, -174, 1, h);
+        const int ampHpos = java263_mean_height(h, 15008, -2784, 15016, -2778);
+        EXPECT_EQ(ampHpos, 107);
+        std::printf("B-001c oracle: amplified heightmaps 938,-174 fnv=64b593b7ccc6765e "
+                    "(h[0]=97 h[240]=107) / 2,9 fnv=20c2b7a7f4b55b8a / -3328,-2235 "
+                    "fnv=47f1fbe93e5b1b09 / 107,259 fnv=9526367a6ee16958; "
+                    "amplified HPos(938,-174)=%d (default -54); baseheight=%d start_y=%d\n",
+                    ampHpos, ampBase0, gate263_start_y(15008, -2784));
+
+        // 13 real 26.3 amplified swamp huts (world_amp_real, structures on;
+        // starts read from NBT): expected HPos + BB origin/width.  Every one
+        // must match gate263_start_y/gate + amplified terrain HPos.
+        struct RH { int cx, cz, hpos; bool wide; };
+        const RH rh[] = {
+            {-3326, -2235, 121, false}, {-784240, 854357, 63, false},
+            {-853420, -1369459, 80, true}, {-1171312, -1137883, 113, true},
+            {-1172276, 390280, 67, true}, {-1695826, 1270252, 63, false},
+            {478287, -1681613, 63, true}, {515500, 1079060, 110, false},
+            {750532, -42620, 137, true}, {908439, -1128692, 98, false},
+            {938, -174, 107, true}, {107, 260, 65, true},
+            {1824390, -784960, 63, false},
+        };
+        int realMatches = 0;
+        for (const RH& r : rh) {
+            const java263::HutPrediction hp =
+                java263::predictSwampHutWithContext(seed, r.cx, r.cz, 0, actx);
+            EXPECT(hp.gate_ok);
+            EXPECT_EQ(hp.hpos, r.hpos);
+            EXPECT_EQ(hp.x0, r.cx * 16);
+            EXPECT_EQ(hp.z0, r.cz * 16);
+            EXPECT(hp.wide_x == r.wide);
+            if (hp.gate_ok && hp.hpos == r.hpos) ++realMatches;
+        }
+        EXPECT_EQ(realMatches, 13);
+        std::printf("B-001c real amplified huts: %d/13 HPos+BB-origin+wide match "
+                    "(HPos 63,63,63,63,65,67,80,98,107,110,113,121,137)\n", realMatches);
+
+        // 15/15 oracle-confirmed "lowest amplified candidates" (forceloaded in
+        // world_amp_real): each chunk really holds a swamp_hut with HPos=63,
+        // and the 8 gate-failing negative controls hold none (real: 0 huts).
+        struct RC { int cx, cz; bool wide; };
+        const RC rc[] = {
+            {-8191, -1664, false}, {-8169, 6228, true}, {-8157, 4832, false},
+            {-8149, 1590, false}, {-8144, 1641, false}, {-8144, 1678, true},
+            {-8139, -1660, false}, {-8138, 6156, false}, {-8116, 3521, false},
+            {-8115, -1468, false}, {-8113, -4083, true}, {-8106, 4774, false},
+            {-8095, 1551, false}, {-8082, 7734, false}, {-8081, -1462, true},
+        };
+        int real15 = 0;
+        for (const RC& r : rc) {
+            const java263::HutPrediction hp =
+                java263::predictSwampHutWithContext(seed, r.cx, r.cz, 0, actx);
+            EXPECT(hp.gate_ok);
+            EXPECT_EQ(hp.hpos, 63);
+            EXPECT(hp.wide_x == r.wide);
+            if (hp.gate_ok && hp.hpos == 63) ++real15;
+        }
+        EXPECT_EQ(real15, 15);
+        struct NC { int cx, cz, start_y; };
+        const NC nc[] = {{6792, -6781, 35}, {521, -4981, 48}, {4356, 4576, 53},
+                         {15, -287, 54}, {-3064, -850, 59}, {2154, 2959, 61},
+                         {5866, 1486, 61}, {-8192, -7407, 62}};
+        int negOk = 0;
+        for (const NC& n : nc) {
+            EXPECT_EQ(gate263_start_y(n.cx * 16 + 8, n.cz * 16 + 8), n.start_y);
+            EXPECT_EQ(gate263_gate(n.start_y, 4 * n.cx + 2, 4 * n.cz + 2), 0);
+            const java263::HutPrediction hp =
+                java263::predictSwampHutWithContext(seed, n.cx, n.cz, 0, actx);
+            EXPECT(!hp.gate_ok);
+            if (!hp.gate_ok) ++negOk;
+        }
+        EXPECT_EQ(negOk, 8);
+        std::printf("B-001c oracle candidates: 15/15 lowest real swamp_hut HPos=63 "
+                    "+ wide match; 8/8 gate-fail negative controls no hut\n");
+        java263_ctx_destroy(actx);
+    }
+
+    // ---- real 26.3 default & LargeBiomes swamp-hut HPos (oracle hits) --------
+    // world_default_real 13 hits + world_large_real 5 hits (NBT starts): for each
+    // real BB, our terrain-only footprint heights averaged over the real BB must
+    // equal the reported HPos, and gate263_start_y/gate must pass.  Default hits
+    // are the known low-Y points; LargeBiomes hits are the 5 located large huts.
+    {
+        struct RHit { int wt, cx, cz, hpos, x0, z0, x1, z1; };
+        const RHit rh2[] = {
+            {0, -1695826, 1270252, -46, -27133216, 20324032, -27133210, 20324040},
+            {0, -1172276, 390280, -43, -18756416, 6244480, -18756408, 6244486},
+            {0, -1171312, -1137883, -54, -18740992, -18206128, -18740984, -18206122},
+            {0, -853420, -1369459, -53, -13654720, -21911344, -13654712, -21911338},
+            {0, -784240, 854357, -43, -12547840, 13669712, -12547834, 13669720},
+            {0, -3326, -2235, 67, -53216, -35760, -53210, -35752},
+            {0, 107, 260, 65, 1712, 4160, 1720, 4166},
+            {0, 938, -174, -54, 15008, -2784, 15016, -2778},
+            {0, 478287, -1681613, -43, 7652592, -26905808, 7652600, -26905802},
+            {0, 515500, 1079060, -44, 8248000, 17264960, 8248006, 17264968},
+            {0, 750532, -42620, -47, 12008512, -681920, 12008520, -681914},
+            {0, 908439, -1128692, -47, 14535024, -18059072, 14535030, -18059064},
+            {0, 1824390, -784960, -53, 29190240, -12559360, 29190246, -12559352},
+            {1, -10156, 7406, 69, -162496, 118496, -162488, 118502},
+            {1, -2838, -1994, 64, -45408, -31904, -45400, -31898},
+            {1, 372, -106, 77, 5952, -1696, 5958, -1688},
+            {1, 1220, -462, 69, 19520, -7392, 19528, -7386},
+            {1, 4439, 5571, 64, 71024, 89136, 71030, 89144},
+        };
+        int okDef = 0, okLarge = 0, nDef = 0, nLarge = 0;
+        for (int wt = 0; wt <= 1; ++wt) {
+            gate263_set_tree_version(GATE263_TREE_263);
+            gate263_set_world_type(wt);
+            gate263_init(seed);
+            java263_ctx* rctx = java263_ctx_create(seed);
+            EXPECT(rctx != nullptr);
+            if (!rctx) continue;
+            int h[256];
+            for (const RHit& r : rh2) {
+                if (r.wt != wt) continue;
+                java263_eval_chunk_footprint(rctx, r.cx, r.cz, 1, h);
+                const int hp = java263_mean_height(h, r.x0, r.z0, r.x1, r.z1);
+                EXPECT_EQ(hp, r.hpos);
+                const int sy = gate263_start_y(r.cx * 16 + 8, r.cz * 16 + 8);
+                EXPECT_EQ(gate263_gate(sy, 4 * r.cx + 2, 4 * r.cz + 2), 1);
+                if (wt == 0) { ++nDef; if (hp == r.hpos) ++okDef; }
+                else { ++nLarge; if (hp == r.hpos) ++okLarge; }
+            }
+            java263_ctx_destroy(rctx);
+        }
+        EXPECT_EQ(okDef, 13);
+        EXPECT_EQ(okLarge, 5);
+        std::printf("B-001c real HPos: default %d/%d + LargeBiomes %d/%d BB-mean+gate "
+                    "match (large: 64,64,69,69,77)\n", okDef, nDef, okLarge, nLarge);
+    }
+
+    // ---- CPU exact search accepts Amplified, restores previous world type ----
+    gate263_set_tree_version(GATE263_TREE_263);
+    gate263_set_world_type(static_cast<int>(WorldGenType::LargeBiomes));
+    gate263_init(seed);
+    const auto defRes = java263::searchSwampHutExactVersion(
+        seed, 15008 - 2048, 15008 + 2048, -2784 - 2048, -2784 + 2048, -40, 6, false, -64, 0,
+        nullptr, {}, nullptr, WorldGenType::Default);
+    EXPECT_EQ(gate263_world_type(), 1);
+    EXPECT_EQ(gate263_tree_version(), GATE263_TREE_263);
+    const auto ampRes = java263::searchSwampHutExactVersion(
+        seed, 15008 - 2048, 15008 + 2048, -2784 - 2048, -2784 + 2048, -40, 6, false, -64, 0,
+        nullptr, {}, nullptr, WorldGenType::Amplified);
+    EXPECT_EQ(gate263_world_type(), 1);  // restored to previous LargeBiomes
+    EXPECT_EQ(gate263_tree_version(), GATE263_TREE_263);
+    EXPECT_EQ(d263_world_type(), 1);
+    EXPECT_EQ(ampRes.processed, ampRes.total);
+    EXPECT(!ampRes.cancelled);
+    bool defHasKnown = false, ampHasKnownChunk = false;
+    for (const auto& h : defRes.hits)
+        if (h.x0 == 15008 && h.z0 == -2784 && h.hpos == -54) defHasKnown = true;
+    for (const auto& h : ampRes.hits) {
+        EXPECT(h.gate_ok);
+        EXPECT(h.hpos >= -64 && h.hpos <= -40);
+        if (h.x0 == 15008 && h.z0 == -2784) ampHasKnownChunk = true;
+    }
+    EXPECT(defHasKnown);
+    EXPECT(!ampHasKnownChunk);  // amplified HPos at the default hit chunk is 107
+    std::printf("B-001c search half=2048 default: hits=%zu gatePasses=%lld | amplified: "
+                "hits=%zu gatePasses=%lld (default hit chunk absent in amplified)\n",
+                defRes.hits.size(), static_cast<long long>(defRes.gatePasses),
+                ampRes.hits.size(), static_cast<long long>(ampRes.gatePasses));
+
+    // ---- fast tier: runs with amplified terrain, not single bypass -------------
+    gate263_set_tree_version(GATE263_TREE_263);
+    gate263_set_world_type(2);  // SingleSwamp as the pre-set value to restore
+    gate263_init(seed);
+    const auto ampFast = java263::searchSwampHutExactVersion(
+        seed, 15008 - 256, 15008 + 256, -2784 - 256, -2784 + 256, -40, 6, false, -64, 2,
+        nullptr, {}, nullptr, WorldGenType::Amplified);
+    EXPECT_EQ(gate263_world_type(), 2);
+    EXPECT_EQ(gate263_tree_version(), GATE263_TREE_263);
+    EXPECT_EQ(d263_world_type(), 0);  // mapped from restored SingleSwamp
+    EXPECT_EQ(ampFast.processed, ampFast.total);
+    EXPECT(!ampFast.cancelled);
+    EXPECT(ampFast.candidates >= 1);
+    for (const auto& h : ampFast.hits) {
+        EXPECT(h.gate_ok);
+        EXPECT(h.hpos >= -64 && h.hpos <= -40);
+        EXPECT(!(h.x0 == 15008 && h.z0 == -2784));
+    }
+
+    // ---- app-level runSearch worldType=3 (26.3) at maxY 63/70 ------------------
+    // centre = first lowest-15 amplified gate-passing chunk (-8191,-1664),
+    // origin (-131056,-26624) / chunk centre (-131048,-26616).  Real amplified
+    // huts at HPos=63 exist (world_amp_real); these candidates are terrain-only
+    // predictions (no early structures).  radius 4096: 5 hits at maxY=63
+    // (exhaustive) / 8 at maxY=70 (fast).  radius 16384 at maxY=70: 28 hits,
+    // fast == exhaustive (verified; at maxY=80 fast drops 1 of 37: lossy).
+    {
+        struct HKey {
+            int y, x, z;
+            bool operator==(const HKey& o) const { return y == o.y && x == o.x && z == o.z; }
+        };
+        auto keyLess = [](const HKey& a, const HKey& b) {
+            if (a.y != b.y) return a.y < b.y;
+            if (a.x != b.x) return a.x < b.x;
+            return a.z < b.z;
+        };
+        auto hitKeys = [&](const SearchOutcome& o) {
+            std::vector<HKey> v;
+            for (const SearchHit& h : o.hits) v.push_back(HKey{h.approxY, h.x, h.z});
+            std::sort(v.begin(), v.end(), keyLess);
+            return v;
+        };
+        SearchConfig cfg = defaultSearchConfig();
+        cfg.seed = kKnownSeed;
+        cfg.platform = Platform::Java;
+        cfg.versionId = 0;  // 26.3 oracle version
+        cfg.worldType = WorldGenType::Amplified;
+        cfg.centerX = -131056 + 8;
+        cfg.centerZ = -26624 + 8;
+        cfg.radius = 4096;
+        cfg.lowYMin = -64;
+        cfg.threads = 0;  // auto
+        cfg.gpuAccel = false;
+        cfg.maxResults = 100;
+        cfg.javaSearchMode = 1;
+        cfg.lowYThreshold = 63;
+        const SearchOutcome ex63 = runSearch(cfg);
+        EXPECT(ex63.error == SearchError::None);
+        EXPECT(ex63.progress.completed);
+        EXPECT(!ex63.usedGpu);
+        EXPECT_EQ(ex63.hits.size(), 5u);
+        const auto ex63k = hitKeys(ex63);
+        EXPECT(std::binary_search(ex63k.begin(), ex63k.end(), HKey{63, -131056, -26624}, keyLess));
+
+        cfg.javaSearchMode = 0;
+        cfg.lowYThreshold = 70;
+        const SearchOutcome fa70 = runSearch(cfg);
+        EXPECT(fa70.error == SearchError::None);
+        EXPECT(fa70.progress.completed);
+        EXPECT(!fa70.usedGpu);
+        EXPECT_EQ(fa70.hits.size(), 8u);
+        const auto fa70k = hitKeys(fa70);
+        EXPECT(std::binary_search(fa70k.begin(), fa70k.end(), HKey{63, -131056, -26624}, keyLess));
+
+        cfg.radius = 16384;
+        cfg.javaSearchMode = 1;
+        cfg.lowYThreshold = 70;
+        const SearchOutcome ex70big = runSearch(cfg);
+        cfg.javaSearchMode = 0;
+        const SearchOutcome fa70big = runSearch(cfg);
+        EXPECT(ex70big.error == SearchError::None && fa70big.error == SearchError::None);
+        EXPECT_EQ(ex70big.hits.size(), 28u);
+        EXPECT_EQ(fa70big.hits.size(), 28u);
+        const auto ak = hitKeys(ex70big), bk = hitKeys(fa70big);
+        EXPECT(ak == bk);  // fast == exhaustive at maxY=70 on this radius
+        EXPECT(std::binary_search(ak.begin(), ak.end(), HKey{63, -146432, -39584}, keyLess));
+        std::printf("B-001c runSearch amplified(26.3): r=4096 exh@63=%zu fast@70=%zu; "
+                    "r=16384 exh@70=%zu fast@70=%zu (sets equal=%d); target HPos63 "
+                    "(-131056,-26624) found\n",
+                    ex63.hits.size(), fa70.hits.size(), ex70big.hits.size(), fa70big.hits.size(),
+                    ak == bk ? 1 : 0);
+    }
+
+    gate263_set_tree_version(previousTree);
+    gate263_set_world_type(previousWorldType);
+    if (previousWorldType != 3) {
+        // gate263_set_world_type re-derives d263's code from the previous type.
+        EXPECT_EQ(d263_world_type(), previousWorldType == 1 ? 1 : 0);
+    }
+}
+
 // CORE-02: pillagerOutpostFrequency() takes block coordinates; the call site
 // passed chunk coordinates (double shift), dropping conservative outpost risk.
 void testCore02OutpostRisk() {
@@ -4403,6 +4877,7 @@ int main(int argc, char** argv) {
     testWorldGenTypes();
     testWorldTypeLargeGateAndClimate();
     testWorldTypeSearchAndSingle();
+    testWorldTypeAmplified();
     testCancellationAndJob();
     testLowyExactPrecisionTier();
     testV031Bedrock96AndJavaFallback();

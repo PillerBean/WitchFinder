@@ -352,7 +352,7 @@ void QmlBridge::loadScope() {
     javaSearchMode_ = std::clamp(settings.value(QStringLiteral("search/javaSearchMode"), 0).toInt(), 0, 1);
     // B-001a workbench parameter: survives platform switches and is NOT reset
     // by resetPreferences(); unknown/corrupt saved values fall back to default.
-    worldType_ = std::clamp(settings.value(QStringLiteral("search/worldType"), 0).toInt(), 0, 2);
+    worldType_ = std::clamp(settings.value(QStringLiteral("search/worldType"), 0).toInt(), 0, 3);
     // One-time migration: earlier builds persisted the old default "500".
     // Existing users should get the new default 10 unless they choose otherwise.
     if (!settings.value(QStringLiteral("search/uxRound7Migrated"), false).toBool()) {
@@ -860,9 +860,10 @@ void QmlBridge::setJavaSearchMode(int value) {
 
 void QmlBridge::setWorldType(int value) {
     if (running_ || cancelling_) return;
-    // B-001b: the world type drives both the biome map and the Java search
-    // config; single-swamp restrictions are enforced by startBlockReason().
-    value = std::clamp(value, 0, 2);
+    // The world type drives both the biome map and the Java search config
+    // (0 default, 1 large biomes, 2 single swamp, 3 amplified); single-swamp
+    // restrictions are enforced by startBlockReason().
+    value = std::clamp(value, 0, 3);
     if (worldType_ == value) return;
     const int oldValue = worldType_;
     worldType_ = value;
@@ -978,7 +979,9 @@ QString QmlBridge::startBlockReason() const {
         // Only an actually active GPU fast search is restricted by Y>0 range
         // size.  Complete exhaustive mode is CPU-only and only warns (no
         // refusal, no ack gate); GPU is simply kept out of that run.
-        if (gpuActive() && ymax > 0 && regionCount() > kGpuGenericMaxRegions)
+        const std::int64_t genericRegionCap =
+            worldType_ == 3 ? kGpuGenericMaxRegionsAmplified : kGpuGenericMaxRegions;
+        if (gpuActive() && ymax > 0 && regionCount() > genericRegionCap)
             return QStringLiteral("gpuUnsupportedY");
     }
     return QString();

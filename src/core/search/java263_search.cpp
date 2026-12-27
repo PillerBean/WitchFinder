@@ -31,6 +31,22 @@ namespace {
 
 using Clock = std::chrono::steady_clock;
 
+// Amplified generic (Y max > 0) GPU path: swamp screen + baseheight/gate/HPos
+// pipeline (no entrance/PSL low-Y proxy).  Its cost scales with the ~1.4%
+// swamp candidates, not with the region count, and Amplified typically needs
+// Y max >= 63 (terrain at/above sea level), so allow the common +/-262144 range
+// (1,050,625 regions) up to ~2M regions; the full map (13.7B) is still
+// rejected up front.  Other world types keep kGpuGenericMaxRegions (20k).
+// NOTE this generic path keeps the pre-existing HPos proxy: the mean of the
+// 63 pre-carver `gate263_baseheight` columns, not CPU's generation-time
+// heights (carver/surface/fluid spread).  It is therefore lossy by ~1 at the
+// sea-level boundary (measured r262144 yMax=63: GPU 5207 vs CPU 5222, 15
+// chunks HPos 63<->64; r4096 real-hit neighbourhood exact 8==8==8).
+// (kGpuGenericMaxRegionsAmplified is shared with QmlBridge via types.h.)
+// Hard safety cap on the actual generic-path swamp candidates for Amplified
+// (r262144 is ~14k).  Exceeding it is an explicit GPU error, never truncation.
+constexpr std::size_t kGpuGenericMaxCandidatesAmplified = 100000;
+
 std::int64_t javaFloorDiv64(std::int64_t a, std::int64_t b) {
     std::int64_t q = a / b;
     if ((a % b != 0) && ((a < 0) != (b < 0))) --q;
@@ -293,6 +309,15 @@ java263::ExactSearchResult searchNativeGpu(
     // pipeline (practical only for small ranges; the bridge blocks large Y>0
     // GPU ranges up-front instead of falling back).
     const bool useEntranceFilter = maxY <= 0;
+    // worldType is forwarded unchanged to every GPU stage.  Amplified (3)
+    // therefore keeps the default climate/entrance screen and the default
+    // RTree/tree plus five default climate fields, while pslFilterCandidates /
+    // finalDensityProbe / baseheightColumns switch to the amplified density &
+    // PSL tables and slideOverworld(true); the RTree gate's depth field also
+    // uses the amplified offset spline (overworld_amplified/depth).  The low-Y
+    // entrance/PSL/probe prefilters remain lossy for Amplified (larger terrain
+    // relief): the GPU fast tier is not a certification of recall and needs
+    // real-game oracle validation.
     const auto started = Clock::now();
     double rawScreenSeconds = 0.0;
     double pslSeconds = 0.0;
@@ -352,6 +377,14 @@ java263::ExactSearchResult searchNativeGpu(
     if (cancelled) {
         result.cancelled = true;
         *gpuOk = true;
+        return result;
+    }
+    if (!useEntranceFilter && worldType == WorldGenType::Amplified &&
+        entranceCands.size() > kGpuGenericMaxCandidatesAmplified) {
+        if (gpuError)
+            *gpuError = "GPU generic path: " + std::to_string(entranceCands.size()) +
+                        " amplified swamp candidates exceed limit " +
+                        std::to_string(kGpuGenericMaxCandidatesAmplified);
         return result;
     }
 
@@ -453,9 +486,10 @@ java263::ExactSearchResult searchNativeGpu(
         if (std::getenv("WF_GPU_DEBUG")) {
             const double totalSec = std::chrono::duration<double>(Clock::now() - started).count();
             std::fprintf(stderr,
-                         "gpu-pipeline: total=%.2fs rawScreen=%.2fs scanned=%lld swamp=%lld "
+                         "gpu-pipeline: worldType=%d total=%.2fs rawScreen=%.2fs scanned=%lld swamp=%lld "
                          "entrance=%lld psl=%lld base=%lld gate=%lld hits=%zu cancelled=0\n",
-                         totalSec, rawScreenSeconds, static_cast<long long>(scannedBase),
+                         (int)worldType, totalSec, rawScreenSeconds,
+                         static_cast<long long>(scannedBase),
                          static_cast<long long>(rawSwamp), static_cast<long long>(rawEntrance),
                          static_cast<long long>(pslPasses), 0LL, 0LL, result.hits.size());
         }
@@ -612,11 +646,12 @@ java263::ExactSearchResult searchNativeGpu(
     if (std::getenv("WF_GPU_DEBUG")) {
         const double totalSec = std::chrono::duration<double>(Clock::now() - started).count();
         std::fprintf(stderr,
-                     "gpu-pipeline: total=%.2fs rawScreen=%.2fs scanned=%lld swamp=%lld "
+                     "gpu-pipeline: worldType=%d total=%.2fs rawScreen=%.2fs scanned=%lld swamp=%lld "
                      "entrance=%lld psl=%lld base=%lld gate=%lld hits=%zu "
                      "pslSec=%.3f footBH=%.3f finalBH=%.3f gateSec=%.3f "
                      "screenSwamp=%.2fs screenEntrance=%.2fs cancelled=0\n",
-                     totalSec, rawScreenSeconds, static_cast<long long>(scannedBase),
+                     (int)worldType, totalSec, rawScreenSeconds,
+                     static_cast<long long>(scannedBase),
                      static_cast<long long>(rawSwamp), static_cast<long long>(rawEntrance),
                      static_cast<long long>(pslPassTotal), static_cast<long long>(basePassTotal),
                      static_cast<long long>(gatePassTotal), result.hits.size(),
@@ -690,14 +725,28 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
     // Exhaustive mode is CPU-only; a retained GPU request only applies to the
     // native fast path.  It is never an error and never a GPU->CPU fallback.
     const bool gpuEligible = config.gpuAccel && config.javaSearchMode == 0;
+    // QA-only override (same spirit as WF_GPU_CHUNK/WF_GPU_BANDS): lets a
+    // measurement run lift the generic region cap without changing the
+    // shipped default; unset/invalid keeps the production caps below.
+    std::int64_t genericRegionCap =
+        config.worldType == WorldGenType::Amplified ? kGpuGenericMaxRegionsAmplified
+                                                    : kGpuGenericMaxRegions;
+    if (const char* capEnv = std::getenv("WF_GPU_GENERIC_MAX_REGIONS")) {
+        const long long v = std::atoll(capEnv);
+        if (v > 0) genericRegionCap = static_cast<std::int64_t>(v);
+    }
     if (gpuEligible && config.lowYThreshold > 0 &&
-        total > kGpuGenericMaxRegions) {
+        total > genericRegionCap) {
         // Generic (Y max > 0) GPU finalization runs the 63-column baseheight
-        // pipeline for every swamp candidate; large ranges are not practical.
+        // pipeline for every swamp candidate.  Amplified allows larger ranges
+        // (candidate-bound; same pre-carver HPos proxy as the existing Y>0
+        // generic path); other world types keep the small-range 20k limit.
         // This is rejected up-front, never downgraded to a CPU search.
         outcome.error = SearchError::InvalidConfiguration;
         outcome.errorDetail =
-            "GPU generic path (Y max > 0) is limited to small ranges; use Y max <= 0 or disable GPU";
+            config.worldType == WorldGenType::Amplified
+                ? "GPU generic path (Y max > 0) for Amplified is limited to ranges up to ~2M regions (r~360k); use a smaller range or disable GPU"
+                : "GPU generic path (Y max > 0) is limited to small ranges; use Y max <= 0 or disable GPU";
         outcome.elapsedSeconds = std::chrono::duration<double>(Clock::now() - started).count();
         return outcome;
     }

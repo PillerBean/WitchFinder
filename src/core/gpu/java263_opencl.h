@@ -42,6 +42,10 @@ DeviceInfo probeDevice();
 /// use this function.  Returns ok=false with an error string when OpenCL is
 /// unavailable or a kernel/buffer operation fails, so callers can fall back
 /// to the CPU path.
+/// World types: LargeBiomes uses the *_large climate pack; SingleSwamp skips
+/// the biome gate; Amplified (26.3) uses the default climate pack, default
+/// 1.30 erosion bound, default swamp tree and default entrance probes (only
+/// its terrain density/PSL differ, which is handled by the finalizer APIs).
 struct ScreenResult {
     bool ok = false;
     bool cancelled = false;
@@ -72,7 +76,9 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
 /// fail the search and must NOT fall back to a CPU search.
 
 /// Exact PSL>=56 filter for entrance survivors (strict OpenCL program,
-/// bit-identical to CPU d263_psl_get).
+/// bit-identical to CPU d263_psl_get).  Amplified selects the
+/// overworld_amplified PSL spline table and slideOverworld(true) parameters;
+/// its climate input is the default pack.
 struct PslFilterResult {
     bool ok = false;
     bool cancelled = false;
@@ -87,7 +93,9 @@ PslFilterResult pslFilterCandidates(
     WorldGenType worldType = WorldGenType::Default);
 
 /// Exact gate263_baseheight for a batch of block columns (density final_col +
-/// aquifer).  Result is first non-air y + 1, or -64.
+/// aquifer).  Result is first non-air y + 1, or -64.  Amplified selects the
+/// amplified density spline tables, slideOverworld(true) (PSL and final) and
+/// amplified depth in the aquifer exclusion test; noise packs stay default.
 struct BaseheightBatchResult {
     bool ok = false;
     bool cancelled = false;
@@ -109,6 +117,7 @@ BaseheightBatchResult baseheightColumns(
 /// has column value <= 0, so pass is a superset of the baseheight passers:
 /// filtering by it changes no baseheight/gate/hit outcome while skipping the
 /// full 384-sample column for the rejected majority.
+/// Amplified evaluates the same probe with the amplified density tables/slide.
 struct FinalProbeResult {
     bool ok = false;
     bool cancelled = false;
@@ -123,6 +132,10 @@ FinalProbeResult finalDensityProbe(
 
 /// Exact RTree swamp gate for a batch of (chunk cx, cz, chunk-centre start_y)
 /// points, using the version's exact tree and strict climate/depth sampling.
+/// Amplified keeps the default climate pack, default RTree and the five
+/// default climate fields, but 26.3 noise_settings/amplified.json sets the
+/// climate depth to overworld_amplified/depth (offsetToDepth of the amplified
+/// offset spline): the gate's sixth field uses the amplified table.
 struct GatePoint {
     int cx = 0;
     int cz = 0;

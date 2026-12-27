@@ -104,10 +104,10 @@ bool validateSearchConfig(const SearchConfig& config, std::string* reason) {
     if (!version || version->platform != config.platform) {
         return fail("version does not belong to platform");
     }
-    // B-001b world types: Java supports Default/LargeBiomes/SingleSwamp;
-    // Bedrock has no world-type selection (always Default).
-    if (static_cast<int>(config.worldType) < 0 || static_cast<int>(config.worldType) > 2) {
-        return fail("worldType must be 0, 1, or 2");
+    // Java supports Default/LargeBiomes/SingleSwamp/Amplified; Bedrock has no
+    // world-type selection (always Default).
+    if (static_cast<int>(config.worldType) < 0 || static_cast<int>(config.worldType) > 3) {
+        return fail("worldType must be 0, 1, 2, or 3");
     }
     if (config.platform == Platform::Bedrock && config.worldType != WorldGenType::Default) {
         return fail("worldType is only supported for Java");

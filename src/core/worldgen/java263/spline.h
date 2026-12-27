@@ -67,4 +67,14 @@ float lysh_terrain_offset(float c, float e, float w);
 float lysh_terrain_factor(float c, float e, float w);
 float lysh_terrain_peak(float c, float e, float w);
 
+/* 26.3 overworld_amplified 样条（terrain_table_amplified.h，从
+ * overworld_amplified/{offset,factor,jaggedness}.json 生成，float32）。
+ * 入参是已组装的 NoisePoint（coord 0=continentalness 1=erosion
+ * 2=ridges_folded 3=ridges；与 default 表同一套坐标语义）。
+ * *offset_spline 不含 -0.50375 常数（调用方加）；*jaggedness 是 JSON 的
+ * jaggedness 样条（非 multiply 后的 jaggedness*noise.halfNegative()）。 */
+void lysh_terrain_splines_263_amplified(const lysh_noise_point *p,
+                                        float *offset_spline, float *factor,
+                                        float *jaggedness);
+
 #endif /* LYSH_SPLINE_H */

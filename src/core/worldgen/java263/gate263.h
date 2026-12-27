@@ -47,11 +47,14 @@ void gate263_set_tree_version(int version);
 int gate263_tree_version(void);
 
 /* World type selector (mirrors witchfinder::WorldGenType: 0 Default,
- * 1 LargeBiomes, 2 SingleSwamp), thread-local, default 0.  Independent of the
- * tree version.  gate263_init() keeps the selected world type (and passes the
- * effective climate type to d263).  LargeBiomes samples the *_large climate
- * noises; SingleSwamp makes gate/precheck/bool_is_swamp always 1 and
- * biome_at return 6, while baseheight/start_y keep the default climate. */
+ * 1 LargeBiomes, 2 SingleSwamp, 3 Amplified), thread-local, default 0.
+ * Independent of the tree version.  gate263_init() keeps the selected world
+ * type (and passes the effective type to d263: 1 -> large, 3 -> amplified,
+ * 0/2 -> default).  LargeBiomes samples the *_large climate noises;
+ * SingleSwamp makes gate/precheck/bool_is_swamp always 1 and biome_at return
+ * 6, while baseheight/start_y keep the default climate.  Amplified keeps the
+ * default climate/RTree gate and default biome layout (no single bypass) while
+ * baseheight/start_y/HPos use the amplified terrain (d263 world type 3). */
 void gate263_set_world_type(int world_type);
 int gate263_world_type(void);
 

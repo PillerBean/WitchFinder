@@ -7,11 +7,16 @@
 void d263_init(uint64_t seed);
 
 /* World type selector (mirrors witchfinder::WorldGenType: 0 Default,
- * 1 LargeBiomes, 2 SingleSwamp).  Thread-local; default 0.  LargeBiomes uses
- * the *_large variants of temperature/vegetation/continentalness/erosion for
- * both get and volume climate paths (ridge/offset are unchanged).
- * SingleSwamp keeps the default climate (its gate is bypassed and terrain,
- * baseheight/HPos use the default climate). */
+ * 1 LargeBiomes, 2 SingleSwamp, 3 Amplified).  Thread-local; default 0.
+ * LargeBiomes uses the *_large variants of temperature/vegetation/
+ * continentalness/erosion for both get and volume climate paths (ridge/
+ * offset are unchanged).  SingleSwamp keeps the default climate (its gate is
+ * bypassed and terrain, baseheight/HPos use the default climate).
+ * Amplified keeps the DEFAULT climate/biome noises but switches the terrain
+ * spline tables to 26.3 overworld_amplified/{offset,factor,jaggedness}.json and
+ * uses slideOverworld(true): top gradient 304..320, bottomTarget 0.4 for both
+ * preliminary_surface_level and final_density.  It flows through
+ * sloped_cheese/offset/factor/jaggedness/depth/PSL/final/aquifer/height. */
 void d263_set_world_type(int world_type);
 int d263_world_type(void);
 

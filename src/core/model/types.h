@@ -25,18 +25,26 @@ constexpr int kMaxBedrockSimDistance = 12;
 /// GPU generic (Y max > 0) path enumerates every swamp candidate and runs the
 /// exact 63-column baseheight finalizer; only small ranges are practical.
 constexpr std::int64_t kGpuGenericMaxRegions = 20000;
+/// Amplified (Y max > 0 is the normal case: terrain lies around y~63+): the
+/// GPU generic path may cover the default 262144 radius (1,050,625 regions);
+/// it is still capped and larger ranges are rejected up front.
+constexpr std::int64_t kGpuGenericMaxRegionsAmplified = 2000000;
 
 enum class Platform : int {
     Java = 0,
     Bedrock = 1,
 };
 
-/// Java world type for biome generation and search (B-001a/B-001b).  Bedrock
-/// only supports Default (enforced by validateSearchConfig).
+/// Java world type for biome generation and search.  Bedrock only supports
+/// Default (enforced by validateSearchConfig).
+///   Default / LargeBiomes / SingleSwamp are B-001a/B-001b.
+///   Amplified (B-001c) is a distinct world type: default biomes, amplified
+///   terrain noise router (see density263 / GPU density kernels).
 enum class WorldGenType : int {
     Default = 0,
     LargeBiomes = 1,   ///< cubiomes LARGE_BIOMES (4x climate/biome layout)
     SingleSwamp = 2,   ///< single biome: swamp (id 6) everywhere
+    Amplified = 3,     ///< Java Amplified: default biomes, overworld_amplified terrain
 };
 
 /// Biome id of the only single-biome option exposed by WitchFinder.
@@ -50,6 +58,8 @@ inline WorldGenType worldGenTypeFromInt(int value) {
             return WorldGenType::LargeBiomes;
         case static_cast<int>(WorldGenType::SingleSwamp):
             return WorldGenType::SingleSwamp;
+        case static_cast<int>(WorldGenType::Amplified):
+            return WorldGenType::Amplified;
         default:
             return WorldGenType::Default;
     }
@@ -65,7 +75,7 @@ struct SearchConfig {
     std::int64_t seed = 0;
     Platform platform = Platform::Java;
     int versionId = 6;                 ///< id from version_registry() (default: Java 26.4)
-    /// Java only (B-001b): 0 = default, 1 = LargeBiomes, 2 = SingleSwamp.
+    /// Java only: 0 = default, 1 = LargeBiomes, 2 = SingleSwamp, 3 = Amplified.
     /// Bedrock searches must keep Default.
     WorldGenType worldType = WorldGenType::Default;
     std::int64_t centerX = 0;

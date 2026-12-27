@@ -46,12 +46,14 @@ int gate263_tree_version(void)
 
 void gate263_set_world_type(int world_type)
 {
-    if (world_type != 0 && world_type != 1 && world_type != 2) world_type = 0;
+    if (world_type < 0 || world_type > 3) world_type = 0;
     g_gate263_world_type = world_type;
     /* LargeBiomes uses the *_large climate names; SingleSwamp and Default
      * keep the default climate (single's gate is bypassed; terrain stays on
-     * the default climate). */
-    d263_set_world_type(world_type == 1 ? 1 : 0);
+     * the default climate).  Amplified keeps the default climate/biome/RTree
+     * gate, but its terrain splines and slide parameters are amplified (d263
+     * code 3).  Mapping: 1 -> 1, 3 -> 3, 0/2 -> 0. */
+    d263_set_world_type(world_type == 1 ? 1 : (world_type == 3 ? 3 : 0));
 }
 
 int gate263_world_type(void)
@@ -74,7 +76,8 @@ void gate263_init(uint64_t seed)
 {
     g_gate263_seed = seed;
     d263_set_upscale_264(g_gate263_tree_version == GATE263_TREE_264);
-    d263_set_world_type(g_gate263_world_type == 1 ? 1 : 0);
+    d263_set_world_type(g_gate263_world_type == 1 ? 1
+                        : (g_gate263_world_type == 3 ? 3 : 0));
     d263_init(seed);
     aq263_init(seed);
 }

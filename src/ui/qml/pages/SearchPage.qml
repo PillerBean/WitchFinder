@@ -41,12 +41,13 @@ Item {
     readonly property bool javaExact: !page.isBedrock && page.currentVersionOption.exact === true
 
     // ---------------------------------------------------------------- world type (Java only)
-    // 0 = default, 1 = large biomes, 2 = single biome (swamp). Bedrock keeps
-    // the default world (the selector is hidden). The type drives both the
-    // biome map and the Java search config; single-swamp searches require the
-    // GPU fast tier, enforced by backend.startBlockReason().
+    // 0 = default, 1 = large biomes, 2 = single biome (swamp),
+    // 3 = amplified (terrain-only; default biomes). Bedrock keeps the default
+    // world (selector hidden). The type drives both the biome map and the
+    // Java search config; single-swamp searches require the GPU fast tier.
     readonly property var worldTypeChoices: [
         { label: qsTranslate("WitchFinder", "默认"), value: 0 },
+        { label: qsTranslate("WitchFinder", "巨大化"), value: 3 },
         { label: qsTranslate("WitchFinder", "群系巨大化"), value: 1 },
         { label: qsTranslate("WitchFinder", "单群系 · 沼泽"), value: 2 }
     ]
@@ -399,11 +400,17 @@ Item {
     }
 
     // ---- world type labels ----
-    function worldTypeLabel(v) {
-        const _l = backend.locale
-        if (v === 1) return qsTranslate("WitchFinder", "群系巨大化")
-        if (v === 2) return qsTranslate("WitchFinder", "单群系 · 沼泽")
-        return qsTranslate("WitchFinder", "默认")
+  function worldTypeIndex(v) {
+    for (let i = 0; i < worldTypeChoices.length; ++i)
+      if (worldTypeChoices[i].value === v) return i
+    return 0
+  }
+  function worldTypeLabel(v) {
+  const _l = backend.locale
+  if (v === 3) return qsTranslate("WitchFinder", "巨大化")
+  if (v === 1) return qsTranslate("WitchFinder", "群系巨大化")
+  if (v === 2) return qsTranslate("WitchFinder", "单群系 · 沼泽")
+  return qsTranslate("WitchFinder", "默认")
     }
 
     // ---- validation / error text ----
@@ -977,12 +984,12 @@ Item {
                                     Layout.preferredWidth: 172
                                     model: page.worldTypeChoices
                                     textRole: "label"
-                                    currentIndex: backend.worldType
+                                    currentIndex: page.worldTypeIndex(backend.worldType)
                                     enabled: !page.worldTypeLocked
                                     onActivated: function(index) {
                                         const arr = page.worldTypeChoices
-                                        if (index >= 0 && index < arr.length && index !== backend.worldType)
-                                            backend.worldType = index
+                                        if (index >= 0 && index < arr.length && arr[index].value !== backend.worldType)
+                                            backend.worldType = arr[index].value
                                     }
                                 }
                             }
@@ -992,8 +999,22 @@ Item {
                             // action hint (backend.startBlockReason()).
                             Text {
                                 Layout.fillWidth: true
-                                text: qsTranslate("WitchFinder", "世界类型作用于 Java 的群系地图与搜索；单群系仅支持沼泽，搜索需开启 GPU 加速。")
+                                text: qsTranslate("WitchFinder", "世界类型作用于 Java 的群系地图与搜索：巨大化只改变地形高度，群系巨大化改变群系与气候布局；单群系仅支持沼泽，搜索需开启 GPU 加速。")
                                 color: Theme.muted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 10
+                                wrapMode: Text.Wrap
+                                lineHeight: 1.35
+                            }
+
+                            // Amplified terrain sits around y~63+; explain the
+                            // empty low-Y default and the pre-existing GPU
+                            // generic-path ±1 HPos boundary caveat.
+                            Text {
+                                Layout.fillWidth: true
+                                visible: !page.isBedrock && backend.worldType === 3
+                                text: qsTranslate("WitchFinder", "巨大化地形整体抬升：低 Y 上限（如 -40）通常没有命中，可调高 Y 上限。巨大化 + Y 上限>0 的 GPU 结果在 63/64 边界可能 ±1；需要精确请用 CPU 完全穷举档。")
+                                color: Theme.amber
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 10
                                 wrapMode: Text.Wrap

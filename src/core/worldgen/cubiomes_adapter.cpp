@@ -104,7 +104,8 @@ struct CubiomesWorldGen::State {
 CubiomesWorldGen::CubiomesWorldGen(std::int64_t seed, int javaMc, WorldGenType worldType)
     : state_(std::make_unique<State>()), mc_(javaMc),
       worldType_(worldType == WorldGenType::LargeBiomes ||
-                         worldType == WorldGenType::SingleSwamp
+                         worldType == WorldGenType::SingleSwamp ||
+                         worldType == WorldGenType::Amplified
                      ? worldType
                      : WorldGenType::Default) {
     state_->seed = seed;
@@ -114,8 +115,10 @@ CubiomesWorldGen::CubiomesWorldGen(std::int64_t seed, int javaMc, WorldGenType w
 
     // B-001a: large biomes is cubiomes' LARGE_BIOMES flag (4x climate layout).
     // It configures the biome noise (`bn`) used by both biomeAt() and the
-    // swamp-hut gate below.  Default and single-swamp keep flags = 0 (the
-    // single-swamp preview answers from the fixed biome id instead).
+    // swamp-hut gate below.  Default, single-swamp and Amplified keep flags = 0:
+    // Amplified has the DEFAULT biome/climate layout (only terrain is
+    // amplified), so biomeAt/isViableSwampHut here match Default; single-swamp
+    // preview answers from the fixed biome id instead.
     const std::uint32_t flags = worldType_ == WorldGenType::LargeBiomes ? LARGE_BIOMES : 0;
     setupGenerator(&state_->biome, javaMc, flags);
     applySeed(&state_->biome, DIM_OVERWORLD, worldSeed);
@@ -148,6 +151,16 @@ bool CubiomesWorldGen::isViableSwampHut(int x, int z) const {
 }
 
 int CubiomesWorldGen::estimateFrameY(int x, int z, int earlyStopAbove) const {
+    // Amplified is NOT supported by this cubiomes terrain estimator: upstream
+    // cubiomes only implements the default/large overworld terrain router, and
+    // 26.3 Amplified has its own overworld_amplified spline tables + slide
+    // parameters.  Java low-Y search and HPos never call this method (Java
+    // routes to runJava263ExactSearch -> searchSwampHutExactVersion -> d263
+    // amplified HPos/PSL/baseheight).  Fail closed for Amplified instead of
+    // silently returning the default-terrain average: 0x7fffffff can never
+    // satisfy a low-Y threshold, so an accidental caller cannot report a
+    // bogus amplified hit.  Use java263 HPos/PSL for Amplified terrain.
+    if (state_->worldType == WorldGenType::Amplified) return 0x7fffffff;
     // Same approximation as v0.1/v0.2 (average terrain-noise surface height
     // over the oriented footprint), but v0.3 computes only the footprint
     // columns. The old path generated four full 16x16 chunk regions (1,024
