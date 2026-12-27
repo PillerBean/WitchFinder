@@ -42,15 +42,15 @@ Item {
 
     // ---------------------------------------------------------------- world type (Java only)
     // 0 = default, 1 = large biomes, 2 = single biome (swamp). Bedrock keeps
-    // the default world (the selector is hidden). Non-default types only drive
-    // the biome map preview; backend.startBlockReason() blocks start with
-    // "worldTypeUnsupported" so no search silently runs on the default world.
+    // the default world (the selector is hidden). The type drives both the
+    // biome map and the Java search config; single-swamp searches require the
+    // GPU fast tier, enforced by backend.startBlockReason().
     readonly property var worldTypeChoices: [
         { label: qsTranslate("WitchFinder", "默认"), value: 0 },
         { label: qsTranslate("WitchFinder", "群系巨大化"), value: 1 },
         { label: qsTranslate("WitchFinder", "单群系 · 沼泽"), value: 2 }
     ]
-    readonly property bool worldTypeUnsupported: !page.isBedrock && backend.worldType !== 0
+    readonly property bool worldTypeActive: !page.isBedrock && backend.worldType !== 0
     readonly property bool worldTypeLocked: backend.running || backend.cancelling || backend.gpuProbing
 
     // ---------------------------------------------------------------- rows (Java hits / Bedrock covered huts)
@@ -398,19 +398,12 @@ Item {
         })
     }
 
-    // ---- world type labels / banner ----
+    // ---- world type labels ----
     function worldTypeLabel(v) {
         const _l = backend.locale
         if (v === 1) return qsTranslate("WitchFinder", "群系巨大化")
         if (v === 2) return qsTranslate("WitchFinder", "单群系 · 沼泽")
         return qsTranslate("WitchFinder", "默认")
-    }
-
-    function worldTypeBannerText() {
-        const _l = backend.locale
-        if (backend.worldType === 0) return ""
-        return qsTranslate("WitchFinder", "世界类型：%1 · 当前仅用于群系地图预览；搜索请切回「默认」。")
-                .arg(page.worldTypeLabel(backend.worldType))
     }
 
     // ---- validation / error text ----
@@ -448,8 +441,6 @@ Item {
         if (backend.canStart) return qsTranslate("WitchFinder", "开始搜索")
         if (backend.startBlockReason === "gpuProbing")
             return qsTranslate("WitchFinder", "正在检测 GPU，请稍候。")
-        if (backend.startBlockReason === "worldTypeUnsupported")
-            return qsTranslate("WitchFinder", "仅群系地图预览 · 请切回「默认」搜索")
         return qsTranslate("WitchFinder", "缺少必要信息")
     }
 
@@ -517,8 +508,10 @@ Item {
         if (r === "gpuUnavailable") return qsTranslate("WitchFinder", "GPU 检测未通过") + " · " + qsTranslate("WitchFinder", "请重新开启 GPU 重试检测或继续 CPU")
         if (r === "gpuUnsupportedY") return qsTranslate("WitchFinder", "GPU 大范围仅支持 Y 上限 ≤ 0") + " · " + qsTranslate("WitchFinder", "请缩小范围或关闭 GPU")
         if (r === "invalidVersion") return qsTranslate("WitchFinder", "版本无效") + " · " + qsTranslate("WitchFinder", "请重新选择版本")
-        if (r === "worldTypeUnsupported")
-            return qsTranslate("WitchFinder", "世界类型搜索尚未支持：巨大化/单群系目前仅用于群系地图预览；请切回「默认」后再搜索。")
+        if (r === "singleSwampFastOnly")
+            return qsTranslate("WitchFinder", "单群系·沼泽搜索请使用原生精准档（GPU）；完全穷举档不支持。")
+        if (r === "singleSwampNeedsGpu")
+            return qsTranslate("WitchFinder", "单群系·沼泽搜索需开启 GPU 加速（候选极多，CPU 不适用）。")
         if (backend.javaSearchMode === 1 && backend.phase === "idle" && !page.isBedrock)
             return qsTranslate("WitchFinder", "完全穷举档仅使用 CPU（已开启的 GPU 不参与）；只提醒、不阻止开始 · 预计耗时约 %1").arg(page.fmtElapsed(backend.exhaustiveEtaSeconds))
         if (backend.phase === "completed") {
@@ -542,7 +535,7 @@ Item {
         const r = backend.startBlockReason
         if (r === "invalidSeed" || page.isRangeError(r) || r === "invalidVersion" || backend.phase === "failed")
             return Theme.danger
-        if (r === "worldTypeUnsupported") return Theme.amber
+        if (r === "singleSwampFastOnly" || r === "singleSwampNeedsGpu") return Theme.amber
         if (r === "gpuProbing") return Theme.muted
         if (backend.javaSearchMode === 1 && backend.phase === "idle" && !page.isBedrock && r.length === 0)
             return Theme.amber
@@ -991,42 +984,20 @@ Item {
                                         if (index >= 0 && index < arr.length && index !== backend.worldType)
                                             backend.worldType = index
                                     }
-                                    ToolTip.visible: hovered
-                                    ToolTip.text: qsTranslate("WitchFinder", "世界类型影响群系地图采样；搜索目前只支持「默认」。")
                                 }
                             }
 
-                            // Non-default world types are map-preview only: a clear amber
-                            // banner next to the selector; the action hint + start button
-                            // text also read backend.startBlockReason().
-                            Rectangle {
+                            // World type applies to both the biome map and the Java
+                            // search; single-swamp restrictions surface through the
+                            // action hint (backend.startBlockReason()).
+                            Text {
                                 Layout.fillWidth: true
-                                visible: page.worldTypeUnsupported
-                                Layout.preferredHeight: worldTypeBannerRow.implicitHeight + 16
-                                radius: 8
-                                color: Theme.amberSoft
-                                border.width: 1
-                                border.color: Theme.alpha(Theme.amber, 0.32)
-
-                                RowLayout {
-                                    id: worldTypeBannerRow
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 9
-                                    anchors.rightMargin: 9
-                                    anchors.topMargin: 8
-                                    anchors.bottomMargin: 8
-                                    spacing: 7
-                                    AppIcon { name: "warning"; iconSize: 13; tone: "auto"; Layout.alignment: Qt.AlignTop; Layout.topMargin: 1 }
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: page.worldTypeBannerText()
-                                        color: Theme.ink2
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 10
-                                        wrapMode: Text.Wrap
-                                        lineHeight: 1.35
-                                    }
-                                }
+                                text: qsTranslate("WitchFinder", "世界类型作用于 Java 的群系地图与搜索；单群系仅支持沼泽，搜索需开启 GPU 加速。")
+                                color: Theme.muted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 10
+                                wrapMode: Text.Wrap
+                                lineHeight: 1.35
                             }
 
                             // seed
@@ -2098,9 +2069,9 @@ Item {
                                 tone: "brand"
                             }
                             StatusPill {
-                                visible: page.worldTypeUnsupported
+                                visible: page.worldTypeActive
                                 text: page.worldTypeLabel(backend.worldType)
-                                tone: "amber"
+                                tone: "brand"
                             }
                             StatusPill {
                                 visible: page.versionApproximate

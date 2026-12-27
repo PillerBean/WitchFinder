@@ -46,6 +46,15 @@ extern "C" {
 void gate263_set_tree_version(int version);
 int gate263_tree_version(void);
 
+/* World type selector (mirrors witchfinder::WorldGenType: 0 Default,
+ * 1 LargeBiomes, 2 SingleSwamp), thread-local, default 0.  Independent of the
+ * tree version.  gate263_init() keeps the selected world type (and passes the
+ * effective climate type to d263).  LargeBiomes samples the *_large climate
+ * noises; SingleSwamp makes gate/precheck/bool_is_swamp always 1 and
+ * biome_at return 6, while baseheight/start_y keep the default climate. */
+void gate263_set_world_type(int world_type);
+int gate263_world_type(void);
+
 /* d263_init(seed) + aq263_init(seed). */
 void gate263_init(uint64_t seed);
 uint64_t gate263_world_seed(void);

@@ -161,7 +161,12 @@ int CubiomesWorldGen::estimateFrameY(int x, int z, int earlyStopAbove) const {
         // Lazy: map-only adapters never need terrain noise, and constructing it
         // is much more expensive than constructing the biome generator.
         std::memset(&state_->terrain, 0, sizeof(state_->terrain));
-        setupTerrainNoise(&state_->terrain, state_->mc, 0);
+        // B-001b: LargeBiomes swaps the climate noises used by terrain density
+        // (same LARGE_BIOMES flag as the biome noise above).  SingleSwamp and
+        // Default keep the default terrain climate.
+        const std::uint32_t terrainFlags =
+            state_->worldType == WorldGenType::LargeBiomes ? LARGE_BIOMES : 0;
+        setupTerrainNoise(&state_->terrain, state_->mc, terrainFlags);
         initTerrainNoise(&state_->terrain, static_cast<std::uint64_t>(state_->seed), DIM_OVERWORLD);
         state_->terrainReady = true;
     }

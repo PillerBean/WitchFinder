@@ -47,19 +47,31 @@ typedef struct { float temp, veg, cont, ero, ridge; } Clim;
  * nz263_generation(); we re-resolve then. */
 static WF_J263_TLS unsigned g_clim_gen;
 static WF_J263_TLS int g_clim_handles_ready;
+static WF_J263_TLS int g_clim_world_type = -1;
 static WF_J263_TLS const void *g_clim_offset, *g_clim_temp, *g_clim_veg;
 static WF_J263_TLS const void *g_clim_cont, *g_clim_ero, *g_clim_ridge;
+static WF_J263_TLS int g_d263_world_type;
+
+void d263_set_world_type(int world_type) {
+    if (world_type != 0 && world_type != 1 && world_type != 2) world_type = 0;
+    g_d263_world_type = world_type;
+}
+
+int d263_world_type(void) { return g_d263_world_type; }
 
 static void resolve_climate_handles(void) {
+    const int large = g_d263_world_type == 1;
     unsigned gen = nz263_generation();
-    if (g_clim_handles_ready && g_clim_gen == gen) return;
+    if (g_clim_handles_ready && g_clim_gen == gen && g_clim_world_type == g_d263_world_type)
+        return;
     g_clim_offset = nz263_handle("offset");
-    g_clim_temp = nz263_handle("temperature");
-    g_clim_veg = nz263_handle("vegetation");
-    g_clim_cont = nz263_handle("continentalness");
-    g_clim_ero = nz263_handle("erosion");
+    g_clim_temp = nz263_handle(large ? "temperature_large" : "temperature");
+    g_clim_veg = nz263_handle(large ? "vegetation_large" : "vegetation");
+    g_clim_cont = nz263_handle(large ? "continentalness_large" : "continentalness");
+    g_clim_ero = nz263_handle(large ? "erosion_large" : "erosion");
     g_clim_ridge = nz263_handle("ridge");
     g_clim_gen = gen;
+    g_clim_world_type = g_d263_world_type;
     g_clim_handles_ready = 1;
 }
 
@@ -95,14 +107,19 @@ float d263_climate_erosion(d263_climate_pos *c) {
  * ero is memoised only when it was actually computed, so any later
  * d263_climate_erosion() on the same struct stays bit-exact. */
 int d263_climate_erosion_gate(d263_climate_pos *c) {
+    /* LargeBiomes erosion is not capped at 1.30: only the quantized lower
+     * bound (eroQ > 5499, i.e. ero >= 0.55f) rejects.  Default keeps the old
+     * [0.50, 1.30] window (the lower 0.50 test is subsumed by 0.55). */
+    const int large = g_d263_world_type == 1;
+    const float hi = large ? 3.4e38f : 1.30f;
     if (c->got & 1u) {
         const float ero = c->ero;
-        if (ero < 0.50f || ero > 1.30f) return 0;
+        if (ero < 0.50f || ero > hi) return 0;
         return (long)(ero * 10000.0f) > 5499;
     }
     resolve_climate_handles();
     float v = 0.0f;
-    const int r = nz263_get_xz_gate_h(g_clim_ero, c->x, c->z, 0.55f, 1.30f, &v);
+    const int r = nz263_get_xz_gate_h(g_clim_ero, c->x, c->z, 0.55f, hi, &v);
     if (r == 0) return 0;
     if (r == 1) { c->ero = v; c->got |= 1u; }
     return 1;
@@ -143,10 +160,11 @@ static void climate263(int bx, int bz, int mode, Clim *out) {
     sz = nz263_vol("offset", bz, bx, 0, 0.25, 0.25, 4.0f);
     double x = (double)bx * 0.25 + (double)sx;
     double z = (double)bz * 0.25 + (double)sz;
-    out->temp = nz263_get("temperature", x, 0.0, z);
-    out->veg = nz263_get("vegetation", x, 0.0, z);
-    out->cont = nz263_get("continentalness", x, 0.0, z);
-    out->ero = nz263_get("erosion", x, 0.0, z);
+    const int large = g_d263_world_type == 1;
+    out->temp = nz263_get(large ? "temperature_large" : "temperature", x, 0.0, z);
+    out->veg = nz263_get(large ? "vegetation_large" : "vegetation", x, 0.0, z);
+    out->cont = nz263_get(large ? "continentalness_large" : "continentalness", x, 0.0, z);
+    out->ero = nz263_get(large ? "erosion_large" : "erosion", x, 0.0, z);
     out->ridge = nz263_get("ridge", x, 0.0, z);
 }
 

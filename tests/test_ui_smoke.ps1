@@ -258,15 +258,19 @@ $scenarios = @(
     # [DEBUG] lines (search scheduling, progress milestones, GPU/biome events),
     # so its screenshot differs from smoke-72 (brief: INFO only).
     @{ Name = "smoke-74-activity-log-detailed"; Delay = 6500; Timeout = 35000; Env = @{ WITCHFINDER_ACTIVITY = "1"; WITCHFINDER_ACTIVITY_TAB = "2"; WITCHFINDER_LOG = "1"; WITCHFINDER_LOG_MODE = "detailed"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_LOWY_MAX = "-40"; WITCHFINDER_AUTOSTART = "1" } }
-    # ---- v0.5.15 world-type map preview scenarios --------------------------
-    # B-001a: Large Biomes (worldType=1) + seed + small range. No autostart:
-    # search is blocked (worldTypeUnsupported); the delay lets the debounced
-    # biome tiles paint so the map differs from the default-world maps. The
-    # selector shows 群系巨大化 and the amber preview-only banner is visible.
+    # ---- world-type map preview scenarios (B-001a) -------------------------
+    # Large Biomes (worldType=1) + seed + small range, no autostart: the delay
+    # lets the debounced biome tiles paint so the map differs from default.
+    # The selector shows 群系巨大化 and the map header shows the world-type pill.
     @{ Name = "smoke-75-worldtype-large"; Delay = 3800; Timeout = 30000; Env = @{ WITCHFINDER_WORLD_TYPE = "1"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "30000" } },
-    # B-001a: single biome (worldType=2, swamp only) with the same seed/range,
+    # Single biome (worldType=2, swamp only) with the same seed/range,
     # delayed for tile load -> an all-swamp map; pairwise-distinct from -75.
-    @{ Name = "smoke-76-worldtype-single"; Delay = 3800; Timeout = 30000; Env = @{ WITCHFINDER_WORLD_TYPE = "2"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "30000" } }
+    @{ Name = "smoke-76-worldtype-single"; Delay = 3800; Timeout = 30000; Env = @{ WITCHFINDER_WORLD_TYPE = "2"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "30000" } },
+    # ---- B-001b world-type search done scenarios (GPU fast, autostart) -----
+    # LargeBiomes r=10M: one hit (-8525104, 3189856, Y=-47), GPU ~1.3 s.
+    @{ Name = "smoke-77-worldtype-large-done"; Delay = 8000; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_WORLD_TYPE = "1"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "10000000"; WITCHFINDER_AUTOSTART = "1" } },
+    # SingleSwamp r=262144: two hits (15008,-2784,Y=-54; -256720,86384,Y=-41), GPU ~0.3 s.
+    @{ Name = "smoke-78-worldtype-single-done"; Delay = 8000; Timeout = 45000; Slow = $true; Env = @{ WITCHFINDER_WORLD_TYPE = "2"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "262144"; WITCHFINDER_AUTOSTART = "1" } }
 )
 foreach ($s in $scenarios) {
     if (-not $s.ContainsKey("Env")) { $s["Env"] = @{} }

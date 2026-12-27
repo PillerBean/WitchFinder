@@ -65,7 +65,7 @@ java263::ExactSearchResult searchNativeParallel(
     bool certifiedOnly, int minY, int prefilterMode, int threadCount,
     const std::atomic<bool>* cancelRequested,
     const std::function<void(std::int64_t, std::int64_t)>& onProgress,
-    std::atomic<int>* liveHits) {
+    std::atomic<int>* liveHits, WorldGenType worldType) {
     const std::int64_t minCx = javaFloorDiv64(minX, 16);
     const std::int64_t maxCx = javaFloorDiv64(maxX, 16);
     const std::int64_t minCz = javaFloorDiv64(minZ, 16);
@@ -82,7 +82,7 @@ java263::ExactSearchResult searchNativeParallel(
     if (workers <= 1 || totalGrid < 512) {
         return java263::searchSwampHutExactVersion(
             seed, minX, maxX, minZ, maxZ, maxY, versionId, certifiedOnly,
-            minY, prefilterMode, cancelRequested, onProgress, liveHits);
+            minY, prefilterMode, cancelRequested, onProgress, liveHits, worldType);
     }
 
     // Bands per worker.  8 gives good tail granularity on both the default
@@ -131,7 +131,7 @@ java263::ExactSearchResult searchNativeParallel(
                                 [&, w, baseDone](std::int64_t d, std::int64_t) {
                                     done[w].store(baseDone + d, std::memory_order_relaxed);
                                 },
-                                liveHits);
+                                liveHits, worldType);
                         acc.candidates += part.candidates;
                         acc.gatePasses += part.gatePasses;
                         acc.processed += part.processed;
@@ -159,7 +159,7 @@ java263::ExactSearchResult searchNativeParallel(
     if (threads.empty()) {
         return java263::searchSwampHutExactVersion(
             seed, minX, maxX, minZ, maxZ, maxY, versionId, certifiedOnly,
-            minY, prefilterMode, cancelRequested, onProgress, liveHits);
+            minY, prefilterMode, cancelRequested, onProgress, liveHits, worldType);
     }
 
     std::exception_ptr callbackError;
@@ -247,6 +247,7 @@ java263::ExactSearchResult searchNativeGpu(
     int minY, int threadCount, const std::atomic<bool>* cancelRequested,
     const std::function<void(std::int64_t, std::int64_t)>& onProgress,
     std::atomic<int>* liveHits,
+    WorldGenType worldType,
     bool* gpuOk, std::string* gpuError) {
     (void)threadCount;
     *gpuOk = false;
@@ -321,7 +322,7 @@ java263::ExactSearchResult searchNativeGpu(
                 result.processed = std::min(scannedBase + done, totalGrid);
                 if (onProgress) onProgress(result.processed, totalGrid);
             },
-            useEntranceFilter);
+            useEntranceFilter, worldType);
         if (!screen.ok) {
             if (gpuError)
                 *gpuError = "GPU prefilter failed: " +
@@ -358,7 +359,8 @@ java263::ExactSearchResult searchNativeGpu(
     std::vector<std::pair<int, int>> cands;
     std::int64_t pslPasses = 0;
     if (useEntranceFilter) {
-        auto psl = java263::gpu::pslFilterCandidates(seed, entranceCands, cancelRequested);
+        auto psl = java263::gpu::pslFilterCandidates(seed, entranceCands, cancelRequested,
+                                                     worldType);
         if (psl.cancelled) {
             result.cancelled = true;
             *gpuOk = true;
@@ -392,7 +394,8 @@ java263::ExactSearchResult searchNativeGpu(
     if (useEntranceFilter && !cands.empty()) {
         const int probeY = maxY + 17;
         if (probeY >= -64 && probeY <= 319) {
-            auto probe = java263::gpu::finalDensityProbe(seed, cands, probeY, cancelRequested);
+            auto probe = java263::gpu::finalDensityProbe(seed, cands, probeY, cancelRequested,
+                                                         worldType);
             if (probe.cancelled) {
                 result.cancelled = true;
                 *gpuOk = true;
@@ -459,7 +462,7 @@ java263::ExactSearchResult searchNativeGpu(
         *gpuOk = true;
         return result;
     }
-    auto footBase = java263::gpu::baseheightColumns(seed, footCols, cancelRequested);
+    auto footBase = java263::gpu::baseheightColumns(seed, footCols, cancelRequested, worldType);
     if (footBase.cancelled) {
         result.cancelled = true;
         *gpuOk = true;
@@ -492,7 +495,8 @@ java263::ExactSearchResult searchNativeGpu(
         const auto& info = infos[static_cast<std::size_t>(si)];
         centerCols.emplace_back(info.cx * 16 + 8, info.cz * 16 + 8);
     }
-    auto centerBase = java263::gpu::baseheightColumns(seed, centerCols, cancelRequested);
+    auto centerBase =
+        java263::gpu::baseheightColumns(seed, centerCols, cancelRequested, worldType);
     if (centerBase.cancelled) {
         result.cancelled = true;
         *gpuOk = true;
@@ -518,7 +522,8 @@ java263::ExactSearchResult searchNativeGpu(
         gp.startY = centerBase.baseheights[j] - 1;
         gatePts.push_back(gp);
     }
-    auto gate = java263::gpu::gateCandidates(seed, versionId, gatePts, cancelRequested);
+    auto gate =
+        java263::gpu::gateCandidates(seed, versionId, gatePts, cancelRequested, worldType);
     if (gate.cancelled) {
         result.cancelled = true;
         *gpuOk = true;
@@ -548,7 +553,8 @@ java263::ExactSearchResult searchNativeGpu(
             for (int x = info.fp.x0; x <= info.fp.x1; ++x)
                 footCols63.emplace_back(x, z);
     }
-    auto foot63Base = java263::gpu::baseheightColumns(seed, footCols63, cancelRequested);
+    auto foot63Base =
+        java263::gpu::baseheightColumns(seed, footCols63, cancelRequested, worldType);
     if (foot63Base.cancelled) {
         result.cancelled = true;
         *gpuOk = true;
@@ -747,7 +753,7 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
                 static_cast<std::uint64_t>(config.seed), bounds.minX, bounds.maxX,
                 bounds.minZ, bounds.maxZ, config.lowYThreshold, config.versionId,
                 config.lowYMin, threadCount, cancelRequested, progressAdapter,
-                &liveHits, &gpuOk, &gpuError);
+                &liveHits, config.worldType, &gpuOk, &gpuError);
             if (!gpuOk) {
                 // Hard GPU contract: a selected GPU search never falls back to
                 // the CPU path.  Report failure and leave the job failed.
@@ -770,7 +776,7 @@ SearchOutcome runJava263ExactSearch(const SearchConfig& config,
                 bounds.minZ, bounds.maxZ, config.lowYThreshold, config.versionId,
                 /*certifiedOnly=*/false, config.lowYMin,
                 /*prefilterMode=*/config.javaSearchMode == 1 ? 1 : 2,
-                threadCount, cancelRequested, progressAdapter, &liveHits);
+                threadCount, cancelRequested, progressAdapter, &liveHits, config.worldType);
         }
     } catch (...) {
         outcome.error = gpuEligible ? SearchError::GpuFailure : SearchError::InternalError;

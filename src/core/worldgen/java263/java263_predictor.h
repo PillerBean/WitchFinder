@@ -7,6 +7,8 @@
 #include <utility>
 #include <vector>
 
+#include "../../model/types.h"
+
 struct java263_ctx;
 
 namespace witchfinder {
@@ -190,7 +192,10 @@ ExactSearchResult searchSwampHutExact(std::uint64_t seed,
  * to ExactSearchResult::hits.size() once the call returns).  Hits filtered out
  * by minY/maxY/certifiedOnly are never counted; maxResults truncation is a
  * caller-side operation and does not affect the count.  Passing null keeps
- * the previous behaviour. */
+ * the previous behaviour.  `worldType` selects the search gate/terrain world
+ * type (B-001b): Default (existing semantics), LargeBiomes (large climate and
+ * terrain), or SingleSwamp (swamp gate bypassed; default climate terrain).
+ * The previous thread-local gate world type is restored on return. */
 ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                                              std::int64_t minX, std::int64_t maxX,
                                              std::int64_t minZ, std::int64_t maxZ,
@@ -200,7 +205,8 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                                              int prefilterMode = 0,
                                              const std::atomic<bool>* cancelRequested = nullptr,
                                              ExactProgressFn onProgress = {},
-                                             std::atomic<int>* liveHits = nullptr);
+                                             std::atomic<int>* liveHits = nullptr,
+                                             WorldGenType worldType = WorldGenType::Default);
 
 } // namespace java263
 } // namespace witchfinder

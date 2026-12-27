@@ -2283,12 +2283,25 @@ void testWorldGenTypes() {
         EXPECT_EQ(singleGen->biomeAt(15008, 63, -2784), 6);
         EXPECT_EQ(singleGen->biomeAt(-25000000, 63, 25000000), 6);
 
-        for (const WorldGenAdapter* gen : {singleGen.get(), largeGen.get()}) {
-            const StructurePosition p = gen->structurePosition(29, -6);
+        // B-001b: SingleSwamp keeps default terrain; LargeBiomes estimateFrameY
+        // now uses the large climate/terrain setup, so its value may differ
+        // from default -55 (only early-stop equivalence is asserted).
+        {
+            const StructurePosition p = singleGen->structurePosition(29, -6);
             EXPECT_EQ(p.x, 15008);
             EXPECT_EQ(p.z, -2784);
-            EXPECT_EQ(gen->estimateFrameY(p.x, p.z), -55);
-            EXPECT_EQ(gen->estimateFrameY(p.x, p.z, -40), -55);
+            EXPECT_EQ(singleGen->estimateFrameY(p.x, p.z), -55);
+            EXPECT_EQ(singleGen->estimateFrameY(p.x, p.z, -40), -55);
+        }
+        {
+            const StructurePosition p = largeGen->structurePosition(29, -6);
+            EXPECT_EQ(p.x, 15008);
+            EXPECT_EQ(p.z, -2784);
+            const int largeY = largeGen->estimateFrameY(p.x, p.z);
+            EXPECT(largeY >= -64 && largeY <= 320);
+            EXPECT_EQ(largeGen->estimateFrameY(p.x, p.z, largeY), largeY);
+            std::printf("world types: LargeBiomes estimateFrameY(15008,-2784)=%d "
+                        "(single/default=-55)\n", largeY);
         }
         EXPECT_EQ(defaultGen->biomeAt(15008, 63, -2784), 6);
 
@@ -2318,6 +2331,474 @@ void testWorldGenTypes() {
         }
         EXPECT(nonSwamp > 0);
     }
+}
+
+// ---------------------------------------------------------------------------
+// B-001b: LargeBiomes climate/gate parity vs the independent cubiomes oracle,
+// large-vs-default differences, erosion gate without the 1.30 upper bound, and
+// world-type restoration.
+// ---------------------------------------------------------------------------
+void testWorldTypeLargeGateAndClimate() {
+    const std::uint64_t seed = static_cast<std::uint64_t>(kKnownSeed);
+    const int previousTree = gate263_tree_version();
+    const int previousWorldType = gate263_world_type();
+    auto oracleDefault = makeCubiomesWorldGenForVersion(kKnownSeed, 6, WorldGenType::Default);
+    auto oracleLarge = makeCubiomesWorldGenForVersion(kKnownSeed, 6, WorldGenType::LargeBiomes);
+    auto* od = dynamic_cast<CubiomesWorldGen*>(oracleDefault.get());
+    auto* ol = dynamic_cast<CubiomesWorldGen*>(oracleLarge.get());
+    EXPECT(od != nullptr && ol != nullptr);
+    if (!od || !ol) {
+        gate263_set_tree_version(previousTree);
+        gate263_set_world_type(previousWorldType);
+        return;
+    }
+
+    // Balanced deterministic chunk-centre sample (60 oracle-positive + 120
+    // oracle-negative where available) drawn from placement candidates.  The
+    // oracle is the independent cubiomes 26.4 LARGE_BIOMES / default generator
+    // via CubiomesWorldGen::isViableSwampHut (quart y=79).
+    auto collectOracle = [&](CubiomesWorldGen* oracle, std::vector<std::pair<int, int>>& chunks,
+                             int& positives, int& negatives, long long& examined) {
+        chunks.clear();
+        positives = 0;
+        negatives = 0;
+        examined = 0;
+        auto offer = [&](int cx, int cz) {
+            for (const auto& c : chunks)
+                if (c.first == cx && c.second == cz) return;
+            const bool viable = oracle->isViableSwampHut(cx * 16 + 8, cz * 16 + 8);
+            ++examined;
+            if (viable) {
+                if (positives >= 60) return;
+                ++positives;
+            } else {
+                if (negatives >= 120) return;
+                ++negatives;
+            }
+            chunks.push_back({cx, cz});
+        };
+        for (const Known& k : kKnown) offer(floorDiv(k.x, 16), floorDiv(k.z, 16));
+        for (int gx = -128; gx <= 128 && !(positives >= 60 && negatives >= 120); ++gx) {
+            for (int gz = -128; gz <= 128 && !(positives >= 60 && negatives >= 120); ++gz) {
+                if (examined >= 40000) break;
+                const auto c = java263::swampHutPlacementCandidateChunk(seed, gx, gz);
+                offer(c.first, c.second);
+            }
+            if (examined >= 40000) break;
+        }
+    };
+
+    std::vector<std::pair<int, int>> defaultChunks;
+    std::vector<std::pair<int, int>> largeChunks;
+    int defaultPos = 0, defaultNeg = 0, largePos = 0, largeNeg = 0;
+    long long defaultExamined = 0, largeExamined = 0;
+    gate263_set_world_type(static_cast<int>(WorldGenType::Default));
+    gate263_set_tree_version(GATE263_TREE_264);
+    gate263_init(seed);
+    collectOracle(od, defaultChunks, defaultPos, defaultNeg, defaultExamined);
+    collectOracle(ol, largeChunks, largePos, largeNeg, largeExamined);
+    const int defaultSampled = static_cast<int>(defaultChunks.size());
+    const int largeSampled = static_cast<int>(largeChunks.size());
+    EXPECT(defaultSampled >= 100 && defaultSampled <= 300);
+    EXPECT(largeSampled >= 100 && largeSampled <= 300);
+    EXPECT(defaultPos > 0);
+    EXPECT(largePos > 0);
+
+    auto biomeBits = [&](const std::vector<std::pair<int, int>>& chunks) {
+        std::vector<unsigned char> bits;
+        bits.reserve(chunks.size());
+        for (const auto& c : chunks) {
+            const int qx = floorDiv(c.first * 16 + 8, 4);
+            const int qz = floorDiv(c.second * 16 + 8, 4);
+            bits.push_back(gate263_biome_at(qx, 79, qz) == GATE263_BIOME_SWAMP ? 1 : 0);
+        }
+        return bits;
+    };
+
+    auto evaluateGate = [&](WorldGenType wt, CubiomesWorldGen* oracle,
+                            const std::vector<std::pair<int, int>>& chunks,
+                            std::vector<unsigned char>& actualBits) {
+        gate263_set_world_type(static_cast<int>(wt));
+        gate263_set_tree_version(GATE263_TREE_264);
+        gate263_init(seed);
+        EXPECT_EQ(gate263_world_type(), static_cast<int>(wt));
+        EXPECT_EQ(d263_world_type(), wt == WorldGenType::LargeBiomes ? 1 : 0);
+        actualBits.clear();
+        int mismatches = 0;
+        for (const auto& c : chunks) {
+            const int qx = floorDiv(c.first * 16 + 8, 4);
+            const int qz = floorDiv(c.second * 16 + 8, 4);
+            const bool actual = gate263_biome_at(qx, 79, qz) == GATE263_BIOME_SWAMP;
+            const bool expected = oracle->isViableSwampHut(c.first * 16 + 8, c.second * 16 + 8);
+            actualBits.push_back(actual ? 1 : 0);
+            if (actual != expected) {
+                if (mismatches < 5) {
+                    std::printf("  world-type %d parity mismatch: chunk (%d,%d) "
+                                "q=(%d,79,%d) gate=%d oracle=%d\n",
+                                static_cast<int>(wt), c.first, c.second, qx, qz,
+                                actual ? 1 : 0, expected ? 1 : 0);
+                }
+                ++mismatches;
+            }
+        }
+        const int sampled = static_cast<int>(chunks.size());
+        std::printf("world-type %d gate vs cubiomes oracle: sampled=%d "
+                    "(pos=%d neg=%d examined=%lld) mismatches=%d\n",
+                    static_cast<int>(wt), sampled, wt == WorldGenType::LargeBiomes ? largePos
+                                                                                   : defaultPos,
+                    wt == WorldGenType::LargeBiomes ? largeNeg : defaultNeg,
+                    wt == WorldGenType::LargeBiomes ? largeExamined : defaultExamined,
+                    mismatches);
+        EXPECT(sampled >= 100 && sampled <= 300);
+        EXPECT(mismatches * 100 <= sampled);  // >=99% agreement (0 expected)
+        return mismatches;
+    };
+
+    std::vector<unsigned char> defaultBits, largeBits, defaultBitsOnLarge;
+    evaluateGate(WorldGenType::Default, od, defaultChunks, defaultBits);
+    defaultBitsOnLarge = biomeBits(largeChunks);
+
+    struct CliSample {
+        int x, z;
+        float temp, veg, cont, ero, ridge, pslGet, pslVol;
+    };
+    static const int kClimatePts[][2] = {
+        {15008, -2784}, {0, 0}, {13000, -4000}, {17000, 0}, {20000, 10000},
+        {-50000, 30000}, {12345, -6789}, {262144, -262144}, {-262144, 262144},
+        {7652592, -26905808}, {-18740992, -18206128}, {100000, 100000},
+        {-100000, 50000}, {500000, -500000}, {30000000, 30000000},
+        {-29999984, -29999984},
+    };
+    auto captureClimate = [&]() {
+        std::vector<CliSample> out;
+        for (const auto& p : kClimatePts) {
+            CliSample s{};
+            s.x = p[0];
+            s.z = p[1];
+            d263_climate_pos c;
+            d263_climate_begin(s.x, s.z, &c);
+            s.temp = d263_climate_temperature(&c);
+            s.veg = d263_climate_vegetation(&c);
+            s.cont = d263_climate_continent(&c);
+            s.ero = d263_climate_erosion(&c);
+            s.ridge = d263_climate_ridge(&c);
+            s.pslGet = d263_psl_get(s.x, s.z);
+            s.pslVol = d263_psl_vol(s.x, s.z);
+            if (out.empty()) {
+                // Staged get path is bit-identical to the public get wrappers.
+                EXPECT(d263_temperature_get(s.x, 64, s.z) == s.temp);
+                EXPECT(d263_vegetation_get(s.x, 64, s.z) == s.veg);
+                EXPECT(d263_continents_get(s.x, 64, s.z) == s.cont);
+                EXPECT(d263_erosion_get(s.x, 64, s.z) == s.ero);
+                EXPECT(d263_ridges_get(s.x, 64, s.z) == s.ridge);
+                EXPECT_EQ(d263_world_type(),
+                          gate263_world_type() == static_cast<int>(WorldGenType::LargeBiomes) ? 1
+                                                                                             : 0);
+            }
+            out.push_back(s);
+        }
+        return out;
+    };
+    const auto defaultCli = captureClimate();
+
+    // Erosion gate: default keeps [0.50,1.30] + quantized lower bound; large
+    // must only apply the quantized lower bound (no 1.30 upper rejection).
+    auto erosionGateCheck = [&](WorldGenType wt) {
+        gate263_set_world_type(static_cast<int>(wt));
+        gate263_set_tree_version(GATE263_TREE_264);
+        gate263_init(seed);
+        int mismatch = 0, accepted = 0, high = 0;
+        for (int i = 0; i < 400; ++i) {
+            const int bx = ((i * 1361) % 100000) - 50000;
+            const int bz = ((i * 2731) % 100000) - 50000;
+            d263_climate_pos c;
+            d263_climate_begin(bx, bz, &c);
+            const int g = d263_climate_erosion_gate(&c);
+            const float ero = d263_climate_erosion(&c);
+            const long q = static_cast<long>(ero * 10000.0f);
+            const bool expected = (wt == WorldGenType::LargeBiomes) ? (q > 5499)
+                                                                  : (ero <= 1.30f && q > 5499);
+            if ((g != 0) != expected) ++mismatch;
+            if (g) ++accepted;
+            if (ero > 1.30f) ++high;
+        }
+        std::printf("world-type %d erosion gate: 400 samples accepted=%d ero>1.30=%d "
+                    "mismatches=%d\n",
+                    static_cast<int>(wt), accepted, high, mismatch);
+        EXPECT_EQ(mismatch, 0);
+    };
+    erosionGateCheck(WorldGenType::Default);
+
+    evaluateGate(WorldGenType::LargeBiomes, ol, largeChunks, largeBits);
+    EXPECT_EQ(gate263_world_type(), static_cast<int>(WorldGenType::LargeBiomes));
+    const auto largeCli = captureClimate();
+    erosionGateCheck(WorldGenType::LargeBiomes);
+
+    int climateDiffs = 0, pslDiffs = 0, pslVolDiffs = 0;
+    for (std::size_t i = 0; i < defaultCli.size(); ++i) {
+        const auto& a = defaultCli[i];
+        const auto& b = largeCli[i];
+        if (a.temp != b.temp || a.veg != b.veg || a.cont != b.cont || a.ero != b.ero ||
+            a.ridge != b.ridge)
+            ++climateDiffs;
+        if (a.pslGet != b.pslGet) ++pslDiffs;
+        if (a.pslVol != b.pslVol) ++pslVolDiffs;
+    }
+    int biomeDiffs = 0;
+    for (std::size_t i = 0; i < largeBits.size(); ++i) {
+        if (largeBits[i] != defaultBitsOnLarge[i]) ++biomeDiffs;
+    }
+    std::printf("world-type large vs default: climate differs at %d/%zu points, "
+                "psl_get %d/%zu, psl_vol %d/%zu; gate(on large sample) differs at %d/%d\n",
+                climateDiffs, defaultCli.size(), pslDiffs, defaultCli.size(), pslVolDiffs,
+                defaultCli.size(), biomeDiffs, largeSampled);
+    EXPECT(climateDiffs > 0);
+    EXPECT(pslDiffs > 0);
+    EXPECT(pslVolDiffs > 0);
+    EXPECT(biomeDiffs > 0);
+
+    // Recovery/leak check: after Large, switching back to Default must
+    // reproduce the earlier default gate bits and climate values exactly.
+    gate263_set_world_type(static_cast<int>(WorldGenType::Default));
+    gate263_set_tree_version(GATE263_TREE_264);
+    gate263_init(seed);
+    EXPECT_EQ(gate263_world_type(), 0);
+    EXPECT_EQ(d263_world_type(), 0);
+    int recoveryMismatch = 0;
+    for (std::size_t i = 0; i < defaultChunks.size(); ++i) {
+        const auto& c = defaultChunks[i];
+        const int qx = floorDiv(c.first * 16 + 8, 4);
+        const int qz = floorDiv(c.second * 16 + 8, 4);
+        const bool bit = gate263_biome_at(qx, 79, qz) == GATE263_BIOME_SWAMP;
+        if ((bit ? 1 : 0) != defaultBits[i]) ++recoveryMismatch;
+    }
+    const auto restoredCli = captureClimate();
+    int restoredClimateDiffs = 0;
+    for (std::size_t i = 0; i < defaultCli.size(); ++i) {
+        const auto& a = defaultCli[i];
+        const auto& b = restoredCli[i];
+        if (a.temp != b.temp || a.veg != b.veg || a.cont != b.cont || a.ero != b.ero ||
+            a.ridge != b.ridge || a.pslGet != b.pslGet || a.pslVol != b.pslVol)
+            ++restoredClimateDiffs;
+    }
+    std::printf("world-type recovery to default: gate mismatches=%d climate diffs=%d\n",
+                recoveryMismatch, restoredClimateDiffs);
+    EXPECT_EQ(recoveryMismatch, 0);
+    EXPECT_EQ(restoredClimateDiffs, 0);
+
+    gate263_set_tree_version(previousTree);
+    gate263_set_world_type(previousWorldType);
+}
+
+// ---------------------------------------------------------------------------
+// B-001b: SearchConfig.worldType validation, SingleSwamp gate bypass/default
+// terrain, and searchSwampHutExactVersion large/single behaviour + restore.
+// ---------------------------------------------------------------------------
+void testWorldTypeSearchAndSingle() {
+    const std::uint64_t seed = static_cast<std::uint64_t>(kKnownSeed);
+    const int previousTree = gate263_tree_version();
+    const int previousWorldType = gate263_world_type();
+
+    // ---- config validation: Java 0..2; Bedrock only Default -----------------
+    {
+        SearchConfig cfg = defaultSearchConfig();
+        EXPECT(cfg.worldType == WorldGenType::Default);
+        for (int wt = 0; wt <= 2; ++wt) {
+            SearchConfig c = cfg;
+            c.worldType = static_cast<WorldGenType>(wt);
+            EXPECT(validateSearchConfig(c));
+        }
+        SearchConfig c = cfg;
+        c.platform = Platform::Bedrock;
+        c.versionId = kBedrockModernId;
+        c.worldType = WorldGenType::Default;
+        EXPECT(validateSearchConfig(c));
+        c.worldType = WorldGenType::LargeBiomes;
+        std::string reason;
+        EXPECT(!validateSearchConfig(c, &reason));
+        EXPECT(!reason.empty());
+        c.worldType = WorldGenType::SingleSwamp;
+        EXPECT(!validateSearchConfig(c));
+        c.platform = Platform::Java;
+        c.versionId = kJavaDefaultId;
+        c.worldType = static_cast<WorldGenType>(3);
+        EXPECT(!validateSearchConfig(c));
+        c.worldType = static_cast<WorldGenType>(-1);
+        EXPECT(!validateSearchConfig(c));
+        SearchConfig bad = cfg;
+        bad.platform = Platform::Bedrock;
+        bad.versionId = kBedrockModernId;
+        bad.worldType = WorldGenType::SingleSwamp;
+        const SearchOutcome o = runSearch(bad);
+        EXPECT(o.error == SearchError::InvalidConfiguration);
+        EXPECT_EQ(o.progress.processedRegions, 0);
+    }
+
+    // A placement candidate the default world gate rejects.
+    gate263_set_world_type(0);
+    gate263_set_tree_version(GATE263_TREE_264);
+    gate263_init(seed);
+    const float defaultTempKnown = d263_temperature_get(15008, 64, -2784);
+    const float defaultEroKnown = d263_erosion_get(15008, 64, -2784);
+    int badCx = 0, badCz = 0, badBase = 0, badStart = 0;
+    bool foundBad = false;
+    for (int gx = -8; gx <= 8 && !foundBad; ++gx) {
+        for (int gz = -8; gz <= 8 && !foundBad; ++gz) {
+            const auto c = java263::swampHutPlacementCandidateChunk(seed, gx, gz);
+            const int cx = c.first, cz = c.second;
+            const int sy = gate263_start_y(cx * 16 + 8, cz * 16 + 8);
+            if (!gate263_gate(sy, 4 * cx + 2, 4 * cz + 2)) {
+                badCx = cx;
+                badCz = cz;
+                badStart = sy;
+                badBase = gate263_baseheight(cx * 16 + 8, cz * 16 + 8);
+                foundBad = true;
+            }
+        }
+    }
+    EXPECT(foundBad);
+
+    // ---- SingleSwamp gate bypass; default terrain/start_y preserved --------
+    gate263_set_world_type(static_cast<int>(WorldGenType::SingleSwamp));
+    EXPECT_EQ(gate263_world_type(), 2);
+    EXPECT_EQ(d263_world_type(), 0);
+    gate263_set_tree_version(GATE263_TREE_264);
+    gate263_init(seed);
+    EXPECT_EQ(gate263_world_type(), 2);
+    EXPECT_EQ(d263_world_type(), 0);
+    if (foundBad) {
+        const int qx = 4 * badCx + 2;
+        const int qz = 4 * badCz + 2;
+        EXPECT_EQ(gate263_biome_at(qx, 79, qz), 6);
+        EXPECT_EQ(gate263_biome_at(qx, -17, qz), 6);
+        EXPECT_EQ(gate263_precheck(qx, qz), 1);
+        EXPECT_EQ(gate263_gate(badStart, qx, qz), 1);
+        EXPECT_EQ(gate263_gate(-64, qx, qz), 1);
+        int64_t zero[6] = {0, 0, 0, 0, 0, 0};
+        EXPECT_EQ(gate263_bool_is_swamp(zero), 1);
+        EXPECT_EQ(gate263_baseheight(badCx * 16 + 8, badCz * 16 + 8), badBase);
+        EXPECT_EQ(gate263_start_y(badCx * 16 + 8, badCz * 16 + 8), badStart);
+    }
+    EXPECT(d263_temperature_get(15008, 64, -2784) == defaultTempKnown);
+    EXPECT(d263_erosion_get(15008, 64, -2784) == defaultEroKnown);
+    // World type and RTree/tree version are independent.
+    gate263_set_tree_version(GATE263_TREE_263);
+    EXPECT_EQ(gate263_world_type(), 2);
+    if (foundBad)
+        EXPECT_EQ(gate263_gate(badStart, 4 * badCx + 2, 4 * badCz + 2), 1);
+    gate263_set_tree_version(GATE263_TREE_264);
+    if (foundBad)
+        EXPECT_EQ(gate263_gate(badStart, 4 * badCx + 2, 4 * badCz + 2), 1);
+
+    // ---- searchSwampHutExactVersion: Large differs from Default; restore ----
+    // Pre-set a non-default world type to prove every call restores whatever
+    // was selected before it (not hard-coded Default).
+    gate263_set_world_type(static_cast<int>(WorldGenType::LargeBiomes));
+    gate263_set_tree_version(GATE263_TREE_264);
+    gate263_init(seed);
+    int comparingHalf = 0;
+    java263::ExactSearchResult defaultRes;
+    java263::ExactSearchResult largeRes;
+    for (int half : {2048, 4096, 8192}) {
+        defaultRes = java263::searchSwampHutExactVersion(
+            seed, 15008 - half, 15008 + half, -2784 - half, -2784 + half, -40, 6, false,
+            -64, 0, nullptr, {}, nullptr, WorldGenType::Default);
+        EXPECT_EQ(gate263_world_type(), 1);
+        EXPECT_EQ(gate263_tree_version(), GATE263_TREE_264);
+        EXPECT_EQ(d263_world_type(), 1);
+        largeRes = java263::searchSwampHutExactVersion(
+            seed, 15008 - half, 15008 + half, -2784 - half, -2784 + half, -40, 6, false,
+            -64, 0, nullptr, {}, nullptr, WorldGenType::LargeBiomes);
+        EXPECT_EQ(gate263_world_type(), 1);
+        EXPECT_EQ(gate263_tree_version(), GATE263_TREE_264);
+        bool differs = defaultRes.gatePasses != largeRes.gatePasses ||
+                       defaultRes.hits.size() != largeRes.hits.size();
+        if (!differs) {
+            for (std::size_t i = 0; i < defaultRes.hits.size(); ++i) {
+                const auto& a = defaultRes.hits[i];
+                const auto& b = largeRes.hits[i];
+                if (a.x0 != b.x0 || a.z0 != b.z0 || a.hpos != b.hpos ||
+                    a.start_y != b.start_y) {
+                    differs = true;
+                    break;
+                }
+            }
+        }
+        if (differs) {
+            comparingHalf = half;
+            break;
+        }
+    }
+    EXPECT(comparingHalf != 0);
+    std::printf("world-type search: half=%d default hits=%zu gatePasses=%lld | "
+                "large hits=%zu gatePasses=%lld\n",
+                comparingHalf, defaultRes.hits.size(),
+                static_cast<long long>(defaultRes.gatePasses), largeRes.hits.size(),
+                static_cast<long long>(largeRes.gatePasses));
+    bool defaultKnownHit = false;
+    for (const auto& h : defaultRes.hits) {
+        if (h.x0 == 15008 && h.z0 == -2784 && h.hpos == -54) defaultKnownHit = true;
+    }
+    EXPECT(defaultKnownHit);
+    for (const auto& h : largeRes.hits) {
+        EXPECT(h.gate_ok);
+        EXPECT(h.hpos >= -64 && h.hpos <= -40);
+    }
+
+    // ---- SingleSwamp fast: skip climate gate, default terrain; runs cleanly -
+    gate263_set_world_type(static_cast<int>(WorldGenType::SingleSwamp));
+    gate263_set_tree_version(GATE263_TREE_264);
+    gate263_init(seed);
+    const auto singleFast = java263::searchSwampHutExactVersion(
+        seed, 15008 - 256, 15008 + 256, -2784 - 256, -2784 + 256, -40, 6, false, -64, 2,
+        nullptr, {}, nullptr, WorldGenType::SingleSwamp);
+    EXPECT_EQ(singleFast.processed, singleFast.total);
+    EXPECT(!singleFast.cancelled);
+    EXPECT(singleFast.candidates >= 1);
+    EXPECT_EQ(gate263_world_type(), 2);
+    EXPECT_EQ(gate263_tree_version(), GATE263_TREE_264);
+    bool singleTarget = false;
+    for (const auto& h : singleFast.hits) {
+        EXPECT(h.gate_ok);
+        EXPECT(h.hpos >= -64 && h.hpos <= -40);
+        if (h.x0 == 15008 && h.z0 == -2784 && h.hpos == -54) singleTarget = true;
+    }
+    EXPECT(singleTarget);
+    std::printf("world-type single fast r=256: candidates=%lld gatePasses=%lld hits=%zu "
+                "target=%d\n",
+                static_cast<long long>(singleFast.candidates),
+                static_cast<long long>(singleFast.gatePasses), singleFast.hits.size(),
+                singleTarget ? 1 : 0);
+
+    // ---- SingleSwamp exhaustive skips the precheck: a default-rejected
+    // candidate becomes a gate pass + hit; Default still rejects it. ----------
+    if (foundBad) {
+        gate263_set_world_type(static_cast<int>(WorldGenType::SingleSwamp));
+        gate263_init(seed);
+        const auto singleExh = java263::searchSwampHutExactVersion(
+            seed, badCx * 16, badCx * 16, badCz * 16, badCz * 16, 320, 6, false, -64, 1,
+            nullptr, {}, nullptr, WorldGenType::SingleSwamp);
+        EXPECT_EQ(singleExh.candidates, 1);
+        EXPECT_EQ(singleExh.gatePasses, 1);
+        EXPECT_EQ(singleExh.hits.size(), 1u);
+        gate263_set_world_type(static_cast<int>(WorldGenType::LargeBiomes));
+        gate263_init(seed);
+        const auto defaultExh = java263::searchSwampHutExactVersion(
+            seed, badCx * 16, badCx * 16, badCz * 16, badCz * 16, 320, 6, false, -64, 1,
+            nullptr, {}, nullptr, WorldGenType::Default);
+        EXPECT_EQ(defaultExh.candidates, 1);
+        EXPECT_EQ(defaultExh.gatePasses, 0);
+        EXPECT_EQ(defaultExh.hits.size(), 0u);
+        EXPECT_EQ(gate263_world_type(), 1);  // restored to previous LargeBiomes
+        std::printf("world-type exhaustive bypass chunk (%d,%d): single gatePasses=%lld "
+                    "hits=%zu | default gatePasses=%lld hits=%zu\n",
+                    badCx, badCz, static_cast<long long>(singleExh.gatePasses),
+                    singleExh.hits.size(), static_cast<long long>(defaultExh.gatePasses),
+                    defaultExh.hits.size());
+    }
+
+    gate263_set_tree_version(previousTree);
+    gate263_set_world_type(previousWorldType);
 }
 
 // ---------------------------------------------------------------------------
@@ -3920,6 +4401,8 @@ int main(int argc, char** argv) {
     testBedrockSearchPipeline();
     testBiomePaletteAndGrid();
     testWorldGenTypes();
+    testWorldTypeLargeGateAndClimate();
+    testWorldTypeSearchAndSingle();
     testCancellationAndJob();
     testLowyExactPrecisionTier();
     testV031Bedrock96AndJavaFallback();

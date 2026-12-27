@@ -30,7 +30,7 @@ Item {
     property int mode: 0
     property int versionId: 0
     property string versionLabel: ""
-    property int worldType: 0       // 0 default, 1 large biomes, 2 single biome (swamp); biome map only
+    property int worldType: 0       // 0 default, 1 large biomes, 2 single biome (swamp); biome map + search
 
     // ---- effective search scope (clipped, block coordinates, inclusive) ----
     property int searchMinX: -262144

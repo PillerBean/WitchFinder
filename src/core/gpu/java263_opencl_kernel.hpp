@@ -146,11 +146,14 @@ static inline float erosion_at(__global const uchar *perm, __global const double
  * interpolation, |perlin1+perlin2| <= 0.88 over 20M samples (max 1.012 each);
  * using B = 0.95 gives |layer contribution| <= 2*|v_k|*B, about 7% margin.
  * If the partial sum plus the remaining absolute bound cannot reach the
- * erosion gate [0.54995, 1.30], reject; if the whole interval is already
- * inside [0.55, 1.30], the exact root test is guaranteed to pass, so the
+ * erosion gate [0.54995, eroMax], reject; if the whole interval is already
+ * inside [0.55, eroMax], the exact root test is guaranteed to pass, so the
  * remaining layers can be skipped.  Layers run from largest weight (0.717)
  * to smallest (0.045).  The tree only tests erosion against the root
  * threshold, so returning 0.8 for an early-accepted interval is equivalent.
+ * `eroMax` is 1.30 for the default climate (the CPU fast gate's upper bound);
+ * LargeBiomes passes a very wide upper bound because the swamp tree only
+ * requires erosion > 0.54995 and large-biome erosion is not capped at 1.30.
  * Returns 1 when the candidate may pass (full value stored in *ero); the
  * caller still applies the exact tree root and other climate conditions. */
 static inline int erosion_gate_lazy(__global const uchar *perm,
@@ -158,7 +161,8 @@ static inline int erosion_gate_lazy(__global const uchar *perm,
                                     __global const float *freq2,
                                     __global const float *vf,
                                     __global const int *counts,
-                                    int bx, int bz, float *xOut, float *zOut,
+                                    int bx, int bz, float eroMax,
+                                    float *xOut, float *zOut,
                                     float *eroOut) {
     const float bxF = (float)((double)bx * 0.25);
     const float bzF = (float)((double)bz * 0.25);
@@ -181,15 +185,15 @@ static inline int erosion_gate_lazy(__global const uchar *perm,
         s += v * perlin3_get(perm, off, base, x * f, 0.0f, z * f);
         s += v * perlin3_get(perm, off, base + 1, x * f2, 0.0f, z * f2);
         rem -= 2.0f * fabs(v) * B;
-        if (s + rem < 0.54995f || s - rem > 1.30f) return 0;
-        if (s - rem >= 0.55f && s + rem <= 1.30f) {
+        if (s + rem < 0.54995f || s - rem > eroMax) return 0;
+        if (s - rem >= 0.55f && s + rem <= eroMax) {
             *xOut = x;
             *zOut = z;
             *eroOut = 0.8f;
             return 1;
         }
     }
-    if (s > 1.30f) return 0;
+    if (s > eroMax) return 0;
     *xOut = x;
     *zOut = z;
     *eroOut = s;
@@ -367,7 +371,8 @@ kernel void swamp_indices(ulong seed, int gxMin, int gzMin, uint width, uint hei
                           __global const uchar *perm, __global const float *off,
                           __global const float *freq2, __global const float *vf,
                           __global const int *counts,
-                          __global uint *outIdx, __global uint *outCount) {
+                          __global uint *outIdx, __global uint *outCount,
+                          int singleSwamp, float eroMax) {
     uint ix = get_global_id(0);
     uint iz = get_global_id(1);
     if (ix >= width || iz >= height) return;
@@ -378,12 +383,16 @@ kernel void swamp_indices(ulong seed, int gxMin, int gzMin, uint width, uint hei
     ulong st = (s ^ 0x5DEECE66DUL) & 0xFFFFFFFFFFFFUL;
     int cx = gx * 32 + next_int(&st, 24);
     int cz = gz * 32 + next_int(&st, 24);
-    float ero = 0.0f;
-    float x = 0.0f, z = 0.0f;
-    if (!erosion_gate_lazy(perm, off, freq2, vf, counts, cx * 16 + 8, cz * 16 + 8,
-                           &x, &z, &ero))
-        return;
-    if (!swamp_conditions_eval(perm, off, freq2, vf, counts, x, z, ero)) return;
+    // SingleSwamp: the biome gate is always true, so skip the swamp climate
+    // screen entirely and hand every placement candidate to the entrance pass.
+    if (singleSwamp == 0) {
+        float ero = 0.0f;
+        float x = 0.0f, z = 0.0f;
+        if (!erosion_gate_lazy(perm, off, freq2, vf, counts, cx * 16 + 8, cz * 16 + 8,
+                               eroMax, &x, &z, &ero))
+            return;
+        if (!swamp_conditions_eval(perm, off, freq2, vf, counts, x, z, ero)) return;
+    }
     uint pos = atomic_inc(outCount);
     outIdx[pos] = iz * width + ix;
 }

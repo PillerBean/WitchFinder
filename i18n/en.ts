@@ -1484,10 +1484,6 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>Copied AFK center /tp</translation>
     </message>
     <message>
-      <source>世界类型：%1 · 当前仅用于群系地图预览；搜索请切回「默认」。</source>
-      <translation>World type: %1 · preview only for the biome map; switch back to Default to search.</translation>
-    </message>
-    <message>
       <source>中心坐标无效：请输入整数方块坐标（X / Z）。</source>
       <translation>Invalid center: enter integer block coordinates (X / Z).</translation>
     </message>
@@ -1546,10 +1542,6 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
     <message>
       <source>正在检测 GPU，请稍候。</source>
       <translation>Detecting GPU, please wait.</translation>
-    </message>
-    <message>
-      <source>仅群系地图预览 · 请切回「默认」搜索</source>
-      <translation>Biome map preview only · switch back to Default to search</translation>
     </message>
     <message>
       <source>缺少必要信息</source>
@@ -1704,8 +1696,12 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>Select a version again</translation>
     </message>
     <message>
-      <source>世界类型搜索尚未支持：巨大化/单群系目前仅用于群系地图预览；请切回「默认」后再搜索。</source>
-      <translation>Search is not supported for this world type yet: Large Biomes / Single Biome are currently only used for the biome map preview; switch back to Default before searching.</translation>
+      <source>单群系·沼泽搜索请使用原生精准档（GPU）；完全穷举档不支持。</source>
+      <translation>Single Biome · Swamp search requires the native exact tier (GPU); the full exhaustive tier is not supported.</translation>
+    </message>
+    <message>
+      <source>单群系·沼泽搜索需开启 GPU 加速（候选极多，CPU 不适用）。</source>
+      <translation>Single Biome · Swamp search requires GPU acceleration enabled (too many candidates for CPU).</translation>
     </message>
     <message>
       <source>完全穷举档仅使用 CPU（已开启的 GPU 不参与）；只提醒、不阻止开始 · 预计耗时约 %1</source>
@@ -1992,8 +1988,8 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>World type</translation>
     </message>
     <message>
-      <source>世界类型影响群系地图采样；搜索目前只支持「默认」。</source>
-      <translation>World type controls biome map sampling; search currently supports Default only.</translation>
+      <source>世界类型作用于 Java 的群系地图与搜索；单群系仅支持沼泽，搜索需开启 GPU 加速。</source>
+      <translation>World type applies to Java biome maps and searches; Single Biome supports Swamp only, and searching requires GPU acceleration.</translation>
     </message>
     <message>
       <source>世界种子</source>

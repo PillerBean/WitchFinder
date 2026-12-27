@@ -8,13 +8,15 @@
 | ID | 类型 | 状态 | 一句话 |
 |---|---|---|---|
 | **B-001a** | Feature | **Done** (2026-12-27) | 世界类型选择 UI/状态/持久化 + 群系地图（默认 / 群系巨大化 / 单群系·沼泽）；搜索非默认类型明确阻止 |
-| **B-001b** | Feature | Recorded | 世界类型搜索门：LargeBiomes / 单群系沼泽的 CPU/GPU fast/exhaustive 与候选爆炸 |
+| **B-001b** | Feature | **Done** (2026-12-27) | 世界类型搜索 + GPU：LargeBiomes（large 气候/地形）与单群系·沼泽（群系门旁路 + GPU 全候选 entrance；单群系 UI 仅 GPU fast） |
 | **BUG-001** | Bug | **Done** (2026-12-27) | 鼠标在输入框下半部分时无法点击进入填写模式 |
 | **BUG-002** | Bug | **Done** (2026-12-27) | 地图边界与窗口不契合 |
 | **BUG-003** | Bug | **Done** (2026-12-27) | 悬停动画总是从纯黑渐变，而不是从背景色渐变（问题处很多） |
 | **BUG-004** | Bug | **Done** (2026-12-27) | 检查更新动画卡顿（若是静止图片则改为动态） |
 
 ## 2026-12-27 round 完成情况（只提交代码；未打包/未发布/未 bump 版本）
+
+> B-001a 最初只做地图预览、非默认搜索被阻止；**同日晚 B-001b 已补上搜索与 GPU 支持**（见下节），现在世界类型同时作用于群系地图与搜索。
 
 - **BUG-001 Done**：`Field.qml` TextInput `anchors.fill: parent` + `leftPadding: 9`/动态 rightPadding/上下 0 + `activeFocusOnPress: true`、
   `objectName: wfFieldInput`；clearButton 在其上层（`wfFieldClear`）。qmltestrunner offscreen 探针 **15 passed / 0 failed**
@@ -44,6 +46,36 @@
   core **3088 PASS** → java probe / coverage 134 PASS → benchmark `-Quick` **60/60** → bridge **11 场景/125 checks** →
   offscreen smoke **8 场景/60 checks PASS**（含 75/76/60/12/22/01/03/05）。证据 `_scratch/flow/20261227-223859/`。
 - **未做/保留**：B-001b 世界类型搜索门；未跑全量 72 场景 smoke / 全量 benchmark / 帧探针（1.0.0 前按 v2.1 快速自检）；
+  未 version bump、未打包、未发布（需用户明确要求）。
+
+## 2026-12-27 round 2：B-001b 其他世界类型搜索 + GPU（完成；仍只提交代码）
+
+**范围**：世界类型现在作用于 Java 搜索与群系地图：LargeBiomes (1) 与 SingleSwamp (2) 均支持 GPU fast；LargeBiomes 还可 CPU fast/exhaustive。
+
+- **LargeBiomes（搜索）**：搜索气候用 `temperature_large/vegetation_large/continentalness_large/erosion_large`（offset/ridge 不变），
+  `estimateFrameY` 用 `setupTerrainNoise(..., LARGE_BIOMES)`；CPU gate/PSL/baseheight/HPos 走 large climate；
+  GPU fast/strict climate pack 与 density pack（31 ids 的 1..4→`_large`）走 large；erosion gate upper 放宽（树只要求 >0.54995，
+  CPU/GPU 均不再用 1.30 上界）；`SearchConfig.worldType` 贯通 runSearch→CPU/GPU。
+  证据：core cubiomes 26.4 oracle（`isViableSwampHut` qy=79 vs `gate263_biome_at`）**default 180 样本 0 mismatch；Large 180 样本 0 mismatch**；
+  large climate 与 default 16/16 点不同；**GPU fast** knownSeed r10M **1 hit (-8,525,104, 3,189,856, Y=-47) 1.29s**（r262144=0 hits，swamp 9,394）；
+  GPU fast == CPU fast（r4096 邻域 & r1M 邻域）；CPU exhaustive 包含 fast hits；默认世界 r262144 逐项不变（swamp13,976/entrance58/PSL8/base1/gate1/hit1）。
+- **SingleSwamp（搜索）**：群系门恒通过；CPU fast 跳过 swamp climate/precheck、gate/precheck/bool=1、`biomeAt=6`、地形/HPos/entrance/PSL 用默认气候；
+  GPU `swamp_indices(..., singleSwamp, eroMax)` 在 single 时跳过气候，为每个 grid cell 直接写 placement candidate（全部过群系门），
+  由既有 entrance 对全部候选筛选；`gateCandidates` single 返回全 1、PSL/probe/baseheight 用 default packs；默认范围 `pairCap=min(totalGrid, 64M)`。
+  **UI 仅允许 GPU fast**：`singleSwampFastOnly`（完全穷举档不支持）与 `singleSwampNeedsGpu`（需开启 GPU）；CPU API 仍可运行但很慢。
+  证据：GPU fast knownSeed r262144 **2 hits**（15008,-2784,Y=-54；-256720,86384,Y=-41）**0.28s**；
+  entrance 3,755 / 1,050,625、PSL1,744→probe104→base3→gate3；r1M 4 hits 0.47s，r3M 42 hits 1.56s，r10M 379 hits 15.2s（全图单群系未实测；
+  估算 entrance ~49M < 64M cap）；GPU fast == CPU fast（r262144 整范围 2==2，及两个 hit 邻域）；邻域 CPU exhaustive 包含/等于；
+  default 世界不变。超限时明确报错不截断。已知：Y>0 generic 路径单个 non-default 的 GPU/CPU 轻微差异为此前既有 lossy 代理差异（r20000,yMax60 29 vs 31），不在本轮 Y≤-40 范围。
+- **Bridge/UI**：移除 B-001a 的 preview-only banner/阻止/旧文案；`buildConfig` 写 `c.worldType`；`startBlockReason` 顺序：
+  singleSwampFastOnly → singleSwampNeedsGpu → gpuProbing → gpuUnavailable → gpuUnsupportedY；Large 不受阻；新说明+map pill；
+  i18n **733** 条（−4 旧 preview 字符串 +3 新）；static **207** checks；新增 autostart GPU 场景
+  `smoke-77-worldtype-large-done`（r10M，1 hit）、`smoke-78-worldtype-single-done`（r262144，2 hits），两张截图结果/地图均正确。
+- **门禁（一次，headless，无窗口；`scripts/flow.ps1`）**：build → quick **236**（static **207**、i18n 24/**733**）→ core **3182**（3088+94；
+  含 GPU parity/默认回归）→ java/coverage probes → benchmark 60/60 → bridge 11 场景/125 → **worldtype probe 19/19 PASS**
+  （GPU fast large/single + CPU fast/exhaustive parity）→ offscreen smoke **8 场景/59 checks**（含 77/78 世界类型搜索完成）。
+  证据 `_scratch/flow/20261227-225930/`（`smoke-77-worldtype-large-done.png`、`smoke-78-worldtype-single-done.png`、`08-worldtype-probe.log`）。
+- **未做/保留**：全图单群系（13.7B）未实测/未压测；Bedrock 世界类型不支持（校验拒绝非 Default）；全量 72 场景 smoke/全量 benchmark/帧探针未跑；
   未 version bump、未打包、未发布（需用户明确要求）。
 
 ---

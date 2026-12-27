@@ -6,6 +6,15 @@
 /* 26.3 density functions port (float32), seed fixed at init. */
 void d263_init(uint64_t seed);
 
+/* World type selector (mirrors witchfinder::WorldGenType: 0 Default,
+ * 1 LargeBiomes, 2 SingleSwamp).  Thread-local; default 0.  LargeBiomes uses
+ * the *_large variants of temperature/vegetation/continentalness/erosion for
+ * both get and volume climate paths (ridge/offset are unchanged).
+ * SingleSwamp keeps the default climate (its gate is bypassed and terrain,
+ * baseheight/HPos use the default climate). */
+void d263_set_world_type(int world_type);
+int d263_world_type(void);
+
 /* sampleValue (get) path: scalar at arbitrary block coords (bx,by,bz). */
 float d263_temperature_get(int bx, int by, int bz);
 float d263_vegetation_get(int bx, int by, int bz);
@@ -38,8 +47,10 @@ typedef struct {
 void d263_climate_begin(int bx, int bz, d263_climate_pos *c);
 float d263_climate_erosion(d263_climate_pos *c);
 /* Fast-tier erosion gate with the same accept/reject decision as the old
- * (ero in [0.50,1.30] && eroQ > 5499) test, using a sound partial-sum early
- * exit.  Memoises c->ero only when the exact value was computed. */
+ * (ero in [0.50,1.30] && eroQ > 5499) test for Default, using a sound
+ * partial-sum early exit.  For LargeBiomes the 1.30 upper bound is not
+ * applied: large erosion only rejects eroQ <= 5499 (the lower bound stays).
+ * Memoises c->ero only when the exact value was computed. */
 int d263_climate_erosion_gate(d263_climate_pos *c);
 float d263_climate_temperature(d263_climate_pos *c);
 float d263_climate_ridge(d263_climate_pos *c);

@@ -220,6 +220,7 @@ struct Runtime {
     //  - density pack: 31 NormalNoise (MAXL=16) + 40 blended layers + aq rng
     bool seedReady = false;
     std::uint64_t seed = 0;
+    int worldType = 0; ///< pack world type actually built: 0 default, 1 large
     cl_mem clPerm = nullptr;
     cl_mem clOff = nullptr;
     cl_mem clFreq = nullptr;
@@ -648,10 +649,19 @@ cl_mem makeBuffer(const OclApi& api, cl_context ctx, cl_mem_flags flags, size_t 
     } while (0)
 
 bool buildNoiseBuffers(const OclApi& api, cl_context ctx, Buffers& b, std::uint64_t seed,
-                       std::string* errp) {
+                       WorldGenType worldType, std::string* errp) {
     NoisePack climate, cave;
+    // LargeBiomes uses the *_large climate noises for temperature, vegetation,
+    // continentalness and erosion; offset and ridge are shared.  SingleSwamp
+    // skips the climate gate and uses the default pack.
+    const bool large = worldType == WorldGenType::LargeBiomes;
     if (!climate.build(seed,
-                       {"offset", "temperature", "vegetation", "continentalness", "erosion", "ridge"},
+                       {"offset",
+                        large ? "temperature_large" : "temperature",
+                        large ? "vegetation_large" : "vegetation",
+                        large ? "continentalness_large" : "continentalness",
+                        large ? "erosion_large" : "erosion",
+                        "ridge"},
                        kMaxNoiseLayers, errp))
         return false;
     if (!cave.build(seed,
@@ -812,6 +822,7 @@ void releaseSeedPacks(Runtime& rt) {
     releaseMem(api, &rt.bCounts);
     rt.seedReady = false;
     rt.seed = 0;
+    rt.worldType = 0;
     rt.aqLo = 0;
     rt.aqHi = 0;
 }
@@ -819,20 +830,39 @@ void releaseSeedPacks(Runtime& rt) {
 // Build and upload the seed-dependent noise packs shared by all three
 // finalizer APIs: strict climate (6 noises, MAXL=9), density (31 noises,
 // MAXL=16 + 40 blended layers) and the aquifer positional RNG state.
-bool ensureSeedPacks(Runtime& rt, std::uint64_t seed, std::string* err) {
-    if (rt.seedReady && rt.seed == seed) return true;
+bool ensureSeedPacks(Runtime& rt, std::uint64_t seed, WorldGenType worldType,
+                     std::string* err) {
+    // SingleSwamp uses the default climate/density packs (only its biome gate
+    // is bypassed).  The cache key must include the world type: default and
+    // LargeBiomes have different climate AND density noise packs for one seed.
+    const bool large = worldType == WorldGenType::LargeBiomes;
+    const int packWorldType = large ? 1 : 0;
+    if (rt.seedReady && rt.seed == seed && rt.worldType == packWorldType) return true;
     releaseSeedPacks(rt);
     const OclApi& api = rt.api;
     NoisePack climate;
     if (!climate.build(seed,
-                       {"offset", "temperature", "vegetation", "continentalness", "erosion",
+                       {"offset",
+                        large ? "temperature_large" : "temperature",
+                        large ? "vegetation_large" : "vegetation",
+                        large ? "continentalness_large" : "continentalness",
+                        large ? "erosion_large" : "erosion",
                         "ridge"},
                        kMaxNoiseLayers, err)) {
         return false;
     }
     NoisePack density;
-    const std::vector<const char*> densityIds(kDensityNoiseIds,
-                                              kDensityNoiseIds + kDensityNoiseCount);
+    std::vector<const char*> densityIds(kDensityNoiseIds,
+                                        kDensityNoiseIds + kDensityNoiseCount);
+    if (large) {
+        // Indices 1..4 are temperature/vegetation/continentalness/erosion;
+        // offset (0) and ridge (5) stay shared.  Blended layers and aquifer
+        // are world-type independent.
+        densityIds[1] = "temperature_large";
+        densityIds[2] = "vegetation_large";
+        densityIds[3] = "continentalness_large";
+        densityIds[4] = "erosion_large";
+    }
     if (!density.build(seed, densityIds, kDensityMaxNoiseLayers, err)) return false;
 
     std::vector<unsigned char> bperm(static_cast<std::size_t>(kBlendedLayers) * 256, 0);
@@ -890,6 +920,7 @@ bool ensureSeedPacks(Runtime& rt, std::uint64_t seed, std::string* err) {
         return false;
     }
     rt.seed = seed;
+    rt.worldType = packWorldType;
     rt.seedReady = true;
     return true;
 }
@@ -1013,12 +1044,15 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
                                       std::int64_t minGz, std::int64_t maxGz,
                                       const std::atomic<bool>* cancelRequested,
                                       const ProgressFn& onProgress,
-                                      bool applyEntranceFilter) {
+                                      bool applyEntranceFilter,
+                                      WorldGenType worldType) {
     ScreenResult out;
     if (minGx > maxGx || minGz > maxGz) {
         out.ok = true;
         return out;
     }
+    const bool single = worldType == WorldGenType::SingleSwamp;
+    const bool large = worldType == WorldGenType::LargeBiomes;
     const std::int64_t gxCount = maxGx - minGx + 1;
     const std::int64_t gzCount = maxGz - minGz + 1;
     out.totalGrid = gxCount * gzCount;
@@ -1042,7 +1076,7 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
             Buffers& b;
             ~Cleanup() { b.release(api); }
         } cleanup{api, bufs};
-        if (!buildNoiseBuffers(api, rt.context, bufs, seed, errp)) return false;
+        if (!buildNoiseBuffers(api, rt.context, bufs, seed, worldType, errp)) return false;
 
         int chunk = kChunk;
         if (const char* chunkEnv = std::getenv("WF_GPU_CHUNK")) {
@@ -1065,11 +1099,16 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
         // passCount + pairs blocking readbacks disappear (3364 chunks on the
         // full map => ~0.4 s).  The in-order queue then overlaps entrance(k)
         // with swamp(k+1); only the swamp count is still read per chunk.
-        // Capacity = min(grid cells, 16M pairs); full-map runs produce ~0.66M.
+        // Capacity = min(grid cells, 16M pairs) for the climate-gated paths;
+        // full-map runs produce ~0.66M.  SingleSwamp has no biome gate, so
+        // every grid cell enters the entrance pass (~0.36% survive): the full
+        // map produces ~49M survivors, hence a 64M-pair cap (and never
+        // totalGrid: the full map is 13.7B cells).  An overflow is reported.
         // The kernel guards writes past the cap and the host checks the total
         // after the loop, so an unexpected candidate explosion cannot corrupt
         // memory and is reported as an error instead of truncating results.
-        const std::int64_t pairCapI = std::min<std::int64_t>(out.totalGrid, 16777216LL);
+        const std::int64_t pairCapI =
+            std::min<std::int64_t>(out.totalGrid, single ? 67108864LL : 16777216LL);
         const cl_uint pairCap = static_cast<cl_uint>(std::max<std::int64_t>(pairCapI, 1));
         cl_uint zeroInit = 0;
         cl_int e = 0;
@@ -1088,6 +1127,11 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
 
     const std::uint64_t seedArg = seed;
     const cl_int applyEntranceArg = applyEntranceFilter ? 1 : 0;
+    const cl_int singleArg = single ? 1 : 0;
+    // Default keeps the validated 1.30 erosion upper bound; LargeBiomes can
+    // exceed it, and the swamp tree only requires erosion > 0.54995, so the
+    // upper bound is effectively disabled there.
+    const cl_float eroMaxArg = large ? 1.0e9f : 1.30f;
     int localX = 4, localY = 8;
     if (const char* localEnv = std::getenv("WF_GPU_LOCAL")) {
         int lx = 0, ly = 0;
@@ -1137,6 +1181,8 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
             WF_CLCHK(api.SetKernelArg(rt.kSwampIndices, 9, sizeof(cl_mem), &bufs.climateCounts));
             WF_CLCHK(api.SetKernelArg(rt.kSwampIndices, 10, sizeof(cl_mem), &bufs.swampIdx));
             WF_CLCHK(api.SetKernelArg(rt.kSwampIndices, 11, sizeof(cl_mem), &bufs.swampCount));
+            WF_CLCHK(api.SetKernelArg(rt.kSwampIndices, 12, sizeof(singleArg), &singleArg));
+            WF_CLCHK(api.SetKernelArg(rt.kSwampIndices, 13, sizeof(eroMaxArg), &eroMaxArg));
             size_t gsw[2] = {static_cast<size_t>((w + localX - 1) / localX * localX),
                              static_cast<size_t>((h + localY - 1) / localY * localY)};
             size_t lsw[2] = {static_cast<size_t>(localX), static_cast<size_t>(localY)};
@@ -1243,7 +1289,8 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
 
 PslFilterResult pslFilterCandidates(std::uint64_t seed,
                                     const std::vector<std::pair<int, int>>& candidates,
-                                    const std::atomic<bool>* cancelRequested) {
+                                    const std::atomic<bool>* cancelRequested,
+                                    WorldGenType worldType) {
     PslFilterResult out;
     const auto started = std::chrono::steady_clock::now();
     out.inputCount = static_cast<std::int64_t>(candidates.size());
@@ -1271,7 +1318,8 @@ PslFilterResult pslFilterCandidates(std::uint64_t seed,
     }
     if (cancelRequested && cancelRequested->load(std::memory_order_relaxed))
         return cancelledResult();
-    if (!ensureSeedPacks(rt, seed, &err)) return fail(err);
+    // SingleSwamp uses the default climate pack; LargeBiomes the _large pack.
+    if (!ensureSeedPacks(rt, seed, worldType, &err)) return fail(err);
     if (n > 0xffffffffull) return fail("PSL filter input too large");
 
     const OclApi& api = rt.api;
@@ -1347,7 +1395,8 @@ PslFilterResult pslFilterCandidates(std::uint64_t seed,
 FinalProbeResult finalDensityProbe(std::uint64_t seed,
                                     const std::vector<std::pair<int, int>>& candidates,
                                     int probeY,
-                                    const std::atomic<bool>* cancelRequested) {
+                                    const std::atomic<bool>* cancelRequested,
+                                    WorldGenType worldType) {
     FinalProbeResult out;
     const auto started = std::chrono::steady_clock::now();
     const std::size_t n = candidates.size();
@@ -1377,7 +1426,7 @@ FinalProbeResult finalDensityProbe(std::uint64_t seed,
         return cancelledResult();
     if (n > 0xffffffffull) return fail("final probe input too large");
     if (probeY < -64 || probeY > 319) return fail("final probe Y out of range");
-    if (!ensureSeedPacks(rt, seed, &err)) return fail(err);
+    if (!ensureSeedPacks(rt, seed, worldType, &err)) return fail(err);
 
     const OclApi& api = rt.api;
     const cl_uint nu = static_cast<cl_uint>(n);
@@ -1426,7 +1475,8 @@ FinalProbeResult finalDensityProbe(std::uint64_t seed,
 
 BaseheightBatchResult baseheightColumns(std::uint64_t seed,
                                         const std::vector<std::pair<int, int>>& columns,
-                                        const std::atomic<bool>* cancelRequested) {
+                                        const std::atomic<bool>* cancelRequested,
+                                        WorldGenType worldType) {
     BaseheightBatchResult out;
     const auto started = std::chrono::steady_clock::now();
     const auto bd0 = started;
@@ -1457,7 +1507,7 @@ BaseheightBatchResult baseheightColumns(std::uint64_t seed,
     if (cancelRequested && cancelRequested->load(std::memory_order_relaxed))
         return cancelledResult();
     if (n > 0xffffffffull) return fail("baseheight input too large");
-    if (!ensureSeedPacks(rt, seed, &err)) return fail(err);
+    if (!ensureSeedPacks(rt, seed, worldType, &err)) return fail(err);
     const auto bdSeed = std::chrono::steady_clock::now();
 
     const OclApi& api = rt.api;
@@ -1552,7 +1602,8 @@ BaseheightBatchResult baseheightColumns(std::uint64_t seed,
 
 GateBatchResult gateCandidates(std::uint64_t seed, int versionId,
                                const std::vector<GatePoint>& points,
-                               const std::atomic<bool>* cancelRequested) {
+                               const std::atomic<bool>* cancelRequested,
+                               WorldGenType worldType) {
     static_assert(sizeof(GatePoint) == 3 * sizeof(int), "GatePoint must be 3 packed ints");
     GateBatchResult out;
     const auto started = std::chrono::steady_clock::now();
@@ -1581,11 +1632,19 @@ GateBatchResult gateCandidates(std::uint64_t seed, int versionId,
     }
     if (cancelRequested && cancelRequested->load(std::memory_order_relaxed))
         return cancelledResult();
+    if (worldType == WorldGenType::SingleSwamp) {
+        // Every biome is swamp: the RTree biome gate is identically 1, so no
+        // tree/kernel work is needed.
+        out.gate.assign(n, 1);
+        out.ok = true;
+        out.seconds = secondsSince(started);
+        return out;
+    }
     const int tree = gateTreeForVersion(versionId);
     if (tree < 0 || tree >= 6)
         return fail("unsupported versionId for RTree gate: " + std::to_string(versionId));
     if (n > 0xffffffffull) return fail("gate input too large");
-    if (!ensureSeedPacks(rt, seed, &err)) return fail(err);
+    if (!ensureSeedPacks(rt, seed, worldType, &err)) return fail(err);
     if (!ensureTree(rt, tree, &err)) return fail(err);
 
     const OclApi& api = rt.api;

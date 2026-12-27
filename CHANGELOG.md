@@ -5,7 +5,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased] - 2026-12-27
 
-### Fixed — BUG-001..004 (UI) + Added — B-001a world-type preview (no version bump/release yet)
+### Fixed — BUG-001..004 (UI) + Added — B-001a/B-001b world-type search & GPU (no version bump/release yet)
 
 - **BUG-001**: `Field.qml` TextInput now fills the whole field rect (`anchors.fill`, `leftPadding: 9`,
   dynamic rightPadding, `activeFocusOnPress`), so clicks/drags anywhere in the field (including the
@@ -24,23 +24,44 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **BUG-004**: `UpdateOverlay` checking indicator is now animated: state icon wrapper with
   `RotationAnimator` (0→360, 900 ms ∞, `running: root.checking`, reset on stop) + opacity pulse
   (1.0↔0.6, 2×600 ms); no new strings.
-- **B-001a (partial of B-001, biome map/state only)**: `WorldGenType` Default / LargeBiomes (cubiomes
-  `LARGE_BIOMES`; biomeAt + isViableSwampHut share the large `bn`) / SingleSwamp (biome id 6, gate
-  always true). `QmlBridge.worldType` persisted `search/worldType`, resets session on change, not
-  reset by resetPreferences, kept across platform switch, Bedrock map uses default. SearchPage adds
-  Java-only world-type selector (默认/群系巨大化/单群系·沼泽; disabled while running/cancelling/
-  GPU probing) + amber banner + map header pill; `MapPanel.worldType` in tile cache key and resets
-  biome on change; `WITCHFINDER_WORLD_TYPE` QA hook. **Non-default search is blocked**:
-  `startBlockReason()=="worldTypeUnsupported"`, button "仅群系地图预览 · 请切回「默认」搜索" + exact
-  hint; never silently runs default gate. **B-001b search gating remains Recorded** (LargeBiomes
-  climate/seed gate + single-swamp candidate explosion need separate design/bench).
-- Tests: core **3088** (+291), UI static **202** (+21), i18n **734** (+8), benchmark 60/60, bridge
-  probe 11 scenarios/125 checks, offscreen smoke 8 scenes/60 checks (incl. smoke-75-worldtype-large,
-  smoke-76-worldtype-single, 60 map min-size, 12 update overlay, 22 activity log). `flow.ps1` now
-  builds before quick (i18n qm freshness) and accepts `-AllowOtherGui` for offscreen smoke when the
-  user's app is open. Evidence `_scratch/flow/20261227-223859/`.
-- Not done: full 72-scene smoke/full benchmark/frame probe (pre-1.0 fast self-check only), version
-  bump/package/tag/release (requires explicit user request), B-001b search gate.
+- **B-001a (world-type state + biome map)**: `WorldGenType` Default / LargeBiomes (cubiomes
+  `LARGE_BIOMES`; biomeAt + isViableSwampHut share the large `bn`) / SingleSwamp (biome id 6).
+  `QmlBridge.worldType` persisted `search/worldType`, resets session on change, not reset by
+  resetPreferences, kept across platform switch, Bedrock map uses default. SearchPage adds a
+  Java-only world-type selector (默认/群系巨大化/单群系·沼泽; disabled while running/cancelling/GPU
+  probing) + map header pill; `MapPanel.worldType` in tile cache key and resets biome on change;
+  `WITCHFINDER_WORLD_TYPE` QA hook. (The earlier preview-only banner/block was removed in B-001b.)
+- **B-001b (world-type search + GPU)**: `SearchConfig.worldType` flows through `runSearch` to CPU
+  fast/exhaustive and GPU fast. **LargeBiomes**: `*_large` climate noises (temperature / vegetation /
+  continentalness / erosion; offset+ridge unchanged) in CPU staged/volume climate and GPU fast/strict
+  climate packs; GPU density pack switches the 4 climate ids; `estimateFrameY` uses `LARGE_BIOMES`
+  terrain noise; erosion-gate upper 1.30 is removed for large (tree only needs erosion>0.54995) on
+  CPU/GPU. **SingleSwamp**: biome gate always passes (gate/precheck/bool=1, biome=6; CPU fast skips
+  climate prechecks); GPU `swamp_indices` bypasses climate and writes every placement candidate,
+  then the existing entrance/PSL/probe/baseheight pipeline runs on all of them; `gateCandidates`
+  single returns all 1; `pairCap=min(totalGrid,64M)` (overflow errors, never truncates); terrain/PSL/
+  HPos use default climate. **UI**: single-swamp search is GPU-fast only (`singleSwampFastOnly` for
+  exhaustive, `singleSwampNeedsGpu` when GPU is off; LargeBiomes is never blocked; old
+  `worldTypeUnsupported` removed); new description + single-block hints; i18n 733.
+- **Verification (B-001b)**: core **3182** (+94: large climate/gate vs cubiomes 26.4 oracle default
+  180 + Large 180 samples, 0 mismatches; single bypass; config validation; search API restore);
+  headless `witchfinder_worldtype_probe` **19/19 PASS**: LargeBiomes knownSeed r10M GPU fast 1 hit
+  (-8,525,104, 3,189,856, Y=-47) 1.29 s, GPU fast == CPU fast (r4096/r1M neighbourhood), CPU
+  exhaustive contains fast hits; SingleSwamp canonical r262144 GPU fast 2 hits (15008,-2784,Y=-54;
+  -256720,86384,Y=-41) 0.28 s, GPU fast == CPU fast on the whole range (2==2) and both
+  neighbourhoods, exhaustive contains; default r262144 unchanged (swamp 13976 / entrance 58 / base 1
+  / hit 1); r1M 4 hits 0.47 s, r3M 42 hits 1.56 s, r10M 379 hits 15.2 s. Offscreen smoke adds
+  smoke-77-worldtype-large-done (r10M, 1 hit) and smoke-78-worldtype-single-done (r262144, 2 hits).
+- Tests: core **3182**, UI static **207**, i18n **733** (sources 733), benchmark 60/60, bridge probe
+  11 scenarios/125 checks, worldtype probe 19 checks, offscreen smoke 8 scenes/59 checks (01, 05, 60,
+  75, 76, 77, 78, 12), quick 236 checks. `flow.ps1` builds before quick (i18n qm freshness), accepts
+  `-AllowOtherGui` for offscreen smoke when the user's app is open, and runs the worldtype probe when
+  world-type/search/GPU/bridge/QML-search files change. Evidence `_scratch/flow/20261227-225930/`.
+- Not done: full-map (13.7B) single-swamp benchmark (estimated ~49M entrance survivors <64M cap; not
+  measured); Y>0 generic-path pre-existing lossy GPU/CPU difference (29 vs 31 at r20000,yMax60) is
+  outside this round's Y<=-40 scope; Bedrock world types rejected; full 72-scene smoke/full
+  benchmark/frame probe (pre-1.0 fast self-check only); version bump/package/tag/release (requires
+  explicit user request).
 
 ## [0.5.14] - 2026-12-23
 

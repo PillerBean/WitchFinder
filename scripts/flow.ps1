@@ -184,6 +184,17 @@ function Get-Route([string[]]$Changed, [string]$FilterArg) {
     $runBenchmark = ($algoFiles.Count -gt 0) -or $benchScript
     $runBridge = ($bridgeFiles.Count -gt 0) -or $bridgeScript
     $runSmoke = ($uiFiles.Count -gt 0) -or $smokeScript -or ($FilterArg.Length -gt 0)
+    $runWorldTypeProbe = @($Changed | Where-Object {
+        $_ -eq "tests/worldtype_probe.cpp" -or
+        $_ -match "^src/core/gpu/" -or
+        $_ -match "java263_search\.cpp$" -or
+        $_ -match "java263_predictor|density263|gate263" -or
+        $_ -eq "src/core/model/types.h" -or
+        $_ -match "^src/core/worldgen/cubiomes_adapter" -or
+        $_ -eq "src/core/search/search_engine.cpp" -or
+        $_ -match "^src/ui/qml_bridge\." -or
+        $_ -eq "src/ui/qml/pages/SearchPage.qml"
+    }).Count -gt 0
     $smokeFilter = ""
     if ($FilterArg.Length -gt 0) {
         $smokeFilter = $FilterArg
@@ -201,6 +212,7 @@ function Get-Route([string[]]$Changed, [string]$FilterArg) {
         RunBenchmark = $runBenchmark
         RunBridge = $runBridge
         RunSmoke = $runSmoke
+        RunWorldTypeProbe = $runWorldTypeProbe
         SmokeFilter = $smokeFilter
     }
 }
@@ -223,6 +235,7 @@ Write-Info ("build        = " + $(if ($route.NeedBuild) { "yes (cmake --build bu
 Write-Info ("core/probes  = " + $(if ($route.RunCore) { "yes (core tests + java/coverage probes)" } else { "no" }))
 Write-Info ("benchmark    = " + $(if ($route.RunBenchmark) { "yes (benchmark.ps1 -Quick, once)" } else { "no" }))
 Write-Info ("bridge probe = " + $(if ($route.RunBridge) { "yes (tests/test_bridge_probe.ps1, once)" } else { "no" }))
+Write-Info ("worldtype probe = " + $(if ($route.RunWorldTypeProbe) { "yes (headless GPU/CPU large+single parity, once)" } else { "no" }))
 Write-Info ("offscreen smoke = " + $(if ($route.RunSmoke) { "yes: " + $route.SmokeFilter } else { "no" }))
 Write-Info "never: full smoke, frame probe, package, release, version bump, tag, git commit"
 
@@ -325,14 +338,34 @@ if ($route.RunBridge) {
 }
 
 # ---------------------------------------------------------------------------
-# 6) offscreen smoke: only relevant scenes (never full, never visible)
+# 6) world-type GPU/CPU search probe (headless, once)
+# ---------------------------------------------------------------------------
+if ($route.RunWorldTypeProbe) {
+    Write-Section "6) world-type search probe (GPU fast large/single + CPU parity; no window)"
+    $probeExe = Join-Path $root "build\bin\Release\witchfinder_worldtype_probe.exe"
+    if (-not (Test-Path -LiteralPath $probeExe)) {
+        Write-Host ("    missing probe binary: " + $probeExe) -ForegroundColor Red
+        Write-Host "flow: build the witchfinder_worldtype_probe target first." -ForegroundColor Red
+        exit 1
+    }
+    $wtLog = Join-Path $runDir "08-worldtype-probe.log"
+    $probeArgs = @(
+        "--large-seed", "-143551518615525778", "--large-radius", "10000000",
+        "--single-seed", "-143551518615525778", "--single-radius", "262144"
+    )
+    $code = Invoke-Logged "worldtype-probe" $probeExe $probeArgs $wtLog
+    if ($code -ne 0) { Show-Failure $wtLog; Write-Host "flow: FAILED at world-type probe." -ForegroundColor Red; exit 1 }
+}
+
+# ---------------------------------------------------------------------------
+# 7) offscreen smoke: only relevant scenes (never full, never visible)
 # ---------------------------------------------------------------------------
 if ($route.RunSmoke) {
-    Write-Section "6) offscreen smoke (relevant scenes, no window)"
+    Write-Section "7) offscreen smoke (relevant scenes, no window)"
     Write-Info ("filter: " + $route.SmokeFilter)
     $smokeScript = Join-Path $root "tests\test_ui_smoke.ps1"
     $smokeOut = Join-Path $runDir "smoke"
-    $smokeLog = Join-Path $runDir "08-smoke.log"
+    $smokeLog = Join-Path $runDir "09-smoke.log"
     $qtBin = "C:\Qt\6.11.2\msvc2022_64\bin"
     $qtPlugins = "C:\Qt\6.11.2\msvc2022_64\plugins"
     $savedPath = $env:PATH
@@ -369,7 +402,7 @@ $summary.Add("timestamp: " + (Get-Date -Format "yyyy-MM-dd HH:mm:ss"))
 $summary.Add("runDir:    " + $runDir)
 $summary.Add("changed:   " + $changed.Count)
 foreach ($p in $changed) { $summary.Add("  " + $p) }
-$summary.Add("route: build=$($route.NeedBuild) core=$($route.RunCore) probes=$($route.RunProbes) benchmark=$($route.RunBenchmark) bridge=$($route.RunBridge) smoke=$($route.RunSmoke) filter=$($route.SmokeFilter)")
+$summary.Add("route: build=$($route.NeedBuild) core=$($route.RunCore) probes=$($route.RunProbes) benchmark=$($route.RunBenchmark) bridge=$($route.RunBridge) worldtype=$($route.RunWorldTypeProbe) smoke=$($route.RunSmoke) filter=$($route.SmokeFilter)")
 foreach ($s in $script:Steps) {
     $summary.Add(("  {0,-16} exit={1} {2}s  {3}" -f $s.Label, $s.Exit, $s.Seconds, $s.Log))
 }

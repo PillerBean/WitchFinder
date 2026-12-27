@@ -860,8 +860,8 @@ void QmlBridge::setJavaSearchMode(int value) {
 
 void QmlBridge::setWorldType(int value) {
     if (running_ || cancelling_) return;
-    // B-001a: non-default world types are biome-map previews only; search is
-    // blocked by startBlockReason() ("worldTypeUnsupported") until B-001b.
+    // B-001b: the world type drives both the biome map and the Java search
+    // config; single-swamp restrictions are enforced by startBlockReason().
     value = std::clamp(value, 0, 2);
     if (worldType_ == value) return;
     const int oldValue = worldType_;
@@ -966,10 +966,13 @@ QString QmlBridge::startBlockReason() const {
             return QStringLiteral("invalidMaxResults");
         if (javaSearchMode_ != 0 && javaSearchMode_ != 1)
             return QStringLiteral("invalidSearchMode");
-        // B-001a: large biomes / single-swamp generation only feeds the biome
-        // map preview; its search gate (climate/candidates) is B-001b.  Never
-        // silently run the default-world search under a non-default type.
-        if (worldType_ != 0) return QStringLiteral("worldTypeUnsupported");
+        // B-001b: single-biome swamp enumerates every candidate, so it needs
+        // the GPU fast tier.  Exhaustive is always rejected (enabling the GPU
+        // would not make it a GPU run), hence FastOnly is checked first.
+        if (worldType_ == 2 && javaSearchMode_ != 0)
+            return QStringLiteral("singleSwampFastOnly");
+        if (worldType_ == 2 && !gpuEnabled_)
+            return QStringLiteral("singleSwampNeedsGpu");
         if (gpuProbing_ && gpuEnabled_) return QStringLiteral("gpuProbing");
         if (gpuEnabled_ && !gpuAvailable_) return QStringLiteral("gpuUnavailable");
         // Only an actually active GPU fast search is restricted by Y>0 range
@@ -1006,6 +1009,10 @@ SearchConfig QmlBridge::buildConfig(bool* ok) const {
         if (parseHumanInt(lowYMax_, ymax)) c.lowYThreshold = static_cast<int>(ymax);
         if (parseHumanInt(maxResults_, maxres)) c.maxResults = static_cast<int>(maxres);
         c.javaSearchMode = javaSearchMode_;
+        // B-001b: non-default world types are honoured by the Java search
+        // gate (large climate/terrain; single-swamp candidates + GPU fast).
+        // Bedrock stays on the default world (only set inside the Java branch).
+        c.worldType = worldGenTypeFromInt(worldType_);
         // Exhaustive mode is CPU-only and only warns; keep the GPU preference
         // in config (the core routes exhaustive to CPU regardless), while
         // searchUsesGpu_ below records that this particular run is CPU.
@@ -1115,8 +1122,10 @@ QString QmlBridge::startBlockMessage(const QString& block) const {
         return I18n::t("无法开始：GPU 不可用，请关闭 GPU 加速或修复 OpenCL 环境。");
     if (block == QStringLiteral("gpuUnsupportedY"))
         return I18n::t("无法开始：GPU 在 Y 上限 > 0 时仅支持小范围；请缩小范围、调整 Y 上限或关闭 GPU。");
-    if (block == QStringLiteral("worldTypeUnsupported"))
-        return I18n::t("世界类型搜索尚未支持：巨大化/单群系目前仅用于群系地图预览；请切回「默认」后再搜索。");
+    if (block == QStringLiteral("singleSwampFastOnly"))
+        return I18n::t("单群系·沼泽搜索请使用原生精准档（GPU）；完全穷举档不支持。");
+    if (block == QStringLiteral("singleSwampNeedsGpu"))
+        return I18n::t("单群系·沼泽搜索需开启 GPU 加速（候选极多，CPU 不适用）。");
     return I18n::t("无法开始：当前搜索范围无效。");
 }
 

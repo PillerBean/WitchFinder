@@ -31,9 +31,8 @@ enum class Platform : int {
     Bedrock = 1,
 };
 
-/// Java world type for biome generation (B-001a).  Only the biome map preview
-/// honours non-default values so far: QmlBridge::startBlockReason() reports
-/// "worldTypeUnsupported" for them until the search gate (B-001b) lands.
+/// Java world type for biome generation and search (B-001a/B-001b).  Bedrock
+/// only supports Default (enforced by validateSearchConfig).
 enum class WorldGenType : int {
     Default = 0,
     LargeBiomes = 1,   ///< cubiomes LARGE_BIOMES (4x climate/biome layout)
@@ -66,6 +65,9 @@ struct SearchConfig {
     std::int64_t seed = 0;
     Platform platform = Platform::Java;
     int versionId = 6;                 ///< id from version_registry() (default: Java 26.4)
+    /// Java only (B-001b): 0 = default, 1 = LargeBiomes, 2 = SingleSwamp.
+    /// Bedrock searches must keep Default.
+    WorldGenType worldType = WorldGenType::Default;
     std::int64_t centerX = 0;
     std::int64_t centerZ = 0;
     std::int64_t radius = kDefaultRadius;

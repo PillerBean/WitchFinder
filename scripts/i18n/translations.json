@@ -1475,10 +1475,6 @@
     "en": "Copied AFK center /tp",
     "zh_TW": "已複製 AFK 中心 /tp"
   },
-  "世界类型：%1 · 当前仅用于群系地图预览；搜索请切回「默认」。": {
-    "en": "World type: %1 · preview only for the biome map; switch back to Default to search.",
-    "zh_TW": "世界類型：%1 · 目前僅用於群系地圖預覽；搜尋請切回「預設」。"
-  },
   "中心坐标无效：请输入整数方块坐标（X / Z）。": {
     "en": "Invalid center: enter integer block coordinates (X / Z).",
     "zh_TW": "中心座標無效：請輸入整數方塊座標（X / Z）。"
@@ -1538,10 +1534,6 @@
   "正在检测 GPU，请稍候。": {
     "en": "Detecting GPU, please wait.",
     "zh_TW": "正在偵測 GPU，請稍候。"
-  },
-  "仅群系地图预览 · 请切回「默认」搜索": {
-    "en": "Biome map preview only · switch back to Default to search",
-    "zh_TW": "僅群系地圖預覽 · 請切回「預設」搜尋"
   },
   "缺少必要信息": {
     "en": "Missing required info",
@@ -1695,9 +1687,13 @@
     "en": "Select a version again",
     "zh_TW": "請重新選擇版本"
   },
-  "世界类型搜索尚未支持：巨大化/单群系目前仅用于群系地图预览；请切回「默认」后再搜索。": {
-    "en": "Search is not supported for this world type yet: Large Biomes / Single Biome are currently only used for the biome map preview; switch back to Default before searching.",
-    "zh_TW": "世界類型搜尋尚未支援：巨大化／單群系目前僅用於群系地圖預覽；請切回「預設」後再搜尋。"
+  "单群系·沼泽搜索请使用原生精准档（GPU）；完全穷举档不支持。": {
+    "en": "Single Biome · Swamp search requires the native exact tier (GPU); the full exhaustive tier is not supported.",
+    "zh_TW": "單群系·沼澤搜尋請使用原生精準檔（GPU）；完全窮舉檔不支援。"
+  },
+  "单群系·沼泽搜索需开启 GPU 加速（候选极多，CPU 不适用）。": {
+    "en": "Single Biome · Swamp search requires GPU acceleration enabled (too many candidates for CPU).",
+    "zh_TW": "單群系·沼澤搜尋需開啟 GPU 加速（候選極多，CPU 不適用）。"
   },
   "完全穷举档仅使用 CPU（已开启的 GPU 不参与）；只提醒、不阻止开始 · 预计耗时约 %1": {
     "en": "Exhaustive tier uses CPU only (an enabled GPU does not participate); warning only, not blocked · estimated %1",
@@ -1983,9 +1979,9 @@
     "en": "World type",
     "zh_TW": "世界類型"
   },
-  "世界类型影响群系地图采样；搜索目前只支持「默认」。": {
-    "en": "World type controls biome map sampling; search currently supports Default only.",
-    "zh_TW": "世界類型影響群系地圖取樣；搜尋目前只支援「預設」。"
+  "世界类型作用于 Java 的群系地图与搜索；单群系仅支持沼泽，搜索需开启 GPU 加速。": {
+    "en": "World type applies to Java biome maps and searches; Single Biome supports Swamp only, and searching requires GPU acceleration.",
+    "zh_TW": "世界類型作用於 Java 的群系地圖與搜尋；單群系僅支援沼澤，搜尋需開啟 GPU 加速。"
   },
   "世界种子": {
     "en": "World seed",

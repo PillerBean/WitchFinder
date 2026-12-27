@@ -114,6 +114,18 @@ if(WITCHFINDER_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_co
   endif()
   add_test(NAME witchfinder_core_tests COMMAND witchfinder_tests)
 
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/worldtype_probe.cpp")
+    add_executable(witchfinder_worldtype_probe tests/worldtype_probe.cpp)
+    target_link_libraries(witchfinder_worldtype_probe PRIVATE witchfinder_app)
+    set_target_properties(witchfinder_worldtype_probe PROPERTIES
+      RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+    )
+    witchfinder_bedrock_copy_dll(witchfinder_worldtype_probe)
+    if(MSVC)
+      target_compile_options(witchfinder_worldtype_probe PRIVATE /utf-8 /W3)
+    endif()
+  endif()
+
   add_executable(witchfinder_java263_probe tests/java263_probe.cpp)
   target_link_libraries(witchfinder_java263_probe PRIVATE witchfinder_java263)
   set_target_properties(witchfinder_java263_probe PROPERTIES

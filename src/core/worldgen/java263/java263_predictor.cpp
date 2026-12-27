@@ -410,9 +410,14 @@ HutPrediction predictSwampHutVersion(std::uint64_t seed, int cx, int cz,
     const int tree = treeForVersionId(versionId);
     if (tree < 0) return HutPrediction{};
     const int previous = gate263_tree_version();
+    const int previousWorldType = gate263_world_type();
     gate263_set_tree_version(tree);
+    // Public prediction entry points keep default world-type semantics; the
+    // search and context entry points honour the caller-selected world type.
+    gate263_set_world_type(static_cast<int>(WorldGenType::Default));
     HutPrediction p = predictSwampHutTree(seed, cx, cz, versionId);
     gate263_set_tree_version(previous);
+    gate263_set_world_type(previousWorldType);
     return p;
 }
 
@@ -441,12 +446,19 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                                              int prefilterMode,
                                              const std::atomic<bool>* cancelRequested,
                                              ExactProgressFn onProgress,
-                                             std::atomic<int>* liveHits) {
+                                             std::atomic<int>* liveHits,
+                                             WorldGenType worldType) {
     ExactSearchResult result;
     const int tree = treeForVersionId(versionId);
     if (tree < 0 || minX > maxX || minZ > maxZ) return result;
+    const WorldGenType effectiveWorldType =
+        (worldType == WorldGenType::LargeBiomes || worldType == WorldGenType::SingleSwamp)
+            ? worldType
+            : WorldGenType::Default;
     const int previous = gate263_tree_version();
+    const int previousWorldType = gate263_world_type();
     gate263_set_tree_version(tree);
+    gate263_set_world_type(static_cast<int>(effectiveWorldType));
     std::unique_ptr<java263_ctx, void (*)(java263_ctx *)> sharedCtx(
         java263_ctx_create(seed), java263_ctx_destroy);
     const std::int64_t minCx = floorDiv64(minX, 16), maxCx = floorDiv64(maxX, 16);
@@ -486,7 +498,10 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
             // gate, so a false result can never hide a real hut.
             if (prefilterMode == 1) {
                 // Exhaustive tier: only lossless SwampHutStructure precheck.
-                if (!gate263_precheck(4 * cx + 2, 4 * cz + 2)) continue;
+                // Single-swamp: every column is swamp, so skip the sampler.
+                if (effectiveWorldType != WorldGenType::SingleSwamp &&
+                    !gate263_precheck(4 * cx + 2, 4 * cz + 2))
+                    continue;
             } else if (prefilterMode == 2) {
                 // Native fast tier: cheap lossy native biome sniff at a fixed
                 // swamp-typical quart Y (block 56..59), then the baseheight at
@@ -500,7 +515,12 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                 const int bz = qz * 4;
                 // Fast swamp gate: same union-tree conditions as GPU, with the
                 // cheaper fields first (erosion -> temp -> ridge -> cont).
-                if (!fastSwampClimatePass(bx, bz)) continue;
+                // Single-swamp: the biome gate is bypassed (always swamp), so
+                // only the low-Y proxies below filter; they use default
+                // climate (d263 world type is default for SingleSwamp).
+                if (effectiveWorldType != WorldGenType::SingleSwamp &&
+                    !fastSwampClimatePass(bx, bz))
+                    continue;
                 if (maxY <= 0) {
                     // Fast-tier low-Y proxy shared with the GPU path (the GPU
                     // pipeline uses the same entrance+PSL filter for every
@@ -544,6 +564,7 @@ ExactSearchResult searchSwampHutExactVersion(std::uint64_t seed,
                   return a.z0 < b.z0;
               });
     gate263_set_tree_version(previous);
+    gate263_set_world_type(previousWorldType);
     return result;
 }
 

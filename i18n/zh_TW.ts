@@ -1484,10 +1484,6 @@
       <translation>已複製 AFK 中心 /tp</translation>
     </message>
     <message>
-      <source>世界类型：%1 · 当前仅用于群系地图预览；搜索请切回「默认」。</source>
-      <translation>世界類型：%1 · 目前僅用於群系地圖預覽；搜尋請切回「預設」。</translation>
-    </message>
-    <message>
       <source>中心坐标无效：请输入整数方块坐标（X / Z）。</source>
       <translation>中心座標無效：請輸入整數方塊座標（X / Z）。</translation>
     </message>
@@ -1546,10 +1542,6 @@
     <message>
       <source>正在检测 GPU，请稍候。</source>
       <translation>正在偵測 GPU，請稍候。</translation>
-    </message>
-    <message>
-      <source>仅群系地图预览 · 请切回「默认」搜索</source>
-      <translation>僅群系地圖預覽 · 請切回「預設」搜尋</translation>
     </message>
     <message>
       <source>缺少必要信息</source>
@@ -1704,8 +1696,12 @@
       <translation>請重新選擇版本</translation>
     </message>
     <message>
-      <source>世界类型搜索尚未支持：巨大化/单群系目前仅用于群系地图预览；请切回「默认」后再搜索。</source>
-      <translation>世界類型搜尋尚未支援：巨大化／單群系目前僅用於群系地圖預覽；請切回「預設」後再搜尋。</translation>
+      <source>单群系·沼泽搜索请使用原生精准档（GPU）；完全穷举档不支持。</source>
+      <translation>單群系·沼澤搜尋請使用原生精準檔（GPU）；完全窮舉檔不支援。</translation>
+    </message>
+    <message>
+      <source>单群系·沼泽搜索需开启 GPU 加速（候选极多，CPU 不适用）。</source>
+      <translation>單群系·沼澤搜尋需開啟 GPU 加速（候選極多，CPU 不適用）。</translation>
     </message>
     <message>
       <source>完全穷举档仅使用 CPU（已开启的 GPU 不参与）；只提醒、不阻止开始 · 预计耗时约 %1</source>
@@ -1992,8 +1988,8 @@
       <translation>世界類型</translation>
     </message>
     <message>
-      <source>世界类型影响群系地图采样；搜索目前只支持「默认」。</source>
-      <translation>世界類型影響群系地圖取樣；搜尋目前只支援「預設」。</translation>
+      <source>世界类型作用于 Java 的群系地图与搜索；单群系仅支持沼泽，搜索需开启 GPU 加速。</source>
+      <translation>世界類型作用於 Java 的群系地圖與搜尋；單群系僅支援沼澤，搜尋需開啟 GPU 加速。</translation>
     </message>
     <message>
       <source>世界种子</source>

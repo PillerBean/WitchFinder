@@ -47,7 +47,7 @@ class QmlBridge : public QObject {
     Q_PROPERTY(QString lowYMin READ lowYMin WRITE setLowYMin NOTIFY rangeChanged)
     Q_PROPERTY(QString maxResults READ maxResults WRITE setMaxResults NOTIFY rangeChanged)
     Q_PROPERTY(int javaSearchMode READ javaSearchMode WRITE setJavaSearchMode NOTIFY javaSearchModeChanged)
-    // B-001a: 0 = default, 1 = large biomes, 2 = single swamp (biome map preview only; Java).
+    // B-001b: 0 = default, 1 = large biomes, 2 = single swamp (Java; biome map + search).
     Q_PROPERTY(int worldType READ worldType WRITE setWorldType NOTIFY worldTypeChanged)
     Q_PROPERTY(double exhaustiveEtaSeconds READ exhaustiveEtaSeconds NOTIFY rangeChanged)
     Q_PROPERTY(QString centerX READ centerX WRITE setCenterX NOTIFY rangeChanged)

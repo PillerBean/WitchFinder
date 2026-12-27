@@ -7,6 +7,8 @@
 #include <utility>
 #include <vector>
 
+#include "core/model/types.h"
+
 namespace witchfinder::java263::gpu {
 
 struct DeviceInfo {
@@ -61,7 +63,8 @@ ScreenResult screenSwampHutCandidates(std::uint64_t seed,
                                       std::int64_t minGz, std::int64_t maxGz,
                                       const std::atomic<bool>* cancelRequested,
                                       const ProgressFn& onProgress,
-                                      bool applyEntranceFilter = true);
+                                      bool applyEntranceFilter = true,
+                                      WorldGenType worldType = WorldGenType::Default);
 
 /// Complete GPU finalizer APIs (all per-candidate finishing runs on the GPU;
 /// the host only orchestrates buffers/filtering/sorting and reads small
@@ -80,7 +83,8 @@ struct PslFilterResult {
 };
 PslFilterResult pslFilterCandidates(
     std::uint64_t seed, const std::vector<std::pair<int, int>>& candidates,
-    const std::atomic<bool>* cancelRequested = nullptr);
+    const std::atomic<bool>* cancelRequested = nullptr,
+    WorldGenType worldType = WorldGenType::Default);
 
 /// Exact gate263_baseheight for a batch of block columns (density final_col +
 /// aquifer).  Result is first non-air y + 1, or -64.
@@ -93,7 +97,8 @@ struct BaseheightBatchResult {
 };
 BaseheightBatchResult baseheightColumns(
     std::uint64_t seed, const std::vector<std::pair<int, int>>& columns,
-    const std::atomic<bool>* cancelRequested = nullptr);
+    const std::atomic<bool>* cancelRequested = nullptr,
+    WorldGenType worldType = WorldGenType::Default);
 
 /// Sound low-Y prefilter for the baseheight stage (strict-FP density program).
 /// For each (cx, cz) candidate chunk it evaluates the exact single-y sample of
@@ -113,7 +118,8 @@ struct FinalProbeResult {
 };
 FinalProbeResult finalDensityProbe(
     std::uint64_t seed, const std::vector<std::pair<int, int>>& candidates,
-    int probeY, const std::atomic<bool>* cancelRequested = nullptr);
+    int probeY, const std::atomic<bool>* cancelRequested = nullptr,
+    WorldGenType worldType = WorldGenType::Default);
 
 /// Exact RTree swamp gate for a batch of (chunk cx, cz, chunk-centre start_y)
 /// points, using the version's exact tree and strict climate/depth sampling.
@@ -131,6 +137,7 @@ struct GateBatchResult {
 };
 GateBatchResult gateCandidates(
     std::uint64_t seed, int versionId, const std::vector<GatePoint>& points,
-    const std::atomic<bool>* cancelRequested = nullptr);
+    const std::atomic<bool>* cancelRequested = nullptr,
+    WorldGenType worldType = WorldGenType::Default);
 
 } // namespace witchfinder::java263::gpu
