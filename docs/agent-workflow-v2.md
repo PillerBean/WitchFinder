@@ -1,166 +1,163 @@
-# Agent Fast-Flow v2 — 开发流程重构提案（待批准）
+# Agent Fast-Flow v2.1 — 开发流程（已按用户 2026-12-27 要求修订并生效）
 
-> 状态：**提案（待用户批准）**。批准后本文 + 根目录 `AGENTS.md` 生效，后续所有任务**永久严格按此执行**；
-> 修改流程本身也必须经用户批准。记录日期：2026-12-27；适用：WitchFinder 本仓库（含 Agent Teams / 子代理）。
-> 已有工具文档 `docs/dev-workflow.md` 保留为 selfcheck 细节参考；两者冲突时以本文为准。
+> 状态：**已批准并生效**（2026-12-27）。用户在原提案基础上追加 5 条硬要求，本版据此修订；**从此刻起所有任务严格按此执行**，
+> 且这些要求优先于本文其它条款。流程本身的修改必须经用户批准。根目录 `AGENTS.md` 是每次会话必须遵守的强制摘要。
+> 适用：WitchFinder 本仓库（含 Agent Teams / 子代理）。`docs/dev-workflow.md` 保留为 selfcheck 工具细节；
+> 与本文冲突时，以本文和用户当前指令为准。已发布基线 v0.5.14（`81aadda`）；Backlog 见 `docs/BACKLOG.md`。
 
-## 1. 为什么慢：v0.5.11–v0.5.14 的实测诊断
+## 0. 用户 2026-12-27 的 5 条硬要求（最高优先级）
 
-| 轮次 | 内容 | 墙钟 | 实际计算/测试量（约） | 主要浪费 |
-|---|---|---:|---:|---|
-| v0.5.11 | 活动栏/快捷半径/帧率 | ~25 min | smoke ~8 min + 探针/基准 ~3 min | 全量 smoke + 多次实机帧测；人工截图 |
-| v0.5.12 | CPU/GPU 算法优化 | ~60 min | 基准/探针 ~10 min | 2 个优化 agent 探索+接力；计时受并行负载干扰多次复测 |
-| v0.5.13 | 移除种子页 + 审计 + workflow | ~40 min | 定向 smoke <1 min；全量因弹窗中止 | 2 个只读审计 + 1 个 workflow agent（写 1790 行脚本/57 KB 计划）；全量 smoke 弹窗被打断 |
-| v0.5.14 | 修 25 项 + W-01 | **~57 min** | core 20s、static 0.8s、i18n 4s、bridge 36s、benchmark 6s、offscreen smoke 7min、打包/校验 ~1.5min ≈ **10–12 min** | 4 个 agent + lead；app agent 31min、QA 12min、core 25min、pack 25min；QA 重写 app 已写的 static/bridge 测试；多轮重复构建/打包；文档晚于打包→重打；口径/计数返工；大量长报告 |
+1. **只测试一次**：除非属于「测试稳定性」必须反复测试的项目（帧率/benchmark 重复取稳定值、网络/更新检查等易波动项，
+   且须在 run plan 中事先标注），否则同一份代码树**只测试一次**；通过后不因“稳妥”重跑。失败→修复→新树→只重跑失败层一次。
+2. **后台静默，不频繁弹窗**：开发/自检全程后台、无可见窗口；QML smoke 用 **offscreen + software**。可见窗口 smoke、
+   帧探针（置顶+移鼠标）、真实点击仅在用户明确要求或离开电脑时进行，绝不在日常/后台运行。
+3. **善用并行但负载均衡**：并行开发必须有**工作量估算与均衡**；不得把绝大多数工作塞给一个单元/agent 而其余等待。
+   一个 lane 预计 >15 min 就拆成两个或由 lead/空闲 lane 分担；lead 不得空等，必须同时做集成/验收/文档骨架/脚本。
+4. **只提交代码更新，不得擅自打包/发布**：从 2026-12-27 起默认交付 = 修改 + 对应测试/必要文档 + `git commit`/`git push`。
+   **未经用户明确说“打包/发布/发版/tag/release”，绝不运行 `scripts/package.ps1`、不生成/更新 `dist/` zip、不 bump 版本号、
+   不打 tag、不跑 `gh release`、不改 README 下载链接/release notes 发布版**。用户明确要求发布时才走 §8。
+5. **1.0.0 前一律快速自检**：自检是**不完整的**——只测本次改动影响的功能，**省略未改动功能的测试**；默认不跑全量 72 场景 smoke、
+   不跑全量 benchmark、不跑全量回归/帧探针。全量回归只在 **1.0.0** 或用户明确要求“全量回归”时进行；若用户明确要求发布，
+   1.0.0 前也仍按快速自检（可加包结构/版本/SHA 校验，不默认全量）。
 
-**结论：慢的不是验证本身，而是流程：**
+> 用户指令 > 本文；若用户在某次任务中明确覆盖某条（例如「这次跑全量」「可以发布」），仅该次生效，之后恢复本文。
 
-1. **Agent 过多 + 过度探索**：为并行而拆出 audit/workflow/pack/QA 等 3–4 个 agent；读大量文档、写 25–70 KB 报告和 1790 行脚本，turn 很长；真正编码时间不到 1/3。
-2. **重复劳动**：app agent 已写 48 条静态哨兵 + 125 checks 探针，QA 又重写 static/bridge；core agent 已有探针，lead 又跑一遍；多份测试/报告重叠。
-3. **没有代码冻结与单一构建/发布**：边写边打包，打包后改 README/release notes → zip 校验失败→重打；多个 build 目录、多个 agent 同时 build/benchmark → 锁 exe、计时被噪声打爆、反复复跑。
-4. **全量实机测试进入日常循环**：72 场景可见窗口 smoke ~7–8 min 且弹窗干扰用户（中止/重跑）；offscreen 直到 v0.5.14 才用起来；`standard` 默认还跑非 Slow 可见 smoke。
-5. **验收后置**：先实现→后补测试→再补 static/文档→最后发现文案/计数/版本不一致；release notes 先写后改。
-6. **文档/测试基础设施膨胀**：每版重写 architecture/verification/research/审计附件；1790 行 selfcheck 本身成为维护负担；事实来源分散。
-7. **工具调用与输出过大**：lead 手工串几十条命令、读长报告/长目录；等待/轮询；重复校验。
-8. **没有时间盒和停止规则**：turns 没有硬上限；只有全部做完才交回；无 50% checkpoint。
+## 1. 为什么改：v0.5.11–v0.5.14 的教训
 
-## 2. 新流程目标（可量化）
+| 轮次 | 墙钟 | 实际验证计算 | 主要浪费 |
+|---|---:|---:|---|
+| v0.5.11 | ~25 min | ~11 min | 全量可见 smoke + 人工截图/帧测 |
+| v0.5.12 | ~60 min | ~10 min | 2 个探索型 agent + 并行计时干扰反复复测 |
+| v0.5.13 | ~40 min | <2 min | 审计/workflow 大文档 + 全量 smoke 弹窗被打断 |
+| v0.5.14 | ~57 min | ~10–12 min | 4 个 agent 重叠（app/QA 重复写 static+bridge）、多 build、文档晚于打包→重打 |
 
-- **小任务**（≤3 个 bug / 文案 / 页面小改）：**≤15 min** 从开工到可发布；lead/agent 关键路径 ≤8 min。
-- **中等任务**（如 4 个 backlog 项中的 UI 修复批次 ≤10 项）：**≤25 min**。
-- **大任务**（v0.5.14 规模 25 项/新功能）：**≤40 min**（v0.5.14 为 57 min）。
-- **发布门禁**（代码冻结后、全自动 headless）：**≤12 min**，一次通过；**最多重打 1 次**（且由脚本自动处理，不靠手改）。
-- **默认 0 弹窗**：日常、验收、发布门禁全部 headless/offscreen；真实窗口仅用户明确要求/离开电脑时。
-- **Agent 数**：同时 ≤3 个队友（通常 1–2 个；lead 不算）；**禁止为可串行工作 spawned 4 个**；每个人最终报告 ≤30 行。
-- **返工**：每个 lane 最多 1 轮失败重试；同一全量门禁最多跑 2 次。
-- **无重复**：一个文件只有一个 writer；一个测试只归一个 owner；已由 lane 写的测试 QA 不再重写。
+**慢的根因不是测试本身**：1) agent 过多、报告过大、重复做测试；2) 全量/可见窗口测试进入日常循环；3) 没有代码冻结和一次性打包；
+4) 验收后置、口径返工；5) 无时间盒/负载估算；6) 手工串命令。v2.1 用 5 条硬要求 + 分层 change-scoped + 单一入口解决。
 
-## 3. 新原则（强制的 12 条）
+## 2. 角色、并行与负载均衡
 
-1. **记录先行**：用户说「记录/以后做/现在不做」→ 只写 `docs/BACKLOG.md`，不写产品代码。研究可做（只读、限时），但不改行为。
-2. **先验收后写码**：开工 2 分钟内写清：范围 ID、明确不做项、验收命令/证据、写文件清单、owner、时间盒；写入 `_scratch/runs/<run-id>/plan.md`（≤40 行）。
-3. **Lead 是唯一集成者**：只有 lead 能写 `build/`、`dist/`、docs、git commit/tag/push/release；agent 禁止打包/发布/提交/改文档（除非显式被分配 docs-only）。
-4. **最多 3 个队友、按交付物分 lane**：不能按“审计/QA/文档/pack”拆成碎片并行；同一模块的多项修复交给同一个 lane。能由 lead 并行做的（文档骨架、基线构建、小脚本）不再单独 spawn。
-5. **文件单一 writer**：run plan 里列出每个文件的 owner；重叠即拆/串行；agent 不得顺手改别人文件或共享测试。
-6. **测试随修复同 lane 交付**：lane 自己写/改验收测试（红→绿）；QA 只 review/补盲区，不重写。测试只在一个独立文件/目标里，不被两层 agent 各写一遍。
-7. **单一构建与单一门禁**：lead 在 `build` 只 build 一次；agent 需要编译用自己的 `build-<lane>`（禁止并发跑 benchmark/帧测）。门禁只跑一条 flow 命令，不手工串测试。
-8. **Headless 默认**：静态/i18n/core/probe/bridge/benchmark 都是无窗口；QML smoke 一律 **offscreen**（`QT_QPA_PLATFORM=offscreen` + `QT_QUICK_BACKEND=software`，v0.5.14 实测 72 场景/508 checks 无窗口通过）。可见窗口 smoke 只在用户离开电脑且明确允许时，绝不在后台弹。
-9. **分层验证，不全量重跑**：按改动类型只跑需要的层（见 §5）；全量 72 场景 smoke、全量 benchmark 只在 release gate 一次；小改只跑 `quick` + 相关 headless + 相关 offscreen 场景。
-10. **代码冻结 → 文档一次写完 → 打包一次**：测试/代码绿了再写 release notes/CHANGELOG/README；文档定稿后才打包 + zip 校验；之后不再改文档/打包（由脚本保证）。
-11. **时间盒与 50% checkpoint**：lane 上限 15/25 min；到 50% 报 3 行进度（做到哪、风险、ETA）；超时 lead 必须砍 scope/改用更简方案/接管，不允许无限等待；agent 超过 30 min 自动视为失败并停止。
-12. **输出预算**：agent 最终报告 ≤30 行（改了什么/文件/测试数字/风险/下一步）；细节放日志，不写 20 KB 报告。每版文档 = release notes（≤120 行）+ CHANGELOG 条目 + README 亮点；只有契约/架构变化才动 architecture/verification/research。不主动生成审计/大型计划文档，除非用户要求。
-
-## 4. 角色与时间盒（Agent Teams 的正确用法）
-
-| 角色 | 数量 | 谁 | 主要工作 | 禁止 | 预算 |
-|---|---|---|---|---|---|
-| **Lead** | 1 | 根 agent | 记录/拆解/验收、写 run plan、唯一 build、集成、唯一 flow/release、文档、git/release、最终汇报 | 不把可串行的活丢给多个 agent；不重复 lane 的测试；不在代码冻结前写 release notes 数字 | 计划 2 min；集成/文档 5–8 min；发布 5–12 min |
-| **Lane agent**（code+test） | 1–2 | 按模块（如 core / app+QML / 文案+打包） | 读局部审计条目→修代码→写该 lane 的测试→自测→≤30 行报告 | 不改 docs/tests 之外文件；不 build `build`；不跑 full smoke/benchmark/package；不 git；不改版本号 | 小 15 min / 大 25 min，硬上限 |
-| **QA/Verifier** | 0–1（仅在跨模块/大改时） | 独立验证 | 读 run plan 验收项；**开始就写测试规格/失败用例**；lane 完成后跑一次独立验证；补盲区；不重写 lane 测试、不写产品代码 | 不改成产品逻辑（发现 bug 退回 lane）；不写长报告；不做开放式审计 | 12–15 min |
-| **Docs** | 0–1（仅大版本/新功能） | 可在 release gate 期间并行 | 只改 docs/README/CHANGELOG 指定文件 | 不碰代码/测试/版本号；不发布 | 15 min |
-| **Audit/Optimizer** | 仅在用户明确要求时 | 只读/实验 | 只读审计/单点优化；限时 15 min；写 ≤40 行结论 + 证据路径 | 不修 bug（除非同一任务批准）、不写产品代码、不跑 full | 15 min |
-
-**Spawn 规则**：能 2 个 lane 并行就不开第 3 个；QA 可以由 lead 兼任（小改）。把一个 agent 当“全包工头”（读全库→实现→写测试→跑全量）比 4 个短工更快时，就直接用 1 个 lane。
-
-## 5. 验证分层与改动路由（核心提速点）
-
-| 层 | 命令/内容 | 何时必须跑 | 耗时预算 | 是否弹窗 |
+| 角色 | 数量 | 职责 | 禁止 | 时间盒 |
 |---|---|---|---|---|
-| **L0 quick** | `scripts/selfcheck.ps1`：version/worktree/static181/i18n | 每次改动后；提交前 | **~5 s** / 210 checks | 否 |
-| **L1 core/probe** | build + `witchfinder_tests`（2797）+ java probe + coverage probe | 改 `src/core/**`、搜索/GPU/密度/群系 | ~25–35 s（增量 build + tests） | 否 |
-| **L1 benchmark** | `benchmarks/benchmark.ps1 -Quick`（60）；算法改时再加 dump/hits 对拍（`_scratch/opt-baseline` 或 `v0512-clean`） | 改 CPU/GPU/算法/缓存/预筛/搜索参数 | 6 s（对拍另计） | 否 |
-| **L2 bridge** | `tests/test_bridge_probe.ps1`（11 场景/125 checks；增量约 14 s，新 build 约 36 s） | 改 QmlBridge / 日志 / 设置 / 状态 / 文案动态版本 / platform/GPU 状态 | 14–36 s | 否 |
-| **L2 offscreen smoke** | `tests/test_ui_smoke.ps1`，设 offscreen 环境；`-Filter` 受影响场景，或 release 全量 72/508 | 改 QML 布局/文案/主题/导航/overlay/地图；release 全量 | 单场景 3–11 s；相关 3–6 场景 20–45 s；全量 **~7 min** | **否**（offscreen） |
-| **L3 release gate** | 一条 `flow release`：全量 quick/core/probe/bridge/benchmark(按需)/offscreen smoke/package/zip/SHA/docs/i18n | 发布前一次 | **≤12 min**（后台） | **否** |
-| **可选真机** | 真实窗口目视、鼠标/滚轮/DPI 抽查、帧探针（会置顶+移鼠标） | 用户明确要求或离开电脑时；不进入默认门禁 | 用户安排 | 是 |
+| **Lead** | 1 | run plan/验收、**唯一** build/integration、唯一 `flow`/commit/push、文档、最终汇报；用户明确要求时才打包/发布 | 不把可并行工作堆给单个 lane；不重复 lane 测试；不空等（并行做验收/文档/脚本） | 计划 ≤2 min；集成 ≤5 min；汇报 ≤2 min |
+| **Lane agent** | 1–2（大改最多 3） | 修代码 + 写本 lane 测试 + 自测 + ≤25 行报告 | 不改 docs/版本号/git；不 build `build`；不跑 full/benchmark/package；不弹窗 | 小 10 min / 中 15 min / 硬上限 20 min |
+| **QA/Verifier** | 0–1（跨模块或大改） | 从开始就写验收/失败用例；lane 完成后只做一次独立验证与盲区；发现 bug 退回 lane | 不重写 lane 测试、不写产品代码、不做开放式审计 | 10–12 min |
+| **Docs** | 0–1（仅大版本/新功能且 lead 忙时） | 写指定 docs/README/CHANGELOG | 不碰代码/测试/版本号；不发布 | 10–15 min |
+| **Audit/Optimizer** | 仅用户明确要求 | 只读审计/单点优化 | 不修产品代码、不跑 full、不弹窗 | 15 min 上限 |
 
-**路由表（lead 开工时按 diff 选择，不多跑）**
+**负载均衡硬规则**（用户第 3 条）：
+- 开工时每个 lane 写**预计工作量**（按条目数×难度/涉及文件/预计分钟）；任何 lane 预计 >15 min **必须拆分**（按模块/条目/依赖切两半）或由 lead/空闲 agent 分担；不得出现「一个单元 20+ min、其它 lane 5 min 就空闲等待」。
+- 计划中最大 lane 与最小 lane 预计时长差 ≤50%；例：25 个 bug 若 app 侧 ~17 项，拆为 app-core（state/log）与 app-ui/copy 两个 lane，或让 lead 并行负责文案/i18n 与验收；core 与 QA 同时开始写测试。
+- **Lead 不允许空等**：等待 lane 时做可并行的 = 基线 build、验收命令/run plan、文档骨架（不含未定数字）、测试/脚本准备、检查 diff。
+- 50% 时间点每 lane 发 3 行 checkpoint（已完成/剩余/风险）；若某 lane ETA 超过上限，lead 立即**拆分剩余**给空闲 lane 或自己接管，不等它慢慢做完。
+- 依赖尽量并行：测试编写与实现可同时（QA 先写红用例）；只有真正依赖（如必须 build 后才能跑）才串行。
+- 不做「为并行而并行」：若只有一个 ≤10 min 的独立小任务，直接 1 个 lane 或 lead 自己做；不要凑 4 个 agent。
 
-| 改动 | 必跑 | 不必跑 |
+## 3. 新原则（强制）
+
+1. **记录不实现**：用户说「记录/以后做/现在不做」→ 只更新 `docs/BACKLOG.md`；不写产品代码、不改行为。
+2. **先验收后写码**：≤2 min 写 `_scratch/runs/<id>/plan.md`：范围/不做/验收命令/写文件与 owner/**工作量估算**/时间盒。
+3. **Lead 单点集成**：唯一 build `build`、唯一 `scripts/flow.ps1` 运行者、唯一 git 提交/推送者；agent 不提交、不改版本号/README/release notes（docs lane 例外）。
+4. **文件单一 writer**：每个文件一个 owner；agent 不改他人文件/共享测试/流程文件。
+5. **测试一次**：同一代码树同一检查只跑一次；通过即记录证据，**不“再确认一遍”**。`scripts/flow.ps1` 以树哈希缓存已通过结果。只有：代码变了、失败修复后、用户明确要求、或 stability 项目（plan 中标注）可重复。**禁止** `-Force` 式重复通过的门禁。
+6. **静默/headless**：默认只跑 headless/offscreen；QML smoke 必须 offscreen 环境；不启动会弹窗的窗口；不跑帧探针/真实点击（除非用户要求）。
+7. **1.0.0 前只做 change-scoped 快速自检**：按 §4 路由；只测改动相关功能 + 1 次构建/静态守卫；**省略未改动的功能测试**；不跑全量 72 场景、不全量 benchmark、不跑全量回归；全量只在 1.0.0 或用户明确要求。
+8. **只提交代码，不擅自发布**：默认结束于 commit+push；无版本 bump/tag/zip/gh release/package；除非用户明确要求（§8）。
+9. **代码冻结后文档一次写完**：测试绿了再写必要文档；文档定稿才提交。若用户要求发布，打包/zip 校验在文档定稿后只做一次。
+10. **时间盒/输出预算**：lane 10–20 min 硬上限；50% checkpoint；agent 最终报告 ≤25 行（细节放日志）；不出 20 KB 报告。
+11. **评审只针对改动**：lead review `git diff` + lane 测试证据；不做全库代码审查/重新审计，除非用户要求。
+12. **环境清理**：不遗留 WitchFinder/子进程；不改用户 QSettings/OpenCL cache（测试用隔离/备份恢复）；`git status` 只含预期改动。
+
+## 4. 验证：1.0.0 前的快速自检（唯一默认门禁）
+
+**入口：`powershell -NoProfile -ExecutionPolicy Bypass -File scripts\flow.ps1`**（自动按改动路由，headless；细节见 §6）。
+`scripts/selfcheck.ps1` 仍是 L0 quick 的实现与底层工具（不直接日常手串多条命令）。
+
+| 改动类型 | 自动运行（只一次） | 明确不跑（未改动功能） |
 |---|---|---|
-| 只改 `docs/`、BACKLOG | quick + 链接/版本检查 | build/core/smoke |
-| QML 文案/布局/主题/输入框（BUG-001/003/004 等） | quick → build → static → **相关 offscreen 3–6 场景**（输入/主题/更新/设置） | core/benchmark/全量 smoke（除 release） |
-| QmlBridge / 日志 / 设置 / 状态 | quick → build → bridge probe → 相关 offscreen | benchmark（无算法） |
-| core / 搜索 / GPU / 群系（含 B-001 世界类型） | quick → build → core/probe → benchmark + hits 对拍 → 相关 offscreen/全量 GPU；release 前全量 | 全量 smoke 日常 |
-| 打包/benchmark/流程脚本 | quick + 对应脚本正/反例；release 时 zip verify | core/smoke（按需） |
-| 发布 | **release gate 一次**（含全量 offscreen smoke） + 远端 SHA 核对 | 可见窗口 smoke（除非要人工抽查） |
+| 仅 docs/BACKLOG/AGENTS/流程文档 | quick：版本/worktree/static/i18n（~5 s） | build/core/probe/bridge/smoke/benchmark |
+| QML/文案/主题/输入/动画/overlay（BUG-001/003/004…） | quick → build → 相关 **offscreen** smoke 1–4 场景（按文件映射） | core 全量、benchmark、全量 smoke、bridge（除非同时改 bridge） |
+| QmlBridge/日志/设置/状态/更新检查（需要时） | quick → build → `tests/bridge_probe`（一次性）→ 相关 offscreen 1–3 场景 | core/benchmark/全量 smoke |
+| core/搜索/GPU/群系/算法（含 B-001 世界类型） | quick → build → core tests（一次）→ java/coverage probe → 若算法相关：`benchmarks/benchmark.ps1 -Quick` 一次 + 必要 hits/counts 对拍（按 plan 标 stability 可重复）→ 受影响 GPU/CPU 验证 | 全量 72 场景 smoke、帧探针、全量回归；未改动的 UI/设置测试 |
+| 打包/benchmark/流程脚本 | quick + 对应脚本正/反例（只跑受影响项） | core/smoke（除非其改动影响） |
+| 用户明确要求发布 | 快速自检（按上表）+ 版本/包结构/SHA/zip 校验；**不做全量回归**（1.0.0 前） | 全量 smoke/benchmark/帧探针（除非用户要求） |
+| 1.0.0 或用户明确要求「全量回归」 | 全量 core/probe/bridge/offscreen smoke/benchmark/回归对拍（一次；稳定性项按标注重复） | — |
 
-**Offscreen smoke 环境（固定）**：`QT_QPA_PLATFORM=offscreen`、`QT_QUICK_BACKEND=software`、
-`QT_PLUGIN_PATH=C:\Qt\6.11.2\msvc2022_64\plugins`、`PATH` 前置 `C:\Qt\6.11.2\msvc2022_64\bin`、
-`QT_QPA_FONTDIR=C:\Windows\Fonts`。软件渲染像素与真窗口不同，只用于尺寸/非空/两两不同/内容/布局判定；
-主观视觉抽查最多 release 后一次或用户要求时。
+**规则**：
+- `flow.ps1` 的映射只选与变更文件相关的 smoke 场景（如 `Field.qml`→输入相关场景；`HelpOverlay`→help/overlay；`ActivityDock`→activity 场景）；用户可在 run plan 用 `-Filter` 增加，但默认不扩大。
+- **不重跑已通过项**：树哈希未变时 `flow.ps1` 直接返回缓存 PASS（"already verified"）；`-Force` 只用于用户明确要求重测或 stability 项。
+- **失败**：只重跑失败层，修复后再跑该层一次；同一 gate 最多 2 次。失败日志路径要给 lead。
+- **稳定性例外**（须在 plan 标注）：帧探针多轮、benchmark 重复取 best/median、网络/更新检查/带随机性的 UI smoke；默认仍只跑一次 `-Quick` benchmark；帧探针只在用户要求时。
+- offscreen 环境固定：`QT_QPA_PLATFORM=offscreen`、`QT_QUICK_BACKEND=software`、`QT_PLUGIN_PATH=C:\Qt\6.11.2\msvc2022_64\plugins`、`PATH` 前置 `C:\Qt\6.11.2\msvc2022_64\bin`、`QT_QPA_FONTDIR=C:\Windows\Fonts`。软件渲染仅作尺寸/内容/两两不同/布局检查，不等于主观视觉；主观视觉抽查只在用户要求或 1.0.0 前偶尔一次（由用户决定）。
+- 不跑全量 72 场景 smoke / 全量 benchmark / 帧探针；不做未改动功能的回归；不因“感觉不稳”重复跑通过项。
 
-## 6. 一次任务的标准作业（Runbook）
+## 5. 日常 Runbook（默认，只提交代码；不打包/不发布）
 
 ```text
-[0] Intake/Record (≤2 min) — lead
-    ├─ 用户说“记录/以后做”→ 只更新 docs/BACKLOG.md，结束。
-    └─ 要做 → 建 _scratch/runs/<id>/plan.md：ID、验收、不做、写文件、owner、时间盒；建 shared tasks（写范围）。
-[1] 并行执行 (≤15–25 min) — 1–2 lanes（必要时 + QA）
-    ├─ lane：先写/改 1–3 条验收测试（红）→ 最小修复 → 绿；自测只跑本 lane 快速层。
-    ├─ lead：同一时间做基线 build / 流程脚本 / 文档骨架 / 验收命令，不空等。
-    ├─ 50% checkpoint：每 lane 3 行状态（无需 lead 轮询；完成即报）；超时 lead 砍 scope。
-    └─ QA（若启用）从开始写独立验收/盲区测试，完成后只做一次复核，不重写 lane 测试。
-[2] 代码冻结 + 集成 (≤5–8 min) — lead
-    ├─ lane 交回：≤30 行报告 + 改动文件 + 测试数字 + 风险。
-    ├─ lead build 一次；跑 L0 + 受影响 L1/L2（一次命令）；失败 → 原 owner 修 → 只重跑失败层。
-    ├─ 过 → 冻结代码；写 release notes/CHANGELOG/README；version bump；文档只写一次。
-[3] Release gate (≤12 min，后台 headless，一次) — lead
-    ├─ flow release：fresh build → quick → core/probe → bridge(按需) → benchmark(按需) →
-    │  full offscreen smoke(72/508) → i18n → package → zip verify/SHA/docs → 解压版 i18n/5 场景。
-    ├─ 绿 → commit/tag/push → gh release → 下载核 SHA → 更新 BACKLOG/fix 表。
-    └─ 红 → 只修失败项；重跑失败层 + 重跑一次 gate；最多重打 1 次（自动，不手改 zip）。
-[4] Closeout (≤3 min)
-    └─ 精简最终汇报（≤20 行）+ 3 条 retrospective（哪里慢/下次改什么）；更新 goal/todo；不留下进程/QSettings 脏状态。
+[0] Intake + plan（≤2 min，lead）
+    ├─ 用户说“记录/以后做”→ 只改 docs/BACKLOG.md → 汇报结束。
+    ├─ 要做 → 写 _scratch/runs/<id>/plan.md（≤40 行）：ID、范围/不做、验收、写文件/owner、工作量估算、时间盒。
+    └─ 建 shared tasks（写范围）并明确 lane 划分（负载均衡，见 §2）。
+[1] 并行执行（≤10–20 min，1–2 lanes，必要时 QA）
+    ├─ lane：先写/改 1–3 条验收测试（红）→ 最小修复 → 绿；只跑本 lane 快速测试一次；≤25 行报告。
+    ├─ lead：同时做基线 build、验收命令、文档骨架、diff 评审准备（不空等）。
+    ├─ QA（如启用）：开始即写独立验收/盲区测试；lane 完成后只做一次复核；不重写 lane 测试。
+    └─ 50% checkpoint：每 lane 3 行；超时/超载 → 拆分或 lead 接管，不允许别人空闲等。
+[2] 代码冻结 + 一次快速门禁（≤2–3 min）
+    ├─ lead：review `git diff`（仅改动）；跑 `scripts\flow.ps1` 一次（自动 quick + 受影响检查，headless）。
+    ├─ 失败 → 原 owner 修 → 新树 → 只重跑失败层一次；成功 → 冻结。
+    └─ 写必要文档：多为不写；用户可见改动补 CHANGELOG 一句/README 一句（不是发布说明）；版本号默认不动。
+[3] 提交（≤1 min）
+    ├─ lead：`git add` 预期文件 → commit（message 说明范围/验证）→ `git push origin main`。
+    ├─ 不 bump 版本、不打包、不打 tag、不 gh release、不改 dist。**除非用户明确要求（→ §8）。**
+    └─ 更新 BACKLOG 状态（已做项 Done/链接 commit）；结束。
+[4] 汇报（≤20 行，lead）
+    └─ 改了什么/文件/测试数字（实际跑过的）/已知限制/下一步；≤3 条 retrospective（若异常）。
 ```
 
-**Release gate 顺序固定**（避免 v0.5.14 的“打包后改文档”）：
-`version/docs 完整性 → fresh build → quick → core/probes → bridge(按需) → benchmark(按需) → full offscreen smoke →
-i18n(含 dist) → package（要求 release notes/README/CHANGELOG 已存在、exe 新鲜）→ zip verify/文档哈希 → 解压版 i18n/抽 5 场景 → SHA`。
-只有全绿才 `git tag`/release。文档/版本没定稿 → gate 不会开始（version/docs 层先失败）。
+**完成定义（DoD，默认）**：验收项满足 + 对应测试（只跑一次）通过 + 改动文件/必要文档已提交推送 + 无遗留进程/QSettings 脏状态。
+**不包含**：打包、版本号、tag、GitHub Release、README 下载链接、全量回归。
 
-## 7. Agent 任务单与报告模板（限长，强制）
+## 6. `scripts/flow.ps1`（落地后的唯一自检入口）
 
-**task brief（lead→lane，≤20 行）**：范围 ID（只读对应审计/backlog 小节，不读整库）；允许文件；禁止文件/操作；
-验收命令/期望（含要写哪些测试）；时间盒；50% checkpoint 规则；最终报告格式。
+- `flow`（默认，change-scoped）：计算当前树哈希；若与上次 PASS 相同→直接“already verified”退出 0（test-once 缓存）。
+  否则：`selfcheck quick` → 按改动文件路由：
+  - `src/core/**` 或核心测试：增量 build → `witchfinder_tests` 一次 → java/coverage probe → 算法文件（gpu/search/worldgen 算法）另跑 `benchmark.ps1 -Quick` 一次 + plan 要求的对拍；
+  - `src/ui/**`、`src/main.cpp`：增量 build → 相关 offscreen smoke（1–4 场景）→ 若 QmlBridge/日志/设置/状态/更新检查被改：`tests/test_bridge_probe.ps1` 一次；
+  - 仅 docs/scripts：quick；`-Filter` 可显式加 offscreen 场景；`-DryRun` 只看路由；`-Force` 仅用户要求/稳定性重测。
+  - 默认**不跑**：全量 smoke、帧探针、全量 benchmark、未改动区域测试；**不弹窗**；不打包/不发布。
+- `scripts/selfcheck.ps1`：保留 L0 quick（`-Level quick` = version/worktree/static/i18n ~5 s）。它的 `standard/release` 全量路径
+  **不再是日常/默认流程**；只有用户明确要求全量或 1.0.0 才用，且需 lead 明确批准。
+- 输出：`_scratch/flow/<时间戳>/summary.txt`、各阶段日志；缓存 `_scratch/flow/last-pass.json`（树哈希）；失败退出码 1。
+- 不在 `flow` 里做：package/dist/tag/push/release/版本 bump。这些只在 §8 用户明确要求时另走发布步骤。
 
-**lane 最终报告（≤30 行，直接发消息，不写长 md）**：
-```
-结果：DONE / PARTIAL / BLOCKED（一句话）
-改了：文件列表（≤8）；新/改测试名；新增 strings/key（若有）
-验证：命令 → 通过数字（只贴摘要，不贴全文）；失败/重试（≤3 行）
-风险/未决：≤5 条；需 lead 合流/跟进事项
-```
+## 7. Agent 任务单与报告（限长）
 
-**禁止**：25 KB 报告、全量目录列表、重复贴日志、无证据的“应该可以”、agent 自己改版本号/docs/git。
+**task brief（lead→lane，≤20 行）**：只读相关 backlog/审计小节（不读全库）；允许/禁止文件；验收命令/期望与要写的测试；**预计工作量/时间盒**；50% checkpoint；报告格式。
+**lane 最终报告（≤25 行）**：结果 DONE/PARTIAL/BLOCKED；改了哪些文件（≤8）；测试/命令→实际数字（只贴摘要）；风险≤5 条；需 lead 做的事。
+**QA 报告（≤20 行）**：独立验证的场景/checks、发现（附文件:行）、是否退回 lane；不重写已有测试。
+**禁止**：长报告/全量目录/重复日志/“应该可以”；agent 改 docs/版本/git/构建 `build`/跑 full/弹窗。
 
-## 8. 强制与违规处理（「永远严格」的落地）
+## 8. 用户明确要求「打包 / 发布 / tag / release」时（仅此才做）
 
-批准后立即落地：
-1. 根目录 **`AGENTS.md`**（≤120 行，必须每次会话先读）：记录 §2–§6 的 MUST/NEVER + 一句「流程修改需用户批准」；任何 agent prompt 首句引用它。
-2. **`docs/agent-workflow-v2.md` 标为已批准**；`docs/dev-workflow.md` 顶部指向 v2（selfcheck 细节保留）。
-3. **唯一日常入口**：新增/收敛 `scripts/flow.ps1`（或把 selfcheck 收敛为 `quick/verify/release`），默认 **headless + offscreen**、change-scoped、缓存 bridge 构建；release 单命令 headless；`standard` 不再默认弹可见 smoke。旧的手工命令链只在排障时用。
-4. Backlog 门禁：`docs/BACKLOG.md` 的 `Recorded` 项未经排期不改代码。
-5. Lead 每轮开工先贴/写 plan 与验收；结束时写 3 条 retrospective；偏离流程必须说明原因。
-6. **违规**：出现弹窗打扰用户、重复测试/重复打包、agent 超时未停、超写范围、不改验收报告就发布 → lead 立即停止该路径、回滚到门禁前、按流程重来；同一违规连续两次，下一轮必须先修流程再干活。
-7. 用户可在任意任务直接覆盖流程（用户指令 > 本文）；流程变更由 lead 提案 + 用户批准，不自行放宽。
+1. 先确认用户原话包含发布意图（如「发布 vX」「打包上传」「打 tag」）；仅这些词才触发；**没有就不做**。
+2. 默认仍按 §4 快速自检 + 包校验；全量回归仅在 1.0.0 或用户明确要求「全量」时做（1.0.0 前不做）。
+3. 版本号/README/CHANGELOG/release notes 仅在发布任务中更新；`package.ps1`/zip/SHA/tag/gh release 只在发布任务中执行；完成后核对远端 SHA。
+4. 发布流程尽量一次到位：文档先定稿 → 快速自检 → package → zip 校验 → commit/tag/push/release；最多重打 1 次（自动/明确原因）。
+5. 1.0.0 前不得以“发布需要”为借口顺手跑全量 smoke/benchmark；除非用户明确说全量。
 
-## 9. 批准后首批落地清单（等批准后执行，不是现在写产品）
+## 9. 批准后的落地（本版实际执行项）
 
-- [ ] 写根 `AGENTS.md`（§3–§6 + 时间盒 + 报告预算 + 禁止项 + 违规）。
-- [ ] 将本文状态从「待批准」改为「已批准（日期/用户）」。
-- [ ] 新增 `scripts/flow.ps1`：`flow quick`（=selfcheck quick）、`flow verify`（自动按 diff 路由 headless：build+static/core/probe/bridge+按需 benchmark+offscreen 受影响 smoke）、`flow release`（offscreen 全量 smoke + package + zip verify + SHA；一次命令）。缓存 bridge 构建；默认 offscreen；不弹窗；输出摘要 + 日志。
-- [ ] `scripts/selfcheck.ps1`：standard 默认不再弹窗 smoke（改为 opt-in/offscreen）；release 默认 offscreen；更新 help/docs 与 `dev-workflow.md` 顶部指向 v2。
-- [ ] README 加「开发流程」链接；`docs/BACKLOG.md` 登记当前 5 项。
-- [ ] 用下一个任务（建议 B-001 或 BUG-001..004 批次）试跑 v2，记录实际时间；目标：小改 ≤15 min、大改 ≤40 min、release gate ≤12 min、0 弹窗；如未达标，retrospective 调整流程（需用户批准）。
+- [x] 根 `AGENTS.md`：硬规则摘要（会话必读；违反即停）。
+- [x] 本文 v2.1：按用户 5 条要求修订并生效（本文件）。
+- [x] 新增 `scripts/flow.ps1`：change-scoped、headless、offscreen、树哈希缓存、只测一次；默认不发布。
+- [x] `docs/dev-workflow.md` 顶部注明：日常/默认以 v2.1 + flow 为准；release/full 仅在用户要求或 1.0.0。
+- [x] 未改产品源码/版本号/打包/发布；Backlog 5 项保持 `Recorded`（现在不实现）。
+- 下一个任务开始，所有开发严格按本流程；如某次实际运行发现流程问题，lead 先报告并提议改流程（经用户批准），不自行放宽。
 
-## 10. 与 v1 的取舍（明确不做什么）
+## 10. 目标（v2.1，试行 5 个任务后回看）
 
-- **不再**每次打开 4 个后台 agent；**不再**让 QA/audit 重新写已有测试；**不再**日常跑可见窗口全量 smoke；**不再**每次全量 benchmark/帧探针；**不再**每版重写 architecture/verification/research/审计附件（只有契约变化才写）。
-- **仍然保留**：core oracle/hits 对拍、static 防回归、i18n 完整性、headless bridge 状态测试、offscreen 全量 smoke、benchmark/hits 对拍、package/zip/SHA 校验、算法结果不变证据、release notes/CHANGELOG；这些是质量底线，只是**移到正确的层级和时机**。
-- **默认无弹窗**不是减少测试：v0.5.14 的 72 场景全量 smoke 已在 offscreen 下通过；off-screen 可后台跑、可重复、不打扰用户。
-- **Agent Teams** 留给真正并行的独立交付物（如 core 与 app 两 lane；QA 只在跨模块时）；小任务 1 个 lane + lead，更快。
-
----
-
-**批准方式**：回复「通过」/「批准 v2」即生效并按 §9 落地；如需调整，请指出要改的条款（例如时间盒、agent 数、offscreen 默认、文档预算、release gate 命令）。批准前不改现有 workflow/脚本。
+- 小任务（≤3 项 UI/文案/bug）：**≤10 min** 到 commit+push；中等（≤10 项）：**≤20 min**；大（25 项/新功能）：**≤30 min**。
+- 每个 lane ≤15–20 min；任何 lane 卡住 >50% 预算立即拆分/接管；无空闲等工。
+- 日常测试计算 ≤1–2 min（核心改动 ≤1 min + 受影响 smoke ≤1 min）；0 弹窗；通过项只跑一次。
+- 返工 ≤1 次；无重复测试/重复打包；文档返工 0；不擅自发布（0 次）。
+- 若目标连续两次未达成，lead 必须做 3 条 retrospective 并向用户提案调整（需批准）。

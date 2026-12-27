@@ -1,5 +1,12 @@
 # 开发自检与打包流程（v0.5.13）
 
+> ⚠️ **2026-12-27 起本文的 v1 默认流程已被 `AGENTS.md` + `docs/agent-workflow-v2.md`（v2.1）取代。**
+> 现行默认：**1.0.0 前只做快速自检（不完整，省略未改动功能测试）**、**只测试一次**、**后台静默无弹窗**、
+> **默认只提交代码（不擅自打包/发布/tag/bump 版本）**；唯一默认入口是 `scripts/flow.ps1`（change-scoped、headless、offscreen、树哈希缓存）。
+> 下方 v1 的 `selfcheck standard/release`、全量 72 场景 smoke、帧探针、release/打包流程**不再是日常默认**：
+> 全量回归仅在 **1.0.0** 或用户明确要求「全量回归」；打包/发布仅在用户明确说「打包/发布/tag/release」时按 v2.1 §8 执行。
+> v1 内容保留作 selfcheck 工具细节参考（L0 quick 仍被 flow 使用），与 v2.1 冲突处以 `AGENTS.md` 为准。
+
 > 目标：减少“每改一点就跑完整实机矩阵”的时间；把能自动判定的事交给分层自检，把全量 smoke / 帧率 /
 > benchmark / 打包留到提交前或发布前。实现入口：[scripts/selfcheck.ps1](../scripts/selfcheck.ps1)；
 > 本文是流程规划与用法，详细调研/耗时证据见 `_scratch/workflow-v0513/plan.md`（scratch，不发布）。

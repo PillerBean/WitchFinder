@@ -445,6 +445,8 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild
 - [docs/bug-audit-v0.5.14-fixes.md](docs/bug-audit-v0.5.14-fixes.md) — v0.5.13 审计 25 项 + W-01 的逐项修复状态
 - [docs/bug-audit-v0.5.13.md](docs/bug-audit-v0.5.13.md) — 只读 bug 审计汇总（未修复；含 [core](docs/bug-audit-v0.5.13-core.md) / [app](docs/bug-audit-v0.5.13-app.md) 附件）
 - [docs/dev-workflow.md](docs/dev-workflow.md) — 分层自检/打包流程规划（`scripts/selfcheck.ps1`）
+- [AGENTS.md](AGENTS.md) · [docs/agent-workflow-v2.md](docs/agent-workflow-v2.md) — **2026-12-27 起生效的开发流程（v2.1）**：后台静默、只测一次、change-scoped 快速自检、只提交不擅自发布
+- [docs/BACKLOG.md](docs/BACKLOG.md) — 待办记录（世界类型选择 + 输入框/地图/悬停动画/更新动画；当前不实现）
 - [docs/plans/settings-page-redesign-v0.5.7.md](docs/plans/settings-page-redesign-v0.5.7.md) — 设置页重做方案（v0.5.9 已实施）
 - [CHANGELOG.md](CHANGELOG.md) — 完整变更历史
 - [docs/USAGE.md](docs/USAGE.md) — 使用教程
