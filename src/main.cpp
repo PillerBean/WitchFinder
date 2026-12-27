@@ -92,6 +92,11 @@ int main(int argc, char** argv) {
     if (qEnvironmentVariableIsSet("WITCHFINDER_JAVA_MODE")) {
         bridge.setJavaSearchMode(qEnvironmentVariableIntValue("WITCHFINDER_JAVA_MODE"));
     }
+    if (qEnvironmentVariableIsSet("WITCHFINDER_WORLD_TYPE")) {
+        // B-001a QA hook: 0 = default, 1 = large biomes, 2 = single swamp
+        // (biome-map preview only; non-default search is blocked).
+        bridge.setWorldType(qEnvironmentVariableIntValue("WITCHFINDER_WORLD_TYPE"));
+    }
     if (qEnvironmentVariableIsSet("WITCHFINDER_CENTER_X")) {
         bridge.setCenterX(qEnvironmentVariable("WITCHFINDER_CENTER_X"));
     }

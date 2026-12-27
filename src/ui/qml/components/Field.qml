@@ -52,14 +52,20 @@ ColumnLayout {
             elide: Text.ElideRight
         }
 
+        // BUG-001: the input fills the whole field rect (padding keeps the
+        // original text/placeholder/unit insets), so clicks and drags in the
+        // lower half or the padding land on the TextInput and focus it.
+        // selectByMouse text dragging is unchanged; the clear button is
+        // declared later (above) and consumes its own clicks.
         TextInput {
             id: input
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: 9
-            anchors.rightMargin: (root.clearable && input.text.length > 0) ? 28
-                                 : (root.unit.length > 0 ? unitLabel.width + 16 : 7)
+            objectName: "wfFieldInput"
+            anchors.fill: parent
+            leftPadding: 9
+            rightPadding: (root.clearable && input.text.length > 0) ? 28
+                          : (root.unit.length > 0 ? unitLabel.width + 16 : 7)
+            topPadding: 0
+            bottomPadding: 0
             verticalAlignment: TextInput.AlignVCenter
             color: root.invalid ? Theme.danger : Theme.ink
             selectionColor: Theme.brand600
@@ -68,6 +74,7 @@ ColumnLayout {
             font.pixelSize: root.mono ? 12 : 12
             font.weight: root.mono ? Font.Medium : Font.Normal
             selectByMouse: true
+            activeFocusOnPress: true
             clip: true
             enabled: root.enabled
             // Enter/Return only. TextInput.editingFinished also fires on focus
@@ -90,6 +97,7 @@ ColumnLayout {
 
         Rectangle {
             id: clearButton
+            objectName: "wfFieldClear"
             visible: root.clearable && input.text.length > 0 && root.enabled
             anchors.right: parent.right
             anchors.rightMargin: 5
@@ -97,7 +105,8 @@ ColumnLayout {
             width: 22
             height: 22
             radius: 6
-            color: clearMouse.containsMouse ? Theme.surfaceHover : "transparent"
+            color: clearMouse.containsMouse ? Theme.surfaceHover : Theme.alpha(Theme.surfaceHover, 0)
+            Behavior on color { ColorAnimation { duration: Theme.motionFast } }
             AppIcon {
                 anchors.centerIn: parent
                 name: "close"

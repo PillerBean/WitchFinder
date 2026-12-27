@@ -1036,6 +1036,18 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>Approx.</translation>
     </message>
     <message>
+      <source>默认</source>
+      <translation>Default</translation>
+    </message>
+    <message>
+      <source>群系巨大化</source>
+      <translation>Large Biomes</translation>
+    </message>
+    <message>
+      <source>单群系 · 沼泽</source>
+      <translation>Single Biome · Swamp</translation>
+    </message>
+    <message>
       <source>局部</source>
       <translation>Local</translation>
     </message>
@@ -1472,6 +1484,10 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>Copied AFK center /tp</translation>
     </message>
     <message>
+      <source>世界类型：%1 · 当前仅用于群系地图预览；搜索请切回「默认」。</source>
+      <translation>World type: %1 · preview only for the biome map; switch back to Default to search.</translation>
+    </message>
+    <message>
       <source>中心坐标无效：请输入整数方块坐标（X / Z）。</source>
       <translation>Invalid center: enter integer block coordinates (X / Z).</translation>
     </message>
@@ -1530,6 +1546,10 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
     <message>
       <source>正在检测 GPU，请稍候。</source>
       <translation>Detecting GPU, please wait.</translation>
+    </message>
+    <message>
+      <source>仅群系地图预览 · 请切回「默认」搜索</source>
+      <translation>Biome map preview only · switch back to Default to search</translation>
     </message>
     <message>
       <source>缺少必要信息</source>
@@ -1682,6 +1702,10 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
     <message>
       <source>请重新选择版本</source>
       <translation>Select a version again</translation>
+    </message>
+    <message>
+      <source>世界类型搜索尚未支持：巨大化/单群系目前仅用于群系地图预览；请切回「默认」后再搜索。</source>
+      <translation>Search is not supported for this world type yet: Large Biomes / Single Biome are currently only used for the biome map preview; switch back to Default before searching.</translation>
     </message>
     <message>
       <source>完全穷举档仅使用 CPU（已开启的 GPU 不参与）；只提醒、不阻止开始 · 预计耗时约 %1</source>
@@ -1962,6 +1986,14 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
     <message>
       <source>该早期版本组的群系上色与生成按上游 1.0 近似（上游群系表自 1.0 起），刷怪球壳按旧版模型处理。</source>
       <translation>This early version group uses an upstream 1.0 approximation for biome colors and generation (upstream biome tables start at 1.0); the spawn shell uses the legacy model.</translation>
+    </message>
+    <message>
+      <source>世界类型</source>
+      <translation>World type</translation>
+    </message>
+    <message>
+      <source>世界类型影响群系地图采样；搜索目前只支持「默认」。</source>
+      <translation>World type controls biome map sampling; search currently supports Default only.</translation>
     </message>
     <message>
       <source>世界种子</source>

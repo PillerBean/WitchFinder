@@ -1036,6 +1036,18 @@
       <translation>近似</translation>
     </message>
     <message>
+      <source>默认</source>
+      <translation>預設</translation>
+    </message>
+    <message>
+      <source>群系巨大化</source>
+      <translation>群系巨大化</translation>
+    </message>
+    <message>
+      <source>单群系 · 沼泽</source>
+      <translation>單群系 · 沼澤</translation>
+    </message>
+    <message>
       <source>局部</source>
       <translation>區域性</translation>
     </message>
@@ -1472,6 +1484,10 @@
       <translation>已複製 AFK 中心 /tp</translation>
     </message>
     <message>
+      <source>世界类型：%1 · 当前仅用于群系地图预览；搜索请切回「默认」。</source>
+      <translation>世界類型：%1 · 目前僅用於群系地圖預覽；搜尋請切回「預設」。</translation>
+    </message>
+    <message>
       <source>中心坐标无效：请输入整数方块坐标（X / Z）。</source>
       <translation>中心座標無效：請輸入整數方塊座標（X / Z）。</translation>
     </message>
@@ -1530,6 +1546,10 @@
     <message>
       <source>正在检测 GPU，请稍候。</source>
       <translation>正在偵測 GPU，請稍候。</translation>
+    </message>
+    <message>
+      <source>仅群系地图预览 · 请切回「默认」搜索</source>
+      <translation>僅群系地圖預覽 · 請切回「預設」搜尋</translation>
     </message>
     <message>
       <source>缺少必要信息</source>
@@ -1682,6 +1702,10 @@
     <message>
       <source>请重新选择版本</source>
       <translation>請重新選擇版本</translation>
+    </message>
+    <message>
+      <source>世界类型搜索尚未支持：巨大化/单群系目前仅用于群系地图预览；请切回「默认」后再搜索。</source>
+      <translation>世界類型搜尋尚未支援：巨大化／單群系目前僅用於群系地圖預覽；請切回「預設」後再搜尋。</translation>
     </message>
     <message>
       <source>完全穷举档仅使用 CPU（已开启的 GPU 不参与）；只提醒、不阻止开始 · 预计耗时约 %1</source>
@@ -1962,6 +1986,14 @@
     <message>
       <source>该早期版本组的群系上色与生成按上游 1.0 近似（上游群系表自 1.0 起），刷怪球壳按旧版模型处理。</source>
       <translation>該早期版本群組的群系上色與生成按上游 1.0 近似（上游群系表自 1.0 起），刷怪球殼按舊版模型處理。</translation>
+    </message>
+    <message>
+      <source>世界类型</source>
+      <translation>世界類型</translation>
+    </message>
+    <message>
+      <source>世界类型影响群系地图采样；搜索目前只支持「默认」。</source>
+      <translation>世界類型影響群系地圖取樣；搜尋目前只支援「預設」。</translation>
     </message>
     <message>
       <source>世界种子</source>

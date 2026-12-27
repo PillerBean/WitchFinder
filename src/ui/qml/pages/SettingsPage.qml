@@ -198,7 +198,8 @@ Item {
                             height: 38
                             radius: 8
                             color: index === page.category ? Theme.brand50
-                                                           : (catMouse.containsMouse ? Theme.surface2 : "transparent")
+                                                           : (catMouse.containsMouse ? Theme.surface2
+                                                                                     : Theme.alpha(Theme.surface2, 0))
                             border.width: index === page.category ? 1 : 0
                             border.color: Theme.lineStrong
                             Behavior on color { ColorAnimation { duration: Theme.motionFast } }

@@ -209,7 +209,8 @@ Window {
                         height: 36
                         radius: 8
                         color: index === root.currentPage ? Theme.sidebarActive
-                                                         : (navMouse.containsMouse ? Theme.sidebarHover : "transparent")
+                                                         : (navMouse.containsMouse ? Theme.sidebarHover
+                                                                                   : Theme.alpha(Theme.sidebarHover, 0))
                         Behavior on color { ColorAnimation { duration: Theme.motionBase } }
 
                         AppIcon {
@@ -284,7 +285,7 @@ Window {
                         Layout.fillWidth: true
                         height: 28
                         radius: 7
-                        color: sideMouse.containsMouse ? Theme.sidebarHover : "transparent"
+                        color: sideMouse.containsMouse ? Theme.sidebarHover : Theme.alpha(Theme.sidebarHover, 0)
                         Behavior on color { ColorAnimation { duration: Theme.motionFast } }
 
                         RowLayout {

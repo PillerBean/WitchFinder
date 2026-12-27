@@ -115,7 +115,7 @@ ComboBox {
         }
         background: Rectangle {
             radius: 6
-            color: root.currentIndex === index ? Theme.brand50 : "transparent"
+            color: root.currentIndex === index ? Theme.brand50 : Theme.alpha(Theme.brand50, 0)
             Behavior on color { ColorAnimation { duration: 120 } }
         }
         highlighted: root.highlightedIndex === index

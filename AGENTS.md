@@ -43,7 +43,7 @@
 
 - `scripts/flow.ps1`（默认无参数）：内容树哈希；命中上次 PASS → 直接返回（不重跑）；否则 quick + 仅按改动路由：
   - docs/脚本 → quick（~5 s）；
-  - `src/ui/**`/`src/main.cpp` → build + 相关 **offscreen** smoke 1–4 场景；QmlBridge/日志/设置/状态改 → `tests/test_bridge_probe.ps1`；
+  - `src/ui/**`/`src/main.cpp` → build + 相关 **offscreen** smoke 1–8 场景（按改动映射）；QmlBridge/日志/设置/状态改 → `tests/test_bridge_probe.ps1`；
   - `src/core/**` → build + core tests + java/coverage probes；算法相关 → `benchmark.ps1 -Quick` + 必要对拍；
   - `-DryRun` 只看路由；`-Filter` 显式加 smoke 场景；`-Force` 仅在用户要求重测/稳定性重测时用。
 - **不要**默认运行：`selfcheck.ps1 -Level standard/release` 全量路径、全量 72 场景 smoke、帧探针、全量 benchmark、未改动区域测试。

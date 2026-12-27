@@ -47,6 +47,8 @@ class QmlBridge : public QObject {
     Q_PROPERTY(QString lowYMin READ lowYMin WRITE setLowYMin NOTIFY rangeChanged)
     Q_PROPERTY(QString maxResults READ maxResults WRITE setMaxResults NOTIFY rangeChanged)
     Q_PROPERTY(int javaSearchMode READ javaSearchMode WRITE setJavaSearchMode NOTIFY javaSearchModeChanged)
+    // B-001a: 0 = default, 1 = large biomes, 2 = single swamp (biome map preview only; Java).
+    Q_PROPERTY(int worldType READ worldType WRITE setWorldType NOTIFY worldTypeChanged)
     Q_PROPERTY(double exhaustiveEtaSeconds READ exhaustiveEtaSeconds NOTIFY rangeChanged)
     Q_PROPERTY(QString centerX READ centerX WRITE setCenterX NOTIFY rangeChanged)
     Q_PROPERTY(QString centerZ READ centerZ WRITE setCenterZ NOTIFY rangeChanged)
@@ -170,6 +172,8 @@ public:
     void setMaxResults(const QString& value);
     int javaSearchMode() const { return javaSearchMode_; }
     void setJavaSearchMode(int value);
+    int worldType() const { return worldType_; }
+    void setWorldType(int value);
     double exhaustiveEtaSeconds() const;
     QString centerX() const { return centerX_; }
     QString centerZ() const { return centerZ_; }
@@ -299,6 +303,7 @@ signals:
     void versionChanged();
     void modeChanged();
     void javaSearchModeChanged();
+    void worldTypeChanged();
     void threadSettingChanged();
     void rangeChanged();
     void bedrockSimDistanceChanged();
@@ -362,6 +367,7 @@ private:
     QString maxResults_ = QStringLiteral("10");
     QString lowYMax_ = QStringLiteral("-40");
     int javaSearchMode_ = 0;
+    int worldType_ = 0;
     int bedrockSimDistance_ = kDefaultBedrockSimDistance;
     int threadSetting_ = 0;   // 0 = auto (leave headroom for the UI)
 

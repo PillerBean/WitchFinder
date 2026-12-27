@@ -2195,6 +2195,132 @@ void testBiomePaletteAndGrid() {
 }
 
 // ---------------------------------------------------------------------------
+// B-001a: world types (default / large biomes / single swamp) for the biome map
+// ---------------------------------------------------------------------------
+void testWorldGenTypes() {
+    EXPECT_EQ(static_cast<int>(WorldGenType::Default), 0);
+    EXPECT_EQ(static_cast<int>(WorldGenType::LargeBiomes), 1);
+    EXPECT_EQ(static_cast<int>(WorldGenType::SingleSwamp), 2);
+    EXPECT_EQ(kSwampBiomeId, 6);
+    EXPECT(worldGenTypeFromInt(0) == WorldGenType::Default);
+    EXPECT(worldGenTypeFromInt(1) == WorldGenType::LargeBiomes);
+    EXPECT(worldGenTypeFromInt(2) == WorldGenType::SingleSwamp);
+    EXPECT(worldGenTypeFromInt(-1) == WorldGenType::Default);
+    EXPECT(worldGenTypeFromInt(99) == WorldGenType::Default);
+    {
+        const WorldGenSettings ws;
+        EXPECT(ws.worldType == WorldGenType::Default);
+    }
+
+    const int x0 = 13000, z0 = -4000, x1 = 17000, z1 = 0, cols = 20, rows = 12;
+    WorldGenSettings def{kKnownSeed, Platform::Java, kJavaDefaultId, 8};
+    EXPECT(def.worldType == WorldGenType::Default);
+    const BiomeGrid gDef = sampleBiomeGrid(def, x0, z0, x1, z1, cols, rows);
+    EXPECT(gDef.ok);
+    EXPECT_EQ(gDef.colors.size(), 240);
+
+    // Default world type is untouched by B-001a: an explicit Default setting
+    // must reproduce the implicit (zero-initialised) sampling exactly.
+    WorldGenSettings explicitDefault = def;
+    explicitDefault.worldType = WorldGenType::Default;
+    const BiomeGrid gDefExplicit = sampleBiomeGrid(explicitDefault, x0, z0, x1, z1, cols, rows);
+    EXPECT(gDefExplicit.ok);
+    EXPECT(gDefExplicit.colors == gDef.colors);
+
+    // Large biomes: cubiomes LARGE_BIOMES changes the climate/biome layout, so
+    // the same seed/range must produce at least one different biome cell.
+    WorldGenSettings large = def;
+    large.worldType = WorldGenType::LargeBiomes;
+    const BiomeGrid gLarge = sampleBiomeGrid(large, x0, z0, x1, z1, cols, rows);
+    EXPECT(gLarge.ok);
+    EXPECT_EQ(gLarge.colors.size(), 240);
+    int diffCells = 0;
+    int firstDiff = -1;
+    for (std::size_t i = 0; i < gLarge.colors.size(); ++i) {
+        if (gLarge.colors[i] != gDef.colors[i]) {
+            if (firstDiff < 0) firstDiff = static_cast<int>(i);
+            ++diffCells;
+        }
+    }
+    EXPECT(diffCells > 0);
+    if (firstDiff >= 0) {
+        std::printf("world types: large biomes differs from default in %d/240 cells "
+                    "(first cell %d: default=0x%06X large=0x%06X)\n",
+                    diffCells, firstDiff, gDef.colors[firstDiff], gLarge.colors[firstDiff]);
+    }
+
+    // Single biome (swamp, id 6): every sampled cell is swamp; legend is swamp.
+    WorldGenSettings single = def;
+    single.worldType = WorldGenType::SingleSwamp;
+    const BiomeGrid gSingle = sampleBiomeGrid(single, x0, z0, x1, z1, cols, rows);
+    EXPECT(gSingle.ok);
+    EXPECT_EQ(gSingle.colors.size(), 240);
+    for (std::uint32_t color : gSingle.colors) EXPECT(color == biomeColor(6));
+    EXPECT_EQ(gSingle.legendAll.size(), 1);
+    EXPECT_EQ(gSingle.legend.size(), 1);
+    if (!gSingle.legendAll.empty()) {
+        EXPECT_EQ(gSingle.legendAll[0].id, 6);
+        EXPECT(std::string(gSingle.legendAll[0].name) == "swamp");
+        EXPECT_EQ(gSingle.legendAll[0].cells, 240);
+    }
+
+    // Adapter level: single swamp -> biomeAt is always 6 and the swamp-hut gate
+    // is always true (even for candidates default rejects), while structure
+    // placement and estimateFrameY stay on the shared (default) path.
+    auto defaultGen = makeWorldGen(WorldGenSettings{kKnownSeed, Platform::Java, kJavaDefaultId, 8});
+    auto singleGen =
+        makeCubiomesWorldGenForVersion(kKnownSeed, kJavaDefaultId, WorldGenType::SingleSwamp);
+    auto largeGen =
+        makeCubiomesWorldGenForVersion(kKnownSeed, kJavaDefaultId, WorldGenType::LargeBiomes);
+    EXPECT(defaultGen != nullptr);
+    EXPECT(singleGen != nullptr);
+    EXPECT(largeGen != nullptr);
+    if (defaultGen && singleGen && largeGen) {
+        const StructurePosition rejected = defaultGen->structurePosition(0, 0);
+        EXPECT(!defaultGen->isViableSwampHut(rejected.x, rejected.z));
+        EXPECT(singleGen->isViableSwampHut(rejected.x, rejected.z));
+        EXPECT_EQ(singleGen->biomeAt(rejected.x, 63, rejected.z), 6);
+        EXPECT_EQ(singleGen->biomeAt(15008, 63, -2784), 6);
+        EXPECT_EQ(singleGen->biomeAt(-25000000, 63, 25000000), 6);
+
+        for (const WorldGenAdapter* gen : {singleGen.get(), largeGen.get()}) {
+            const StructurePosition p = gen->structurePosition(29, -6);
+            EXPECT_EQ(p.x, 15008);
+            EXPECT_EQ(p.z, -2784);
+            EXPECT_EQ(gen->estimateFrameY(p.x, p.z), -55);
+            EXPECT_EQ(gen->estimateFrameY(p.x, p.z, -40), -55);
+        }
+        EXPECT_EQ(defaultGen->biomeAt(15008, 63, -2784), 6);
+
+        auto* sc = dynamic_cast<CubiomesWorldGen*>(singleGen.get());
+        auto* lc = dynamic_cast<CubiomesWorldGen*>(largeGen.get());
+        EXPECT(sc != nullptr && sc->worldType() == WorldGenType::SingleSwamp);
+        EXPECT(lc != nullptr && lc->worldType() == WorldGenType::LargeBiomes);
+        EXPECT(sc != nullptr && sc->javaMc() == MC_26_4);
+        EXPECT(lc != nullptr && lc->javaMc() == MC_26_4);
+    }
+
+    // Bedrock ignores worldType: a retained Java-only type must not turn the
+    // Bedrock map all-swamp/large; default Bedrock world generation is used.
+    {
+        WorldGenSettings bdef{12345, Platform::Bedrock, kBedrockModernId, 8};
+        WorldGenSettings bsingle = bdef;
+        bsingle.worldType = WorldGenType::SingleSwamp;
+        const BiomeGrid gbDef = sampleBiomeGrid(bdef, 13000, -4000, 17000, 0, 8, 6);
+        const BiomeGrid gbSingle = sampleBiomeGrid(bsingle, 13000, -4000, 17000, 0, 8, 6);
+        EXPECT(gbDef.ok);
+        EXPECT(gbSingle.ok);
+        EXPECT_EQ(gbDef.colors.size(), 48);
+        EXPECT(gbSingle.colors == gbDef.colors);
+        int nonSwamp = 0;
+        for (std::uint32_t c : gbSingle.colors) {
+            if (c != biomeColor(6)) ++nonSwamp;
+        }
+        EXPECT(nonSwamp > 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Cancellation, SearchJob state machine, restart, invalid-config errors
 // ---------------------------------------------------------------------------
 void testCancellationAndJob() {
@@ -3793,6 +3919,7 @@ int main(int argc, char** argv) {
     testBedrockCoverageSolver();
     testBedrockSearchPipeline();
     testBiomePaletteAndGrid();
+    testWorldGenTypes();
     testCancellationAndJob();
     testLowyExactPrecisionTier();
     testV031Bedrock96AndJavaFallback();

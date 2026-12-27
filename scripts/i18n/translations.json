@@ -1027,6 +1027,18 @@
     "en": "Approx.",
     "zh_TW": "近似"
   },
+  "默认": {
+    "en": "Default",
+    "zh_TW": "預設"
+  },
+  "群系巨大化": {
+    "en": "Large Biomes",
+    "zh_TW": "群系巨大化"
+  },
+  "单群系 · 沼泽": {
+    "en": "Single Biome · Swamp",
+    "zh_TW": "單群系 · 沼澤"
+  },
   "局部": {
     "en": "Local",
     "zh_TW": "區域性"
@@ -1463,6 +1475,10 @@
     "en": "Copied AFK center /tp",
     "zh_TW": "已複製 AFK 中心 /tp"
   },
+  "世界类型：%1 · 当前仅用于群系地图预览；搜索请切回「默认」。": {
+    "en": "World type: %1 · preview only for the biome map; switch back to Default to search.",
+    "zh_TW": "世界類型：%1 · 目前僅用於群系地圖預覽；搜尋請切回「預設」。"
+  },
   "中心坐标无效：请输入整数方块坐标（X / Z）。": {
     "en": "Invalid center: enter integer block coordinates (X / Z).",
     "zh_TW": "中心座標無效：請輸入整數方塊座標（X / Z）。"
@@ -1522,6 +1538,10 @@
   "正在检测 GPU，请稍候。": {
     "en": "Detecting GPU, please wait.",
     "zh_TW": "正在偵測 GPU，請稍候。"
+  },
+  "仅群系地图预览 · 请切回「默认」搜索": {
+    "en": "Biome map preview only · switch back to Default to search",
+    "zh_TW": "僅群系地圖預覽 · 請切回「預設」搜尋"
   },
   "缺少必要信息": {
     "en": "Missing required info",
@@ -1674,6 +1694,10 @@
   "请重新选择版本": {
     "en": "Select a version again",
     "zh_TW": "請重新選擇版本"
+  },
+  "世界类型搜索尚未支持：巨大化/单群系目前仅用于群系地图预览；请切回「默认」后再搜索。": {
+    "en": "Search is not supported for this world type yet: Large Biomes / Single Biome are currently only used for the biome map preview; switch back to Default before searching.",
+    "zh_TW": "世界類型搜尋尚未支援：巨大化／單群系目前僅用於群系地圖預覽；請切回「預設」後再搜尋。"
   },
   "完全穷举档仅使用 CPU（已开启的 GPU 不参与）；只提醒、不阻止开始 · 预计耗时约 %1": {
     "en": "Exhaustive tier uses CPU only (an enabled GPU does not participate); warning only, not blocked · estimated %1",
@@ -1954,6 +1978,14 @@
   "该早期版本组的群系上色与生成按上游 1.0 近似（上游群系表自 1.0 起），刷怪球壳按旧版模型处理。": {
     "en": "This early version group uses an upstream 1.0 approximation for biome colors and generation (upstream biome tables start at 1.0); the spawn shell uses the legacy model.",
     "zh_TW": "該早期版本群組的群系上色與生成按上游 1.0 近似（上游群系表自 1.0 起），刷怪球殼按舊版模型處理。"
+  },
+  "世界类型": {
+    "en": "World type",
+    "zh_TW": "世界類型"
+  },
+  "世界类型影响群系地图采样；搜索目前只支持「默认」。": {
+    "en": "World type controls biome map sampling; search currently supports Default only.",
+    "zh_TW": "世界類型影響群系地圖取樣；搜尋目前只支援「預設」。"
   },
   "世界种子": {
     "en": "World seed",

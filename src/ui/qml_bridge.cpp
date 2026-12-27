@@ -350,6 +350,9 @@ void QmlBridge::loadScope() {
     lowYMax_ = settings.value(QStringLiteral("search/lowYMax"), QStringLiteral("-40")).toString();
     maxResults_ = settings.value(QStringLiteral("search/maxResults"), QStringLiteral("10")).toString();
     javaSearchMode_ = std::clamp(settings.value(QStringLiteral("search/javaSearchMode"), 0).toInt(), 0, 1);
+    // B-001a workbench parameter: survives platform switches and is NOT reset
+    // by resetPreferences(); unknown/corrupt saved values fall back to default.
+    worldType_ = std::clamp(settings.value(QStringLiteral("search/worldType"), 0).toInt(), 0, 2);
     // One-time migration: earlier builds persisted the old default "500".
     // Existing users should get the new default 10 unless they choose otherwise.
     if (!settings.value(QStringLiteral("search/uxRound7Migrated"), false).toBool()) {
@@ -393,6 +396,7 @@ void QmlBridge::persistScope() {
     settings.setValue(QStringLiteral("search/lowYMax"), lowYMax_);
     settings.setValue(QStringLiteral("search/maxResults"), maxResults_);
     settings.setValue(QStringLiteral("search/javaSearchMode"), javaSearchMode_);
+    settings.setValue(QStringLiteral("search/worldType"), worldType_);
     settings.setValue(QStringLiteral("ui/versionJava"), versionIdJava_);
     settings.setValue(QStringLiteral("ui/versionBedrock"), versionIdBedrock_);
 }
@@ -854,6 +858,21 @@ void QmlBridge::setJavaSearchMode(int value) {
     logSettingChange("javaSearchMode", QString::number(oldValue), QString::number(value));
 }
 
+void QmlBridge::setWorldType(int value) {
+    if (running_ || cancelling_) return;
+    // B-001a: non-default world types are biome-map previews only; search is
+    // blocked by startBlockReason() ("worldTypeUnsupported") until B-001b.
+    value = std::clamp(value, 0, 2);
+    if (worldType_ == value) return;
+    const int oldValue = worldType_;
+    worldType_ = value;
+    resetSession();
+    persistScope();
+    emit worldTypeChanged();
+    emit stateChanged();
+    logSettingChange("worldType", QString::number(oldValue), QString::number(value));
+}
+
 double QmlBridge::exhaustiveEtaSeconds() const {
     if (platform_ != 0 || javaSearchMode_ != 1) return 0.0;
     // Empirical order: lossless gate263_precheck ≈ 0.81 ms/candidate plus
@@ -947,6 +966,10 @@ QString QmlBridge::startBlockReason() const {
             return QStringLiteral("invalidMaxResults");
         if (javaSearchMode_ != 0 && javaSearchMode_ != 1)
             return QStringLiteral("invalidSearchMode");
+        // B-001a: large biomes / single-swamp generation only feeds the biome
+        // map preview; its search gate (climate/candidates) is B-001b.  Never
+        // silently run the default-world search under a non-default type.
+        if (worldType_ != 0) return QStringLiteral("worldTypeUnsupported");
         if (gpuProbing_ && gpuEnabled_) return QStringLiteral("gpuProbing");
         if (gpuEnabled_ && !gpuAvailable_) return QStringLiteral("gpuUnavailable");
         // Only an actually active GPU fast search is restricted by Y>0 range
@@ -1092,6 +1115,8 @@ QString QmlBridge::startBlockMessage(const QString& block) const {
         return I18n::t("无法开始：GPU 不可用，请关闭 GPU 加速或修复 OpenCL 环境。");
     if (block == QStringLiteral("gpuUnsupportedY"))
         return I18n::t("无法开始：GPU 在 Y 上限 > 0 时仅支持小范围；请缩小范围、调整 Y 上限或关闭 GPU。");
+    if (block == QStringLiteral("worldTypeUnsupported"))
+        return I18n::t("世界类型搜索尚未支持：巨大化/单群系目前仅用于群系地图预览；请切回「默认」后再搜索。");
     return I18n::t("无法开始：当前搜索范围无效。");
 }
 
@@ -1920,6 +1945,10 @@ QVariantMap QmlBridge::biomeGrid(int x0, int z0, int x1, int z1, int cols, int r
     settings.platform = platform_ == 1 ? Platform::Bedrock : Platform::Java;
     settings.versionId = versionId_;
     settings.bedrockSimDistance = bedrockSimDistance_;
+    // B-001a: worldType is a Java workbench preference; Bedrock always uses
+    // default world generation (its map stays the default biome layout).
+    const int effectiveWorldType = platform_ == 0 ? worldType_ : 0;
+    settings.worldType = worldGenTypeFromInt(effectiveWorldType);
     const BiomeGrid grid = sampleBiomeGrid(settings, cx0, cz0, cx1, cz1, cols, rows);
     out.insert(QStringLiteral("ok"), grid.ok);
     out.insert(QStringLiteral("error"), QString::fromStdString(grid.error));
@@ -1962,10 +1991,11 @@ QVariantMap QmlBridge::biomeGrid(int x0, int z0, int x1, int z1, int cols, int r
         });
     }
     out.insert(QStringLiteral("key"),
-               QStringLiteral("%1|%2|%3|%4,%5,%6,%7|%8x%9")
+               QStringLiteral("%1|%2|%3|%4|%5,%6,%7,%8|%9x%10")
                    .arg(QString::number(static_cast<long long>(parsedSeed)))
                    .arg(platform_)
                    .arg(versionId_)
+                   .arg(effectiveWorldType)
                    .arg(cx0)
                    .arg(cz0)
                    .arg(cx1)

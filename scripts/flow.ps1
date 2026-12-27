@@ -35,7 +35,8 @@ param(
     [switch]$Force,
     [switch]$DryRun,
     [string]$Filter = "",
-    [switch]$NoCache
+    [switch]$NoCache,
+    [switch]$AllowOtherGui
 )
 
 $ErrorActionPreference = "Stop"
@@ -143,6 +144,11 @@ function Build-SmokeFilter([string[]]$Changed) {
     }
     if ($q -match "MapPanel\.qml|SearchPage\.qml") {
         Add-SmokePattern "smoke-03-done-known"
+        Add-SmokePattern "smoke-60-map-min-size"
+    }
+    if ($q -match "SearchPage\.qml|MapPanel\.qml|qml_bridge|worldType|world_type|worldtype|biome") {
+        Add-SmokePattern "smoke-75-worldtype-large"
+        Add-SmokePattern "smoke-76-worldtype-single"
     }
     if ($q -match "HelpOverlay|LowYConditionOverlay|AboutOverlay") {
         Add-SmokePattern "smoke-10-overlay-help"
@@ -159,7 +165,7 @@ function Build-SmokeFilter([string[]]$Changed) {
         Add-SmokePattern "smoke-21-activity-feedback"
         Add-SmokePattern "smoke-22-activity-log"
     }
-    $picked = @($script:SmokeList | Select-Object -First 6)
+    $picked = @($script:SmokeList | Select-Object -First 8)
     return ($picked -join "|")
 }
 
@@ -244,7 +250,8 @@ if ($DryRun) {
 }
 
 # ---------------------------------------------------------------------------
-# 1) Run directory + quick (always, exactly once per tree)
+# 1) Run directory; build first when source changed (i18n qm must be fresh for
+#    quick), then quick (always, exactly once per tree)
 # ---------------------------------------------------------------------------
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $runDir = Join-Path $root ("_scratch\flow\" + $stamp)
@@ -252,32 +259,29 @@ New-Item -ItemType Directory -Force -Path $runDir | Out-Null
 $selfcheck = Join-Path $root "scripts\selfcheck.ps1"
 $ps = "powershell.exe"
 
-Write-Section "1) quick (version/worktree/static/i18n)"
-$quickLog = Join-Path $runDir "01-quick.log"
-$code = Invoke-Logged "quick" $ps @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $selfcheck, "-Level", "quick", "-OutDir", (Join-Path $runDir "quick")) $quickLog
-if ($code -ne 0) {
-    Show-Failure $quickLog
-    Write-Host "flow: FAILED at quick. Nothing else was run." -ForegroundColor Red
-    exit 1
-}
-
-# ---------------------------------------------------------------------------
-# 2) build once (only when source/test-smoke/bridge changed)
-# ---------------------------------------------------------------------------
 if ($route.NeedBuild) {
-    Write-Section "2) build (incremental, single lead build)"
+    Write-Section "1) build (incremental, single lead build; before quick so build i18n qm is fresh)"
     $cmake = "D:\Visual Studio\Visual Studio\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
     if (-not (Test-Path -LiteralPath $cmake)) {
         $cmd = Get-Command cmake.exe -ErrorAction SilentlyContinue
         if ($cmd) { $cmake = $cmd.Source } else { throw "cmake.exe not found (expected at $cmake)" }
     }
-    $buildLog = Join-Path $runDir "02-build.log"
+    $buildLog = Join-Path $runDir "01-build.log"
     $code = Invoke-Logged "build" $cmake @("--build", (Join-Path $root "build"), "--config", "Release", "--parallel") $buildLog
     if ($code -ne 0) {
         Show-Failure $buildLog
         Write-Host "flow: FAILED at build. Fix the compile error, then rerun flow once." -ForegroundColor Red
         exit 1
     }
+}
+
+Write-Section "2) quick (version/worktree/static/i18n)"
+$quickLog = Join-Path $runDir "02-quick.log"
+$code = Invoke-Logged "quick" $ps @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $selfcheck, "-Level", "quick", "-OutDir", (Join-Path $runDir "quick")) $quickLog
+if ($code -ne 0) {
+    Show-Failure $quickLog
+    Write-Host "flow: FAILED at quick. Nothing else was run." -ForegroundColor Red
+    exit 1
 }
 
 # ---------------------------------------------------------------------------
@@ -342,7 +346,9 @@ if ($route.RunSmoke) {
         $env:QT_QPA_PLATFORM = "offscreen"
         $env:QT_QUICK_BACKEND = "software"
         $env:QT_QPA_FONTDIR = "C:\Windows\Fonts"
-        $code = Invoke-Logged "offscreen-smoke" $ps @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $smokeScript, "-AppDir", (Join-Path $root "build\bin\Release"), "-OutDir", $smokeOut, "-Filter", $route.SmokeFilter) $smokeLog
+        $smokeArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $smokeScript, "-AppDir", (Join-Path $root "build\bin\Release"), "-OutDir", $smokeOut, "-Filter", $route.SmokeFilter)
+        if ($AllowOtherGui) { $smokeArgs += "-AllowOtherGui" }
+        $code = Invoke-Logged "offscreen-smoke" $ps $smokeArgs $smokeLog
     } finally {
         $env:PATH = $savedPath
         if ($null -eq $savedPlugin) { Remove-Item Env:QT_PLUGIN_PATH -ErrorAction SilentlyContinue } else { $env:QT_PLUGIN_PATH = $savedPlugin }

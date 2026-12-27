@@ -189,7 +189,9 @@ Rectangle {
                     Layout.preferredWidth: tabRow.implicitWidth + 16
                     height: 28
                     radius: 7
-                    color: index === root.tab ? Theme.brand700 : (tabMouse.containsMouse ? Theme.surfaceHover : "transparent")
+                    color: index === root.tab ? Theme.brand700
+                                              : (tabMouse.containsMouse ? Theme.surfaceHover
+                                                                        : Theme.alpha(Theme.surfaceHover, 0))
                     Behavior on color { ColorAnimation { duration: Theme.motionFast } }
                     Row {
                         id: tabRow

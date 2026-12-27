@@ -7,11 +7,44 @@
 
 | ID | 类型 | 状态 | 一句话 |
 |---|---|---|---|
-| **B-001** | Feature | Recorded | 世界类型选择：群系巨大化（Large Biomes）；单群系仅支持沼泽；参考 SlimeFinder 实现 |
-| **BUG-001** | Bug | Recorded | 鼠标在输入框下半部分时无法点击进入填写模式 |
-| **BUG-002** | Bug | Recorded | 地图边界与窗口不契合 |
-| **BUG-003** | Bug | Recorded | 悬停动画总是从纯黑渐变，而不是从背景色渐变（问题处很多） |
-| **BUG-004** | Bug | Recorded | 检查更新动画卡顿（若是静止图片则改为动态） |
+| **B-001a** | Feature | **Done** (2026-12-27) | 世界类型选择 UI/状态/持久化 + 群系地图（默认 / 群系巨大化 / 单群系·沼泽）；搜索非默认类型明确阻止 |
+| **B-001b** | Feature | Recorded | 世界类型搜索门：LargeBiomes / 单群系沼泽的 CPU/GPU fast/exhaustive 与候选爆炸 |
+| **BUG-001** | Bug | **Done** (2026-12-27) | 鼠标在输入框下半部分时无法点击进入填写模式 |
+| **BUG-002** | Bug | **Done** (2026-12-27) | 地图边界与窗口不契合 |
+| **BUG-003** | Bug | **Done** (2026-12-27) | 悬停动画总是从纯黑渐变，而不是从背景色渐变（问题处很多） |
+| **BUG-004** | Bug | **Done** (2026-12-27) | 检查更新动画卡顿（若是静止图片则改为动态） |
+
+## 2026-12-27 round 完成情况（只提交代码；未打包/未发布/未 bump 版本）
+
+- **BUG-001 Done**：`Field.qml` TextInput `anchors.fill: parent` + `leftPadding: 9`/动态 rightPadding/上下 0 + `activeFocusOnPress: true`、
+  `objectName: wfFieldInput`；clearButton 在其上层（`wfFieldClear`）。qmltestrunner offscreen 探针 **15 passed / 0 failed**
+  （中心/下半 y=height−3/左 padding/右 padding/左上角均聚焦；下半点击后输入 123；clear 保焦点；拖选；Enter 只触发 1 次；disabled 不聚焦；
+  invalid+label+unit）。证据 `_scratch/runs/20261227-round/lane-a-probe/`。static 哨兵（lead）+3。
+- **BUG-002 Done**：`MapPanel` plot 统一为 `plotX/Y=0, plotW/H=width/height`；两个 Canvas + MouseArea 对齐同一 plot；
+  根 `clip:true`；`mapCard clip:true`；圆角绘制统一 `Theme.radius`（去掉旧 12/4px 上下空带/角标）；图例占固定 44px 槽位
+  （仅在卡片≥320 且有种子时显示；MapPanel 固定 bottomMargin 12），地图高度不再随异步群系图例加载跳动。offscreen
+  1280×860 与 1000×650 截图检查：地图填满圆角框、无未绘制带/溢出/漏缝；拖拽/缩放/命中映射同用 plot+pxPerBlock。
+- **BUG-003 Done**：`containsMouse/hovered ? X : "transparent"` + `Behavior on color` 全部改为从 `Theme.alpha(X,0)` 起
+  （同 RGB alpha0，不再穿过纯黑）：Field clear、AppButton ghost、Main 导航+侧栏、SettingsPage 分类、ActivityDock 标签、
+  AppComboBox 选中项等；SearchPage/MapPanel grep 确认无 transparent+ColorAnimation（仅 2 个静态描边样块改 `Theme.alpha(surface,0)`）。
+  static 全局哨兵禁止 hover 回退 transparent。
+- **BUG-004 Done**：`UpdateOverlay` stateIconWrap（20×20）：`RotationAnimator`（0→360，900ms∞，`running: root.checking`，停止复位）
+  + `SequentialAnimation` opacity 1.0↔0.6（2×600ms）；结果出现自动停；不新增文案。qmltestrunner 实测脉冲 opacity（1.0→0.86→0.66）；
+  rotation 由 scene-graph Animator 驱动（qmltestrunner 不 tick Animator，实际窗口由 offscreen smoke 加载验证无警告）。
+- **B-001a Done（地图/状态层；搜索门 B-001b 未做）**：`WorldGenType` 0 Default / 1 LargeBiomes（cubiomes `LARGE_BIOMES`，
+  `setupGenerator` flags，biomeAt 与 isViableSwampHut 共用 large `bn`）/ 2 SingleSwamp（biomeAt=6，gate=true）；
+  `QmlBridge.worldType` 持久化 `search/worldType`、切类型 resetSession、resetPreferences 不重置、平台切换保留、Bedrock map 强制默认；
+  SearchPage 世界类型下拉（默认/群系巨大化/单群系·沼泽，Java-only，running/gpuProbing 禁用）+ 琥珀 banner + 地图 header pill；
+  MapPanel.worldType 进 tile cache key 并在变化时 resetBiome；非默认类型 `startBlockReason()=="worldTypeUnsupported"`、
+  按钮「仅群系地图预览 · 请切回「默认」搜索」+ 精确提示，**不会静默用默认世界类型搜索**；`WITCHFINDER_WORLD_TYPE` QA hook。
+  core tests：**3088 PASS**（+291：large 与 default 212/240 cell 不同、single 240/240=6、single gate true、Bedrock 忽略等）；
+  static **202 checks**（v0.5.15 哨兵 +17，lead +3）；i18n **734** 条（+8）；core smoke **75 large / 76 single** 截图
+  与 default 两两不同（legend：large 4 群系、single 沼泽）。
+- **本轮门禁**（v2.1 `scripts/flow.ps1`，一次，无窗口）：build（128s 全量增量）→ quick 231（static 202 + i18n 24/734）→
+  core **3088 PASS** → java probe / coverage 134 PASS → benchmark `-Quick` **60/60** → bridge **11 场景/125 checks** →
+  offscreen smoke **8 场景/60 checks PASS**（含 75/76/60/12/22/01/03/05）。证据 `_scratch/flow/20261227-223859/`。
+- **未做/保留**：B-001b 世界类型搜索门；未跑全量 72 场景 smoke / 全量 benchmark / 帧探针（1.0.0 前按 v2.1 快速自检）；
+  未 version bump、未打包、未发布（需用户明确要求）。
 
 ---
 
@@ -19,7 +52,12 @@
 
 **用户原话**：「世界类型选择支持（群系巨大化，单群系只支持沼泽群系）（参考SlimeFinder实现方式）」
 
-- **状态**：Recorded — 未排期、未实现；**现在不动代码**。
+- **状态（2026-12-27 排期）**：拆成 **B-001a（本轮 Doing：UI/状态 + 群系地图）** 与 **B-001b（Recorded：世界类型搜索门）**。
+  地图层可用 cubiomes `LARGE_BIOMES` / 单群系固定 swamp；搜索门（fast/exhaustive/GPU）的 swamp climate tree 与 RTree
+  以默认世界类型的气候噪声/种子为前提，LargeBiomes 要换整套气候噪声，单群系沼泽所有 placement candidate 都过群系门
+  （候选从 ~1.3% 暴增到 100%，full-map 不可行），需单独设计/对拍，**本轮不得静默用默认门冒充**。
+  B-001a 本轮：选择器（Java；默认/群系巨大化/单群系·沼泽）、持久化、地图采样（大群系布局/全沼泽）、地图缓存 key；
+  非默认类型时搜索明确阻止（`worldTypeUnsupported`，仅群系地图预览），默认搜索/结果不变。B-001b 后续接入搜索门。
 - **需求范围（待排期确认）**：
   - Java 搜索新增「世界类型」选择：默认（Default）/ **群系巨大化（Large Biomes）** / **单群系（Single Biome，只提供沼泽 swamp）**。
   - 用户明确「单群系只支持沼泽群系」：单群系选项候选仅沼泽（不要暴露 SlimeFinder 的其它 102 个单群系选项；与女巫小屋搜索场景一致）。

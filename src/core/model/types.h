@@ -31,6 +31,31 @@ enum class Platform : int {
     Bedrock = 1,
 };
 
+/// Java world type for biome generation (B-001a).  Only the biome map preview
+/// honours non-default values so far: QmlBridge::startBlockReason() reports
+/// "worldTypeUnsupported" for them until the search gate (B-001b) lands.
+enum class WorldGenType : int {
+    Default = 0,
+    LargeBiomes = 1,   ///< cubiomes LARGE_BIOMES (4x climate/biome layout)
+    SingleSwamp = 2,   ///< single biome: swamp (id 6) everywhere
+};
+
+/// Biome id of the only single-biome option exposed by WitchFinder.
+constexpr int kSwampBiomeId = 6;
+
+/// Maps a persisted/QML world-type integer to the enum; unknown values fall
+/// back to Default instead of sampling an undefined layout.
+inline WorldGenType worldGenTypeFromInt(int value) {
+    switch (value) {
+        case static_cast<int>(WorldGenType::LargeBiomes):
+            return WorldGenType::LargeBiomes;
+        case static_cast<int>(WorldGenType::SingleSwamp):
+            return WorldGenType::SingleSwamp;
+        default:
+            return WorldGenType::Default;
+    }
+}
+
 /// Search configuration shared by the core, the Qt bridge and tests.
 ///
 /// The search area is a square centred on (centerX, centerZ) with half-side

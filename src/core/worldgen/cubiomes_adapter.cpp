@@ -97,16 +97,27 @@ struct CubiomesWorldGen::State {
     TerrainNoise terrain;
     std::int64_t seed = 0;
     int mc = 0;
+    WorldGenType worldType = WorldGenType::Default;
     bool terrainReady = false;
 };
 
-CubiomesWorldGen::CubiomesWorldGen(std::int64_t seed, int javaMc)
-    : state_(std::make_unique<State>()), mc_(javaMc) {
+CubiomesWorldGen::CubiomesWorldGen(std::int64_t seed, int javaMc, WorldGenType worldType)
+    : state_(std::make_unique<State>()), mc_(javaMc),
+      worldType_(worldType == WorldGenType::LargeBiomes ||
+                         worldType == WorldGenType::SingleSwamp
+                     ? worldType
+                     : WorldGenType::Default) {
     state_->seed = seed;
     state_->mc = javaMc;
+    state_->worldType = worldType_;
     const std::uint64_t worldSeed = static_cast<std::uint64_t>(seed);
 
-    setupGenerator(&state_->biome, javaMc, 0);
+    // B-001a: large biomes is cubiomes' LARGE_BIOMES flag (4x climate layout).
+    // It configures the biome noise (`bn`) used by both biomeAt() and the
+    // swamp-hut gate below.  Default and single-swamp keep flags = 0 (the
+    // single-swamp preview answers from the fixed biome id instead).
+    const std::uint32_t flags = worldType_ == WorldGenType::LargeBiomes ? LARGE_BIOMES : 0;
+    setupGenerator(&state_->biome, javaMc, flags);
     applySeed(&state_->biome, DIM_OVERWORLD, worldSeed);
 }
 
@@ -117,10 +128,15 @@ StructurePosition CubiomesWorldGen::structurePosition(int regionX, int regionZ) 
 }
 
 bool CubiomesWorldGen::isViableSwampHut(int x, int z) const {
+    // Single-biome swamp: the whole world is swamp, so every candidate passes
+    // the biome gate (structure placement itself is unchanged).
+    if (state_->worldType == WorldGenType::SingleSwamp) return true;
     // Equivalent to cubiomes' 1.18+ Swamp_Hut viability check: sample the
     // multi-noise biome at the chunk centre, quart coordinates (chunk*4+2),
     // at y-quart 319>>2, and require swamp. The 1.21-26.4 swamp-hut config and
-    // gate are unchanged across the supported Java groups.
+    // gate are unchanged across the supported Java groups.  For large biomes
+    // `state_->biome.bn` was configured with LARGE_BIOMES by the constructor,
+    // so the same sample uses the large-biome climate layout.
     const int chunkX = floorDiv(x, 16);
     const int chunkZ = floorDiv(z, 16);
     const int quartX = chunkX * 4 + 2;
@@ -215,6 +231,10 @@ int CubiomesWorldGen::estimateFrameY(int x, int z, int earlyStopAbove) const {
 }
 
 int CubiomesWorldGen::biomeAt(int blockX, int blockY, int blockZ) const {
+    // Single-biome swamp: every map cell is swamp (id 6), no climate sampling.
+    if (state_->worldType == WorldGenType::SingleSwamp) {
+        return static_cast<int>(swamp);
+    }
     // Map colours are sampled at 1:4 biome-cell resolution. sampleBiomeNoise
     // expects quart coordinates for x/z and a quart y (same convention as the
     // swamp-hut gate above); y=63 blocks -> quart 15 (surface layer).
@@ -224,14 +244,15 @@ int CubiomesWorldGen::biomeAt(int blockX, int blockY, int blockZ) const {
     return sampleBiomeNoise(&state_->biome.bn, nullptr, qx, qy, qz, nullptr, 0);
 }
 
-std::unique_ptr<WorldGenAdapter> makeCubiomesWorldGen(std::int64_t seed) {
-    return std::make_unique<CubiomesWorldGen>(seed, MC_26_4);
+std::unique_ptr<WorldGenAdapter> makeCubiomesWorldGen(std::int64_t seed, WorldGenType worldType) {
+    return std::make_unique<CubiomesWorldGen>(seed, MC_26_4, worldType);
 }
 
-std::unique_ptr<WorldGenAdapter> makeCubiomesWorldGenForVersion(std::int64_t seed, int versionId) {
+std::unique_ptr<WorldGenAdapter> makeCubiomesWorldGenForVersion(std::int64_t seed, int versionId,
+                                                                WorldGenType worldType) {
     const VersionInfo* info = findVersion(versionId);
     if (!info || info->platform != Platform::Java) return nullptr;
-    return std::make_unique<CubiomesWorldGen>(seed, info->javaMc);
+    return std::make_unique<CubiomesWorldGen>(seed, info->javaMc, worldType);
 }
 
 }  // namespace witchfinder

@@ -122,11 +122,56 @@ AppModal {
             anchors.topMargin: 13
             spacing: 10
 
-            AppIcon {
-                name: root.stateIcon()
-                iconSize: 20
-                tone: "auto"
+            Item {
+                id: stateIconWrap
                 Layout.alignment: Qt.AlignTop
+                Layout.preferredWidth: 20
+                Layout.preferredHeight: 20
+
+                AppIcon {
+                    anchors.centerIn: parent
+                    name: root.stateIcon()
+                    iconSize: 20
+                    tone: "auto"
+                }
+
+                // BUG-004: the checking state icon is a real animated spinner
+                // (scene-graph RotationAnimator, no per-frame JS), matching
+                // AppButton's busy indicator. It only runs while checking and
+                // resets when the result replaces the refresh glyph.
+                RotationAnimator on rotation {
+                    from: 0
+                    to: 360
+                    duration: 900
+                    loops: Animation.Infinite
+                    running: root.checking
+                    onRunningChanged: if (!running) stateIconWrap.rotation = 0
+                }
+
+                // Soft breathing pulse alongside the spin: keeps the checking
+                // indicator visibly alive everywhere (including render paths
+                // that do not drive Animator types) and stops with the state.
+                SequentialAnimation {
+                    running: root.checking
+                    loops: Animation.Infinite
+                    NumberAnimation {
+                        target: stateIconWrap
+                        property: "opacity"
+                        from: 1.0
+                        to: 0.6
+                        duration: 600
+                        easing.type: Easing.InOutSine
+                    }
+                    NumberAnimation {
+                        target: stateIconWrap
+                        property: "opacity"
+                        from: 0.6
+                        to: 1.0
+                        duration: 600
+                        easing.type: Easing.InOutSine
+                    }
+                    onRunningChanged: if (!running) stateIconWrap.opacity = 1.0
+                }
             }
             ColumnLayout {
                 Layout.fillWidth: true

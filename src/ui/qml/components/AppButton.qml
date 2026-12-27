@@ -23,7 +23,8 @@ Rectangle {
         if (!root.enabled) return Theme.surface2
         if (root.busy) return root.primary ? Theme.brand700 : Theme.surface2
         if (root.primary) return root.hovered ? Theme.brand800 : Theme.brand700
-        if (root.ghost) return root.hovered ? Theme.surfaceHover : "transparent"
+        // BUG-003: fade alpha only, starting from the target hue (not black).
+        if (root.ghost) return root.hovered ? Theme.surfaceHover : Theme.alpha(Theme.surfaceHover, 0)
         if (root.danger) return root.hovered ? Theme.dangerSoft : Theme.surface
         return root.hovered ? Theme.surfaceHover : Theme.surface
     }

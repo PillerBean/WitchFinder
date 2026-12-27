@@ -17,6 +17,7 @@ import WitchFinder
 // so world geometry keeps a uniform scale (circles stay circles).
 Item {
     id: root
+    clip: true
 
     // ---- data ----
     property var hits: []            // Java: [{rank, approxY, x, z, ...}]
@@ -29,6 +30,7 @@ Item {
     property int mode: 0
     property int versionId: 0
     property string versionLabel: ""
+    property int worldType: 0       // 0 default, 1 large biomes, 2 single biome (swamp); biome map only
 
     // ---- effective search scope (clipped, block coordinates, inclusive) ----
     property int searchMinX: -262144
@@ -61,15 +63,18 @@ Item {
     readonly property real minViewScale: 0.5
     readonly property real maxViewScale: 8.0
 
-    // Plot rectangle inside MapPanel. The caller already gives MapPanel a 12px
-    // card margin on the left/right; fill that rectangle (only a 4px vertical
-    // breathing inset), instead of a centred square with wide side margins.
+    // Plot rectangle inside MapPanel: the single geometry source for painting,
+    // pointer mapping and hit-testing. The plot fills the whole panel (no
+    // 4px vertical inset); the Canvas and MouseArea below cover exactly this
+    // rect and the caller insets MapPanel inside the rounded mapCard. The
+    // rounded frame silhouette reuses Theme.radius (same as mapCard.radius).
     readonly property real plotX: 0.0
-    readonly property real plotY: 4.0
+    readonly property real plotY: 0.0
     readonly property real plotW: Math.max(1, root.width)
-    readonly property real plotH: Math.max(1, root.height - 8)
+    readonly property real plotH: Math.max(1, root.height)
     readonly property real aspect: root.plotW / Math.max(1, root.plotH)
     readonly property bool plotReady: root.plotW > 120 && root.plotH > 90
+    readonly property real frameRadius: Theme.radius
 
     readonly property real curSpanZ: root.plotH / Math.max(0.01, root.viewScale)
     readonly property real curSpanX: root.curSpanZ * root.aspect
@@ -329,7 +334,7 @@ Item {
         const tx1 = Math.floor((viewRight - 1e-6) / tileBlocks)
         const tz0 = Math.floor(viewTop / tileBlocks)
         const tz1 = Math.floor((viewBottom - 1e-6) / tileBlocks)
-        const prefix = [root.seed, root.platform, root.versionId, cell].join("|")
+        const prefix = [root.seed, root.platform, root.versionId, root.worldType, cell].join("|")
         const keys = []
         for (let tz = tz0; tz <= tz1; ++tz) {
             for (let tx = tx0; tx <= tx1; ++tx) {
@@ -420,7 +425,10 @@ Item {
     // ---- Canvas --------------------------------------------------------------
     Canvas {
         id: biomeCanvas
-        anchors.fill: parent
+        x: root.plotX
+        y: root.plotY
+        width: root.plotW
+        height: root.plotH
         visible: root.biomeOk
         antialiasing: true
         renderStrategy: Canvas.Immediate
@@ -434,7 +442,10 @@ Item {
 
     Canvas {
         id: canvas
-        anchors.fill: parent
+        x: root.plotX
+        y: root.plotY
+        width: root.plotW
+        height: root.plotH
         antialiasing: true
         renderStrategy: Canvas.Immediate
         onWidthChanged: requestPaint()
@@ -447,7 +458,10 @@ Item {
 
     MouseArea {
         id: mapMouse
-        anchors.fill: parent
+        x: root.plotX
+        y: root.plotY
+        width: root.plotW
+        height: root.plotH
         acceptedButtons: Qt.LeftButton
         hoverEnabled: true
         property real pressX: 0
@@ -504,6 +518,10 @@ Item {
         root.scheduleBiome()
     }
     onVersionIdChanged: {
+        root.resetBiome()
+        root.scheduleBiome()
+    }
+    onWorldTypeChanged: {
         root.resetBiome()
         root.scheduleBiome()
     }
@@ -702,13 +720,13 @@ Item {
     // cached by (identity|cell|tx|tz), so panning within the same viewScale
     // reuses the exact same world cells (boundaries do not change).
     function paintBiome(ctx) {
-        const w = root.width
-        const h = root.height
+        const w = root.plotW
+        const h = root.plotH
         if (w <= 0 || h <= 0) return
         ctx.clearRect(0, 0, w, h)
         if (!root.biomeOk) return
         ctx.save()
-        root.roundedRect(ctx, 0.5, 0.5, w - 1, h - 1, 12)
+        root.roundedRect(ctx, 0.5, 0.5, w - 1, h - 1, root.frameRadius)
         ctx.clip()
         root.paintBackdrop(ctx, w, h)
 
@@ -759,8 +777,8 @@ Item {
     }
 
     function paintMap(ctx) {
-        const w = root.width
-        const h = root.height
+        const w = root.plotW
+        const h = root.plotH
         if (w <= 0 || h <= 0) return
         ctx.clearRect(0, 0, w, h)
         const pw = root.plotW
@@ -769,7 +787,7 @@ Item {
 
         if (!root.biomeOk) {
             ctx.save()
-            root.roundedRect(ctx, 0.5, 0.5, w - 1, h - 1, 12)
+            root.roundedRect(ctx, 0.5, 0.5, w - 1, h - 1, root.frameRadius)
             ctx.clip()
             root.paintBackdrop(ctx, w, h)
             if (showPlot) {
@@ -785,7 +803,7 @@ Item {
 
         if (showPlot) root.paintPlot(ctx)
 
-        root.roundedRect(ctx, 0.5, 0.5, w - 1, h - 1, 12)
+        root.roundedRect(ctx, 0.5, 0.5, w - 1, h - 1, root.frameRadius)
         ctx.strokeStyle = Theme.alpha(Theme.mapBorder, 0.45)
         ctx.lineWidth = 1
         ctx.stroke()
@@ -807,10 +825,10 @@ Item {
         const mapX = function(wx) { return px + pw / 2 + (wx - root.curCX) * root.pxPerBlock }
         const mapY = function(wz) { return py + ph / 2 + (wz - root.curCZ) * root.pxPerBlock }
 
-        // The plot now fills the panel width, so its corners coincide with the
-        // card radius: clip all plot painting to the rounded panel silhouette.
+        // The plot fills the whole panel, so its corners coincide with the
+        // rounded frame radius: clip all plot painting to that silhouette.
         ctx.save()
-        root.roundedRect(ctx, 0.5, 0.5, root.width - 1, root.height - 1, 12)
+        root.roundedRect(ctx, 0.5, 0.5, pw - 1, ph - 1, root.frameRadius)
         ctx.clip()
 
         // translucent veil over the biome colours so overlays stay readable
@@ -1137,24 +1155,9 @@ Item {
 
         ctx.restore()   // plot clip
 
-        // ---- corner brackets on the plot frame (outer rounded border is in paintMap) ----
-        const bl = 13
-        ctx.strokeStyle = "rgba(246,206,124,0.95)"
-        ctx.lineWidth = 2
-        ctx.lineCap = "round"
-        const bc = [
-            [px + 1.5, py + 1.5, 1, 1], [px + pw - 1.5, py + 1.5, -1, 1],
-            [px + 1.5, py + ph - 1.5, 1, -1], [px + pw - 1.5, py + ph - 1.5, -1, -1]
-        ]
-        for (let c = 0; c < bc.length; ++c) {
-            const x = bc[c][0], y = bc[c][1], dx = bc[c][2], dy = bc[c][3]
-            ctx.beginPath()
-            ctx.moveTo(x + dx * bl, y)
-            ctx.lineTo(x, y)
-            ctx.lineTo(x, y + dy * bl)
-            ctx.stroke()
-        }
-        ctx.lineCap = "butt"
+        // The rounded frame stroke in paintMap is the single map boundary; the
+        // old inset corner marks were clipped at the corners once the plot
+        // filled the panel and now share the same Theme.radius silhouette.
 
         ctx.restore()   // rounded outer clip
     }

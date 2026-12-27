@@ -40,6 +40,8 @@ struct BiomeGrid {
 /// block rectangle [x0..x1] x [z0..z1] for the requested platform/version/seed.
 /// Every cell covers an equal share of the rectangle and is sampled at its
 /// centre; no cell is sampled outside the requested (clipped) rectangle.
+/// `settings.worldType` drives the Java biome layout (default / large biomes /
+/// single swamp); Bedrock ignores it and always samples default generation.
 BiomeGrid sampleBiomeGrid(const WorldGenSettings& settings, int x0, int z0, int x1, int z1,
                           int cols, int rows);
 

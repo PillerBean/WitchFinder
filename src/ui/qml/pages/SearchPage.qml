@@ -40,6 +40,19 @@ Item {
     // version groups; 26.4 / 1.21.4 / 1.21–1.21.3 stay on the cubiomes estimate.
     readonly property bool javaExact: !page.isBedrock && page.currentVersionOption.exact === true
 
+    // ---------------------------------------------------------------- world type (Java only)
+    // 0 = default, 1 = large biomes, 2 = single biome (swamp). Bedrock keeps
+    // the default world (the selector is hidden). Non-default types only drive
+    // the biome map preview; backend.startBlockReason() blocks start with
+    // "worldTypeUnsupported" so no search silently runs on the default world.
+    readonly property var worldTypeChoices: [
+        { label: qsTranslate("WitchFinder", "默认"), value: 0 },
+        { label: qsTranslate("WitchFinder", "群系巨大化"), value: 1 },
+        { label: qsTranslate("WitchFinder", "单群系 · 沼泽"), value: 2 }
+    ]
+    readonly property bool worldTypeUnsupported: !page.isBedrock && backend.worldType !== 0
+    readonly property bool worldTypeLocked: backend.running || backend.cancelling || backend.gpuProbing
+
     // ---------------------------------------------------------------- rows (Java hits / Bedrock covered huts)
     readonly property var activeHits: {
         const _phase = backend.phase
@@ -385,6 +398,21 @@ Item {
         })
     }
 
+    // ---- world type labels / banner ----
+    function worldTypeLabel(v) {
+        const _l = backend.locale
+        if (v === 1) return qsTranslate("WitchFinder", "群系巨大化")
+        if (v === 2) return qsTranslate("WitchFinder", "单群系 · 沼泽")
+        return qsTranslate("WitchFinder", "默认")
+    }
+
+    function worldTypeBannerText() {
+        const _l = backend.locale
+        if (backend.worldType === 0) return ""
+        return qsTranslate("WitchFinder", "世界类型：%1 · 当前仅用于群系地图预览；搜索请切回「默认」。")
+                .arg(page.worldTypeLabel(backend.worldType))
+    }
+
     // ---- validation / error text ----
     function isRangeError(r) {
         return r === "invalidCenter" || r === "centerOutOfRange" || r === "invalidRadius"
@@ -420,6 +448,8 @@ Item {
         if (backend.canStart) return qsTranslate("WitchFinder", "开始搜索")
         if (backend.startBlockReason === "gpuProbing")
             return qsTranslate("WitchFinder", "正在检测 GPU，请稍候。")
+        if (backend.startBlockReason === "worldTypeUnsupported")
+            return qsTranslate("WitchFinder", "仅群系地图预览 · 请切回「默认」搜索")
         return qsTranslate("WitchFinder", "缺少必要信息")
     }
 
@@ -487,6 +517,8 @@ Item {
         if (r === "gpuUnavailable") return qsTranslate("WitchFinder", "GPU 检测未通过") + " · " + qsTranslate("WitchFinder", "请重新开启 GPU 重试检测或继续 CPU")
         if (r === "gpuUnsupportedY") return qsTranslate("WitchFinder", "GPU 大范围仅支持 Y 上限 ≤ 0") + " · " + qsTranslate("WitchFinder", "请缩小范围或关闭 GPU")
         if (r === "invalidVersion") return qsTranslate("WitchFinder", "版本无效") + " · " + qsTranslate("WitchFinder", "请重新选择版本")
+        if (r === "worldTypeUnsupported")
+            return qsTranslate("WitchFinder", "世界类型搜索尚未支持：巨大化/单群系目前仅用于群系地图预览；请切回「默认」后再搜索。")
         if (backend.javaSearchMode === 1 && backend.phase === "idle" && !page.isBedrock)
             return qsTranslate("WitchFinder", "完全穷举档仅使用 CPU（已开启的 GPU 不参与）；只提醒、不阻止开始 · 预计耗时约 %1").arg(page.fmtElapsed(backend.exhaustiveEtaSeconds))
         if (backend.phase === "completed") {
@@ -510,6 +542,7 @@ Item {
         const r = backend.startBlockReason
         if (r === "invalidSeed" || page.isRangeError(r) || r === "invalidVersion" || backend.phase === "failed")
             return Theme.danger
+        if (r === "worldTypeUnsupported") return Theme.amber
         if (r === "gpuProbing") return Theme.muted
         if (backend.javaSearchMode === 1 && backend.phase === "idle" && !page.isBedrock && r.length === 0)
             return Theme.amber
@@ -923,6 +956,70 @@ Item {
                                     Text {
                                         Layout.fillWidth: true
                                         text: qsTranslate("WitchFinder", "该早期版本组的群系上色与生成按上游 1.0 近似（上游群系表自 1.0 起），刷怪球壳按旧版模型处理。")
+                                        color: Theme.ink2
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 10
+                                        wrapMode: Text.Wrap
+                                        lineHeight: 1.35
+                                    }
+                                }
+                            }
+
+                            // world type (Java only; Bedrock is fixed to the default world)
+                            RowLayout {
+                                Layout.fillWidth: true
+                                visible: !page.isBedrock
+                                spacing: 6
+                                Layout.topMargin: 1
+
+                                Text {
+                                    text: qsTranslate("WitchFinder", "世界类型")
+                                    color: Theme.muted
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 11
+                                }
+                                Item { Layout.fillWidth: true }
+                                AppComboBox {
+                                    id: worldTypeCombo
+                                    Layout.preferredWidth: 172
+                                    model: page.worldTypeChoices
+                                    textRole: "label"
+                                    currentIndex: backend.worldType
+                                    enabled: !page.worldTypeLocked
+                                    onActivated: function(index) {
+                                        const arr = page.worldTypeChoices
+                                        if (index >= 0 && index < arr.length && index !== backend.worldType)
+                                            backend.worldType = index
+                                    }
+                                    ToolTip.visible: hovered
+                                    ToolTip.text: qsTranslate("WitchFinder", "世界类型影响群系地图采样；搜索目前只支持「默认」。")
+                                }
+                            }
+
+                            // Non-default world types are map-preview only: a clear amber
+                            // banner next to the selector; the action hint + start button
+                            // text also read backend.startBlockReason().
+                            Rectangle {
+                                Layout.fillWidth: true
+                                visible: page.worldTypeUnsupported
+                                Layout.preferredHeight: worldTypeBannerRow.implicitHeight + 16
+                                radius: 8
+                                color: Theme.amberSoft
+                                border.width: 1
+                                border.color: Theme.alpha(Theme.amber, 0.32)
+
+                                RowLayout {
+                                    id: worldTypeBannerRow
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 9
+                                    anchors.rightMargin: 9
+                                    anchors.topMargin: 8
+                                    anchors.bottomMargin: 8
+                                    spacing: 7
+                                    AppIcon { name: "warning"; iconSize: 13; tone: "auto"; Layout.alignment: Qt.AlignTop; Layout.topMargin: 1 }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: page.worldTypeBannerText()
                                         color: Theme.ink2
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 10
@@ -1973,6 +2070,7 @@ Item {
                     Layout.minimumHeight: 220
                     color: Theme.surface
                     radius: Theme.radius
+                    clip: true
                     border.width: 1
                     border.color: Theme.line
 
@@ -2000,6 +2098,11 @@ Item {
                                 tone: "brand"
                             }
                             StatusPill {
+                                visible: page.worldTypeUnsupported
+                                text: page.worldTypeLabel(backend.worldType)
+                                tone: "amber"
+                            }
+                            StatusPill {
                                 visible: page.versionApproximate
                                 text: qsTranslate("WitchFinder", "近似")
                                 tone: "amber"
@@ -2024,7 +2127,7 @@ Item {
                                     width: 10
                                     height: 10
                                     radius: 5
-                                    color: "transparent"
+                                    color: Theme.alpha(Theme.surface, 0)
                                     border.width: 1.4
                                     border.color: Theme.amberBright
                                     Layout.alignment: Qt.AlignVCenter
@@ -2043,7 +2146,7 @@ Item {
                                     width: 10
                                     height: 9
                                     radius: 2
-                                    color: "transparent"
+                                    color: Theme.alpha(Theme.surface, 0)
                                     border.width: 1.4
                                     border.color: Theme.brand500
                                     Layout.alignment: Qt.AlignVCenter
@@ -2072,7 +2175,7 @@ Item {
                             Layout.fillHeight: true
                             Layout.leftMargin: 12
                             Layout.rightMargin: 12
-                            Layout.bottomMargin: (mapPanel.biomeLegend.length > 0 && mapCard.height >= 320) ? 6 : 12
+                            Layout.bottomMargin: 12
                             Layout.topMargin: 0
 
                             hits: page.activeHits
@@ -2084,6 +2187,7 @@ Item {
                             platform: backend.platform
                             versionId: backend.versionId
                             versionLabel: backend.versionLabel
+                            worldType: backend.worldType
                             scopeValid: page.rangeValid
                             searchMinX: page.rangeValid ? backend.searchMinX : page.lastValidScope.minX
                             searchMaxX: page.rangeValid ? backend.searchMaxX : page.lastValidScope.maxX
@@ -2107,35 +2211,49 @@ Item {
                             onHitClicked: function(index) { page.selectFromMap(index) }
                         }
 
-                        // biome legend (from backend.biomeGrid; hidden on very short cards)
-                        Flow {
-                            id: biomeLegendFlow
-                            visible: mapPanel.biomeOk && mapPanel.biomeLegend.length > 0 && mapCard.height >= 320
+                        // biome legend (from backend.biomeGrid; hidden on very short
+                        // cards). The slot height depends only on mapCard.height and
+                        // whether a seed is present, not on whether tiles have loaded:
+                        // the map frame therefore keeps ONE stable height once a seed
+                        // is entered instead of jumping when the legend appears.
+                        Item {
+                            id: biomeLegendSlot
+                            visible: mapCard.height >= 320 && mapPanel.seed.length > 0
+                            clip: true
                             Layout.fillWidth: true
-                            Layout.preferredHeight: Math.max(14, childrenRect.height)
+                            Layout.preferredHeight: visible ? 44 : 0
                             Layout.leftMargin: 14
                             Layout.rightMargin: 12
-                            Layout.bottomMargin: 9
-                            spacing: 8
+                            Layout.bottomMargin: visible ? 8 : 0
 
-                            Repeater {
-                                model: mapPanel.biomeLegend
-                                delegate: RowLayout {
-                                    spacing: 4
-                                    Rectangle {
-                                        width: 9
-                                        height: 9
-                                        radius: 2
-                                        color: page.rgbCss(modelData.color)
-                                        border.width: 1
-                                        border.color: "#40FFFFFF"
-                                        Layout.alignment: Qt.AlignVCenter
-                                    }
-                                    Text {
-                                        text: page.biomeLabel(modelData.name)
-                                        color: Theme.muted
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 9
+                            Flow {
+                                id: biomeLegendFlow
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                visible: mapPanel.biomeOk && mapPanel.biomeLegend.length > 0
+                                clip: true
+                                spacing: 8
+
+                                Repeater {
+                                    model: mapPanel.biomeLegend
+                                    delegate: RowLayout {
+                                        spacing: 4
+                                        Rectangle {
+                                            width: 9
+                                            height: 9
+                                            radius: 2
+                                            color: page.rgbCss(modelData.color)
+                                            border.width: 1
+                                            border.color: "#40FFFFFF"
+                                            Layout.alignment: Qt.AlignVCenter
+                                        }
+                                        Text {
+                                            text: page.biomeLabel(modelData.name)
+                                            color: Theme.muted
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: 9
+                                        }
                                     }
                                 }
                             }

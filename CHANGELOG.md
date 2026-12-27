@@ -3,6 +3,45 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - 2026-12-27
+
+### Fixed — BUG-001..004 (UI) + Added — B-001a world-type preview (no version bump/release yet)
+
+- **BUG-001**: `Field.qml` TextInput now fills the whole field rect (`anchors.fill`, `leftPadding: 9`,
+  dynamic rightPadding, `activeFocusOnPress`), so clicks/drags anywhere in the field (including the
+  lower half and padding) focus it; clear button still sits above (`wfFieldClear`), Enter-only and
+  `selectByMouse` preserved. Offscreen qmltestrunner probe: 15 passed (center/lower/left/right/corner
+  focus, typing after lower click, clear keeps focus, drag select, Enter once, disabled, invalid).
+- **BUG-002**: `MapPanel` plot is the single geometry source (`plotX/Y=0`, full width/height), both
+  Canvases and MouseArea align to it, root + `mapCard` clip, rounded silhouette uses `Theme.radius`
+  (removed old 4px bands/corner marks), fixed 44px legend slot stabilizes map height so async biome
+  legend no longer jumps. Offscreen checked at 1280×860 and 1000×650.
+- **BUG-003**: hover/focus color animations no longer start from transparent black: all hover
+  `"transparent"` starts replaced by `Theme.alpha(target,0)` (Field clear, AppButton ghost, Main nav
+  + sidebar, SettingsPage categories, ActivityDock tabs, AppComboBox selected); SearchPage/MapPanel
+  had no transparent+ColorAnimation (static swatches now `Theme.alpha(Theme.surface,0)`); static
+  sentinel forbids hover→transparent across QML.
+- **BUG-004**: `UpdateOverlay` checking indicator is now animated: state icon wrapper with
+  `RotationAnimator` (0→360, 900 ms ∞, `running: root.checking`, reset on stop) + opacity pulse
+  (1.0↔0.6, 2×600 ms); no new strings.
+- **B-001a (partial of B-001, biome map/state only)**: `WorldGenType` Default / LargeBiomes (cubiomes
+  `LARGE_BIOMES`; biomeAt + isViableSwampHut share the large `bn`) / SingleSwamp (biome id 6, gate
+  always true). `QmlBridge.worldType` persisted `search/worldType`, resets session on change, not
+  reset by resetPreferences, kept across platform switch, Bedrock map uses default. SearchPage adds
+  Java-only world-type selector (默认/群系巨大化/单群系·沼泽; disabled while running/cancelling/
+  GPU probing) + amber banner + map header pill; `MapPanel.worldType` in tile cache key and resets
+  biome on change; `WITCHFINDER_WORLD_TYPE` QA hook. **Non-default search is blocked**:
+  `startBlockReason()=="worldTypeUnsupported"`, button "仅群系地图预览 · 请切回「默认」搜索" + exact
+  hint; never silently runs default gate. **B-001b search gating remains Recorded** (LargeBiomes
+  climate/seed gate + single-swamp candidate explosion need separate design/bench).
+- Tests: core **3088** (+291), UI static **202** (+21), i18n **734** (+8), benchmark 60/60, bridge
+  probe 11 scenarios/125 checks, offscreen smoke 8 scenes/60 checks (incl. smoke-75-worldtype-large,
+  smoke-76-worldtype-single, 60 map min-size, 12 update overlay, 22 activity log). `flow.ps1` now
+  builds before quick (i18n qm freshness) and accepts `-AllowOtherGui` for offscreen smoke when the
+  user's app is open. Evidence `_scratch/flow/20261227-223859/`.
+- Not done: full 72-scene smoke/full benchmark/frame probe (pre-1.0 fast self-check only), version
+  bump/package/tag/release (requires explicit user request), B-001b search gate.
+
 ## [0.5.14] - 2026-12-23
 
 ### Fixed — all v0.5.13 audit findings (CORE-01~06, APP-01~19) + W-01

@@ -17,6 +17,9 @@ struct WorldGenSettings {
     Platform platform = Platform::Java;
     int versionId = 6;  // default: Java 26.4 (matches SearchConfig)
     int bedrockSimDistance = kDefaultBedrockSimDistance;
+    /// Java biome/world generation type (biome map only).  Bedrock adapters
+    /// ignore this and always use default world generation.
+    WorldGenType worldType = WorldGenType::Default;
 };
 
 /// Boundary between the search/ranking logic and the world-generation

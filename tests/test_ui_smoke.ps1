@@ -34,6 +34,11 @@ help/about/update/gpu/more/lowY overlays, dark theme, English done,
     Settings; English + category 1 keeps it pairwise-distinct from smoke-63)
     and smoke-74-activity-log-detailed (WITCHFINDER_LOG=1 + detailed + the
     autostart small search must show real DEBUG lines, unlike brief smoke-72).
+    v0.5.15 adds smoke-75-worldtype-large (WITCHFINDER_WORLD_TYPE=1 + seed,
+    delayed so the Large Biomes tile map loads) and smoke-76-worldtype-single
+    (WORLD_TYPE=2, single-biome swamp map): both show the selector + amber
+    preview-only banner (search is blocked) and must render pairwise-distinct
+    biome maps against each other and every other scene.
 
     Every scenario sets WITCHFINDER_RESET_SETTINGS=1 (factory defaults first) so
     older/dirty QSettings keys cannot leak between scenarios. The whole
@@ -124,6 +129,7 @@ $hookNames = @(
     "WITCHFINDER_RADIUS", "WITCHFINDER_SIM_DISTANCE", "WITCHFINDER_RESET_SETTINGS",
     "WITCHFINDER_LOWY_MIN", "WITCHFINDER_LOWY_MAX",
     "WITCHFINDER_JAVA_MODE", "WITCHFINDER_FRAME_LOG", "WITCHFINDER_LOG", "WITCHFINDER_LOG_MODE",
+    "WITCHFINDER_WORLD_TYPE",
     "WF_GPU_DISABLE", "WF_GPU_FORCE_FAIL", "WF_GPU_DEBUG"
 )
 function Clear-Hooks {
@@ -252,6 +258,15 @@ $scenarios = @(
     # [DEBUG] lines (search scheduling, progress milestones, GPU/biome events),
     # so its screenshot differs from smoke-72 (brief: INFO only).
     @{ Name = "smoke-74-activity-log-detailed"; Delay = 6500; Timeout = 35000; Env = @{ WITCHFINDER_ACTIVITY = "1"; WITCHFINDER_ACTIVITY_TAB = "2"; WITCHFINDER_LOG = "1"; WITCHFINDER_LOG_MODE = "detailed"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "30000"; WITCHFINDER_LOWY_MAX = "-40"; WITCHFINDER_AUTOSTART = "1" } }
+    # ---- v0.5.15 world-type map preview scenarios --------------------------
+    # B-001a: Large Biomes (worldType=1) + seed + small range. No autostart:
+    # search is blocked (worldTypeUnsupported); the delay lets the debounced
+    # biome tiles paint so the map differs from the default-world maps. The
+    # selector shows 群系巨大化 and the amber preview-only banner is visible.
+    @{ Name = "smoke-75-worldtype-large"; Delay = 3800; Timeout = 30000; Env = @{ WITCHFINDER_WORLD_TYPE = "1"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "30000" } },
+    # B-001a: single biome (worldType=2, swamp only) with the same seed/range,
+    # delayed for tile load -> an all-swamp map; pairwise-distinct from -75.
+    @{ Name = "smoke-76-worldtype-single"; Delay = 3800; Timeout = 30000; Env = @{ WITCHFINDER_WORLD_TYPE = "2"; WITCHFINDER_SEED = $knownSeed; WITCHFINDER_RADIUS = "30000" } }
 )
 foreach ($s in $scenarios) {
     if (-not $s.ContainsKey("Env")) { $s["Env"] = @{} }
