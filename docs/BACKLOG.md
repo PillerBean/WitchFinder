@@ -77,6 +77,17 @@
   证据 `_scratch/flow/20261227-225930/`（`smoke-77-worldtype-large-done.png`、`smoke-78-worldtype-single-done.png`、`08-worldtype-probe.log`）。
 - **未做/保留**：全图单群系（13.7B）未实测/未压测；Bedrock 世界类型不支持（校验拒绝非 Default）；全量 72 场景 smoke/全量 benchmark/帧探针未跑；
   未 version bump、未打包、未发布（需用户明确要求）。
+- **B-001b 验证边界（重要，别当成“真实 Minecraft 地形已实机证明”）**：
+  - 已证：LargeBiomes 在 **Java 26.4** 上气候/群系门与 cubiomes 26.4 oracle 对照（180 样本 0 mismatch）；
+    CPU/GPU fast 邻域一致、CPU exhaustive 包含 fast hits（已知 Large hit 附近，及 single r262144 全范围/邻域）；
+    `estimateFrameY` 已按 cubiomes `LARGE_BIOMES` 走 large 地形噪声；默认世界 r262144 逐项未变。
+  - 未证（剩余风险）：① **没有真实 Minecraft LargeBiomes 存档/区块 NBT 的 HPos/地形对拍**；本工具仍是既有的
+    HPos/PSL/baseheight/entrance 近似模型（不是完整 Minecraft 地形生成器），large 只替换了它所依赖的 4 个气候噪声
+    （temp/veg/cont/ero）；② 其它 Java 版本组（26.3/26.2/1.21.x）的 large gate/terrain 未逐版本独立对照（同一套
+    `*_large` 噪声表 + 各版本 RTree，26.4 才做了 cubiomes 对照）；③ LargeBiomes **fast 档**的 entrance/PSL 低 Y 代理阈值
+    沿用 default 校准，尚未做“fast vs exhaustive 大范围召回”验证（fast 本来就是 lossy；exhaustive 对 large 门是 lossless）；
+    ④ 全图单群系未压测。
+  - 若要升级为“实机可信”：优先做真实 LargeBiomes 世界 NBT/地形高度对拍 + 其它版本组 cubiomes 对照 + Large fast 召回评测。
 
 ---
 

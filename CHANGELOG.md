@@ -61,7 +61,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   measured); Y>0 generic-path pre-existing lossy GPU/CPU difference (29 vs 31 at r20000,yMax60) is
   outside this round's Y<=-40 scope; Bedrock world types rejected; full 72-scene smoke/full
   benchmark/frame probe (pre-1.0 fast self-check only); version bump/package/tag/release (requires
-  explicit user request).
+  explicit user request). **LargeBiomes verification limits**: cubiomes 26.4 gate oracle (180+180
+  samples) and CPU/GPU fast/exhaustive neighbourhood parity are covered, but there is no real
+  Minecraft LargeBiomes save/NBT terrain-height oracle yet; the tool's existing HPos/PSL/baseheight/
+  entrance model (not a full block-level terrain generator) only had its 4 large climate noises
+  switched (per cubiomes `LARGE_BIOMES`); older Java version groups' large gate/terrain were not
+  independently oracle-checked; the large fast tier reuses default-calibrated entrance/PSL low-Y
+  proxies, so large fast-vs-exhaustive recall on a wide range is not yet measured (fast is lossy by
+  design; exhaustive is lossless with respect to the large gate).
 
 ## [0.5.14] - 2026-12-23
 
