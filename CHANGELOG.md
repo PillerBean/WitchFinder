@@ -69,6 +69,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   independently oracle-checked; the large fast tier reuses default-calibrated entrance/PSL low-Y
   proxies, so large fast-vs-exhaustive recall on a wide range is not yet measured (fast is lossy by
   design; exhaustive is lossless with respect to the large gate).
+- **Amplified (巨大化) is NOT implemented (B-001c, Recorded).** "巨大化 (Amplified)" and "群系巨大化
+  (Large Biomes)" are different world types: LargeBiomes changes climate/biome layout (done above);
+  Amplified keeps default biomes but replaces the terrain noise router (`overworld_amplified` factor /
+  offset / jaggedness / sloped_cheese / depth + amplified surface slides), which changes start_y,
+  HPos, PSL, baseheight and entrance. The current world-type selector has only Default / LargeBiomes /
+  SingleSwamp; there is no Amplified option, and it must not be aliased to Default or LargeBiomes.
 
 ## [0.5.14] - 2026-12-23
 

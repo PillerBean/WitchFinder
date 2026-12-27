@@ -9,6 +9,7 @@
 |---|---|---|---|
 | **B-001a** | Feature | **Done** (2026-12-27) | 世界类型选择 UI/状态/持久化 + 群系地图（默认 / 群系巨大化 / 单群系·沼泽）；搜索非默认类型明确阻止 |
 | **B-001b** | Feature | **Done** (2026-12-27) | 世界类型搜索 + GPU：LargeBiomes（large 气候/地形）与单群系·沼泽（群系门旁路 + GPU 全候选 entrance；单群系 UI 仅 GPU fast） |
+| **B-001c** | Feature | **Recorded — NOT implemented** | **巨大化（Amplified，Java）搜索 + GPU**：与群系巨大化不同；默认群系布局 + `overworld_amplified` 地形噪声 router（factor/offset/jaggedness/sloped_cheese/depth + surface slides）；**当前 UI 没有「巨大化」选项** |
 | **BUG-001** | Bug | **Done** (2026-12-27) | 鼠标在输入框下半部分时无法点击进入填写模式 |
 | **BUG-002** | Bug | **Done** (2026-12-27) | 地图边界与窗口不契合 |
 | **BUG-003** | Bug | **Done** (2026-12-27) | 悬停动画总是从纯黑渐变，而不是从背景色渐变（问题处很多） |
@@ -95,6 +96,22 @@
 
 **用户原话**：「世界类型选择支持（群系巨大化，单群系只支持沼泽群系）（参考SlimeFinder实现方式）」
 
+> ### 2026-12-27 用户澄清（重要更正）
+> **「巨大化（Amplified）」与「群系巨大化（Large Biomes）」不是同一种类型。** B-001a/B-001b **只完成了**
+> **默认 / 群系巨大化（Large Biomes）/ 单群系·沼泽（Single Biome: Swamp）**；**巨大化（Amplified）没有实现，
+> 当前 UI / dist exe 也没有「巨大化」选项**。之前把「巨大化」误当成「群系巨大化」并回答“做了”，是错误。
+>
+> - **群系巨大化 (Large Biomes)**：改气候/群系布局（cubiomes `LARGE_BIOMES`，temp/veg/cont/ero 用 `*_large`）；
+>   地图 + CPU/GPU 搜索已完成（B-001b，验证边界见上文 round 2）。
+> - **巨大化 (Amplified)**：群系布局与默认相同（SlimeFinder 的 `DefaultOrAmplified` 只是因为它只画群系地图）；
+>   但 **地形噪声 router 被替换**：`overworld_amplified/{factor, offset, jaggedness, sloped_cheese, depth}` +
+>   amplified `applySurfaceSlides`；山体/地表高度幅度大幅变化，直接影响女巫小屋 `start_y`、HPos、PSL、baseheight、entrance
+>   及低 Y 命中。需要在 CPU `density263/height263/entrance` 与 GPU density/strict/finalProbe/baseheight/PSL 内核
+>   另移植一整套 amplified router，并用真实数据/独立实现做 oracle。
+> - **禁止**用 default 或 LargeBiomes 冒充 Amplified（会静默给出错误低 Y 结果），也**不能只加 UI 选项**。
+> - **B-001c 状态**：`Recorded`（未做）——单独排期；当前 `dist\WitchFinder\WitchFinder.exe` 的「世界类型」下拉只有
+>   默认 / 群系巨大化 / 单群系·沼泽。
+
 - **状态（2026-12-27 排期）**：拆成 **B-001a（本轮 Doing：UI/状态 + 群系地图）** 与 **B-001b（Recorded：世界类型搜索门）**。
   地图层可用 cubiomes `LARGE_BIOMES` / 单群系固定 swamp；搜索门（fast/exhaustive/GPU）的 swamp climate tree 与 RTree
   以默认世界类型的气候噪声/种子为前提，LargeBiomes 要换整套气候噪声，单群系沼泽所有 placement candidate 都过群系门
@@ -117,7 +134,17 @@
   - 正确性：SlimeFinder 或 cubiomes `LARGE_BIOMES`/单群系对照；至少小范围 fast/exhaustive/GPU 对拍；已知种子/参考；地图群系抽样；hits 与默认模式在正确条件下不相同/相同都要有证据。
   - 性能：巨大化/单群系不破坏 GPU/CPU 契约（GPU 失败不回退等）；必要时独立基准。
   - 文档/测试：i18n 三语、Help/About/USAGE、static 哨兵、offscreen smoke、QSettings 持久化/重置。
-- **排期前需确认**：默认/巨大化是否要像 SlimeFinder 一样合并成“默认/巨大化”一项（女巫小屋是否区分 Amplified？用户只点名「群系巨大化」）；是否只 Java；旧版本（<1.3 / <1.13）禁用或隐藏；巨大化对低 Y 女巫小屋放置的实际影响与测试基准。
+- **已确认（2026-12-27）**：巨大化（Amplified）与群系巨大化（Large Biomes）都要，且是两种不同世界类型；SlimeFinder 的“默认/巨大化合并”
+  只适用于它的群系地图，不能用于女巫小屋低 Y 搜索。**Amplified 尚未实现**（B-001c）。
+- **B-001c（巨大化 Amplified，待做）范围草稿**：
+  1. 取得与 26.3/26.4 对应的 amplified noise router 数据（`factor/offset/jaggedness/sloped_cheese/depth` + surface slides；
+     注意 1.18–26.x 间可能变动），与当前 default `terrain_table` 对照；
+  2. CPU：`density263`（factor/offset/jaggedness/sloped_cheese/depth/slides）→ `height263`/HPos、PSL、baseheight、entrance 全链路；
+     gate 群系布局与 default 相同（不用 large 气候）；新增 `WorldGenType::Amplified`；
+  3. GPU：density pack / density kernel / strict PSL+gate / finalProbe / baseheight 全用 amplified 表/逻辑；parity 与默认/large 隔离；
+  4. UI：世界类型下拉新增「巨大化」，地图（biome 同 default）与搜索按 Amplified；持久化/阻止逻辑/文案/i18n/static/smoke；
+  5. 验证：真实 amplified 世界/独立实现（cubiomes 标准版没有 AMPLIFIED；可参考数据包/其它实现或实机 NBT）对拍；fast/exhaustive/GPU 对拍；
+     在验证完成前不得宣称支持或输出结果；不要用 default/large 代替。
 
 ---
 
