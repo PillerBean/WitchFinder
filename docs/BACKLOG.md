@@ -179,12 +179,19 @@
     versionId 2/1/6 逐 hit **32/32** 命中；26.4 upscale 下 32 hits HPos/BB 与其它版本完全一致。
 - **新增工具/测试**：`tests/version_terrain_probe.cpp`（`--version/--world-type/--chunks`，16×16 生成期高度图 + 可选
   `--gpu-columns` baseheight 对拍）、`tests/version_search_probe.cpp`（逐版本搜索）；CMake targets
-  `witchfinder_version_terrain_probe` / `witchfinder_version_search_probe`；core `testB002VersionAdaptation()`（+41 checks）：
+  `witchfinder_version_terrain_probe` / `witchfinder_version_search_probe`；core `testB002VersionAdaptation()`（+55 checks）：
   7 组 16-chunk amplified oracle FNV `0x951cc8bd72fc849c` 全等；26.4 三列 upscale 断言；真实 hit
-  `(-12547840,63,13669712)` 在全部 7 组 CPU exhaustive 命中。**core tests 3548 checks PASS（60s）**。
+  `(-12547840,63,13669712)` 在全部 7 组 CPU exhaustive 命中；7 组 LargeBiomes 16-chunk oracle hash
+  （v6=26.4 `0x35233e72129030ff`，v0..5=legacy `0x0dcc5188d8b40650`）。**core tests 3562 checks PASS（39s）**。
+- **LargeBiomes 其他版本真机（1.21.5 / 26.2 / 26.4，terrain-only frozen，same seed）**：preset=`minecraft:large_biomes`；
+  16 采样 chunk 三版均 **0 列差**；全量 1.21.5 433 chunks = **13 列/5 chunk ±1**、26.2 400 = 同 13 列、26.4 400 =
+  **11 列/3 chunk ±1**（正是既有 26.4 default 的 3 个残差 chunk：(-1695825,1270250)、(107,262)、(108,262)；26.4 另 2 个
+  legacy 残差 chunk 被 upscale 修正）；无 large 专属公式差异。其他版本 large real hit/HPos 未跑（gate=各版 RTree + large climate；
+  26.3 real large 5/5 与 26.4 cubiomes gate 保留）。
 - **边界**：真机 amplified 仅 1 seed/16 采样区（401/1345 chunk），非全图；legacy 8/344,320 列残差保留（63 列 footprint
-  约 0.15% 概率碰残差，最坏 HPos 差1）；LargeBiomes/SingleSwamp 本轮未新跑真机世界（仅数据/预设等价 + 既有证据）；
-  26.4 default 历史 7/288k 残差未在 amplified 出现（若别处出现看 SurfaceExtensions/ChunkTerrainBuilder）；未跑全量
+  约 0.15% 概率碰残差，最坏 HPos 差1）；SingleSwamp 本轮未新跑真机世界（仅数据/预设等价 + default 真机证据）；
+  large 残差 ±1 见上（26.4 11列/3chunk；1.21.5/26.2 13列/5chunk）；26.4 default 历史 7/288k 残差未在 amplified 出现，
+  在 large 出现（疑 SurfaceExtensions/ChunkTerrainBuilder）；未跑全量
   smoke/benchmark/帧探针；不 bump/不打包/不发布（commit+push only）。
 
 ---

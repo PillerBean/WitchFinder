@@ -4431,6 +4431,36 @@ void testB002VersionAdaptation() {
     std::printf("B-002 real amplified hit (-12547840,63,13669712) exact in all 7 groups: %d\n",
                 allHit ? 1 : 0);
 
+    // LargeBiomes real terrain-only oracles (1.21.5, 26.2, 26.4): the 16
+    // sampled chunks are identical for 1.21.5/26.2; 26.4's upscaled path has
+    // its own verified 16-chunk hash.  Versions 0..5 share the legacy hash.
+    const std::uint64_t kLargeHashLegacy = 0x0dcc5188d8b40650ULL;
+    const std::uint64_t kLargeHash264 = 0x35233e72129030ffULL;
+    bool largeHashOk = true;
+    for (int vid = 0; vid <= 6; ++vid) {
+        gate263_set_tree_version(java263::gateTreeForVersion(vid));
+        gate263_set_world_type(1);  // LargeBiomes
+        java263_ctx* ctx = java263_ctx_create(seed);
+        EXPECT(ctx != nullptr);
+        if (!ctx) continue;
+        std::uint64_t x = 1469598103934665603ULL;
+        for (const Sample& s : samples) {
+            int h[256];
+            java263_eval_chunk(ctx, s.cx, s.cz, 1, h);
+            for (int i = 0; i < 256; ++i) {
+                x ^= static_cast<std::uint32_t>(h[i]);
+                x *= 1099511628211ULL;
+            }
+        }
+        const std::uint64_t expected = vid == 6 ? kLargeHash264 : kLargeHashLegacy;
+        EXPECT_EQ(x, expected);
+        if (x != expected) largeHashOk = false;
+        java263_ctx_destroy(ctx);
+    }
+    std::printf("B-002 LargeBiomes 16-chunk real oracles: 1.21.5/26.2 legacy hash "
+                "0x0dcc5188d8b40650; 26.4 upscaled 0x35233e72129030ff; 7 groups ok=%d\n",
+                largeHashOk ? 1 : 0);
+
     gate263_set_tree_version(previousTree);
     gate263_set_world_type(previousWorldType);
     if (previousWorldType != 3) {

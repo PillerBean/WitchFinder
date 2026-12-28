@@ -50,23 +50,34 @@ terrain-only / real 世界对拍。证据与脚本在 `_scratch/runs/20261228-ve
      26.4（upscale264）32 hits HPos/BB 与 26.1.2/26.2/26.3 完全相同；13 个 terrain 样本 HPos == floor(BB63 mean) 13/13。
      26.1.2/26.2/26.4 真实世界各 1076 full chunks（39 个 pass-1 中心 + 8 个候选中心）；报告
      `_scratch/runs/20261228-version-adapt/oracle-new/REPORT.md`。
-5. **实现**：除测试/探针外**无需改生产算法**（共享 26.3 float32 引擎 + 各版本 RTree + 26.4 upscale 已足够）。
+5. **LargeBiomes 真机（1.21.5 / 26.2 / 26.4，terrain-only，frozen，seed 同上）**：
+   - preset `minecraft:large_biomes` 已实证（level/world_gen_settings + terrainonly + freeze-before-forceload）；
+     1.21.5 433 full chunks（400+33 spawn），26.2/26.4 各 400；与同版本 amplified 明显不同（全部 chunk 约 72% 列不同）。
+   - 16 个采样 chunk：三版对当前模型均 **0 列差**（1.21.5/26.2 的 large 16-chunk hash = `0x0dcc5188d8b40650`；
+     26.4（upscale）`0x35233e72129030ff`；v0..5 为 legacy hash、v6 为 26.4 hash，core test 已锁）。
+   - 全量：1.21.5 与 26.2 **13 列 / 5 chunk** 差异（全 ±1）；26.4 **11 列 / 3 chunk**（全 ±1），
+     正是既有 26.4 default 的 3 个残差 chunk（(-1695825,1270250)、(107,262)、(108,262)）；26.4 其余
+     2 个 legacy 残差 chunk 由 upscale 修正。无 large 专属公式/表差异；26.4 upscale264 同样作用于 large。
+   - 本轮未做其他版本的 **LargeBiomes real hit/HPos** 真机（terrain/表/预设已证；gate 用各版本 RTree + large climate）；
+     26.3 real large 5/5 与 26.4 cubiomes large gate 既有证据保留。
+6. **实现**：除测试/探针外**无需改生产算法**（共享 26.3 float32 引擎 + 各版本 RTree + 26.4 upscale 已足够）。
    本轮新增：
    - `tests/version_terrain_probe.cpp`（`--version/--world-type/--chunks`，输出 16×16 生成期高度图；
      可选 `--gpu-columns` 对拍 GPU baseheight）与 `tests/version_search_probe.cpp`（逐版本搜索）；
-   - core tests `testB002VersionAdaptation()`（+41 checks）：7 组 16-chunk amplified oracle FNV
-     `0x951cc8bd72fc849c` 全等；26.4 upscale 敏感 3 列（96/101/74 vs 26.3 97/102/73）；真实 amplified
-     hit `(-12547840,63,13669712)` 在全部 7 组 CPU exhaustive 精确命中。
-   - 最终 core tests **3548 checks PASS**（60s）；`quick` 的 static/i18n 不变。
+   - core tests `testB002VersionAdaptation()`：7 组 16-chunk amplified oracle FNV `0x951cc8bd72fc849c`
+     全等；26.4 upscale 敏感 3 列（96/101/74 vs 26.3 97/102/73）；真实 amplified hit
+     `(-12547840,63,13669712)` 在全部 7 组 CPU exhaustive 精确命中；7 组 LargeBiomes 16-chunk oracle hash
+     （v6=26.4，其它=legacy）。**core tests 3562 checks PASS**（39s）；`quick` 的 static/i18n 不变。
 
 ## 验证边界（必须明说）
 
 - 本轮真机只验证 **amplified**（terrain-only 全量 + real hit/HPos）：一个 seed、16 个采样区（1345/401
   chunk）；不是全图、不是所有 seed。legacy 残差 8/344,320 列仍存在；某 63 列 footprint 命中残差列时 HPos
   可能差 1（约 0.15% 概率），59 翻转最坏 1 格。
-- **LargeBiomes / SingleSwamp 未新增真机世界**（本轮只确认数据/预设等价；26.3 large 真机、26.4
-  cubiomes large gate 的既有证据仍有效）；26.4 default 的 7/288,000 历史残差未在本轮 amplified 出现，
-  若别的路径出现优先查 `SurfaceExtensions`/ChunkTerrainBuilder（badlands/frozen_ocean），不是表/PSL。
+- **LargeBiomes** 已新增 3 版真机 terrain-only（above），但未跑其他版本 large real hit/HPos；**SingleSwamp**
+  未新增真机世界（仅数据/预设等价 + default 真机证据）。26.4 default 的历史 7/288,000 残差在 large 的
+  3 个 chunk/11 列重现（±1）——优先查 `SurfaceExtensions`/ChunkTerrainBuilder（badlands/frozen_ocean），
+  不是表/PSL；amplified 401 chunks 未重现。
 - 26.4 GPU baseheight/PSL 与 CPU 共享 26.3 插值（无 upscale），但 26.4 Java 的 `getBaseHeight` 参考
   343/343 与 `gate263_baseheight` 一致；GPU generic 的 HPos 本就为既有 lossy 代理（±1），CPU
   exhaustive 是精确档。

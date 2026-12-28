@@ -23,10 +23,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   4 un-loaded candidate centres; 8/8 predicted candidates exact); CPU exhaustive (v2/v1/v6) matches all
   32/32, including the 26.4 upscaled path (HPos/BB identical across versions). All seven versions predict
   the same 8 candidates around (-131048,-26616), and 26.4's 32 hits are validated against 26.3's 28.
+- Real LargeBiomes terrain-only oracles (1.21.5/26.2/26.4, frozen): 16 sampled chunks 0 diff in all three;
+  1.21.5 (433 chunks) & 26.2 (400) 13 cols/5 chunks ±1, 26.4 (400) 11 cols/3 chunks ±1 (the known 26.4
+  default residual chunks); no large-specific formula change. Large real hit/HPos for other versions not
+  sampled (gate = per-version RTree + large climate; 26.3 real large 5/5 & 26.4 cubiomes gate retained).
 - New tools: `tests/version_terrain_probe.cpp` (+ `--gpu-columns`), `tests/version_search_probe.cpp`,
-  CMake targets; core `testB002VersionAdaptation()` (+41 checks): 7-version 16-chunk amplified oracle hash
-  `0x951cc8bd72fc849c`, 26.4 upscale-sensitive columns, real hit (-12547840,63,13669712) in all 7 groups.
-  **Core tests 3548 checks PASS (60s)**; no full smoke/benchmark/frame run; no version bump/package/tag.
+  CMake targets; core `testB002VersionAdaptation()` (+55 checks): 7-version 16-chunk amplified oracle hash
+  `0x951cc8bd72fc849c`, 26.4 upscale-sensitive columns, real hit (-12547840,63,13669712) in all 7 groups,
+  7-version LargeBiomes oracle hash (v6 0x35233e72129030ff, legacy 0x0dcc5188d8b40650).
+  **Core tests 3562 checks PASS (39s)**; no full smoke/benchmark/frame run; no version bump/package/tag.
   Details: [docs/research/java-versions-worldtype-adaptation.md](docs/research/java-versions-worldtype-adaptation.md).
 
 ## [0.5.15] - 2026-12-27
