@@ -15,6 +15,7 @@
 | **BUG-002** | Bug | **Done** (2026-12-27) | 地图边界与窗口不契合 |
 | **BUG-003** | Bug | **Done** (2026-12-27) | 悬停动画总是从纯黑渐变，而不是从背景色渐变（问题处很多） |
 | **BUG-004** | Bug | **Done** (2026-12-27) | 检查更新动画卡顿（若是静止图片则改为动态） |
+| **B-002** | Feature | **Done** (2026-12-28) | 其他 Java 版本世界类型/地形生成适配：逐版本逆向 + 真机 amplified oracle 对拍 26.4/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3；共享引擎已适配（无新表/引擎），新增逐版本探针与 core 断言 |
 
 ## 2026-12-27 round 完成情况（只提交代码；未打包/未发布/未 bump 版本）
 
@@ -143,6 +144,48 @@
   2M 区域/100k candidate 上限为已知快速档边界（精确走 CPU 完全穷举）；map 按 default 群系布局（amplified depth 在极少数 surface biome 边界
   理论上可能不同，本样本 gate 0/4 翻转；搜索 gate 用 amplified depth 精确）；未跑全量 72 smoke/全量 benchmark/帧探针；
   未 bump 版本/未打包/未发布（需用户明确要求）；dist 便携 exe 本轮另行同步（见交付说明）。
+
+---
+
+## 2026-12-28 round 4：B-002 其他 Java 版本世界类型/地形生成适配（完成；仍只提交代码）
+
+**用户要求**：接下来做其他版本的适配（逆向补充其他版本的生成代码）。承接 B-001c：Amplified 此前只按 26.3 逆向/真机对拍；
+本轮核对其他 6 个 Java 版本组（26.4 / 26.2 / 1.21.6–26.1.2 / 1.21.5 / 1.21.4 / 1.21–1.21.3）的生成代码/数据 + 真机 oracle。
+详细矩阵/证据：`docs/research/java-versions-worldtype-adaptation.md`、`_scratch/runs/20261228-version-adapt/re-audit/AUDIT.md`。
+
+- **逆向结论**：amplified 样条数值、`slideOverworld(true)`（304→320/−0.078125，−64→−40→0.4）、offsetToDepth **全版本相同**；
+  26.4 只多 `UpscaleFunction` 包装（现有 `upscale264` 已正确复现）；26.2 的含 `0.64` 位置与 `flat_cache` 在 amplified 上无差
+  （26.2 oracle == 1.21.5）；1.21.9 PSL 改 `find_top_surface` 数学等价且不进 gate/HPos；LargeBiomes 样条数值 == default（仅
+  `*_large` climate）、SingleSwamp preset=overworld 地形 → **共享 26.3 引擎无需新增表/legacy 引擎/生产代码改动**。
+- **真机 amplified terrain-only（frozen，seed -143551518615525778）**：
+  * 16 个采样 chunk（4096 列）：**6 个其他版本全部 0 差异**（additive：26.1.2/26.2/26.4/1.21.3/4/5）。
+  * 26.4 全量 401 chunk / 102,656 列：C `versionId=6`（+upscale264）**0 差异**；26.4 与 26.3 的 3 个 ±1 列全由 upscale264 复现
+    （(107,259)#111=96、(-1695827,1270253)#196=101、(1824391,-784962)#188=74；非 upscale 为 97/102/73）。
+  * legacy（1.21.3/4/5、26.1.2、26.2 互相逐列相等）：401 公共 chunk **2 列**残差；1.21.5 整个 1345 chunk 世界（344,320 列）
+    **8 列**残差（6×±1、+7、+59；worst 908437,-1128692 local(9,7) 182 vs 241 悬浮草方块边缘）→ legacy double/插值顺序
+    ULP 级分支翻转，非表/公式差异；`0.64`/旧 PSL 变体均不修复；独立 legacy double 引擎 5–10+ 人日只为 ≈0.002% 列 → 不建，记录为已知残差。
+  * 27 号/early/gate：per-version RTree 映射已正确（20/21wd/215/262/263/264，26.4 +1）；amplified gate depth 用 amplified offset；
+    26.4 `gate263_baseheight` vs Java ref **343/343**；GPU 与 CPU 同假设、无新增 profile 需求。
+- **真机 amplified REAL（structures+features on，frozen，16×5×5 采样区）**：
+  * 1.21.3 / 1.21.4 / 1.21.5：16 个采样区各 **13 个真实 swamp_hut**（HPos 63..137）；CPU exhaustive（versionId 5/4/3）在
+    16 区 hit 集合 **13/13 完全一致**（HPos+BB origin；pred-only/real-only=0）；7 个版本预测均在采样区给出同一 13 hits。
+  * 候选区（center -131048,-26616, r4096, ymax70）：三版预测同一 8 hits → 新候选 forceload 真机 **8/8 命中、8/8 HPos 精确、
+    missing0/unpredicted0**；4 个 old-only 新候选为 (-134304,63,-27296)、(-130944,64,-26768)、(-128496,64,-23216)、
+    (-128672,69,-23376)。每版共 **21 个真实 amplified huts**；与 26.3 共同 17 chunks 的 HPos+BB **17/17 全等**；
+    26.3 的 28 hits 另 11 个未被旧版 real 加载，不矛盾。
+  * **26.1.2 / 26.2 / 26.4**：每版 **32 个真实 amplified huts**（与 26.3 real 的 28 个公共 hits HPos+BB 28/28 全等；
+    候选区 8 hits 预测/真实 8/8；4 个 26.3 未加载候选 hits：(-134304,63,-27296)、(-130944,64,-26768)、
+    (-128496,64,-23216)、(-128672,69,-23376) 不是 26.3 缺失，26.3 CPU 预测同样有）。Lead 复核 CPU exhaustive
+    versionId 2/1/6 逐 hit **32/32** 命中；26.4 upscale 下 32 hits HPos/BB 与其它版本完全一致。
+- **新增工具/测试**：`tests/version_terrain_probe.cpp`（`--version/--world-type/--chunks`，16×16 生成期高度图 + 可选
+  `--gpu-columns` baseheight 对拍）、`tests/version_search_probe.cpp`（逐版本搜索）；CMake targets
+  `witchfinder_version_terrain_probe` / `witchfinder_version_search_probe`；core `testB002VersionAdaptation()`（+41 checks）：
+  7 组 16-chunk amplified oracle FNV `0x951cc8bd72fc849c` 全等；26.4 三列 upscale 断言；真实 hit
+  `(-12547840,63,13669712)` 在全部 7 组 CPU exhaustive 命中。**core tests 3548 checks PASS（60s）**。
+- **边界**：真机 amplified 仅 1 seed/16 采样区（401/1345 chunk），非全图；legacy 8/344,320 列残差保留（63 列 footprint
+  约 0.15% 概率碰残差，最坏 HPos 差1）；LargeBiomes/SingleSwamp 本轮未新跑真机世界（仅数据/预设等价 + 既有证据）；
+  26.4 default 历史 7/288k 残差未在 amplified 出现（若别处出现看 SurfaceExtensions/ChunkTerrainBuilder）；未跑全量
+  smoke/benchmark/帧探针；不 bump/不打包/不发布（commit+push only）。
 
 ---
 

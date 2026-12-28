@@ -4325,6 +4325,119 @@ void testWorldTypeAmplified() {
     }
 }
 
+// B-002: other Java version groups' world-type/terrain adaptation.  Real
+// server oracles (seed -143551518615525778, amplified terrain-only, frozen):
+//   16-chunk heightmaps are identical to 26.3 for ALL seven groups;
+//   26.4 differs from 26.3/legacy at three rare columns (±1), all reproduced
+//   by the existing upscale264 path (versionId 6);
+//   real amplified swamp-hut set in the 16 sampled 5x5 regions is identical
+//   for 1.21.3/1.21.4/1.21.5 and matched by CPU exhaustive 13/13.
+void testB002VersionAdaptation() {
+    const std::uint64_t seed = static_cast<std::uint64_t>(kKnownSeed);
+    const int previousTree = gate263_tree_version();
+    const int previousWorldType = gate263_world_type();
+    struct Sample { int cx, cz; };
+    static const Sample samples[16] = {
+        {-1171312, -1137883}, {938, -174}, {478287, -1681613}, {-784240, 854357},
+        {515500, 1079060}, {750532, -42620}, {-1695826, 1270252}, {1824390, -784960},
+        {908439, -1128692}, {-853420, -1369459}, {-1172276, 390280}, {-3326, -2235},
+        {107, 260}, {0, 0}, {5000, 5000}, {-10000, 8000},
+    };
+    // FNV-1a over the 16x256 real amplified heightmap values (sample order).
+    // Identical for 1.21.3 / 1.21.4 / 1.21.5 / 26.1.2 / 26.2 / 26.3 / 26.4.
+    const std::uint64_t kAmp16Hash = 0x951cc8bd72fc849cULL;
+    bool allHash = true;
+    for (int vid = 0; vid <= 6; ++vid) {
+        gate263_set_tree_version(java263::gateTreeForVersion(vid));
+        gate263_set_world_type(3);
+        java263_ctx* ctx = java263_ctx_create(seed);
+        EXPECT(ctx != nullptr);
+        if (!ctx) continue;
+        std::uint64_t x = 1469598103934665603ULL;
+        for (const Sample& s : samples) {
+            int h[256];
+            java263_eval_chunk(ctx, s.cx, s.cz, 1, h);
+            for (int i = 0; i < 256; ++i) {
+                x ^= static_cast<std::uint32_t>(h[i]);
+                x *= 1099511628211ULL;
+            }
+        }
+        EXPECT_EQ(x, kAmp16Hash);
+        if (x != kAmp16Hash) allHash = false;
+        java263_ctx_destroy(ctx);
+    }
+    std::printf("B-002 version adaptation: 7 groups amplified 16-chunk oracle hash "
+                "equals real 0x951cc8bd72fc849c: %d\n", allHash ? 1 : 0);
+
+    // 26.4 upscale-sensitive columns: oracle 26.4 values 96/101/74 at these
+    // (cx,cz,idx); the shared non-upscale engine gives 26.3/legacy 97/102/73.
+    struct Col { int cx, cz, idx, v264, v263; };
+    static const Col cols[3] = {
+        {107, 259, 111, 96, 97},
+        {-1695827, 1270253, 196, 101, 102},
+        {1824391, -784962, 188, 74, 73},
+    };
+    for (const Col& c : cols) {
+        int h[256];
+        gate263_set_tree_version(java263::gateTreeForVersion(6));
+        gate263_set_world_type(3);
+        java263_ctx* ctx6 = java263_ctx_create(seed);
+        EXPECT(ctx6 != nullptr);
+        if (ctx6) {
+            java263_eval_chunk(ctx6, c.cx, c.cz, 1, h);
+            EXPECT_EQ(h[c.idx], c.v264);
+            java263_ctx_destroy(ctx6);
+        }
+        gate263_set_tree_version(java263::gateTreeForVersion(0));
+        gate263_set_world_type(3);
+        java263_ctx* ctx0 = java263_ctx_create(seed);
+        EXPECT(ctx0 != nullptr);
+        if (ctx0) {
+            java263_eval_chunk(ctx0, c.cx, c.cz, 1, h);
+            EXPECT_EQ(h[c.idx], c.v263);
+            java263_ctx_destroy(ctx0);
+        }
+    }
+    std::printf("B-002 26.4 upscale oracle columns (107,259)#111=96; "
+                "(-1695827,1270253)#196=101; (1824391,-784962)#188=74\n");
+
+    // Real amplified hut at chunk (-784240,854357), BB origin
+    // (-12547840,63,13669712), HPos=63: found by exact CPU search for every
+    // Java group (1.21.5 real oracle also has this hit; 13/13 box match).
+    bool allHit = true;
+    for (int vid = 0; vid <= 6; ++vid) {
+        SearchConfig cfg = defaultSearchConfig();
+        cfg.seed = kKnownSeed;
+        cfg.versionId = vid;
+        cfg.worldType = WorldGenType::Amplified;
+        cfg.centerX = -12547840;
+        cfg.centerZ = 13669712;
+        cfg.radius = 128;
+        cfg.lowYMin = -64;
+        cfg.lowYThreshold = 63;
+        cfg.javaSearchMode = 1;  // CPU exhaustive (exact)
+        cfg.gpuAccel = false;
+        cfg.threads = 0;
+        cfg.maxResults = 0;
+        const SearchOutcome o = runSearch(cfg);
+        EXPECT(o.error == SearchError::None && o.progress.completed);
+        bool found = false;
+        for (const SearchHit& h : o.hits) {
+            if (h.x == -12547840 && h.z == 13669712 && h.approxY == 63) found = true;
+        }
+        EXPECT(found);
+        if (!found) allHit = false;
+    }
+    std::printf("B-002 real amplified hit (-12547840,63,13669712) exact in all 7 groups: %d\n",
+                allHit ? 1 : 0);
+
+    gate263_set_tree_version(previousTree);
+    gate263_set_world_type(previousWorldType);
+    if (previousWorldType != 3) {
+        EXPECT_EQ(d263_world_type(), previousWorldType == 1 ? 1 : 0);
+    }
+}
+
 // CORE-02: pillagerOutpostFrequency() takes block coordinates; the call site
 // passed chunk coordinates (double shift), dropping conservative outpost risk.
 void testCore02OutpostRisk() {
@@ -4878,6 +4991,7 @@ int main(int argc, char** argv) {
     testWorldTypeLargeGateAndClimate();
     testWorldTypeSearchAndSingle();
     testWorldTypeAmplified();
+    testB002VersionAdaptation();
     testCancellationAndJob();
     testLowyExactPrecisionTier();
     testV031Bedrock96AndJavaFallback();

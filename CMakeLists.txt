@@ -136,6 +136,28 @@ if(WITCHFINDER_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_co
   endif()
   add_test(NAME witchfinder_java263_probe_selftest COMMAND witchfinder_java263_probe --selftest)
 
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/version_terrain_probe.cpp")
+    add_executable(witchfinder_version_terrain_probe tests/version_terrain_probe.cpp)
+    target_link_libraries(witchfinder_version_terrain_probe PRIVATE witchfinder_core)
+    set_target_properties(witchfinder_version_terrain_probe PROPERTIES
+      RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+    )
+    if(MSVC)
+      target_compile_options(witchfinder_version_terrain_probe PRIVATE /utf-8 /W3 /fp:precise)
+    endif()
+  endif()
+
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/version_search_probe.cpp")
+    add_executable(witchfinder_version_search_probe tests/version_search_probe.cpp)
+    target_link_libraries(witchfinder_version_search_probe PRIVATE witchfinder_core)
+    set_target_properties(witchfinder_version_search_probe PROPERTIES
+      RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+    )
+    if(MSVC)
+      target_compile_options(witchfinder_version_search_probe PRIVATE /utf-8 /W3 /fp:precise)
+    endif()
+  endif()
+
   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/bedrock_coverage_probe.cpp")
     add_executable(witchfinder_coverage_probe tests/bedrock_coverage_probe.cpp)
     target_link_libraries(witchfinder_coverage_probe PRIVATE witchfinder_core)

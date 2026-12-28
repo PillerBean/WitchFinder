@@ -3,6 +3,32 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - 2026-12-28
+
+### Added — B-002 other Java version groups' world-type/terrain oracle adaptation (commit only, not released)
+
+- Audited/reverse-checked `26.4 / 26.2 / 1.21.6–26.1.2 / 1.21.5 / 1.21.4 / 1.21–1.21.3` against 26.3 for
+  Default/LargeBiomes/SingleSwamp/Amplified generation code & data. Amplified spline values, slide
+  constants and offsetToDepth are identical in every version; 26.4 adds only the UpscaleFunction
+  wrapper (existing `upscale264` reproduces it). Legacy 26.2 differs only by `0.64` placement & flat_cache
+  (26.2 oracle == 1.21.5); 1.21.9 PSL form is equivalent and not a gate/HPos input; large splines ==
+  default + large climate; single preset = overworld terrain. **No new tables/engine/production profile.**
+- Real amplified terrain oracles (seed -143551518615525778, frozen terrain-only): all six groups 0 diff on
+  the 16 sampled chunks (4096 cols). 26.4 C v6 vs real 401 chunks = 0/102,656 (three ±1 cols reproduced
+  by upscale264); legacy = 2/102,656 common + full 1.21.5 world 8/344,320 cols (legacy double/order ULP
+  branch flips; documented residual, no legacy engine).
+- Real amplified worlds (structures on): 1.21.3/1.21.4/1.21.5 each 21 real swamp huts (13 in the 16 sampled
+  5×5 regions + 8 predicted candidate hits, HPos 63..137); CPU exhaustive (v5/v4/v3) matches all 21/21
+  HPos+BB origins. 26.1.2/26.2/26.4 real worlds each have 32 real swamp-hut hits (28 common with 26.3 real +
+  4 un-loaded candidate centres; 8/8 predicted candidates exact); CPU exhaustive (v2/v1/v6) matches all
+  32/32, including the 26.4 upscaled path (HPos/BB identical across versions). All seven versions predict
+  the same 8 candidates around (-131048,-26616), and 26.4's 32 hits are validated against 26.3's 28.
+- New tools: `tests/version_terrain_probe.cpp` (+ `--gpu-columns`), `tests/version_search_probe.cpp`,
+  CMake targets; core `testB002VersionAdaptation()` (+41 checks): 7-version 16-chunk amplified oracle hash
+  `0x951cc8bd72fc849c`, 26.4 upscale-sensitive columns, real hit (-12547840,63,13669712) in all 7 groups.
+  **Core tests 3548 checks PASS (60s)**; no full smoke/benchmark/frame run; no version bump/package/tag.
+  Details: [docs/research/java-versions-worldtype-adaptation.md](docs/research/java-versions-worldtype-adaptation.md).
+
 ## [0.5.15] - 2026-12-27
 
 ### Added — world types (LargeBiomes / SingleSwamp / Amplified) + GPU world-type search; Fixed — BUG-001..004
