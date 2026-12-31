@@ -364,15 +364,19 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 > 实测命令：
 > `build\bin\Release\witchfinder_tests.exe --benchmark --version 6 --seed -143551518615525778 --center-x 0 --center-z 0 --radius 30000000 --threads 12 --threshold -10 --gpu`
 
-### 全部 7 个 Java 版本组原生精确档
+### 全部 11 个 Java 版本组原生精确档
 
-- 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4 均使用自研 native 引擎：
+- 26.4、26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、**1.20–1.20.6、1.19.3–1.19.4、1.19–1.19.2、1.18–1.18.2**
+  （后 4 组为 B-003 新增、尚未发布）均使用自研 native 引擎：
   逐版本真实 RTree / 群系门 + 共享精确地形 / carver / aquifer / 高度图 + exact start gate / HPos。
-- 26.4 高度已 288,000/288,000 与 Oracle 一致；旧 era 仍有 1/288,000 列残余。
+- 26.4 高度已 288,000/288,000 与 Oracle 一致；旧 era 仍有极少数列残余：1.19.4/1.20.6 default 16 样本 0 差、1.20.6 全量 1345
+  chunk 仅 70 列（0.020%，多数 ±1）；1.18.2 受 inline worldgen 影响只能 feature-on 对拍（8 个无树叶 chunk 0 差；120 陆地 chunk 仅
+  2 列 oracle < 模型）。详见 [java-old-versions-support.md](docs/research/java-old-versions-support.md)。
 - **原生精准档（默认）**：GPU 全程或 CPU fast 预筛 + native exact 预测；候选发现是 **lossy**，可能漏候选。
 - **完全穷举档**：枚举全部 placement candidate，仅用 lossless `gate263_precheck` 修枝；不保证速度但
   **不会漏候选**（CPU-only，带 ETA、>60s 确认与大范围保护）。
-- 11 个公开参考点（26.2）exact 11/11；默认种子 target `(15008, −54, −2784)` 在 7 组一致。
+- 11 个公开参考点（26.2）exact 11/11；默认种子 target `(15008, −54, −2784)` 在全部 11 组一致（旧 4 组经 fast/exhaustive/GPU 与
+  early flags 验证）。
 - CPU 原生精准档的 early-structure / Beardifier 只提供保守 risk flags（`hposRisk()` / `--certified-only`），
   未逐列写回 HPos；stronghold 未 gate。GPU fast 档不计算这些 flags。结果请进游戏确认。
 

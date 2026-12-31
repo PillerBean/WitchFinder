@@ -44,6 +44,10 @@ static int mc_for_version_id(int version_id)
         case 4: return MC_1_21_4;
         case 5: return MC_1_21_3;
         case 6: return MC_26_4;
+        case 7: return MC_1_20_6;
+        case 8: return MC_1_19_4;
+        case 9: return MC_1_19_2;
+        case 10: return MC_1_18_2;
         default: return -1;
     }
 }

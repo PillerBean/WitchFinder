@@ -8,6 +8,10 @@
 #include "biome_lookup_215.h"
 #include "biome_lookup_21wd.h"
 #include "biome_lookup_20.h"
+#include "biome_lookup_18.h"
+#include "biome_lookup_192.h"
+#include "biome_lookup_194.h"
+#include "biome_lookup_120.h"
 #include "density263.h"
 #include "aquifer263.h"
 
@@ -33,6 +37,18 @@ void gate263_set_tree_version(int version)
     } else if (version == GATE263_TREE_20) {
         g_gate263_tree_version = GATE263_TREE_20;
         g_gate263_lookup = biome20_lookup;
+    } else if (version == GATE263_TREE_18) {
+        g_gate263_tree_version = GATE263_TREE_18;
+        g_gate263_lookup = biome18_lookup;
+    } else if (version == GATE263_TREE_192) {
+        g_gate263_tree_version = GATE263_TREE_192;
+        g_gate263_lookup = biome192_lookup;
+    } else if (version == GATE263_TREE_194) {
+        g_gate263_tree_version = GATE263_TREE_194;
+        g_gate263_lookup = biome194_lookup;
+    } else if (version == GATE263_TREE_120) {
+        g_gate263_tree_version = GATE263_TREE_120;
+        g_gate263_lookup = biome120_lookup;
     } else {
         g_gate263_tree_version = GATE263_TREE_263;
         g_gate263_lookup = biome263_lookup;

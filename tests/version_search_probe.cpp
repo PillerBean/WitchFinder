@@ -25,6 +25,7 @@ int main(int argc, char** argv) {
     int worldType = 0;
     int mode = 1;  // exhaustive (exact)
     bool gpu = false;
+    bool details = false;
     std::int64_t seed = -143551518615525778LL;
     std::int64_t cx = 0, cz = 0, radius = 256;
     int ymax = 320;
@@ -40,6 +41,7 @@ int main(int argc, char** argv) {
         else if (a == "--y-max") ymax = std::atoi(next());
         else if (a == "--mode") mode = std::atoi(next());
         else if (a == "--gpu") gpu = true;
+        else if (a == "--details") details = true;
     }
     SearchConfig cfg = defaultSearchConfig();
     cfg.seed = seed;
@@ -56,10 +58,14 @@ int main(int argc, char** argv) {
     cfg.maxResults = 0;
     const SearchOutcome o = runSearch(cfg);
     for (const SearchHit& h : o.hits) {
-        std::printf("%d %d %d\n", h.x, h.z, h.approxY);
+        if (details)
+            std::printf("%d %d %d flags=0x%x hposRisk=%d\n", h.x, h.z, h.approxY,
+                        static_cast<unsigned>(h.earlyRiskFlags), h.hposRisk ? 1 : 0);
+        else
+            std::printf("%d %d %d\n", h.x, h.z, h.approxY);
     }
-    std::printf("HITS %zu err=%d completed=%d usedGpu=%d\n", o.hits.size(),
+    std::printf("HITS %zu err=%d completed=%d usedGpu=%d detail=%s\n", o.hits.size(),
                 static_cast<int>(o.error), o.progress.completed ? 1 : 0,
-                o.usedGpu ? 1 : 0);
+                o.usedGpu ? 1 : 0, o.errorDetail.c_str());
     return (o.error == SearchError::None && o.progress.completed) ? 0 : 1;
 }

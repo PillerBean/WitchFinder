@@ -287,9 +287,9 @@ Check ($cmakeText -match 'WITCHFINDER_BUILD_GUI' -and $cmakeText -match 'WITCHFI
 # 10. v0.3.1: Java exact tier + map/zoom/D + Bedrock 96 hints ---------------
 Check ($headerText -match 'Q_PROPERTY\(bool javaExact READ javaExact') "QmlBridge declares javaExact (v0.3.1 Java exact precision tier)"
 Check ($headerText -match 'Q_PROPERTY\(QString javaPrecisionHint READ javaPrecisionHint') "QmlBridge declares javaPrecisionHint"
-Check ($bridgeText -match 'platform_ == 0 && javaNativeExactSupported\(v->id\)') "versionOptions[].exact is derived from javaNativeExactSupported() on the Java platform (all 7 groups native)"
+Check ($bridgeText -match 'platform_ == 0 && javaNativeExactSupported\(v->id\)') "versionOptions[].exact is derived from javaNativeExactSupported() on the Java platform (all 11 groups native)"
 Check ($bridgeText -match 'javaNativeExactSupported\(versionId_\)[\s\S]{0,260}\u5f53\u524d\u7248\u672c %1 \u6682\u65e0\u539f\u751f\u7cbe\u786e\u5f15\u64ce') "javaPrecisionHint distinguishes exact vs future fallback groups (native exact copy)"
-Check ($bridgeText -match '\u7cbe\u786e\u6863\uff1aWitchFinder \u539f\u751f\u7cbe\u786e\u5f15\u64ce' -and $bridgeText -match '1\.21\u20131\.21\.3\u300126\.4') "exact-tier hint names the native engine and lists all 7 groups"
+Check ($bridgeText -match '\u7cbe\u786e\u6863\uff1aWitchFinder \u539f\u751f\u7cbe\u786e\u5f15\u64ce' -and $bridgeText -match '1\.18\u20131\.18\.2' -and $bridgeText -match '1\.20\u20131\.20\.6' -and $bridgeText -match '1\.21\u20131\.21\.3' -and $bridgeText -match '26\.4') "exact-tier hint names the native engine and lists all 11 groups (incl. 1.18-1.20.6)"
 Check ($bridgeText -match '\u539f\u751f\u7cbe\u786e\u6863 \u00b7 \u7cbe\u786e Y \u2264') "Java exact search log says native exact tier / exact Y"
 Check (($searchText -match 'page\.currentVersionOption\.exact === true') -and ($qmlText -match '\u539f\u751f\u7cbe\u786e\u6863') -and ($qmlText -match '\u7cbe\u786e Y')) "SearchPage consumes versionOptions.exact and renders native-exact copy (long precision hint removed in v0.5.6 UI simplification)"
 Check ($searchText -match '\u6ca1\u6709\u627e\u5230\u7cbe\u786e Y \u2264 %1 \u7684\u5019\u9009') "exact-tier empty state uses exact-Y copy (not estimated-Y)"
@@ -604,6 +604,17 @@ foreach ($f in $qmlFiles) {
 }
 Check ($hoverBad.Count -eq 0) ("BUG-003: no hover (containsMouse/hovered) color falls back to transparent/black across all QML" + $(if ($hoverBad.Count -gt 0) { "; bad: " + ($hoverBad -join " | ") } else { "" }))
 Check ($fieldText -match 'Theme\.alpha\(Theme\.surfaceHover,\s*0\)' -and (Read-Text (Join-Path $qmlDir "components\AppButton.qml")) -match 'Theme\.alpha\([^\n]+,\s*0\)' -and (Read-Text (Join-Path $qmlDir "Main.qml")) -match 'Theme\.alpha\(Theme\.sidebarHover,\s*0\)') "BUG-003: hover transitions start from Theme.alpha(target,0) (same RGB, alpha 0) instead of transparent black (Field/AppButton/Main verified)"
+
+# --- B-003: 1.18–1.20.6 Java version support (unreleased) -------------------
+$vrText = Read-Text (Join-Path $RepoRoot "src\core\worldgen\version_registry.cpp")
+$gateText = Read-Text (Join-Path $RepoRoot "src\core\worldgen\java263\gate263.c")
+$gateHText = Read-Text (Join-Path $RepoRoot "src\core\worldgen\java263\gate263.h")
+$predText = Read-Text (Join-Path $RepoRoot "src\core\worldgen\java263\java263_predictor.cpp")
+$gpuText = Read-Text (Join-Path $RepoRoot "src\core\gpu\java263_opencl.cpp")
+Check (($vrText -match '\{7, Platform::Java, "1\.20–1\.20\.6"') -and ($vrText -match '\{8, Platform::Java, "1\.19\.3–1\.19\.4"') -and ($vrText -match '\{9, Platform::Java, "1\.19–1\.19\.2"') -and ($vrText -match '\{10, Platform::Java, "1\.18–1\.18\.2"') -and ($bridgeText -match 'return versionId >= 0 && versionId <= 10;')) "B-003: version registry adds old Java groups 7=1.20–1.20.6, 8=1.19.3–1.19.4, 9=1.19–1.19.2, 10=1.18–1.18.2; bridge accepts ids 0..10 (11 native Java groups)"
+Check (($gateHText -match 'GATE263_TREE_18 6' -and $gateHText -match 'GATE263_TREE_192 7' -and $gateHText -match 'GATE263_TREE_194 8' -and $gateHText -match 'GATE263_TREE_120 9') -and ($gateText -match 'biome18_lookup' -and $gateText -match 'biome192_lookup' -and $gateText -match 'biome194_lookup' -and $gateText -match 'biome120_lookup') -and ($predText -match 'case 7: return GATE263_TREE_120' -and $predText -match 'case 10: return GATE263_TREE_18') -and ($gpuText -match 'TreeBuffers trees\[10\]' -and $gpuText -match 'tree >= 10')) "B-003: old RTree dispatch wired CPU+GPU (trees 6..9 = 18/192/194/120; predictor ids 7..10; GPU tree cache 10 slots)"
+Check (($predText -match 'versionId >= 0 && versionId <= 6\) \{[\s\S]{0,800}34, 12, 94251327') -and ($predText -match 'versionId >= 0 && versionId <= 7\) \{[\s\S]{0,400}34, 8, 83469867') -and ($predText -match 'versionId >= 0 && versionId <= 9\) \{[\s\S]{0,400}24, 8, 20083232')) "B-003: early-risk structure existence gates: trial_chambers only ids 0..6, trail_ruins ids 0..7, ancient_city ids 0..9 (no false old-version risk flags)"
+Check ((Read-Text (Join-Path $RepoRoot "src\ui\qml\components\HelpOverlay.qml")) -match '全部 11 个版本组' -and (Read-Text (Join-Path $RepoRoot "src\ui\qml\components\HelpOverlay.qml")) -match '1\.18–1\.18\.2' -and $bridgeText -match '1\.18–1\.18\.2') "B-003: UI/help/exact-tier hint updated from 7 to 11 Java groups including 1.18–1.20.6"
 
 if ($script:failures -eq 0) {
     Write-Host "`nUI STATIC CHECKS PASSED ($($script:checks) checks)" -ForegroundColor Green

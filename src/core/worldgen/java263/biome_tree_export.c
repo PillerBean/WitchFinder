@@ -5,6 +5,9 @@
 #include "../cubiomes_port/tables/btree215.h"
 #include "../cubiomes_port/tables/btree21wd.h"
 #include "../cubiomes_port/tables/btree20.h"
+#include "../cubiomes_port/tables/btree18.h"
+#include "../cubiomes_port/tables/btree192.h"
+#include "../cubiomes_port/tables/btree19.h"
 
 #define EXPORT_CASE(tag, arr, plus)                                            \
     case tag:                                                                  \
@@ -27,6 +30,10 @@ int biome263_export_tree(int tree, BiomeTreeExport* out) {
         EXPORT_CASE(3, btree215, 0);
         EXPORT_CASE(4, btree21wd, 0);
         EXPORT_CASE(5, btree20, 0);
+        EXPORT_CASE(6, btree18, 0);
+        EXPORT_CASE(7, btree192, 0);
+        EXPORT_CASE(8, btree19, 0);
+        EXPORT_CASE(9, btree20, 0);
         default: return 0;
     }
 }

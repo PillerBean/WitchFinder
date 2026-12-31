@@ -129,12 +129,18 @@ std::uint32_t earlyRiskFlagsFor(std::uint64_t seed, int hcx, int hcz,
     // 26.2 is validated against actual trial starts, but 1.21.x/26.4 layouts
     // are not independently mapped; for every non-26.3 version use a wider
     // +/-8 chunk envelope (conservative over-approximation).
-    const int trialReach = (versionId == 0) ? 5 : 8;
-    bool trial = false;
-    for (int cx = hcx - trialReach; cx <= hcx + trialReach && !trial; cx++)
-        for (int cz = hcz - trialReach; cz <= hcz + trialReach; cz++)
-            if (isRandomSpreadChunk(seed, cx, cz, 34, 12, 94251327)) { trial = true; break; }
-    if (trial) flags |= kRiskTrialChambers;
+    // B-003: trial chambers were added in 1.21 (24w20a etc); none of the older
+    // B-003 groups (ids 7..10 = 1.18–1.20.6) has them.  Previously this loop
+    // ran for every non-26.3 version and could flag false trial risk on old
+    // hits (dropping them from certifiedOnly).
+    if (versionId >= 0 && versionId <= 6) {
+        const int trialReach = (versionId == 0) ? 5 : 8;
+        bool trial = false;
+        for (int cx = hcx - trialReach; cx <= hcx + trialReach && !trial; cx++)
+            for (int cz = hcz - trialReach; cz <= hcz + trialReach; cz++)
+                if (isRandomSpreadChunk(seed, cx, cz, 34, 12, 94251327)) { trial = true; break; }
+        if (trial) flags |= kRiskTrialChambers;
+    }
     // Other Beardifier-capable structures: coarse placement-radius flags only
     // (deliberately over-approximate; geometry is not modelled).
     {
@@ -142,18 +148,24 @@ std::uint32_t earlyRiskFlagsFor(std::uint64_t seed, int hcx, int hcz,
         for (int cx = hcx - 6; cx <= hcx + 6 && !other; cx++)
             for (int cz = hcz - 6; cz <= hcz + 6; cz++)
                 if (isRandomSpreadChunk(seed, cx, cz, 34, 8, 10387312)) { other = true; break; } // villages
-        for (int cx = hcx - 6; cx <= hcx + 6 && !other; cx++)
-            for (int cz = hcz - 6; cz <= hcz + 6; cz++)
-                if (isRandomSpreadChunk(seed, cx, cz, 34, 8, 83469867)) { other = true; break; } // trail_ruins
+        // B-003: trail ruins exist in 1.20+ (ids 0..7), not in 1.19.x/1.18.
+        if (versionId >= 0 && versionId <= 7) {
+            for (int cx = hcx - 6; cx <= hcx + 6 && !other; cx++)
+                for (int cz = hcz - 6; cz <= hcz + 6; cz++)
+                    if (isRandomSpreadChunk(seed, cx, cz, 34, 8, 83469867)) { other = true; break; } // trail_ruins
+        }
         for (int cx = hcx - 6; cx <= hcx + 6 && !other; cx++)
             for (int cz = hcz - 6; cz <= hcz + 6; cz++)
                 if (isRandomSpreadChunk(seed, cx, cz, 32, 8, 165745296) &&
                     // pillagerOutpostFrequency takes BLOCK coordinates (it
                     // shifts >>4 itself); cx/cz above are chunk coordinates.
                     pillagerOutpostFrequency(seed, cx * 16, cz * 16)) { other = true; break; } // outposts
-        for (int cx = hcx - 8; cx <= hcx + 8 && !other; cx++)
-            for (int cz = hcz - 8; cz <= hcz + 8; cz++)
-                if (isRandomSpreadChunk(seed, cx, cz, 24, 8, 20083232)) { other = true; break; } // ancient_cities
+        // B-003: ancient cities exist in 1.19+ (ids 0..9), not in 1.18.
+        if (versionId >= 0 && versionId <= 9) {
+            for (int cx = hcx - 8; cx <= hcx + 8 && !other; cx++)
+                for (int cz = hcz - 8; cz <= hcz + 8; cz++)
+                    if (isRandomSpreadChunk(seed, cx, cz, 24, 8, 20083232)) { other = true; break; } // ancient_cities
+        }
         if (other) flags |= kRiskOtherBeardCoarse;
     }
     // mineshaft: exact 26.3 piece geometry.  Placement is frequency 0.004
@@ -332,6 +344,10 @@ int treeForVersionId(int versionId) {
         case 4: return GATE263_TREE_21WD; // 1.21.4
         case 5: return GATE263_TREE_20;   // 1.21-1.21.3
         case 6: return GATE263_TREE_264;  // 26.4
+        case 7: return GATE263_TREE_120;  // 1.20-1.20.6
+        case 8: return GATE263_TREE_194;  // 1.19.3-1.19.4
+        case 9: return GATE263_TREE_192;  // 1.19-1.19.2
+        case 10: return GATE263_TREE_18;  // 1.18-1.18.2
         default: return -1;
     }
 }

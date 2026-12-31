@@ -43,6 +43,14 @@ extern "C" {
 #define GATE263_TREE_215 3
 #define GATE263_TREE_21WD 4
 #define GATE263_TREE_20 5
+/* B-003 older Java groups: 1.18–1.18.2 (btree18), 1.19–1.19.2 (btree192),
+ * 1.19.3–1.19.4 (btree19), 1.20–1.20.6 (btree20 — the pre-1.21 tree; note
+ * GATE263_TREE_20 above is the 1.21–1.21.3 tree generated from btree20 too but
+ * kept under its original historical id). */
+#define GATE263_TREE_18 6
+#define GATE263_TREE_192 7
+#define GATE263_TREE_194 8
+#define GATE263_TREE_120 9
 void gate263_set_tree_version(int version);
 int gate263_tree_version(void);
 

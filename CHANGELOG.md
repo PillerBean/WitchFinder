@@ -3,6 +3,32 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - 2026-12-31
+
+### Added — B-003 remaining Java versions 1.18–1.20.6 (commit only, not released)
+
+- Java now supports **11 groups** (was 7): appended ids 7..10 = `1.20–1.20.6`, `1.19.3–1.19.4`,
+  `1.19–1.19.2`, `1.18–1.18.2` (MC_1_20_6/1_19_4/1_19_2/1_18_2). Existing ids/default unchanged;
+  default remains 26.4. UI/help/About/LowY/exact-tier hint/i18n updated to 11 groups.
+- New real RTrees from cubiomes tables: `biome_lookup_{18,192,194,120}` (10-ary 8421/8438; 6-ary 9112);
+  gate tree ids 6..9, GPU export + `trees[10]` (order-10 path exercised); predictor 7..10; cubiomes map/biome;
+  `mc_for_version_id` + early-existence gates fixed (trial_chambers only ids 0..6, trail_ruins 0..7,
+  ancient_city 0..9; previously old hits could get false trial flags).
+- Real server oracles (seed -143551518615525778): 1.19.4/1.20.6 **default & amplified 16/16 sample chunks 0 diff**
+  (hashes 0x0862f8bfda266577 / 0x951cc8bd72fc849c); 1.19.4 amplified 150-chunk sample 0 diff; 1.20.6 amplified
+  200-chunk sample 1 legacy −7 col. 1.20.6 default 1345 chunks: 70 cols/24 chunks legacy residual (0.020%, mostly
+  ±1, a few cave/fluid −43/−38/−15; same columns on 1.19.4); 1.19.4 200-chunk sample 1 col −1. 1.18.2 default
+  (inline worldgen, features on): 8 clean sample chunks 0 diff; 120 land chunks only 2 oracle<model cols (same
+  −38 legacy cave column; −1) vs 879 feature-added cols → no structural 1.18 divergence observed; shared engine
+  retained, residual documented. LargeBiomes normal vs large splines numerically equal (verified; no table change).
+- Known default hit (15008,−54,−2784) found by CPU fast/exhaustive and GPU fast in all four old groups; early
+  flags clean. Core `testB003OldJavaVersions` (+61 checks) → **3757 checks PASS**; `testB002VersionAdaptation`
+  amplified hash loop extended to 11 groups.
+- Not done/limits: old real hut/HPos server validation (terrain-only + known-hit search only); full NBT biome
+  validation for old RTrees (structural + known-hit gate only); 1.19.2 real world (inline, assumed equal to 1.19.4);
+  1.18/1.18.1 not separately oracled; old Large/Single real oracle; no version bump/package/tag/release.
+  Details: docs/research/java-old-versions-support.md.
+
 ## [Unreleased] - 2026-12-28
 
 ### Added — B-002 other Java version groups' world-type/terrain oracle adaptation (commit only, not released)

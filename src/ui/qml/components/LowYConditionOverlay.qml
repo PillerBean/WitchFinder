@@ -109,7 +109,7 @@ AppModal {
         heading: qsTranslate("WitchFinder", "Java 精度档（v%1）").arg(Qt.application.version)
         lines: [
             qsTranslate("WitchFinder", "精确档：WitchFinder 原生精确引擎（逐版本真实 RTree / 群系门 + 精确 footprint 地形高度 + early-structure risk flags）。按实际朝向的 7×9 / 9×7 footprint 取地表高度并平均；26.2 与 26.4 的 11 个公开参考点均与 trueY 11/11 一致。"),
-            qsTranslate("WitchFinder", "支持全部 7 个 Java 组（26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）。26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 仍有 1 列残余（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。"),
+            qsTranslate("WitchFinder", "支持全部 11 个 Java 组（26.4、26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、1.20–1.20.6、1.19.3–1.19.4、1.19–1.19.2、1.18–1.18.2）。26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 仍有 1 列残余（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。"),
             qsTranslate("WitchFinder", "两档（仅 Java）：原生精准档（默认）用 native qy14 climate 嗅探 + 实际 footprint 中心 baseheight 预筛，再精确重算；速度快但候选发现不保证穷尽。完全穷举档逐个 placement candidate、仅用无损 precheck，不漏候选但慢：默认范围约 4–5 分钟（自动 10 线程 / 12 线程；单线程约 15 分钟）。只提醒、不阻止开始：显示预计耗时，并说明仅使用 CPU，已开启的 GPU 不参与。"),
             qsTranslate("WitchFinder", "默认范围（种子 -143551518615525778、中心 0,0、半径 262,144）下，原生精准档为 Y −54：v0.5.12 实测约 0.08–0.11 s（12 线程，best 0.082 / median 0.107 s）/ 0.336–0.358 s（单线程），机器相关（Ryzen 5 5600，详见 docs/release-notes-v0.5.12.md）；当前实现采用 erosion 部分和早退 gate、角点高度缓存、动态 band 调度与 TLS 并行；进度与提前取消已接入。LowYSwampHut 2.0.3 引擎已移除；cubiomes 仅保留群系地图与 RTree 数据表用途。"),
             qsTranslate("WitchFinder", "原生精确档由本地引擎离线计算，不是官方游戏内实测或真实结构生成；仍建议进游戏确认。")
@@ -150,7 +150,7 @@ AppModal {
         visible: !backend.isBedrock && !backend.javaExact
         heading: qsTranslate("WitchFinder", "当前公式（原生精确档）")
         lines: [
-            qsTranslate("WitchFinder", "当前 7 个 Java 组均使用原生精确档；近似档仅作为未来暂无原生引擎版本的回退口径（cubiomes 等效地形按 footprint 平均地表高度）。"),
+            qsTranslate("WitchFinder", "当前 11 个 Java 组均使用原生精确档；近似档仅作为未来暂无原生引擎版本的回退口径（cubiomes 等效地形按 footprint 平均地表高度）。"),
             qsTranslate("WitchFinder", "先用所选版本的 cubiomes 等效算法求每个区域的女巫小屋候选原点，并检查群系是否为沼泽（群系门）。不同版本组对应各自的群系 / 群系算法。"),
             qsTranslate("WitchFinder", "按朝向取 footprint：南 / 北 → 7×9，东 / 西 → 9×7（X×Z，共 63 列）。"),
             qsTranslate("WitchFinder", "对 footprint 的 63 列取所选版本 cubiomes 等效地形噪声的地表高度，求和后整数除以 63（向零取整），得到「估算 Y」。"),
@@ -173,7 +173,7 @@ AppModal {
         lines: [
             qsTranslate("WitchFinder", "旧 26.4 近似档（已被原生精确档取代）：8/11 完全一致 · 10/11 误差 ≤1 格 · 11/11 误差 ≤10 格；最大偏差为第 11 点的 −9 格。"),
             qsTranslate("WitchFinder", "已知种子 -143551518615525778 的 (15008, -2784)：26.3 与 26.4 原生精确档均为 Y −54。"),
-            qsTranslate("WitchFinder", "参考点分布在全图；搜索范围已可调，默认中心 (0, 0)、半径 262,144 格，只覆盖其中的第 2 点。当前 7 个 Java 组均用原生精确档；实际表现请以游戏内验证为准。")
+            qsTranslate("WitchFinder", "参考点分布在全图；搜索范围已可调，默认中心 (0, 0)、半径 262,144 格，只覆盖其中的第 2 点。当前 11 个 Java 组均用原生精确档；实际表现请以游戏内验证为准。")
         ]
     }
 

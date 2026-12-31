@@ -27,6 +27,11 @@ extern "C" {
 #include "core/worldgen/java263/height263.h"
 }
 #include "core/worldgen/java263/java263_predictor.h"
+#include "core/worldgen/java263/biome_tree_export.h"
+#include "core/worldgen/java263/biome_lookup_18.h"
+#include "core/worldgen/java263/biome_lookup_192.h"
+#include "core/worldgen/java263/biome_lookup_194.h"
+#include "core/worldgen/java263/biome_lookup_120.h"
 #include "core/worldgen/version_registry.h"
 #include "core/gpu/java263_opencl.h"
 
@@ -50,6 +55,7 @@ int main(int argc, char** argv) {
     std::string chunksArg;
     std::string outPath;
     std::string gpuColumnsArg;
+    bool oldTreeCheck = false;
     for (int i = 1; i + 1 < argc; ++i) {
         const std::string a = argv[i];
         if (a == "--version") versionId = std::atoi(argv[++i]);
@@ -59,6 +65,7 @@ int main(int argc, char** argv) {
         } else if (a == "--chunks") chunksArg = argv[++i];
         else if (a == "--out") outPath = argv[++i];
         else if (a == "--gpu-columns") gpuColumnsArg = argv[++i];
+        else if (a == "--old-tree-check") oldTreeCheck = true;
     }
     const VersionInfo* vi = findVersion(versionId);
     if (!vi || vi->platform != Platform::Java) {
@@ -66,6 +73,29 @@ int main(int argc, char** argv) {
         return 2;
     }
     if (worldType < 0 || worldType > 3) { std::fprintf(stderr, "bad world type\n"); return 2; }
+    if (oldTreeCheck) {
+        struct TC { int tree; int (*validate)(); const char* name; };
+        const TC trees[] = {
+            {GATE263_TREE_18, biome18_validate_tree, "1.18-1.18.2"},
+            {GATE263_TREE_192, biome192_validate_tree, "1.19-1.19.2"},
+            {GATE263_TREE_194, biome194_validate_tree, "1.19.3-1.19.4"},
+            {GATE263_TREE_120, biome120_validate_tree, "1.20-1.20.6"},
+        };
+        for (const TC& t : trees) {
+            BiomeTreeExport ex{};
+            const int ok = biome263_export_tree(t.tree, &ex);
+            std::printf("tree %d (%s): validate_problems=%d export=%d nodes=%d params=%d steps=%d order=%d\n",
+                        t.tree, t.name, t.validate(), ok, ex.nodeCount, ex.paramCount,
+                        ex.stepCount, ex.order);
+            gate263_set_tree_version(t.tree);
+            gate263_set_world_type(0);
+            gate263_init(static_cast<std::uint64_t>(seed));
+            const int sy = gate263_start_y(15008, -2784);
+            std::printf("  known hit chunk 938,-174 center: start_y=%d gate=%d precheck=%d\n",
+                        sy, gate263_gate(sy, 3752, -696), gate263_precheck(3752, -696));
+        }
+        return 0;
+    }
     std::vector<std::pair<int, int>> chunks;
     {
         std::stringstream ss(chunksArg);

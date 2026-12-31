@@ -242,7 +242,7 @@ struct Runtime {
     cl_ulong aqHi = 0;
 
     // RTree tables (seed-independent, lazily uploaded once per tree id).
-    TreeBuffers trees[6];
+    TreeBuffers trees[10];  // GATE263_TREE_* 0..9 (B-003 adds 18/192/194/120)
 
     // QA-only one-shot failure injection (WF_GPU_FAIL_RUNTIME_ONCE) consumed.
     bool runtimeFailOnceConsumed = false;
@@ -978,7 +978,7 @@ void releaseRuntimeObjects(Runtime& rt) {
 
 // Upload one version's exact RTree tables (seed-independent, cached by tree id).
 bool ensureTree(Runtime& rt, int tree, std::string* err) {
-    if (tree < 0 || tree >= 6) {
+    if (tree < 0 || tree >= 10) {
         *err = "unsupported RTree id " + std::to_string(tree);
         return false;
     }
@@ -1669,7 +1669,7 @@ GateBatchResult gateCandidates(std::uint64_t seed, int versionId,
         return out;
     }
     const int tree = gateTreeForVersion(versionId);
-    if (tree < 0 || tree >= 6)
+    if (tree < 0 || tree >= 10)
         return fail("unsupported versionId for RTree gate: " + std::to_string(versionId));
     if (n > 0xffffffffull) return fail("gate input too large");
     if (!ensureSeedPacks(rt, seed, worldType, &err)) return fail(err);

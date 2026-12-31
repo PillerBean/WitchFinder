@@ -42,6 +42,10 @@ extern "C" {
 #include "core/worldgen/java263/noise263.h"
 #include "core/worldgen/java263/rng.h"
 #include "core/worldgen/java263/spline.h"
+#include "core/worldgen/java263/biome_lookup_18.h"
+#include "core/worldgen/java263/biome_lookup_192.h"
+#include "core/worldgen/java263/biome_lookup_194.h"
+#include "core/worldgen/java263/biome_lookup_120.h"
 }
 #include "core/worldgen/java263/java263_predictor.h"
 #include "core/worldgen/version_registry.h"
@@ -529,22 +533,26 @@ void testSeedParsingAndConfig() {
 // ---------------------------------------------------------------------------
 void testVersionRegistry() {
     const char* javaLabels[] = {"26.4", "26.3", "26.2", "1.21.6–26.1.2",
-                                "1.21.5", "1.21.4", "1.21–1.21.3"};
-    const int javaIds[] = {6, 0, 1, 2, 3, 4, 5};
+                                "1.21.5", "1.21.4", "1.21–1.21.3",
+                                "1.20–1.20.6", "1.19.3–1.19.4",
+                                "1.19–1.19.2", "1.18–1.18.2"};
+    const int javaIds[] = {6, 0, 1, 2, 3, 4, 5, 7, 8, 9, 10};
     const int expectedJavaMc[] = {MC_26_4, MC_26_3, MC_26_2, MC_26_1,
-                                  MC_1_21_5, MC_1_21_4, MC_1_21_3};
+                                  MC_1_21_5, MC_1_21_4, MC_1_21_3,
+                                  MC_1_20_6, MC_1_19_4, MC_1_19_2, MC_1_18_2};
     const char* bedrockLabels[] = {
         "26.60–26.71", "26.40–26.52", "26.30–26.35", "26.20–26.23", "1.21.60–26.13",
         "1.21.50–1.21.51", "1.20–1.21.44", "1.19", "1.18", "1.16–1.17.41", "1.14",
         "1.7–1.13", "1.4–1.6", "1.2", "1.1", "1.0", "0.14–0.16"};
 
-    // 7 Java groups (26.4 is the newest/default) + 17 Bedrock groups.
-    EXPECT_EQ(allVersions().size(), 24);
-    EXPECT_EQ(versionsForPlatform(Platform::Java).size(), 7);
+    // 11 Java groups (26.4 newest/default; B-003 adds 1.18–1.20.6)
+    // + 17 Bedrock groups.
+    EXPECT_EQ(allVersions().size(), 28);
+    EXPECT_EQ(versionsForPlatform(Platform::Java).size(), 11);
     EXPECT_EQ(versionsForPlatform(Platform::Bedrock).size(), 17);
 
     std::vector<const VersionInfo*> java = versionsForPlatform(Platform::Java);
-    for (int i = 0; i < 7; ++i) {
+    for (int i = 0; i < 11; ++i) {
         const VersionInfo* v = java[static_cast<std::size_t>(i)];
         EXPECT(v != nullptr);
         if (!v) continue;
@@ -558,8 +566,8 @@ void testVersionRegistry() {
         EXPECT(findVersion(javaIds[i]) == v);
     }
     // All Java biome groups must map to distinct MCVersion values (26.4 newest).
-    for (int a = 0; a < 7; ++a) {
-        for (int b = a + 1; b < 7; ++b) {
+    for (int a = 0; a < 11; ++a) {
+        for (int b = a + 1; b < 11; ++b) {
             EXPECT(java[static_cast<std::size_t>(a)]->javaMc !=
                    java[static_cast<std::size_t>(b)]->javaMc);
         }
@@ -590,7 +598,11 @@ void testVersionRegistry() {
     EXPECT(versionForBedrockIndex(-1) == nullptr);
     EXPECT(versionForBedrockIndex(17) == nullptr);
     EXPECT(findVersion(-1) == nullptr);
-    EXPECT(findVersion(7) == nullptr);
+    EXPECT(findVersion(7) != nullptr);   // 1.20–1.20.6
+    EXPECT(findVersion(8) != nullptr);   // 1.19.3–1.19.4
+    EXPECT(findVersion(9) != nullptr);   // 1.19–1.19.2
+    EXPECT(findVersion(10) != nullptr);  // 1.18–1.18.2
+    EXPECT(findVersion(11) == nullptr);
     EXPECT(findVersion(99) == nullptr);
     EXPECT(findVersion(117) == nullptr);
     EXPECT(findVersion(9999) == nullptr);
@@ -604,6 +616,8 @@ void testVersionRegistry() {
     EXPECT_EQ(ws.versionId, 6);  // Java 26.4, matches SearchConfig / registry default
     EXPECT_EQ(ws.bedrockSimDistance, kDefaultBedrockSimDistance);
     EXPECT(makeWorldGen(WorldGenSettings{1, Platform::Java, 100, 8}) == nullptr);
+    EXPECT(makeWorldGen(WorldGenSettings{1, Platform::Java, 7, 8}) != nullptr);
+    EXPECT(makeWorldGen(WorldGenSettings{1, Platform::Java, 10, 8}) != nullptr);
     EXPECT(makeWorldGen(WorldGenSettings{1, Platform::Bedrock, 0, 8}) == nullptr);
     EXPECT(makeWorldGen(WorldGenSettings{1, Platform::Java, 9999, 8}) == nullptr);
     EXPECT(makeWorldGen(WorldGenSettings{1, Platform::Java, 6, 8}) != nullptr);
@@ -626,6 +640,12 @@ void testVersionRegistry() {
         auto v6 = makeCubiomesWorldGenForVersion(kKnownSeed, 6);
         auto* c6 = dynamic_cast<CubiomesWorldGen*>(v6.get());
         EXPECT(c6 != nullptr && c6->javaMc() == MC_26_4);
+        auto v7 = makeCubiomesWorldGenForVersion(kKnownSeed, 7);
+        auto* c7 = dynamic_cast<CubiomesWorldGen*>(v7.get());
+        EXPECT(c7 != nullptr && c7->javaMc() == MC_1_20_6);
+        auto v10 = makeCubiomesWorldGenForVersion(kKnownSeed, 10);
+        auto* c10 = dynamic_cast<CubiomesWorldGen*>(v10.get());
+        EXPECT(c10 != nullptr && c10->javaMc() == MC_1_18_2);
         EXPECT(makeCubiomesWorldGenForVersion(kKnownSeed, 104) == nullptr);
         EXPECT(makeCubiomesWorldGenForVersion(kKnownSeed, 9999) == nullptr);
     }
@@ -4347,7 +4367,7 @@ void testB002VersionAdaptation() {
     // Identical for 1.21.3 / 1.21.4 / 1.21.5 / 26.1.2 / 26.2 / 26.3 / 26.4.
     const std::uint64_t kAmp16Hash = 0x951cc8bd72fc849cULL;
     bool allHash = true;
-    for (int vid = 0; vid <= 6; ++vid) {
+    for (int vid = 0; vid <= 10; ++vid) {
         gate263_set_tree_version(java263::gateTreeForVersion(vid));
         gate263_set_world_type(3);
         java263_ctx* ctx = java263_ctx_create(seed);
@@ -4366,7 +4386,7 @@ void testB002VersionAdaptation() {
         if (x != kAmp16Hash) allHash = false;
         java263_ctx_destroy(ctx);
     }
-    std::printf("B-002 version adaptation: 7 groups amplified 16-chunk oracle hash "
+    std::printf("B-002 version adaptation: 11 groups amplified 16-chunk oracle hash "
                 "equals real 0x951cc8bd72fc849c: %d\n", allHash ? 1 : 0);
 
     // 26.4 upscale-sensitive columns: oracle 26.4 values 96/101/74 at these
@@ -4465,6 +4485,124 @@ void testB002VersionAdaptation() {
     gate263_set_world_type(previousWorldType);
     if (previousWorldType != 3) {
         EXPECT_EQ(d263_world_type(), previousWorldType == 1 ? 1 : 0);
+    }
+}
+
+// B-003: remaining old Java groups (ids 7..10 = 1.20–1.20.6, 1.19.3–1.19.4,
+// 1.19–1.19.2, 1.18–1.18.2).  Real default terrain-only oracles:
+//   1.20.6 / 1.19.4 16 sampled chunks = 0 column diff vs the shared engine;
+//   every old group's amplified 16-chunk oracle hash is the same 0x951c...;
+//   1.20.6/1.19.4 full worlds (1345/1762 chunks) differ only in 70 legacy
+//   columns (24 chunks, mostly ±1; a few cave/fluid columns up to 43) —
+//   same residual class as the other legacy groups.
+void testB003OldJavaVersions() {
+    const std::uint64_t seed = static_cast<std::uint64_t>(kKnownSeed);
+    const int prevTree = gate263_tree_version();
+    const int prevWorldType = gate263_world_type();
+    EXPECT(biome18_validate_tree() == 0);
+    EXPECT(biome192_validate_tree() == 0);
+    EXPECT(biome194_validate_tree() == 0);
+    EXPECT(biome120_validate_tree() == 0);
+
+    struct Sample { int cx, cz; };
+    static const Sample samples[16] = {
+        {-1171312, -1137883}, {938, -174}, {478287, -1681613}, {-784240, 854357},
+        {515500, 1079060}, {750532, -42620}, {-1695826, 1270252}, {1824390, -784960},
+        {908439, -1128692}, {-853420, -1369459}, {-1172276, 390280}, {-3326, -2235},
+        {107, 260}, {0, 0}, {5000, 5000}, {-10000, 8000},
+    };
+    const std::uint64_t kDefault16Hash = 0x0862f8bfda266577ULL;
+    const std::uint64_t kAmp16Hash = 0x951cc8bd72fc849cULL;
+    bool defaultOk = true, ampOk = true;
+    for (int vid = 7; vid <= 10; ++vid) {
+        gate263_set_tree_version(java263::gateTreeForVersion(vid));
+        gate263_set_world_type(0);
+        java263_ctx* ctx = java263_ctx_create(seed);
+        EXPECT(ctx != nullptr);
+        if (!ctx) continue;
+        std::uint64_t x = 1469598103934665603ULL;
+        for (const Sample& s : samples) {
+            int h[256];
+            java263_eval_chunk(ctx, s.cx, s.cz, 1, h);
+            for (int i = 0; i < 256; ++i) {
+                x ^= static_cast<std::uint32_t>(h[i]);
+                x *= 1099511628211ULL;
+            }
+        }
+        EXPECT_EQ(x, kDefault16Hash);  // real 1.20.6 & 1.19.4 terrain-only hash
+        if (x != kDefault16Hash) defaultOk = false;
+        java263_ctx_destroy(ctx);
+        // Amplified 16-chunk hash is identical to 26.3/1.20.6 real oracle.
+        gate263_set_world_type(3);
+        java263_ctx* actx = java263_ctx_create(seed);
+        EXPECT(actx != nullptr);
+        if (actx) {
+            std::uint64_t ax = 1469598103934665603ULL;
+            for (const Sample& s : samples) {
+                int h[256];
+                java263_eval_chunk(actx, s.cx, s.cz, 1, h);
+                for (int i = 0; i < 256; ++i) {
+                    ax ^= static_cast<std::uint32_t>(h[i]);
+                    ax *= 1099511628211ULL;
+                }
+            }
+            EXPECT_EQ(ax, kAmp16Hash);
+            if (ax != kAmp16Hash) ampOk = false;
+            int h[256];
+            java263_eval_chunk_footprint(actx, 938, -174, 1, h);
+            EXPECT_EQ(java263_mean_height(h, 15008, -2784, 15016, -2778), 107);
+            java263_ctx_destroy(actx);
+        }
+    }
+    std::printf("B-003 old Java groups: default 16-chunk hash 0x0862f8bfda266577 == "
+                "real 1.20.6/1.19.4 (%d); amplified hash == real 1.20.6 (%d)\n",
+                defaultOk ? 1 : 0, ampOk ? 1 : 0);
+
+    // Known default hit (15008,-54,-2784): old RTree gates + CPU fast/exhaustive
+    // + no false trial/trail/ancient risk flags.
+    bool oldHitOk = true, oldFlagsClean = true;
+    for (int vid = 7; vid <= 10; ++vid) {
+        gate263_set_tree_version(java263::gateTreeForVersion(vid));
+        gate263_set_world_type(0);
+        gate263_init(seed);
+        EXPECT_EQ(gate263_start_y(15008, -2784), -55);
+        EXPECT_EQ(gate263_gate(-55, 3752, -696), 1);
+        EXPECT_EQ(gate263_precheck(3752, -696), 1);
+        for (int mode = 0; mode <= 1; ++mode) {
+            SearchConfig cfg = defaultSearchConfig();
+            cfg.seed = kKnownSeed;
+            cfg.versionId = vid;
+            cfg.worldType = WorldGenType::Default;
+            cfg.centerX = 15008;
+            cfg.centerZ = -2784;
+            cfg.radius = 128;
+            cfg.lowYMin = -64;
+            cfg.lowYThreshold = -40;
+            cfg.javaSearchMode = mode;
+            cfg.gpuAccel = false;
+            cfg.threads = 0;
+            cfg.maxResults = 0;
+            const SearchOutcome o = runSearch(cfg);
+            EXPECT(o.error == SearchError::None && o.progress.completed);
+            bool found = false;
+            for (const SearchHit& h : o.hits) {
+                if (h.x == 15008 && h.z == -2784 && h.approxY == -54) {
+                    found = true;
+                    if (h.earlyRiskFlags != 0 || h.hposRisk) oldFlagsClean = false;
+                }
+            }
+            EXPECT(found);
+            if (!found) oldHitOk = false;
+        }
+    }
+    std::printf("B-003 old Java groups: known default hit found by CPU fast+exhaustive "
+                "in all 4 old groups=%d; early-risk flags clean=%d\n",
+                oldHitOk ? 1 : 0, oldFlagsClean ? 1 : 0);
+
+    gate263_set_tree_version(prevTree);
+    gate263_set_world_type(prevWorldType);
+    if (prevWorldType != 3) {
+        EXPECT_EQ(d263_world_type(), prevWorldType == 1 ? 1 : 0);
     }
 }
 
@@ -5022,6 +5160,7 @@ int main(int argc, char** argv) {
     testWorldTypeSearchAndSingle();
     testWorldTypeAmplified();
     testB002VersionAdaptation();
+    testB003OldJavaVersions();
     testCancellationAndJob();
     testLowyExactPrecisionTier();
     testV031Bedrock96AndJavaFallback();

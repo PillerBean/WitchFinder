@@ -16,6 +16,7 @@
 | **BUG-003** | Bug | **Done** (2026-12-27) | 悬停动画总是从纯黑渐变，而不是从背景色渐变（问题处很多） |
 | **BUG-004** | Bug | **Done** (2026-12-27) | 检查更新动画卡顿（若是静止图片则改为动态） |
 | **B-002** | Feature | **Done** (2026-12-28) | 其他 Java 版本世界类型/地形生成适配：逐版本逆向 + 真机 amplified oracle 对拍 26.4/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3；共享引擎已适配（无新表/引擎），新增逐版本探针与 core 断言 |
+| **B-003** | Feature | **Done** (2026-12-31) | 补充剩余 Java 版本支持：Java 1.18–1.20.6 全部正式版（4 组：1.20–1.20.6 / 1.19.3–1.19.4 / 1.19–1.19.2 / 1.18–1.18.2），旧 RTree/GPU/early gates/UI 11 组 + 真机 oracle（未发布） |
 
 ## 2026-12-27 round 完成情况（只提交代码；未打包/未发布/未 bump 版本）
 
@@ -193,6 +194,40 @@
   large 残差 ±1 见上（26.4 11列/3chunk；1.21.5/26.2 13列/5chunk）；26.4 default 历史 7/288k 残差未在 amplified 出现，
   在 large 出现（疑 SurfaceExtensions/ChunkTerrainBuilder）；未跑全量
   smoke/benchmark/帧探针；不 bump/不打包/不发布（commit+push only）。
+
+---
+
+## 2026-12-31 round 5：B-003 补充剩余 Java 版本（1.18–1.20.6）（完成；仍只提交代码）
+
+**用户要求**：补充剩余版本的支持。此前 Java 只到 1.21+（7 组），1.20.6 及更早不支持；本轮追加 **Java 1.18–1.20.6**
+全部正式版 4 组（ids 7..10）：`1.20–1.20.6`（MC_1_20_6 / btree20）、`1.19.3–1.19.4`（MC_1_19_4 / btree19）、
+`1.19–1.19.2`（MC_1_19_2 / btree192）、`1.18–1.18.2`（MC_1_18_2 / btree18）。默认仍 26.4，既有 id 不动。
+详细：`docs/research/java-old-versions-support.md`、`_scratch/runs/20261231-old-java/re/AUDIT.md`。
+
+- **接入**：`version_registry` 4 组 + `qml_bridge` 0..10；UI/帮助/About/LowY/精确档 hint/i18n 改 11 组；由 cubiomes 真实表生成
+  `biome_lookup_{18,192,194,120}`（旧树结构校验 0 problems，节点 8421/8438/9112/9112）；`GATE263_TREE_*` 6..9；
+  `biome_tree_export`+GPU `trees[10]`（order10 路径已跑）；predictor 7→120,8→194,9→192,10→18；cubiomes map/biome/estimate 用旧 MC。
+  旧4组 `version_search_probe` CPU fast/exhaustive 与 GPU fast 在已知 default hit (15008,−54,−2784) 均命中。
+- **early-risk 修复**：trial_chambers 仅 id0..6、trail_ruins 仅0..7、ancient_city 仅0..9（旧版本不存在；修前旧 hit 会被假
+  trial flag 从 certifiedOnly 剔除）；mineshaft mc 加 7..10（旧分支；moveBelowSeaLevel 在1.18.2/1.19.2 反编译确认）。
+- **LargeBiomes 澄清（防误改）**：RE 曾据整文件 JSON 不等声称 large 样条不同；独立数值对比（规范化坐标名/包装）
+  normal/large 的 offset/factor/jaggedness **数值完全相同**（diffs=0），真机 large 对拍（B-002）亦证实现有实现正确 → 不改表。
+  Amplified 样条/slide 在1.19.4–1.21.5相同；1.18.2 实测高度图无整体偏差（见下）。
+- **真机 oracle（各版本 server，seed −143551518615525778；`_scratch/runs/20261231-old-java/oracle/`）**：
+  * 1.19.4 / 1.20.6（terrainonly；1.19.4 用 gamerules 因无 `/tick`，1.20.6 `/tick freeze`）：default **16/16 样本 0 列差**
+    （hash `0x0862f8bfda266577`）；amplified **16/16 0 列差**（hash `0x951cc8bd72fc849c`）。1.19.4 amp 抽样150 0差；
+    1.20.6 amp 抽样200 仅1列 −7（同一 legacy 残差列）。default 全量 1.20.6 1345 chunk：24 chunk/70列残差（0.020%；大多±1，
+    少数 cave/fluid −43/−38/−15；5×5 邻域）；1.19.4 在同24 chunk残差逐列相同（共享 legacy 残差，非1.20.6特有），
+    1.19.4 抽样200 chunk仅1列 −1；16 样本中心 chunk 全0差。
+  * 1.18.2（inline worldgen，无 terrainonly；features on）：8 个无叶/木 chunk 0 列差；120 陆地 chunk（30,720列）：oracle<模型 仅
+    2列（−38 同一 cave/fluid 残差列 `-853420,-1369461` x10,z11 在1.18.2/1.19.4/1.20.6 均出现；−1 1列），其余 oracle>模型 879列
+    为树/特征增高（hist峰6–8，max29）→ 未观察到 1.18 地形整体错位；RE 理论上的 1.18 legacy BlendedNoise 结构差实测为极少数列，
+    沿用共享引擎、记录残差（不新增 legacy-double 引擎）。
+  * 未做：旧4组 real hut/HPos 真机（terrain-only 已证 + 已知 default hit 搜索/flags 通过）；旧 RTree 全量 NBT biome 对照
+    （仅结构校验 + 已知 hit 门）；1.19.2 真机（inline；RE 判与1.19.4等价，按此假设支持）；1.18/1.18.1 未单独 oracle；
+    旧版 Large/Single real 未跑；不 bump/不打包/不发布。
+- **测试**：`testB003OldJavaVersions`（+61 checks：4旧树 validate0、default/amp16 hash、旧4组 default hit fast/exh/flags0、
+  amplified HPos107）；B-002 amp hash loop 扩到11组；core **3757 checks PASS**；static 216（B-003 哨兵）；i18n 735 更新。
 
 ---
 

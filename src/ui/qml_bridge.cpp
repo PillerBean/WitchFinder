@@ -71,10 +71,11 @@ bool isPre12050Group(const VersionInfo* info) {
     return info != nullptr && info->bedrockIndex >= 7 && info->bedrockIndex <= 9;
 }
 
-// All seven Java groups (ids 0..6) now use the native exact predictor/search
-// path; there is no Java version left on the pure cubiomes approximation.
+// All Java groups (ids 0..6 plus B-003 older ids 7..10 = 1.20–1.18) use the
+// native exact predictor/search path; no Java version remains on the pure
+// cubiomes approximation.
 bool javaNativeExactSupported(int versionId) {
-    return versionId >= 0 && versionId <= 6;
+    return versionId >= 0 && versionId <= 10;
 }
 
 BedrockSpawnModel resolveBedrockSpawnModel(const VersionInfo* info, int simDistance) {
@@ -554,7 +555,7 @@ bool QmlBridge::javaExact() const {
 QString QmlBridge::javaPrecisionHint() const {
     if (platform_ != 0) return QString();
     if (javaNativeExactSupported(versionId_)) {
-        return I18n::t("精确档：WitchFinder 原生精确引擎（支持 26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、26.4）");
+        return I18n::t("精确档：WitchFinder 原生精确引擎（支持 26.4、26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、1.20–1.20.6、1.19.3–1.19.4、1.19–1.19.2、1.18–1.18.2）");
     }
     return I18n::t("当前版本 %1 暂无原生精确引擎，仍用近似估算。")
         .arg(versionLabel());

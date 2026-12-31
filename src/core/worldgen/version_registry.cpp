@@ -7,7 +7,9 @@
 namespace witchfinder {
 namespace {
 
-// Java: 1.21 (24w20a witch redstone buff) is the first supported release.
+// Java: 1.21 (24w20a witch redstone buff) was the original first supported
+// release; B-003 adds the remaining older official releases 1.18–1.20.6 as
+// four additional groups (ids 7..10) with their own real RTrees.
 // Groups follow the cubiomes biome/noise branch points. Official release list
 // was re-checked against Mojang's manifest on 2026-12-17:
 //   btree20    1.21.0–1.21.3
@@ -17,6 +19,9 @@ namespace {
 //   btree263   26.3
 //   btree264   26.4 (released 2026-12-08; ice caves + distance fix)
 // Labels are newest first for the UI. 26.4 is the current latest release.
+// Older groups (B-003): 1.20–1.20.6 (btree20/MC_1_20_6), 1.19.3–1.19.4
+// (btree19/MC_1_19_4), 1.19–1.19.2 (btree192/MC_1_19_2), 1.18–1.18.2
+// (btree18/MC_1_18_2).
 const VersionInfo kVersions[] = {
     // ---- Java (ids 0..6) ----
     {6, Platform::Java, "26.4", false, false, MC_26_4, -1},
@@ -26,6 +31,10 @@ const VersionInfo kVersions[] = {
     {3, Platform::Java, "1.21.5", false, false, MC_1_21_5, -1},
     {4, Platform::Java, "1.21.4", false, false, MC_1_21_4, -1},
     {5, Platform::Java, "1.21–1.21.3", false, false, MC_1_21_3, -1},
+    {7, Platform::Java, "1.20–1.20.6", false, false, MC_1_20_6, -1},
+    {8, Platform::Java, "1.19.3–1.19.4", false, false, MC_1_19_4, -1},
+    {9, Platform::Java, "1.19–1.19.2", false, false, MC_1_19_2, -1},
+    {10, Platform::Java, "1.18–1.18.2", false, false, MC_1_18_2, -1},
 
     // ---- Bedrock (ids 100..116), newest first; index oldest→newest ----
     // Labels are the official release ranges re-checked on 2026-12-17.
