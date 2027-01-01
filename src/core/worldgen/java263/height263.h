@@ -30,6 +30,18 @@ typedef struct java263_ctx java263_ctx;
 java263_ctx *java263_ctx_create(uint64_t seed);
 void java263_ctx_destroy(java263_ctx *ctx);
 
+/* Debug/version-profile switch for the one-tick postProcessGeneration fluid
+ * spread (default ON).  Some legacy groups' generation-time heightmap (the
+ * one HPos reads at FEATURES) predates queued fluid ticks; the oracle after
+ * /tick freeze then also has no spread.  Thread-local. */
+void java263_set_spread_enabled(int enabled);
+int java263_spread_enabled(void);
+void java263_set_mark_surface_water(int enabled);
+/* Diagnostics / A-B for the legacy double density boundary fallback. */
+void java263_set_legacy_density_eps(double eps);
+double java263_legacy_density_eps(void);
+long java263_legacy_density_calls(void);
+
 /* Evaluate the center chunk. out256[x + z*16] is the generation-time height
  * (first non-air block y + 1; -64 for an all-air column).  use_carver=1 is the
  * real generator; use_carver=0 exists for oracle carver A/B tests. */
@@ -42,6 +54,11 @@ void java263_eval_chunk(java263_ctx *ctx, int chunk_x, int chunk_z,
  * than the full 3x3 evaluation used by the predictor/search. */
 void java263_eval_chunk_footprint(java263_ctx *ctx, int chunk_x, int chunk_z,
                                   int use_carver, int out256[256]);
+
+/* Diagnostic: evaluate chunk and copy one column's final state (0 air,
+ * 1 solid, 2 water, 3 lava) after spread.  Returns its heightmap value. */
+int java263_debug_state_column(java263_ctx *ctx, int cx, int cz, int lx, int lz,
+                               uint8_t out384[384]);
 
 /* Integer (Java truncating) mean of generation-time heights over the given
  * inclusive block rectangle, used for HPos. */

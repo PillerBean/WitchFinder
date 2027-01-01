@@ -25,8 +25,11 @@
 extern "C" {
 #include "core/worldgen/java263/gate263.h"
 #include "core/worldgen/java263/height263.h"
+#include "core/worldgen/java263/density263.h"
+#include "core/worldgen/java263/aquifer263.h"
 }
 #include "core/worldgen/java263/java263_predictor.h"
+#include "core/worldgen/java_legacy/legacy_density.h"
 #include "core/worldgen/java263/biome_tree_export.h"
 #include "core/worldgen/java263/biome_lookup_18.h"
 #include "core/worldgen/java263/biome_lookup_192.h"
@@ -55,7 +58,15 @@ int main(int argc, char** argv) {
     std::string chunksArg;
     std::string outPath;
     std::string gpuColumnsArg;
+    std::string densityAtArg;
+    std::string legacyDensityAtArg;
+    std::string stateAtArg;
     bool oldTreeCheck = false;
+    bool noSpread = false;
+    bool legacyMarks = false;
+    bool legacyDensityOff = false;
+    std::string pslChunkArg;
+    std::string aqAtArg;
     for (int i = 1; i + 1 < argc; ++i) {
         const std::string a = argv[i];
         if (a == "--version") versionId = std::atoi(argv[++i]);
@@ -65,7 +76,16 @@ int main(int argc, char** argv) {
         } else if (a == "--chunks") chunksArg = argv[++i];
         else if (a == "--out") outPath = argv[++i];
         else if (a == "--gpu-columns") gpuColumnsArg = argv[++i];
+        else if (a == "--density-at") densityAtArg = argv[++i];
+        else if (a == "--legacy-density-at") legacyDensityAtArg = argv[++i];
+        else if (a == "--state-at") stateAtArg = argv[++i];
         else if (a == "--old-tree-check") oldTreeCheck = true;
+        else if (a == "--no-spread") noSpread = true;
+        else if (a == "--legacy-marks") legacyMarks = true;
+        else if (a == "--no-legacy-density") legacyDensityOff = true;
+        else if (a == "--psl-chunk") pslChunkArg = argv[++i];
+        else if (a == "--aq-at") aqAtArg = argv[++i];
+        else if (a == "--legacy-density-eps") java263_set_legacy_density_eps(std::atof(argv[++i]));
     }
     const VersionInfo* vi = findVersion(versionId);
     if (!vi || vi->platform != Platform::Java) {
@@ -112,6 +132,9 @@ int main(int argc, char** argv) {
 
     const int tree = java263::gateTreeForVersion(versionId);
     if (tree < 0) { std::fprintf(stderr, "unsupported version tree\n"); return 2; }
+    java263_set_spread_enabled(noSpread ? 0 : 1);
+    java263_set_mark_surface_water(legacyMarks ? 0 : 1);
+    if (legacyDensityOff) java263_set_legacy_density_eps(-1.0);
     gate263_set_tree_version(tree);
     gate263_set_world_type(worldType);
     java263_ctx* ctx = java263_ctx_create(static_cast<std::uint64_t>(seed));
@@ -131,8 +154,102 @@ int main(int argc, char** argv) {
         }
         os << "]" << (ci + 1 == chunks.size() ? "\n" : ",\n");
     }
+    std::fprintf(stderr, "legacy_density_calls=%ld eps=%.9g\n",
+                 java263_legacy_density_calls(), java263_legacy_density_eps());
     os << "  }\n}\n";
     java263_ctx_destroy(ctx);
+
+    // Diagnostic: final_density at block columns (y=-64..319).  Used to tell
+    // ULP/floating boundary columns from genuine profile differences.
+    if (!densityAtArg.empty()) {
+        std::stringstream ss(densityAtArg);
+        std::string tok;
+        while (std::getline(ss, tok, ';')) {
+            auto comma = tok.find(',');
+            if (comma == std::string::npos) continue;
+            const int bx = std::atoi(tok.substr(0, comma).c_str());
+            const int bz = std::atoi(tok.substr(comma + 1).c_str());
+            std::fprintf(stderr, "DENSITY %d %d:", bx, bz);
+            for (int y = -64; y <= 319; ++y) {
+                const float v = d263_final_get(bx, y, bz);
+                if (v >= -0.01f && v <= 0.01f)
+                    std::fprintf(stderr, " y%d=%.9g", y, v);
+            }
+            std::fprintf(stderr, "\n");
+        }
+    }
+    if (!legacyDensityAtArg.empty()) {
+        legacy_density_ctx* lc = legacy_density_create(
+            static_cast<std::uint64_t>(seed),
+            worldType == 1 ? 1 : (worldType == 3 ? 3 : 0));
+        std::stringstream ss(legacyDensityAtArg);
+        std::string tok;
+        while (std::getline(ss, tok, ';')) {
+            auto comma = tok.find(',');
+            if (comma == std::string::npos) continue;
+            const int bx = std::atoi(tok.substr(0, comma).c_str());
+            const int bz = std::atoi(tok.substr(comma + 1).c_str());
+            std::fprintf(stderr, "LEGACY_DENSITY %d %d:", bx, bz);
+            for (int y = -64; y <= 319; ++y) {
+                const double v = legacy_density_at(lc, bx, y, bz);
+                if ((v >= -0.1 && v <= 0.1) || (y >= 55 && y <= 75))
+                    std::fprintf(stderr, " y%d=%.17g", y, v);
+            }
+            std::fprintf(stderr, "\n");
+        }
+        legacy_density_destroy(lc);
+    }
+    if (!stateAtArg.empty()) {
+        /* "cx,cz,lx,lz;..." */
+        std::stringstream ss(stateAtArg);
+        std::string tok;
+        while (std::getline(ss, tok, ';')) {
+            int cx = 0, cz = 0, lx = 0, lz = 0;
+            if (std::sscanf(tok.c_str(), "%d,%d,%d,%d", &cx, &cz, &lx, &lz) == 4) {
+                uint8_t col[384];
+                java263_ctx* c2 = java263_ctx_create(static_cast<std::uint64_t>(seed));
+                const int hh = java263_debug_state_column(c2, cx, cz, lx, lz, col);
+                java263_ctx_destroy(c2);
+                std::fprintf(stderr, "STATE %d,%d lx%d lz%d height=%d:", cx, cz, lx, lz, hh);
+                for (int y = 0; y < 384; ++y)
+                    if (col[y]) std::fprintf(stderr, " y%d=%d", y - 64, col[y]);
+                std::fprintf(stderr, "\n");
+            }
+        }
+    }
+    if (!pslChunkArg.empty()) {
+        int cx = 0, cz = 0;
+        if (std::sscanf(pslChunkArg.c_str(), "%d,%d", &cx, &cz) == 2) {
+            gate263_init(static_cast<std::uint64_t>(seed));
+            int mx = -999, mn = 999;
+            for (int lx = 0; lx < 16; ++lx)
+                for (int lz = 0; lz < 16; ++lz) {
+                    int v = static_cast<int>(std::floor(d263_psl_get(cx * 16 + lx, cz * 16 + lz)));
+                    if (v > mx) mx = v;
+                    if (v < mn) mn = v;
+                }
+            aq263_init(static_cast<std::uint64_t>(seed));
+            aq263_begin_chunk(cx, cz);
+            std::fprintf(stderr, "PSLCHUNK %d,%d max=%d min=%d skip=%d\n", cx, cz, mx, mn,
+                         aq263_skip_sampling_above_y());
+        }
+    }
+    if (!aqAtArg.empty()) {
+        std::stringstream ss(aqAtArg);
+        std::string tok;
+        gate263_set_tree_version(tree);
+        gate263_set_world_type(worldType);
+        gate263_init(static_cast<std::uint64_t>(seed));
+        while (std::getline(ss, tok, ';')) {
+            int bx = 0, by = 0, bz = 0;
+            if (std::sscanf(tok.c_str(), "%d,%d,%d", &bx, &by, &bz) != 3) continue;
+            aq263_begin_column(bx, bz);
+            const double dens = static_cast<double>(d263_final_get(bx, by, bz));
+            const int s = aq263_compute_substance(bx, by, bz, dens);
+            std::fprintf(stderr, "AQ %d %d %d dens=%.9g state=%d should=%d\n",
+                         bx, by, bz, dens, s, aq263_last_should_schedule());
+        }
+    }
 
     // Optional GPU/CPU base-height check for selected block columns.  The GPU
     // baseheight API has no versionId (it currently models the 26.3

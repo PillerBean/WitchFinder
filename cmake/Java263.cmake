@@ -2,6 +2,7 @@
 # Fixed-seed precision matters: no fast-math / FP contraction, float32 density
 # is compiled as C (with /fp:precise on MSVC and -ffp-contract=off elsewhere).
 set(JAVA263_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/core/worldgen/java263")
+set(JAVA_LEGACY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/core/worldgen/java_legacy")
 
 add_library(witchfinder_java263 STATIC
     "${JAVA263_DIR}/rng.c"
@@ -29,8 +30,17 @@ add_library(witchfinder_java263 STATIC
     "${JAVA263_DIR}/java263_predictor.cpp"
     "${JAVA263_DIR}/early/java263_early.c"
     "${JAVA263_DIR}/early/mineshaft263.c"
+    "${JAVA_LEGACY_DIR}/legacy_noise.c"
+    "${JAVA_LEGACY_DIR}/legacy_rng.c"
+    "${JAVA_LEGACY_DIR}/legacy_spline.c"
+    "${JAVA_LEGACY_DIR}/legacy_terrain.c"
+    "${JAVA_LEGACY_DIR}/legacy_core_density.c"
+    "${JAVA_LEGACY_DIR}/legacy_caves.c"
+    "${JAVA_LEGACY_DIR}/legacy_interp_noise.c"
+    "${JAVA_LEGACY_DIR}/legacy_density.c"
 )
 target_include_directories(witchfinder_java263 PUBLIC "${JAVA263_DIR}")
+target_include_directories(witchfinder_java263 PRIVATE "${JAVA_LEGACY_DIR}")
 target_include_directories(witchfinder_java263 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/reference/cubiomes"
     "${CMAKE_CURRENT_SOURCE_DIR}/reference/cubiomes/features")

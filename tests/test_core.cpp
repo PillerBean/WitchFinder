@@ -4606,6 +4606,69 @@ void testB003OldJavaVersions() {
     }
 }
 
+// 2027-01-01 residual-fix regression: the last true legacy boundary columns.
+//   1) float32->legacy double final_density fallback fixes density==0/near-zero
+//      boundary cells (default far y68; amplified y64 at -784239,854357 and
+//      y240 at 908437,-1128692).  Hash = real old server oracle full chunk.
+//   2) spread263 source conversion now matches vanilla FlowingFluid.getNewLiquid
+//      (needs solid/source below), fixing the 2 default spread columns
+//      (1824390,-784961 / 1824391,-784959).  26.3 real default also = 62.
+//   3) 26.4 amplified stays at the old-version-independent 65/241 values.
+//   4) 938,-174 spread control hash remains identical to 1.20.6 real oracle.
+void testB003LegacyResidualFix() {
+    const std::uint64_t seed = static_cast<std::uint64_t>(kKnownSeed);
+    const int prevTree = gate263_tree_version();
+    const int prevWorldType = gate263_world_type();
+    struct Case {
+        int vid, wt, cx, cz;
+        std::uint64_t hash;
+        int idx, val;
+        const char* what;
+    };
+    static const Case cases[] = {
+        {7, 0, 1824390, -784961, 0x27c16b56e2b75041ULL, 216, 62, "old default spread A"},
+        {7, 0, 1824391, -784959, 0x683d7f7dd80e57bfULL, 186, 62, "old default spread B"},
+        {3, 0, 2010, -1993, 0x0a1749bf0057f2e4ULL, 43, 69, "old default far density boundary"},
+        {3, 3, -784239, 854357, 0x0fcd2ee9be5d07f9ULL, 250, 64, "old amp density boundary 1"},
+        {3, 3, 908437, -1128692, 0x39e9749b66fc660dULL, 121, 182, "old amp density boundary 2"},
+        {0, 0, 1824390, -784961, 0x27c16b56e2b75041ULL, 216, 62, "26.3 default spread A"},
+        {0, 0, 1824391, -784959, 0x683d7f7dd80e57bfULL, 186, 62, "26.3 default spread B"},
+        {6, 3, -784239, 854357, 0x33374ab6d06c1b40ULL, 250, 65, "26.4 amp unchanged 1"},
+        {6, 3, 908437, -1128692, 0xd257aa3a581576a4ULL, 121, 241, "26.4 amp unchanged 2"},
+    };
+    bool all = true;
+    for (const Case& c : cases) {
+        gate263_set_tree_version(java263::gateTreeForVersion(c.vid));
+        gate263_set_world_type(c.wt);
+        java263_ctx* ctx = java263_ctx_create(seed);
+        EXPECT(ctx != nullptr);
+        if (!ctx) continue;
+        int h[256];
+        java263_eval_chunk(ctx, c.cx, c.cz, 1, h);
+        std::uint64_t x = 1469598103934665603ULL;
+        for (int i = 0; i < 256; ++i) { x ^= static_cast<std::uint32_t>(h[i]); x *= 1099511628211ULL; }
+        EXPECT_EQ(x, c.hash);
+        EXPECT_EQ(h[c.idx], c.val);
+        if (x != c.hash || h[c.idx] != c.val) { all = false; std::printf("  residual-fix FAIL: %s\n", c.what); }
+        java263_ctx_destroy(ctx);
+    }
+    gate263_set_tree_version(java263::gateTreeForVersion(7));
+    gate263_set_world_type(0);
+    java263_ctx* ctx = java263_ctx_create(seed);
+    if (ctx) {
+        int h[256];
+        java263_eval_chunk(ctx, 938, -174, 1, h);
+        std::uint64_t x = 1469598103934665603ULL;
+        for (int i = 0; i < 256; ++i) { x ^= static_cast<std::uint32_t>(h[i]); x *= 1099511628211ULL; }
+        EXPECT_EQ(x, 0xbca49f70b85c4815ULL);  // 1.20.6 real oracle chunk 938,-174
+        java263_ctx_destroy(ctx);
+    }
+    std::printf("B-003 residual fix: 9 legacy boundary/spread oracle chunk hashes + "
+                "938 spread control: %d\n", all ? 1 : 0);
+    gate263_set_tree_version(prevTree);
+    gate263_set_world_type(prevWorldType);
+}
+
 // CORE-02: pillagerOutpostFrequency() takes block coordinates; the call site
 // passed chunk coordinates (double shift), dropping conservative outpost risk.
 void testCore02OutpostRisk() {
@@ -5161,6 +5224,7 @@ int main(int argc, char** argv) {
     testWorldTypeAmplified();
     testB002VersionAdaptation();
     testB003OldJavaVersions();
+    testB003LegacyResidualFix();
     testCancellationAndJob();
     testLowyExactPrecisionTier();
     testV031Bedrock96AndJavaFallback();

@@ -241,8 +241,9 @@
   entrance+PSL 代理（−10 / −40 都适用）；`maxY>0` 仍是旧通用 `final_get` 探针。
 - **完全穷举档**：保证不漏 placement candidate；仍共用同一 exact 预测器；CPU-only，仅提醒
   不阻止；全图不可实际完成，默认范围约 4–5 分钟。
-- **Java 版本**：7 组均为 native 精确档；26.4 高度 288,000/288,000 exact；旧 era 仍有
-  1/288,000 列高度残余；Beardifier / stronghold 未逐列写回 HPos。
+- **Java 版本**：11 组均为 native 精确档；26.4 高度 288,000/288,000 exact。B-005 后旧 era 的 float32 边界列与
+  fluid source 转换已修：clean 3×3 interior、1.21.5 五区 288,000 列、旧 amplified 401 chunk 对拍 0 残差；5×5 边缘
+  chunk 仍有偶发差异（疑 oracle 边界伪影，未完全定因）。Beardifier / stronghold 未逐列写回 HPos。
 - **Bedrock**：见 §4，几何模型而非游戏内实测。
 - 本工具是离线筛选辅助，**不做真实生成验证（官方 oracle）**，也不自动进入游戏验证；
   结果请进游戏确认；`/tp` 只是文本命令。

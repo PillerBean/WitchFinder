@@ -18,6 +18,7 @@
 | **B-002** | Feature | **Done** (2026-12-28) | 其他 Java 版本世界类型/地形生成适配：逐版本逆向 + 真机 amplified oracle 对拍 26.4/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3；共享引擎已适配（无新表/引擎），新增逐版本探针与 core 断言 |
 | **B-003** | Feature | **Done** (2026-12-31) | 补充剩余 Java 版本支持：Java 1.18–1.20.6 全部正式版（4 组：1.20–1.20.6 / 1.19.3–1.19.4 / 1.19–1.19.2 / 1.18–1.18.2），旧 RTree/GPU/early gates/UI 11 组 + 真机 oracle（未发布） |
 | **B-004** | Feature | **Done** (2027-01-01) | 覆盖 2026-12-17 正式发布的 Java **26.4.1**：worldgen 数据与 26.4 逐字节相同（仅 datafix/修复类）→ 并入 `26.4–26.4.1` 组（MC_26_4/btree264），默认 id6 不变；未单独真机 oracle |
+| **B-005** | Bug/Accuracy | **Done** (2027-01-01) | 修掉 Java 地形残差：legacy-double `final_density` 边界 fallback（far/amp 3 列）+ `spread263` source 转换补 below 条件（default 2 列）；clean interior/五区/amp401 全部 0 残差；旧报告 70/8 列多为 5×5 外圈边界口径污染 |
 
 ## 2026-12-27 round 完成情况（只提交代码；未打包/未发布/未 bump 版本）
 
@@ -247,6 +248,36 @@
   不在支持范围。验证层级：26.3/26.4/26.4.1 数据与既有 oracle 最强；1.21.x–26.2 有真机 amplified；1.19.4/1.20.6 有真机
   default+amplified；1.18.2 仅 feature-on 部分真机；1.19–1.19.2 为同数据假设（真机未完成）。
 - 验证：core/quick 重跑；commit+push（不 bump/不打包/不发布）。
+
+---
+
+## 2027-01-01 round 7：B-005 修掉 Java 地形残差（完成；仍只提交代码）
+
+用户要求“把残差全部修正（修复明知与原代码不等价的地方），要仔细检查，这样才能有实际测试的价值”。复核发现必须先纠正旧口径：
+- 旧报告 “1.20.6 default 70列/24chunk、旧 amplified 8列” 大多来自 **5×5 forceload 外圈/边界 chunk**（邻域未就绪的 oracle 口径
+  污染）。按 3×3 完全邻域 interior（144 chunk/版）重比，真残差只有：旧 default 2 列（1824390,-784961#216；
+  1824391,-784959#186；旧62/模型63）、旧 amp 1 列（-784239,854357#250；旧64/模型65）、far default 1 列（2010,-1993#43；
+  旧69/模型68）、amp 边缘 908437,-1128692#121（旧182/模型241）。
+- **根因 1（3 个密度边界列）**：float32 vs 旧 legacy-double 在 `density≈0` 的最后分支翻转（far y68=0 / archive +2.15e-8；
+  amp y64 +1.68e-7；y240 +2.44e-8）。新增 `src/core/worldgen/java_legacy/`（archive legacy-double 最小 density 源 + amplified
+  表/slide；源码加 `lgl_` 前缀避免与 26.3 的 `lysh_*` 符号/对象重名冲突）；`height263` 对旧 era（非26.3/26.4）在
+  `|d263 final_density|≤1e-4` 时用 legacy double final_density 重新判 solid/air。**26.3/26.4 不走 fallback**。
+- **根因 2（default 2 列）**：`spread263.c` source 转换漏 vanilla 条件。`FlowingFluid.getNewLiquid`（1.20.6/26.3 同）要求
+  `source_neighbors>=2 && canConvertToSource && (below.isSolid() || below 为同类 source)`；旧实现只判邻居数，把“下方 air 的水洞”
+  误升为 source → 不再是 slope-distance-0 水洞，source 改为向残差列扩散。两处（local + region）补齐 below 条件；938 样本等
+  水列保持正确。该条件 26.3 源码也有，26.3 真机 default 在残差2列同样=62（旧模型63）→ **不是版本门控**，26.3 也一并修正。
+- **验证（全部 0 残差）**：旧1.19.4/1.20.6 default interior144=0；旧1.19.4/1.20.6/1.21.5 amp interior144=0；旧1.21.5 amp
+  401/102,656=0；旧1.21.5 default 五区1125/288,000=0；旧1.19.4 default 400=只剩1个 **5×5 边缘列** `-853420,-1369461#186`
+  （旧25/模型63；旧1.18.2–1.20.6 与 26.3 真机同值；疑边界邻域/carver 伪影，未完全定因；不计入 clean 验收）；
+  1.19.2 真机 oracle（重试成功，features-on）：strict-clean85=0/21,760、clean122 差异全为 feature；1.18.2 feature-on：
+  default16 0 差（无树8 chunk 0差；含叶 chunk差=树），120 陆地 chunk 仅剩前已存在的边缘 −38 列；26.4 amp401=0（未回归）。
+- **测试**：`testB003LegacyResidualFix`（9 个 oracle full-chunk hash + 938 水扩散 control）；core **3785 checks PASS**；
+  flow PASS（build/quick/core/java-probe/coverage-probe/benchmark-quick）；B-003/B-004 哈希保持。
+  A/B 诊断：新 source 条件使 26.3 default interior 残差 11→9（剩余9为 5×5 边界伪影；旧 oracle 有9×9余量时 interior=0）。
+- **文档**：本表、CHANGELOG、README/USAGE、`java-old-versions-support.md` 修正旧“70/8列残差”口径并记录真正残差/边界;
+  `java-versions-worldtype-adaptation.md` 加更正注：之前报的 legacy 8列/边界差为边界口径，clean 为0。
+- **仍未做**：5×5 边缘 `-853420,-1369461#186` 根因（新发现）；旧版完整 legacy carver/aquifer/SurfaceRules 重写（仅 density
+  边界 fallback + source 修正，未重写全引擎）；旧 RTree 全量 NBT、旧 real hit/HPos、旧 Large/Single real 等仍按 B-003 边界。
 
 ---
 

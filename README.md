@@ -372,9 +372,12 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 - **26.4.1** 于 2026-12-17 正式发布；client 的 `data/minecraft/worldgen/**` 与 26.4 **逐字节相同**（仅新增
   `ClearLevelChunkHeightmapsFix` 等修复类，无地形/群系/RTree 相关类改动）→ 并入 `26.4–26.4.1` 组（MC_26_4 / btree264）；
   未单独跑 26.4.1 真机 oracle。
-- 26.4 高度已 288,000/288,000 与 Oracle 一致；旧 era 仍有极少数列残余：1.19.4/1.20.6 default 16 样本 0 差、1.20.6 全量 1345
-  chunk 仅 70 列（0.020%，多数 ±1）；1.18.2 受 inline worldgen 影响只能 feature-on 对拍（8 个无树叶 chunk 0 差；120 陆地 chunk 仅
-  2 列 oracle < 模型）。详见 [java-old-versions-support.md](docs/research/java-old-versions-support.md)。
+- **B-005 残差修正（未发布）**：旧 era 的 float32→legacy-double `final_density` 边界列（far / amplified）与 `spread263`
+  source 转换漏 `below` 条件（2 个 default 列）已修。clean 3×3 interior（144 chunk/版）、1.21.5 default 五区 1125 chunk
+  （288,000 列）、旧 amplified 401 chunk（102,656 列）对拍均 **0 残差**；1.18.2 与 1.19.2 真机 strict-clean 为 0。
+  5×5 forceload 的**边缘 chunk** 仍有偶发差异（如 `-853420,-1369461#186`：旧 25/模型 63；旧版与 26.3 真机同值，疑邻域
+  生成顺序/边界伪影，未完全定因）；此前报告的“旧版 70/8 列残差”大多是外圈/边界 chunk 口径污染，不是 clean 内部残差。
+  详见 [java-old-versions-support.md](docs/research/java-old-versions-support.md)。
 - **原生精准档（默认）**：GPU 全程或 CPU fast 预筛 + native exact 预测；候选发现是 **lossy**，可能漏候选。
 - **完全穷举档**：枚举全部 placement candidate，仅用 lossless `gate263_precheck` 修枝；不保证速度但
   **不会漏候选**（CPU-only，带 ETA、>60s 确认与大范围保护）。

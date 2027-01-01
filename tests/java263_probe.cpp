@@ -268,16 +268,18 @@ int selfTest() {
         gate263_init(kSeed);
     }
     {
-        // Version-aware predictor/search API: all 7 Java groups map to their
+    // Version-aware predictor/search API: all 11 Java groups map to their
         // exact RTree; non-26.3 early profile is explicitly unvalidated until
         // per-version early risk lands (certifiedOnly yields none there).
-        check(versionProfileSupported(0) && versionProfileSupported(1) &&
-              versionProfileSupported(2) && versionProfileSupported(3) &&
-              versionProfileSupported(4) && versionProfileSupported(5) &&
-              versionProfileSupported(6), "version profile map supports all 7 Java groups");
-        check(!versionProfileSupported(-1) && !versionProfileSupported(7) &&
-              !versionProfileSupported(100), "version profile map rejects unknown ids");
-        for (int vid = 0; vid <= 6; vid++) {
+    check(versionProfileSupported(0) && versionProfileSupported(1) &&
+          versionProfileSupported(2) && versionProfileSupported(3) &&
+          versionProfileSupported(4) && versionProfileSupported(5) &&
+          versionProfileSupported(6) && versionProfileSupported(7) &&
+          versionProfileSupported(8) && versionProfileSupported(9) &&
+          versionProfileSupported(10), "version profile map supports all 11 Java groups");
+    check(!versionProfileSupported(-1) && !versionProfileSupported(11) &&
+          !versionProfileSupported(100), "version profile map rejects unknown ids");
+    for (int vid = 0; vid <= 10; vid++) {
             HutPrediction p = predictSwampHutVersion(kSeed, 938, -174, vid);
             check(p.placement_candidate && p.gate_ok, "versioned target gate passes");
             check(p.start_y == -55 && p.hpos == -54, "versioned target start_y/HPos");

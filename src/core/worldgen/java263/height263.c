@@ -7,9 +7,11 @@
 #include "spread263.h"
 #include "gate263.h"
 #include "java263_zoom.h"
+#include "../java_legacy/legacy_density.h"
 
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 #define JAVA263_CHUNK_VOL 98304
 
@@ -21,23 +23,76 @@ struct java263_ctx {
     uint8_t bio[9][256];
     float fd[JAVA263_CHUNK_VOL];
     uint8_t pre62[256];
+    legacy_density_ctx *legacy;
+    int legacy_tree, legacy_wt;
 };
 
 extern WF_J263_TLS uint8_t *crv263_mark_out;
 extern WF_J263_TLS const uint8_t *crv263_biome_swamp;
+static WF_J263_TLS int g_java263_spread_enabled = 1;
+static WF_J263_TLS int g_java263_mark_surface_water = 1;
+/* Legacy (pre-26.3) float32 boundary fallback threshold.  d263 and the
+ * archived legacy double stack differ by <~1e-6 in final_density; cells whose
+ * |density| is below this are re-evaluated with the old double stack so the
+ * top-block sign matches the original 1.19–26.2 code. */
+static WF_J263_TLS double g_legacy_density_eps = 1e-4;
+static WF_J263_TLS long g_legacy_density_calls = 0;
+
+void java263_set_legacy_density_eps(double eps) { g_legacy_density_eps = eps; }
+double java263_legacy_density_eps(void) { return g_legacy_density_eps; }
+long java263_legacy_density_calls(void) { return g_legacy_density_calls; }
+
+void java263_set_spread_enabled(int enabled)
+{
+    g_java263_spread_enabled = enabled ? 1 : 0;
+}
+
+int java263_spread_enabled(void)
+{
+    return g_java263_spread_enabled;
+}
+
+void java263_set_mark_surface_water(int enabled)
+{
+    g_java263_mark_surface_water = enabled ? 1 : 0;
+}
 
 java263_ctx *java263_ctx_create(uint64_t seed)
 {
     java263_ctx *ctx = (java263_ctx *)calloc(1, sizeof(*ctx));
     if (!ctx) return NULL;
     ctx->seed = seed;
+    ctx->legacy_tree = -1;
+    ctx->legacy_wt = -1;
     gate263_init(seed);
     return ctx;
 }
 
 void java263_ctx_destroy(java263_ctx *ctx)
 {
+    if (!ctx) return;
+    if (ctx->legacy) legacy_density_destroy(ctx->legacy);
     free(ctx);
+}
+
+/* Legacy era = every Java group except 26.3 (tree 0) and 26.4 (tree 2). */
+static int is_legacy_tree(int tree)
+{
+    return tree != GATE263_TREE_263 && tree != GATE263_TREE_264;
+}
+
+static legacy_density_ctx *legacy_for(java263_ctx *ctx)
+{
+    int tree = gate263_tree_version();
+    int wt = d263_world_type();
+    if (!is_legacy_tree(tree)) return NULL;
+    if (ctx->legacy && ctx->legacy_tree == tree && ctx->legacy_wt == wt)
+        return ctx->legacy;
+    if (ctx->legacy) legacy_density_destroy(ctx->legacy);
+    ctx->legacy = legacy_density_create(ctx->seed, wt);
+    ctx->legacy_tree = tree;
+    ctx->legacy_wt = wt;
+    return ctx->legacy;
 }
 
 /* doFill -> MaterialRule surface -> carver/topMaterial; outputs the state and
@@ -52,12 +107,18 @@ static void build_chunk_pre(java263_ctx *ctx, int cx, int cz, int use_carver,
     d263_final_chunk(cx, cz, ctx->fd);
     aq263_begin_chunk(cx, cz);
     memset(mark, 0, JAVA263_CHUNK_VOL);
+    legacy_density_ctx *lctx = legacy_for(ctx);
     for (z = 0; z < 16; z++) {
         for (x = 0; x < 16; x++) {
             int bx = cx * 16 + x, bz = cz * 16 + z;
             for (y = 0; y < 384; y++) {
                 int idx = (z * 16 + x) * 384 + y;
-                int s = aq263_compute_substance(bx, -64 + y, bz, (double)ctx->fd[idx]);
+                double dens = (double)ctx->fd[idx];
+                if (lctx && fabs(dens) <= g_legacy_density_eps) {
+                    dens = legacy_density_at(lctx, bx, -64 + y, bz);
+                    g_legacy_density_calls++;
+                }
+                int s = aq263_compute_substance(bx, -64 + y, bz, dens);
                 state[idx] = (uint8_t)((s == AQ_SOLID) ? 1 : (s == AQ_AIR ? 0 : (s == AQ_WATER ? 2 : 3)));
                 mark[idx] = (uint8_t)((s == AQ_WATER && aq263_last_should_schedule()) ? 1 : 0);
             }
@@ -68,11 +129,13 @@ static void build_chunk_pre(java263_ctx *ctx, int cx, int cz, int use_carver,
             ctx->pre62[x + z * 16] = state[(z * 16 + x) * 384 + 62 + 64];
 
     surface263_material_swamp(cx, cz, state, swamp);
-    for (z = 0; z < 16; z++)
-        for (x = 0; x < 16; x++) {
-            int idx = (z * 16 + x) * 384 + 62 + 64;
-            if (ctx->pre62[x + z * 16] != 2 && state[idx] == 2) mark[idx] = 1;
-        }
+    if (g_java263_mark_surface_water) {
+        for (z = 0; z < 16; z++)
+            for (x = 0; x < 16; x++) {
+                int idx = (z * 16 + x) * 384 + 62 + 64;
+                if (ctx->pre62[x + z * 16] != 2 && state[idx] == 2) mark[idx] = 1;
+            }
+    }
 
     crv263_mark_out = mark;
     crv263_biome_swamp = swamp;
@@ -105,7 +168,9 @@ static void eval_chunk_impl(java263_ctx *ctx, int cx, int cz, int use_carver,
         for (x = 0; x < JAVA263_CHUNK_VOL; x++)
             ctx->ws[k][x] = (uint8_t)(ctx->st[k][x] == 2 ? 1 : 0);
     }
-    spread263_apply_region(&ctx->st[0][0], &ctx->ws[0][0], &ctx->mk[0][0]);
+    if (g_java263_spread_enabled) {
+        spread263_apply_region(&ctx->st[0][0], &ctx->ws[0][0], &ctx->mk[0][0]);
+    }
     for (z = 0; z < 16; z++) {
         for (x = 0; x < 16; x++) {
             int y, h = -64;
@@ -127,6 +192,15 @@ void java263_eval_chunk_footprint(java263_ctx *ctx, int cx, int cz, int use_carv
                                   int out256[256])
 {
     eval_chunk_impl(ctx, cx, cz, use_carver, out256, 1);
+}
+
+int java263_debug_state_column(java263_ctx *ctx, int cx, int cz, int lx, int lz,
+                               uint8_t out384[384])
+{
+    int h[256];
+    eval_chunk_impl(ctx, cx, cz, 1, h, 0);
+    memcpy(out384, &ctx->st[4][((size_t)lz * 16 + lx) * 384], 384);
+    return h[lx + lz * 16];
 }
 
 static int floor_mod16(int v)

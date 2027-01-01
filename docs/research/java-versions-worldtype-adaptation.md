@@ -1,5 +1,10 @@
 # 其他 Java 版本的世界类型/地形生成适配（B-002，2026-12-28）
 
+> **2027-01-01 更正（B-005）**：本文旧“legacy 8 列残差（344,320列）”统计含 5×5 forceload 外圈/边界 chunk 口径污染。按
+> 3×3 完全邻域 interior（144 chunk/版）重比，真残差仅 old default 2列 / old amp 1列 / far 1列 / amp 边缘1列，且已由
+> legacy-double final_density 边界 fallback + spread263 source 条件修复；clean 验证全部 0 残差。详见
+> `docs/BACKLOG.md` round 7 与 `java-old-versions-support.md` 的 B-005 更正节。
+
 承接 v0.5.15 的 B-001c：Amplified 地形先前只按 **26.3** 逆向与真机对拍。本轮逐版本核对
 **26.4 / 26.2 / 1.21.6–26.1.2（代表 26.1.2）/ 1.21.5 / 1.21.4 / 1.21–1.21.3（代表 1.21.3）**
 的生成代码/数据，并用各版本真实 server（`server.jar`，seed -143551518615525778）生成 amplified

@@ -3,6 +3,28 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - 2027-01-01 (B-005 residual fix)
+
+### Fixed — Java terrain residuals (commit only, not released)
+
+- Re-audited residual counts with a **clean 3×3-interior** oracle scope (144 chunks/version): most previously reported
+  "legacy 8 / default 70 columns" were 5×5 forceload outer-ring/boundary artifacts, not model errors.
+- **Legacy double boundary density**: new `src/core/worldgen/java_legacy/` (archived legacy-double density sources +
+  amplified tables/slide, `lgl_` symbol prefix) is used for old era only when |d263 float final_density| ≤ 1e-4. Fixes
+  far default (2010,-1993#43: 68→69), amplified -784239,854357#250 (65→64), 908437,-1128692#121 (241→182).
+- **spread263 source conversion**: call to `FlowingFluid.getNewLiquid` was missing the vanilla below check. A spread
+  target becomes source only with >=2 source neighbours AND (solid below OR same-fluid source below); previously a
+  filled hole over air was wrongly promoted to source, causing the 2 residual default columns (1824390,-784961#216,
+  1824391,-784959#186: 63→62; 938,-174 control unchanged). Both local and 3×3-region paths fixed; applies to 26.3 too
+  (its real default values are also 62).
+- Evidence after fix: old 1.19.4/1.20.6 default interior144 = 0; old 1.19.4/1.20.6/1.21.5 amp interior144 = 0;
+  1.21.5 amp401 = 0/102,656; 1.21.5 default five regions = 0/288,000; 1.19.2 real (features-on, retried successfully)
+  strict-clean85 = 0/21,760; 1.18.2 feature-on default16 = 0 (tree-only diffs); 26.4 amp401 unchanged 0. One new 5×5 edge
+  column remains (`-853420,-1369461#186`, old/26.3 real 25 vs model 63; boundary-context suspicion, not root-caused).
+- Tests: `testB003LegacyResidualFix` (9 oracle full-chunk hashes + 938 spread control); core 3785 PASS; flow PASS.
+  No version bump,
+  no package/tag/release. Details: docs/BACKLOG.md round 7, docs/research/java-old-versions-support.md.
+
 ## [Unreleased] - 2027-01-01
 
 ### Added — B-004 Java 26.4.1 coverage (commit only, not released)

@@ -11,7 +11,10 @@
  *               getSlopeDistance up to 4 (WaterFluid.getSlopeFindDistance = 4);
  *       spread to every candidate with the minimum score.
  * Only water presence matters for the heightmap; source/non-source tracking follows
- * getNewLiquid: a spread target with >= 2 adjacent source neighbours becomes a source.
+ * getNewLiquid: a spread target becomes a source only with >= 2 adjacent source
+ * neighbours AND canConvertToSource AND (solid below OR same-fluid source below).
+ * (Without the below check a filled hole over air was wrongly promoted to source;
+ * that broke the 2 default columns in 1824390,-784961 / 1824391,-784959.)
  */
 #include "spread263.h"
 #include "wf_tls.h"
@@ -102,7 +105,19 @@ static void spread_sides(sp_ctx *c, int x, int y, int z) {
         if (cur == 0) {
             long ni = sidx(nx, y, nz);
             c->state[ni] = 2;
-            c->wsrc[ni] = (source_neighbors(c, nx, y, nz) >= 2) ? 1 : 0;
+            /* FlowingFluid.getNewLiquid (1.20.6 env.java:149-155, 26.3
+             * FlowingFluid.java:180-186): water becomes a source only when
+             * >=2 source neighbours AND canConvertToSource AND with solid
+             * below or a source of the same fluid below.  The old port only
+             * checked the neighbour count; a filled hole with AIR below was
+             * wrongly promoted to source, so it stopped acting as a
+             * slope-distance-0 hole and the original source spread elsewhere
+             * (the 2 residual default columns in 1824390,-784961 /
+             * 1824391,-784959). */
+            int bel = st_at(c, nx, y - 1, nz);
+            int bsrc = (bel == 2 && wsrc_at(c, nx, y - 1, nz));
+            c->wsrc[ni] = (source_neighbors(c, nx, y, nz) >= 2 &&
+                           (bel == 1 || bsrc)) ? 1 : 0;
         }
     }
 }
@@ -201,7 +216,11 @@ static void r_spread_sides(int gx, int y, int gz) {
         int idx = ridx(nx, y, nz);
         if (R_ST[idx] == 0) {
             R_ST[idx] = 2;
-            R_WS[idx] = (r_srcnbr(nx, y, nz) >= 2) ? 1 : 0;
+            /* same vanilla source-conversion condition as spread_sides() */
+            int bel = r_st(nx, y - 1, nz);
+            int bsrc = (bel == 2 && r_ws(nx, y - 1, nz));
+            R_WS[idx] = (r_srcnbr(nx, y, nz) >= 2 &&
+                         (bel == 1 || bsrc)) ? 1 : 0;
         }
     }
 }

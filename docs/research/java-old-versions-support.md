@@ -6,6 +6,23 @@
 26.4.1 于 2026-12-17 正式发布，worldgen 数据与 26.4 逐字节相同（仅 `ClearLevelChunkHeightmapsFix` 等修复），
 并入现有 id6 组 `26.4–26.4.1`（MC_26_4 / btree264）；未单独跑 26.4.1 真机 oracle。
 
+> **2027-01-01 B-005 更正（后文旧残差数字以本节为准）**：此前“1.20.6 default 全量 70列/24chunk、旧 amplified 8列”大多来自
+> 5×5 forceload **外圈/边界 chunk** 的 oracle 口径污染（3×3 邻域未全部就绪），不是 clean 内部残差。按 **3×3 完全邻域 interior
+> 144 chunk/版** 重比，真正残差仅：old default 2 列（`1824390,-784961#216`、`1824391,-784959#186`；旧62/模型63）、old amp 1 列
+> （`-784239,854357#250`；旧64/模型65）、far default 1 列（`2010,-1993#43`；旧69/模型68）、amp 边缘 `908437,-1128692#121`
+> （旧182/模型241）。修复：
+> 1) 新增 `src/core/worldgen/java_legacy/`（archive legacy-double density 最小源 + amplified 表/slide，`lgl_` 前缀），旧 era 仅当
+>    `|d263 final_density|≤1e-4` 时用 legacy double 判定 solid/air（far y68 archive=+2.15e-8；amp y64=+1.68e-7；y240=+2.44e-8）。
+> 2) `spread263.c` source 转换补 vanilla `FlowingFluid.getNewLiquid` 的 below 条件：需 `>=2 source 邻居 && (下方 solid 或
+>    同类 source)`；旧实现把“下方 air 的水洞”误升为 source，导致2列多水。local/region 两路都修，26.3 真机同样的2列=62。
+>
+> **修复后 clean 验证=0**：old1.19.4/1.20.6 default interior144；old1.19.4/1.20.6/1.21.5 amp interior144；old1.21.5 amp401
+> (102,656列)；old1.21.5 default 五区1125(288,000列)；1.19.2 真机（重试成功，features-on）strict-clean85=0/21,760
+> （clean122差异全为 pointed_dripstone/water feature）；1.18.2 feature-on default16 全0（8无树chunk0差，含叶chunk差仅树）；
+> 26.4 amp401=0。**唯一新发现边缘列**：`-853420,-1369461#186`（old1.18.2–1.20.6 与 26.3 真机=25，模型=63；位于 5×5 forceload
+> 边缘 chunk；疑邻域生成顺序/carver 边界伪影，未完全定因；不计入 clean 验收）。旧四组 real hit/HPos、旧 RTree 全量 NBT、旧
+> Large/Single real oracle 仍未做（沿 B-003 边界）。
+
 | id | 标签 | cubiomes MC | 真实 RTree（cubiomes 表） | 说明 |
 |---|---|---|---|---|
 | 7 | 1.20–1.20.6 | MC_1_20_6 | btree20 (6-ary, 9112 nodes / 7593 leaves / 139 params) | 与 1.20.x 同树；trail_ruins 有，ancient_city 有，trial_chambers 无 |
