@@ -555,7 +555,7 @@ bool QmlBridge::javaExact() const {
 QString QmlBridge::javaPrecisionHint() const {
     if (platform_ != 0) return QString();
     if (javaNativeExactSupported(versionId_)) {
-        return I18n::t("精确档：WitchFinder 原生精确引擎（支持 26.4、26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、1.20–1.20.6、1.19.3–1.19.4、1.19–1.19.2、1.18–1.18.2）");
+        return I18n::t("精确档：WitchFinder 原生精确引擎（支持 26.4–26.4.1、26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、1.20–1.20.6、1.19.3–1.19.4、1.19–1.19.2、1.18–1.18.2）");
     }
     return I18n::t("当前版本 %1 暂无原生精确引擎，仍用近似估算。")
         .arg(versionLabel());

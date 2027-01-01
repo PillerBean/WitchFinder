@@ -120,8 +120,8 @@
       <translation>Low-Y Witch Hut Finder</translation>
     </message>
     <message>
-      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.4、26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、1.20–1.20.6、1.19.3–1.19.4、1.19–1.19.2、1.18–1.18.2 共 11 组全部使用原生精确档；旧 era 仍有极少数列残余，详见研究文档；26.4 高度已 288,000/288,000 与 Oracle 一致）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v%1 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
-      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 11 — 26.4, 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 1.20–1.20.6, 1.19.3–1.19.4, 1.19–1.19.2, 1.18–1.18.2 — use the native exact tier; the old era retains a few residual columns, see research docs; 26.4 is 288,000/288,000 Oracle-exact); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v%1 preview: exact results, estimated Y and coverage are not official in-game measurements.</translation>
+      <source>面向 Minecraft Java 版与基岩版的离线桌面工具：Java 支持多个版本组并筛选低 Y 女巫小屋候选（26.4–26.4.1、26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、1.20–1.20.6、1.19.3–1.19.4、1.19–1.19.2、1.18–1.18.2 共 11 组全部使用原生精确档；旧 era 仍有极少数列残余，详见研究文档；26.4 高度已 288,000/288,000 与 Oracle 一致）；Bedrock 按刷怪球壳覆盖求解覆盖最多小屋的 AFK 中心（1.16–1.17.41 / 1.18 / 1.19 组 D≥6 的 96 格限制已建模，1.20–1.20.41 子集仍未建模）。支持可调中心与半径、真实群系上色地图，并可一键复制 /tp 命令。当前 v%1 为预览版：精确档、估算 Y 与覆盖模型都不是官方游戏内实测结果，仅供筛选参考。</source>
+      <translation>Offline desktop tool for Minecraft Java and Bedrock: Java side screens low-Y swamp-hut candidates across version groups (all 11 — 26.4–26.4.1, 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 1.20–1.20.6, 1.19.3–1.19.4, 1.19–1.19.2, 1.18–1.18.2 — use the native exact tier; the old era retains a few residual columns, see research docs; 26.4 is 288,000/288,000 Oracle-exact); Bedrock solves spawn-sphere coverage for the AFK centre covering the most huts (96-block limit modelled for 1.16–1.17.41/1.18/1.19 at D≥6; 1.20–1.20.41 subset unmodelled). Adjustable centre/radius, real biome colour map, one-click /tp. v%1 preview: exact results, estimated Y and coverage are not official in-game measurements.</translation>
     </message>
     <message>
       <source>版本</source>
@@ -604,8 +604,8 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>What the current version (v%1) offers</translation>
     </message>
     <message>
-      <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4）；全部 11 个版本组（26.4、26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、1.20–1.20.6、1.19.3–1.19.4、1.19–1.19.2、1.18–1.18.2）均使用原生精确档。只保留精确 Y 落在 [Y下限, Y上限] 内的候选（默认 [−64, −40]，两栏均可修改，允许 −64..320）；按「Y 升序 → X 升序 → Z 升序」排列。</source>
-      <translation>Java: formal version groups by biome-algorithm change (full list and current selection in the Search settings dropdown, newest→oldest, default newest 26.4); all 11 groups (26.4, 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 1.20–1.20.6, 1.19.3–1.19.4, 1.19–1.19.2, 1.18–1.18.2) use the native exact tier. Only candidates whose exact Y lies within [Y min, Y max] are kept — default [−64, −40]; both fields are editable and accept −64..320 — ordered Y asc → X asc → Z asc.</translation>
+      <source>Java：按群系算法变化分组的多个正式版本（完整列表与当前选择见「搜索设置」下拉，新→旧，默认取最新组 26.4–26.4.1）；全部 11 个版本组（26.4–26.4.1、26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、1.20–1.20.6、1.19.3–1.19.4、1.19–1.19.2、1.18–1.18.2）均使用原生精确档。只保留精确 Y 落在 [Y下限, Y上限] 内的候选（默认 [−64, −40]，两栏均可修改，允许 −64..320）；按「Y 升序 → X 升序 → Z 升序」排列。</source>
+      <translation>Java: formal version groups by biome-algorithm change (full list and current selection in the Search settings dropdown, newest→oldest, default newest 26.4–26.4.1); all 11 groups (26.4–26.4.1, 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 1.20–1.20.6, 1.19.3–1.19.4, 1.19–1.19.2, 1.18–1.18.2) use the native exact tier. Only candidates whose exact Y lies within [Y min, Y max] are kept — default [−64, −40]; both fields are editable and accept −64..320 — ordered Y asc → X asc → Z asc.</translation>
     </message>
     <message>
       <source>Bedrock：按群系算法变化分组的多个正式版本（完整列表与当前选择见下拉；0.14–0.16 会标注「近似」）；按 24 格内径的刷怪球壳与模拟距离 D（4–12，默认取游戏默认值 4，可在「Bedrock 覆盖搜索」调整）求解覆盖数量最多的单方案。1.16–1.17.41 / 1.18 / 1.19 组在 D≥6 时已建模 96 格水平限制。</source>
@@ -632,8 +632,8 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>Exact tier: WitchFinder native exact engine (version-specific real RTree / biome gate + exact footprint terrain heights + early-structure risk flags). Takes and averages surface heights over the actual 7×9 / 9×7 footprint; both 26.2 and 26.4 match the 11 public reference points at trueY 11/11.</translation>
     </message>
     <message>
-      <source>支持全部 11 个 Java 组（26.4、26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、1.20–1.20.6、1.19.3–1.19.4、1.19–1.19.2、1.18–1.18.2）。26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 仍有 1 列残余（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。</source>
-      <translation>All 11 Java groups are supported (26.4, 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 1.20–1.20.6, 1.19.3–1.19.4, 1.19–1.19.2, 1.18–1.18.2). 26.4 is 288,000/288,000 Oracle-exact; only the old era retains 1 residual column (see research docs); everything else is Oracle-regressed. Still confirm in-game.</translation>
+      <source>支持全部 11 个 Java 组（26.4–26.4.1、26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、1.20–1.20.6、1.19.3–1.19.4、1.19–1.19.2、1.18–1.18.2）。26.4 高度已与 Oracle 288,000/288,000 一致；仅旧 era 仍有 1 列残余（见研究文档），其余经 Oracle 回归验证；结果仍建议进游戏确认。</source>
+      <translation>All 11 Java groups are supported (26.4–26.4.1, 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 1.20–1.20.6, 1.19.3–1.19.4, 1.19–1.19.2, 1.18–1.18.2). 26.4 is 288,000/288,000 Oracle-exact; only the old era retains 1 residual column (see research docs); everything else is Oracle-regressed. Still confirm in-game.</translation>
     </message>
     <message>
       <source>两档（仅 Java）：原生精准档（默认）用 native qy14 climate 嗅探 + 实际 footprint 中心 baseheight 预筛，再精确重算；速度快但候选发现不保证穷尽。完全穷举档逐个 placement candidate、仅用无损 precheck，不漏候选但慢：默认范围约 4–5 分钟（自动 10 线程 / 12 线程；单线程约 15 分钟）。只提醒、不阻止开始：显示预计耗时，并说明仅使用 CPU，已开启的 GPU 不参与。</source>
@@ -2516,8 +2516,8 @@ Search start/completion, failed GPU checks, errors and retry hints will appear h
       <translation>UI language resolution: env=%1 · saved=%2 · effective=%3</translation>
     </message>
     <message>
-      <source>精确档：WitchFinder 原生精确引擎（支持 26.4、26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、1.20–1.20.6、1.19.3–1.19.4、1.19–1.19.2、1.18–1.18.2）</source>
-      <translation>Exact tier: WitchFinder native exact engine (supports 26.4, 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 1.20–1.20.6, 1.19.3–1.19.4, 1.19–1.19.2, 1.18–1.18.2)</translation>
+      <source>精确档：WitchFinder 原生精确引擎（支持 26.4–26.4.1、26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、1.20–1.20.6、1.19.3–1.19.4、1.19–1.19.2、1.18–1.18.2）</source>
+      <translation>Exact tier: WitchFinder native exact engine (supports 26.4–26.4.1, 26.3, 26.2, 1.21.6–26.1.2, 1.21.5, 1.21.4, 1.21–1.21.3, 1.20–1.20.6, 1.19.3–1.19.4, 1.19–1.19.2, 1.18–1.18.2)</translation>
     </message>
     <message>
       <source>当前版本 %1 暂无原生精确引擎，仍用近似估算。</source>

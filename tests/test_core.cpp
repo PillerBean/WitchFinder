@@ -532,7 +532,7 @@ void testSeedParsingAndConfig() {
 // Version registry: groups, labels, mappings, defaults
 // ---------------------------------------------------------------------------
 void testVersionRegistry() {
-    const char* javaLabels[] = {"26.4", "26.3", "26.2", "1.21.6–26.1.2",
+    const char* javaLabels[] = {"26.4–26.4.1", "26.3", "26.2", "1.21.6–26.1.2",
                                 "1.21.5", "1.21.4", "1.21–1.21.3",
                                 "1.20–1.20.6", "1.19.3–1.19.4",
                                 "1.19–1.19.2", "1.18–1.18.2"};
@@ -573,7 +573,7 @@ void testVersionRegistry() {
         }
     }
     EXPECT_EQ(defaultVersionId(Platform::Java), 6);
-    EXPECT(std::string(findVersion(defaultVersionId(Platform::Java))->label) == "26.4");
+    EXPECT(std::string(findVersion(defaultVersionId(Platform::Java))->label) == "26.4–26.4.1");
 
     std::vector<const VersionInfo*> bedrock = versionsForPlatform(Platform::Bedrock);
     for (int i = 0; i < 17; ++i) {

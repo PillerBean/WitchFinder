@@ -3,6 +3,23 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - 2027-01-01
+
+### Added — B-004 Java 26.4.1 coverage (commit only, not released)
+
+- 26.4.1 was released 2026-12-17 (official latest); previous docs wrongly kept saying "RC only". Registry now labels
+  the id6 group **`26.4–26.4.1`** (MC_26_4 / btree264; default id6 unchanged; `WITCHFINDER_VERSION=26.4` still resolves).
+- Verified 26.4.1 client/server: `data/minecraft/worldgen/**` 1195 files **byte-identical** to 26.4, dimension_type/tags
+  identical; only new `ClearLevelChunkHeightmapsFix` datafix + unrelated fixes, no Climate/Noise/RTree/ChunkGenerator
+  class changes → same algorithm group. No separate real 26.4.1 server oracle was run.
+- Coverage audit: current Mojang release list has 34 official releases ≥1.18 (1.18…26.4.1); all 34 map to 11 groups
+  (snapshots/RC not in scope). Verification is tiered: 26.3/26.4(+26.4.1 data)/26.2/26.1.2/1.21.3–1.21.5/1.19.4/1.20.6 have
+  real amplified or default/amp oracles; 1.18.2 is feature-on partial; **1.19–1.19.2 has no completed real server oracle**
+  (shared 1.19.4 data assumption); old RTrees are structural+known-hit validated, not full NBT-biome validated; old real
+  hut/HPos and old Large/Single real worlds were not run.
+- UI version lists/About/Help/LowY/exact-tier hint/i18n/README/USAGE/docs updated to `26.4–26.4.1`; static sentinels added.
+  Details: docs/research/java-old-versions-support.md, docs/BACKLOG.md round 6.
+
 ## [Unreleased] - 2026-12-31
 
 ### Added — B-003 remaining Java versions 1.18–1.20.6 (commit only, not released)

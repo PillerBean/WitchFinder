@@ -17,6 +17,7 @@
 | **BUG-004** | Bug | **Done** (2026-12-27) | 检查更新动画卡顿（若是静止图片则改为动态） |
 | **B-002** | Feature | **Done** (2026-12-28) | 其他 Java 版本世界类型/地形生成适配：逐版本逆向 + 真机 amplified oracle 对拍 26.4/26.2/1.21.6–26.1.2/1.21.5/1.21.4/1.21–1.21.3；共享引擎已适配（无新表/引擎），新增逐版本探针与 core 断言 |
 | **B-003** | Feature | **Done** (2026-12-31) | 补充剩余 Java 版本支持：Java 1.18–1.20.6 全部正式版（4 组：1.20–1.20.6 / 1.19.3–1.19.4 / 1.19–1.19.2 / 1.18–1.18.2），旧 RTree/GPU/early gates/UI 11 组 + 真机 oracle（未发布） |
+| **B-004** | Feature | **Done** (2027-01-01) | 覆盖 2026-12-17 正式发布的 Java **26.4.1**：worldgen 数据与 26.4 逐字节相同（仅 datafix/修复类）→ 并入 `26.4–26.4.1` 组（MC_26_4/btree264），默认 id6 不变；未单独真机 oracle |
 
 ## 2026-12-27 round 完成情况（只提交代码；未打包/未发布/未 bump 版本）
 
@@ -228,6 +229,24 @@
     旧版 Large/Single real 未跑；不 bump/不打包/不发布。
 - **测试**：`testB003OldJavaVersions`（+61 checks：4旧树 validate0、default/amp16 hash、旧4组 default hit fast/exh/flags0、
   amplified HPos107）；B-002 amp hash loop 扩到11组；core **3757 checks PASS**；static 216（B-003 哨兵）；i18n 735 更新。
+
+---
+
+## 2027-01-01 round 6：B-004 覆盖 Java 26.4.1 正式版（完成；仍只提交代码）
+
+用户问「JAVA 在指定支持范围内的版本都全部支持了吗？」→ 复核 Mojang 最新 manifest：**26.4.1 已于 2026-12-17 正式发布**
+（此前文档错误沿用 12-17 旧口径称“仅 RC”），registry 只到 26.4 → **当时并未全部覆盖**。本轮补上：
+
+- 下载 26.4.1 官方 client/server（sha1 校验）并对比 26.4：`data/minecraft/worldgen/**` **1195 文件逐字节相同**，
+  dimension_type/tags 亦相同；client 仅新增 `ClearLevelChunkHeightmapsFix` datafix（+修复类；无 Climate/Noise/RTree/
+  ChunkGenerator 类改动）→ 并入既有 `26.4–26.4.1` 组（id6，MC_26_4/btree264）；默认仍 id6；`WITCHFINDER_VERSION=26.4`
+  仍经前缀匹配到该组。更新 UI 列表/About/Help/LowY/精确档 hint/i18n、README/USAGE/研究文档与静态哨兵。
+- **未做**：26.4.1 未单独跑真机 server oracle（依据：worldgen 数据逐字节相同 + 无地形/群系/RTree 类改动）；其余真机
+  验证边界同 B-003（1.19–1.19.2 real 未完成、旧 RTree 未全量 NBT、旧版 Large/Single real 未跑）。
+- **正式版覆盖核对**：Mojang manifest 当前 release 共 34 个 ≥1.18（1.18…26.4.1）；11 个算法组覆盖全部 34 个；snapshot/RC
+  不在支持范围。验证层级：26.3/26.4/26.4.1 数据与既有 oracle 最强；1.21.x–26.2 有真机 amplified；1.19.4/1.20.6 有真机
+  default+amplified；1.18.2 仅 feature-on 部分真机；1.19–1.19.2 为同数据假设（真机未完成）。
+- 验证：core/quick 重跑；commit+push（不 bump/不打包/不发布）。
 
 ---
 

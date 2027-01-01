@@ -18,13 +18,15 @@ namespace {
 //   btree262   26.2
 //   btree263   26.3
 //   btree264   26.4 (released 2026-12-08; ice caves + distance fix)
-// Labels are newest first for the UI. 26.4 is the current latest release.
+// Labels are newest first for the UI. 26.4–26.4.1 is the current latest group
+// (26.4.1 released 2026-12-17: worldgen data byte-identical to 26.4; only
+// bugfix/datafix changes, so both share this group / MC_26_4 / btree264).
 // Older groups (B-003): 1.20–1.20.6 (btree20/MC_1_20_6), 1.19.3–1.19.4
 // (btree19/MC_1_19_4), 1.19–1.19.2 (btree192/MC_1_19_2), 1.18–1.18.2
 // (btree18/MC_1_18_2).
 const VersionInfo kVersions[] = {
     // ---- Java (ids 0..6) ----
-    {6, Platform::Java, "26.4", false, false, MC_26_4, -1},
+    {6, Platform::Java, "26.4–26.4.1", false, false, MC_26_4, -1},
     {0, Platform::Java, "26.3", false, false, MC_26_3, -1},
     {1, Platform::Java, "26.2", false, false, MC_26_2, -1},
     {2, Platform::Java, "1.21.6–26.1.2", false, false, MC_26_1, -1},

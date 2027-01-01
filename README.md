@@ -366,9 +366,12 @@ Windows 10/11 x64 · C++20 · Qt 6.11.2 · CMake · OpenCL 2.0（动态加载，
 
 ### 全部 11 个 Java 版本组原生精确档
 
-- 26.4、26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、**1.20–1.20.6、1.19.3–1.19.4、1.19–1.19.2、1.18–1.18.2**
+- **26.4–26.4.1**、26.3、26.2、1.21.6–26.1.2、1.21.5、1.21.4、1.21–1.21.3、**1.20–1.20.6、1.19.3–1.19.4、1.19–1.19.2、1.18–1.18.2**
   （后 4 组为 B-003 新增、尚未发布）均使用自研 native 引擎：
   逐版本真实 RTree / 群系门 + 共享精确地形 / carver / aquifer / 高度图 + exact start gate / HPos。
+- **26.4.1** 于 2026-12-17 正式发布；client 的 `data/minecraft/worldgen/**` 与 26.4 **逐字节相同**（仅新增
+  `ClearLevelChunkHeightmapsFix` 等修复类，无地形/群系/RTree 相关类改动）→ 并入 `26.4–26.4.1` 组（MC_26_4 / btree264）；
+  未单独跑 26.4.1 真机 oracle。
 - 26.4 高度已 288,000/288,000 与 Oracle 一致；旧 era 仍有极少数列残余：1.19.4/1.20.6 default 16 样本 0 差、1.20.6 全量 1345
   chunk 仅 70 列（0.020%，多数 ±1）；1.18.2 受 inline worldgen 影响只能 feature-on 对拍（8 个无树叶 chunk 0 差；120 陆地 chunk 仅
   2 列 oracle < 模型）。详见 [java-old-versions-support.md](docs/research/java-old-versions-support.md)。
